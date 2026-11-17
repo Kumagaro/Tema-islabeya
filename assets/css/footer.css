@@ -1,81 +1,197 @@
-footer {
-    background-color: white;
-    box-shadow: var(--shadow--natural);
-    margin-top: 40px;
-    padding: 40px;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 40px;
-}
-footer .seccion-footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;        
-    gap: 40px;
-}
-.redes-sociales {
-    display: flex;
-    gap: 30px;
-    justify-content: center;
-    align-items: center;
-}
-footer .seccion-footer p {
-    font-size: 18px;
-    font-weight: 600;
-    text-transform: uppercase;
-    line-height: 25px;
-    color: #333333;
-}
-footer .seccion-footer .links-ayuda, footer .seccion-footer .contact {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    font-size: 16px;
-    font-weight: 500;
-}
-footer .seccion-footer .links-ayuda .item {
-    display: flex;
-    gap: 5px;
-    align-items: center;
-}
-footer .seccion-footer .contact .item {
-    display: flex;
-    gap: 5px;
-}
-footer .seccion-footer .contact .item svg {
-    padding-top: 5px;
-}
-footer .seccion-footer .contact .item p{
-    font-size: 16px;
-    font-weight: 600;
-}
-footer .seccion-footer .contact .item span {
-    color: #333333;
-    font-size: 14px;
-    font-weight: 400;
-}
-.copyright {
-    height: 10vh;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-}
-.copyright .metodos-pago {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-.item a {
-    text-decoration: none;
-    color: var(--color--text_secondary);
+/**
+ * Pie y botón flotante de WhatsApp (REF: <!-- FOOTER --> y .ib-wa).
+ *
+ * @see RF-211, RF-223, DV-01 (C8)
+ */
+
+.islabeya-footer {
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-body);
 }
 
-@media(max-width:650px) {
-    footer {
-        grid-template-columns: 1fr;
-    }
-    .copyright {
-        flex-direction: column;
-    }
+.islabeya-footer__inner {
+	display: flex;
+	flex-direction: column;
+	gap: 36px;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 48px 24px 28px;
+	box-sizing: border-box;
+}
+
+.islabeya-footer__cols {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 32px 56px;
+}
+
+.islabeya-footer__brand {
+	display: flex;
+	flex: 1 1 260px;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.islabeya-footer__logo {
+	align-self: flex-start;
+	width: 96px;
+	height: 54px;
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-footer__slogan {
+	color: inherit; /* styles.css antiguo da color a todos los <p> */
+	max-width: 280px;
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.islabeya-footer__slogan-strong {
+	font-weight: 800;
+}
+
+.islabeya-footer__social {
+	display: flex;
+	gap: 10px;
+	margin-top: 4px;
+}
+
+.islabeya-footer .islabeya-footer__social-link {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	box-sizing: border-box;
+	border: 1px solid rgba(var(--islabeya-rgb-white), 0.3);
+	border-radius: 50%;
+	color: var(--islabeya-color-on-brand);
+	font-size: 16px;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.islabeya-footer .islabeya-footer__social-link:hover {
+	border-color: var(--islabeya-color-brand-strong);
+	background-color: var(--islabeya-color-brand-strong); /* C1: la REF usa #15AD3C */
+	text-decoration: none;
+}
+
+.islabeya-footer__col {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	font-size: 14px;
+}
+
+.islabeya-footer__col--shop {
+	flex: 1 1 150px;
+}
+
+.islabeya-footer__col--links {
+	flex: 1 1 170px;
+}
+
+.islabeya-footer__col--contact {
+	flex: 1 1 240px;
+}
+
+.islabeya-footer__title {
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-footer a {
+	color: rgba(var(--islabeya-rgb-white), 0.82);
+	text-decoration: none;
+}
+
+.islabeya-footer a:hover {
+	color: var(--islabeya-color-on-brand);
+	text-decoration: underline;
+}
+
+.islabeya-footer :focus-visible {
+	outline-color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-footer__address {
+	color: rgba(var(--islabeya-rgb-white), 0.82);
+	line-height: 1.5;
+}
+
+.islabeya-footer__copy {
+	padding-top: 20px;
+	border-top: 1px solid rgba(var(--islabeya-rgb-white), 0.18);
+	color: rgba(var(--islabeya-rgb-white), 0.82);
+	font-size: 13px;
+	text-align: center;
+}
+
+/* ---------- WhatsApp (C8) ---------- */
+.islabeya-whatsapp {
+	position: fixed;
+	right: 20px;
+	bottom: calc(20px + env(safe-area-inset-bottom));
+	z-index: 95;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	background: var(--islabeya-color-whatsapp);
+	color: var(--islabeya-color-on-brand);
+	font-size: 32px;
+	text-decoration: none;
+	box-shadow: 0 10px 24px -6px rgba(var(--islabeya-rgb-black), 0.35), 0 0 0 0 rgba(var(--islabeya-rgb-whatsapp), 0.5);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	animation: islabeya-whatsapp-pulse 2.6s ease-out 1.5s 3;
+}
+
+.islabeya-whatsapp:hover {
+	color: var(--islabeya-color-on-brand);
+	transform: scale(1.07);
+}
+
+.islabeya-whatsapp:focus-visible {
+	outline: 3px solid var(--islabeya-color-brand-dark);
+	outline-offset: 3px;
+}
+
+/* Se oculta con los diálogos abiertos (REF: body:has(.ib-delbox) .ib-wa). */
+.islabeya-has-dialog .islabeya-whatsapp {
+	display: none;
+}
+
+@keyframes islabeya-whatsapp-pulse {
+	0% {
+		box-shadow: 0 10px 24px -6px rgba(var(--islabeya-rgb-black), 0.35), 0 0 0 0 rgba(var(--islabeya-rgb-whatsapp), 0.5);
+	}
+
+	70% {
+		box-shadow: 0 10px 24px -6px rgba(var(--islabeya-rgb-black), 0.35), 0 0 0 16px rgba(var(--islabeya-rgb-whatsapp), 0);
+	}
+
+	100% {
+		box-shadow: 0 10px 24px -6px rgba(var(--islabeya-rgb-black), 0.35), 0 0 0 0 rgba(var(--islabeya-rgb-whatsapp), 0);
+	}
+}
+
+@media (max-width: 699px) {
+	.islabeya-whatsapp {
+		right: 16px;
+		bottom: calc(16px + env(safe-area-inset-bottom));
+		width: 54px;
+		height: 54px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-whatsapp {
+		animation: none;
+	}
 }

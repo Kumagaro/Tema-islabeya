@@ -56,13 +56,16 @@ a:hover {
 	color: var(--islabeya-color-on-brand);
 }
 
-.islabeya-btn--secondary {
+/* Secundario y claro: en la REF (.ib-btn-out y .ib-btn-light) tienen el mismo aspecto. */
+.islabeya-btn--secondary,
+.islabeya-btn--light {
 	background: var(--islabeya-color-surface);
 	border-color: var(--islabeya-color-brand-accent);
 	color: var(--islabeya-color-brand-dark);
 }
 
 .islabeya-btn--danger {
+	padding: 0 18px;
 	background: var(--islabeya-color-error);
 	border-color: var(--islabeya-color-error);
 }
@@ -191,7 +194,7 @@ a:hover {
 	border: 1px solid var(--islabeya-color-error-border);
 	border-radius: var(--islabeya-radius-md);
 	background: var(--islabeya-color-error-bg);
-	color: #7a271a; /* shortcut: texto del aviso de la REF; pasar a variable si se reutiliza */
+	color: var(--islabeya-color-error-text);
 }
 
 /* ---------- Casillas y radios ---------- */
@@ -222,7 +225,7 @@ input[type="radio"] {
 input[type="checkbox"]:hover,
 input[type="radio"]:hover {
 	border-color: var(--islabeya-color-brand-dark);
-	box-shadow: 0 0 0 4px rgba(21, 173, 60, 0.12);
+	box-shadow: 0 0 0 4px var(--islabeya-color-hover-halo);
 }
 
 input[type="checkbox"]:checked {
@@ -234,8 +237,8 @@ input[type="checkbox"]:checked::before {
 	content: "";
 	width: 10px;
 	height: 5px;
-	border-bottom: 2.5px solid #fff;
-	border-left: 2.5px solid #fff;
+	border-bottom: 2.5px solid var(--islabeya-color-on-brand);
+	border-left: 2.5px solid var(--islabeya-color-on-brand);
 	transform: translateY(-1px) rotate(-45deg);
 }
 
@@ -254,6 +257,22 @@ input[type="radio"]:checked::before {
 
 input[type="checkbox"][aria-invalid="true"] {
 	border-color: var(--islabeya-color-error);
+}
+
+/* ---------- Píldoras ("Envío gratis", estado del pedido; REF: .ib-sell-chip) ---------- */
+.islabeya-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-body);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
 }
 
 /* ---------- Utilidades ---------- */

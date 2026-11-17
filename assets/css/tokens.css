@@ -1,0 +1,80 @@
+/**
+ * Variables de diseño del tema (único archivo; Art. II y XIV).
+ * Valores del diseño de referencia (spec 003, §3) con los ajustes de contraste aprobados (DV-01).
+ * Ningún color, fuente, radio o sombra se escribe fuera de este archivo.
+ *
+ * @see RF-200, DV-01
+ */
+:root {
+	/* Marca */
+	--islabeya-color-brand-dark: #003f30;    /* verde oscuro: cabeceras, hover de botones, texto de marca */
+	--islabeya-color-brand: #15ad3c;         /* verde de marca: solo sobre fondos oscuros, donde cumple contraste */
+	--islabeya-color-brand-strong: #11892f;  /* DV-01 C1/C2: fondos con texto blanco y texto verde normal */
+	--islabeya-color-brand-accent: #14a338;  /* DV-01 C3/C9: iconos, texto grande, bordes y foco */
+	--islabeya-color-brand-mid: #0a7a36;
+	--islabeya-color-brand-soft: #e3f5e8;
+	--islabeya-color-brand-pale: #9be7af;
+
+	/* Neutros */
+	--islabeya-color-bg: #f3f5f4;
+	--islabeya-color-surface: #fff;
+	--islabeya-color-surface-alt: #f7f9f8;
+	--islabeya-color-border: #e6eae8;
+	--islabeya-color-border-alt: #e2e7e5;
+	--islabeya-color-border-strong: #d5dbd8;
+	--islabeya-color-field-border: #8a9590;        /* DV-01 C4 */
+	--islabeya-color-field-border-hover: #5e6461;  /* DV-01 C5 */
+	--islabeya-color-check-border: #7e9b8f;        /* DV-01 C6 */
+	--islabeya-color-text: #000;
+	--islabeya-color-text-secondary: #4a4f4d;
+	--islabeya-color-text-muted: #5e6461;
+	--islabeya-color-placeholder: #5e6461;         /* DV-01 C7 */
+	--islabeya-color-on-brand: #fff;
+
+	/* Estado */
+	--islabeya-color-error: #b42318;
+	--islabeya-color-error-dark: #8f1b12;
+	--islabeya-color-error-bg: #fef3f2;
+	--islabeya-color-error-border: #fda29b;
+	--islabeya-color-favorite: #d92d20;
+	--islabeya-color-whatsapp: #1eaa52;            /* DV-01 C8 */
+	--islabeya-color-tip-bg: #003024;              /* DV-01 G4 */
+	--islabeya-color-overlay: rgba(0, 0, 0, 0.45);
+	--islabeya-color-focus-halo: rgba(21, 173, 60, 0.22);
+
+	/* Tipografía */
+	--islabeya-font-heading: "Montserrat", sans-serif;
+	--islabeya-font-body: "Poppins", sans-serif;
+
+	/* Radios */
+	--islabeya-radius-xs: 6px;
+	--islabeya-radius-sm: 8px;
+	--islabeya-radius-md: 10px;
+	--islabeya-radius-lg: 12px;
+	--islabeya-radius-xl: 14px;
+	--islabeya-radius-2xl: 16px;
+	--islabeya-radius-3xl: 20px;
+	--islabeya-radius-pill: 999px;
+
+	/* Sombras */
+	--islabeya-shadow-card-hover: 0 10px 28px rgba(0, 63, 48, 0.16);
+	--islabeya-shadow-dropdown: 0 12px 32px rgba(0, 63, 48, 0.18);
+	--islabeya-shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.25);
+	--islabeya-shadow-float: 0 4px 14px rgba(0, 63, 48, 0.22);
+
+	/* Medidas */
+	--islabeya-container: 1440px;
+	--islabeya-gutter: 24px;
+	--islabeya-control-height: 48px;
+	--islabeya-touch-target: 44px;
+	--islabeya-focus-ring: 3px solid var(--islabeya-color-brand-accent);
+
+	/* Movimiento */
+	--islabeya-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (max-width: 699px) {
+	:root {
+		--islabeya-gutter: 16px;
+	}
+}

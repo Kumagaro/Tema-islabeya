@@ -1,0 +1,11 @@
+# Documentación SDD: NUNCA en el repositorio público (Art. VIII.11 de la constitución).
+docs/
+
+# Dependencias de desarrollo
+vendor/
+node_modules/
+
+# Artefactos de pruebas
+test-results/
+playwright-report/
+.lighthouseci/

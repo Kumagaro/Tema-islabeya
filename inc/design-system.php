@@ -1,0 +1,71 @@
+<?php
+/**
+ * Sistema de diseño del rediseño: variables, fuentes, estilos base e iconos.
+ *
+ * Cada componente encola sus propios archivos solo en las plantillas que lo usan,
+ * con islabeya_asset_version() como versión (RA-4).
+ *
+ * @see RF-200, DT-02, DT-04, DT-05, RA-3, RA-4
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Versión de un archivo del tema: su fecha de modificación (RA-4).
+ *
+ * @param string $relative_path Ruta desde la raíz del tema, sin barra inicial.
+ * @return string Versión para la URL del archivo.
+ */
+function islabeya_asset_version( $relative_path ) {
+	$mtime = @filemtime( get_template_directory() . '/' . $relative_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- un archivo ausente no debe romper la página.
+	return $mtime ? (string) $mtime : wp_get_theme( get_template() )->get( 'Version' );
+}
+
+/**
+ * Encola las variables, las fuentes y los estilos base en todas las páginas públicas.
+ * Prioridad 5: van antes que los estilos de componentes, que dependen de las variables.
+ *
+ * @see RF-200, DT-02, DT-04
+ */
+function islabeya_enqueue_design_system() {
+	$uri = get_template_directory_uri();
+
+	wp_enqueue_style( 'islabeya-tokens', $uri . '/assets/css/tokens.css', array(), islabeya_asset_version( 'assets/css/tokens.css' ) );
+	wp_enqueue_style( 'islabeya-fonts', $uri . '/assets/css/fonts.css', array(), islabeya_asset_version( 'assets/css/fonts.css' ) );
+	wp_enqueue_style( 'islabeya-base', $uri . '/assets/css/base.css', array( 'islabeya-tokens', 'islabeya-fonts' ), islabeya_asset_version( 'assets/css/base.css' ) );
+}
+add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_design_system', 5 );
+
+/**
+ * Precarga las 2 fuentes de la primera pantalla: texto (Poppins 400) y títulos (Montserrat 800).
+ *
+ * @see DT-04
+ */
+function islabeya_preload_fonts() {
+	foreach ( array( 'poppins/poppins-latin-400-normal.woff2', 'montserrat/montserrat-latin-800-normal.woff2' ) as $font ) {
+		printf(
+			'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+			esc_url( get_template_directory_uri() . '/assets/fonts/' . $font )
+		);
+	}
+}
+add_action( 'wp_head', 'islabeya_preload_fonts', 1 );
+
+/**
+ * Imprime un icono del sprite (glifos de Font Awesome 6.5.2 Free usados por la REF).
+ *
+ * Los iconos son decorativos: el texto accesible lo pone el control que los contiene.
+ * Los regulares llevan el sufijo "-regular" (heart-regular, trash-can-regular).
+ *
+ * @param string $name  Identificador del símbolo en assets/icons/sprite.svg.
+ * @param string $class Clases adicionales.
+ * @see DT-05
+ */
+function islabeya_icon( $name, $class = '' ) {
+	$href = get_template_directory_uri() . '/assets/icons/sprite.svg?ver=' . islabeya_asset_version( 'assets/icons/sprite.svg' ) . '#' . $name;
+	printf(
+		'<svg class="%s" aria-hidden="true" focusable="false"><use href="%s"></use></svg>',
+		esc_attr( trim( 'islabeya-icon ' . $class ) ),
+		esc_url( $href )
+	);
+}

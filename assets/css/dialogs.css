@@ -1,0 +1,150 @@
+/**
+ * Diálogos modales y avisos breves (REF: .ib-delbg, .ib-delbox y AVISO).
+ *
+ * @see RF-222, DT-19, DV-01
+ */
+
+.islabeya-dialog[hidden] {
+	display: none;
+}
+
+.islabeya-dialog__backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 9000;
+	background: var(--islabeya-color-overlay);
+	animation: islabeya-fade 0.2s ease-out;
+}
+
+.islabeya-dialog__box {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	z-index: 9001;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	width: min(400px, calc(100vw - 32px));
+	max-height: calc(100vh - 32px);
+	overflow-y: auto;
+	padding: 28px 24px 24px;
+	border-radius: var(--islabeya-radius-2xl);
+	background: var(--islabeya-color-surface);
+	box-shadow: var(--islabeya-shadow-dialog);
+	font-family: var(--islabeya-font-body);
+	text-align: center;
+	transform: translate(-50%, -50%);
+	animation: islabeya-pop 0.2s ease-out;
+}
+
+/* Confirmar eliminar: algo más ancho y con los botones a lo ancho. */
+.islabeya-dialog--wide .islabeya-dialog__box {
+	width: min(420px, calc(100vw - 32px));
+	align-items: stretch;
+	gap: 14px;
+	padding: 24px;
+}
+
+.islabeya-dialog__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	align-self: center;
+	height: 44px;
+	font-size: var(--islabeya-dialog-icon-size, 36px);
+	line-height: 1;
+}
+
+.islabeya-dialog--wide .islabeya-dialog__icon {
+	width: 56px;
+	height: 48px;
+}
+
+.islabeya-dialog__icon--danger {
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-dialog__icon--success {
+	color: var(--islabeya-color-brand-accent); /* DV-01 C3 */
+}
+
+.islabeya-dialog__title {
+	margin: 0;
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-heading);
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.islabeya-dialog__text {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-dialog__text strong {
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-dialog__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-self: stretch;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.islabeya-dialog__actions .islabeya-btn {
+	flex: 1 1 140px;
+}
+
+/* ---------- Aviso breve ---------- */
+.islabeya-toast {
+	position: fixed;
+	bottom: 28px;
+	left: 50%;
+	z-index: 120;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	max-width: calc(100% - 32px);
+	padding: 12px 18px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-strong); /* DV-01 C1 */
+	color: var(--islabeya-color-on-brand);
+	box-shadow: var(--islabeya-shadow-toast);
+	font-size: 14px;
+	font-weight: 600;
+	transform: translateX(-50%);
+}
+
+.islabeya-toast .islabeya-icon {
+	width: 18px;
+	font-size: 15px;
+}
+
+@keyframes islabeya-pop {
+	from {
+		opacity: 0;
+		transform: translate(-50%, -46%) scale(0.97);
+	}
+
+	to {
+		opacity: 1;
+		transform: translate(-50%, -50%) scale(1);
+	}
+}
+
+@keyframes islabeya-fade {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}

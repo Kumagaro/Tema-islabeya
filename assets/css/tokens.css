@@ -63,6 +63,7 @@
 	--islabeya-shadow-dropdown: 0 12px 32px rgba(0, 63, 48, 0.18);
 	--islabeya-shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.25);
 	--islabeya-shadow-float: 0 4px 14px rgba(0, 63, 48, 0.22);
+	--islabeya-shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.25);
 
 	/* Medidas */
 	--islabeya-container: 1440px;

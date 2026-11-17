@@ -33,6 +33,19 @@ function islabeya_enqueue_design_system() {
 	wp_enqueue_style( 'islabeya-tokens', $uri . '/assets/css/tokens.css', array(), islabeya_asset_version( 'assets/css/tokens.css' ) );
 	wp_enqueue_style( 'islabeya-fonts', $uri . '/assets/css/fonts.css', array(), islabeya_asset_version( 'assets/css/fonts.css' ) );
 	wp_enqueue_style( 'islabeya-base', $uri . '/assets/css/base.css', array( 'islabeya-tokens', 'islabeya-fonts' ), islabeya_asset_version( 'assets/css/base.css' ) );
+
+	// Diálogos y avisos: los usan la cabecera (cerrar sesión) y el carrito lateral en todas las páginas (RF-222).
+	wp_enqueue_style( 'islabeya-dialogs', $uri . '/assets/css/dialogs.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/dialogs.css' ) );
+	wp_enqueue_script(
+		'islabeya-core',
+		$uri . '/assets/js/core.js',
+		array(),
+		islabeya_asset_version( 'assets/js/core.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_design_system', 5 );
 
@@ -50,6 +63,20 @@ function islabeya_preload_fonts() {
 	}
 }
 add_action( 'wp_head', 'islabeya_preload_fonts', 1 );
+
+/**
+ * Región de avisos breves: existe vacía desde la carga para que los lectores de pantalla
+ * anuncien lo que islabeyaCore.toast() escriba después (RF-222.CA1).
+ *
+ * @see RF-222
+ */
+function islabeya_print_toast_region() {
+	echo '<div id="islabeya-toast-region" role="status" aria-live="polite"></div>';
+	echo '<template id="islabeya-toast-icon">';
+	islabeya_icon( 'check' );
+	echo '</template>';
+}
+add_action( 'wp_footer', 'islabeya_print_toast_region', 5 );
 
 /**
  * Imprime un icono del sprite (glifos de Font Awesome 6.5.2 Free usados por la REF).

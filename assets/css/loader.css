@@ -1,0 +1,61 @@
+/**
+ * Pantalla de carga (REF: docs/diseño/index.html): la página desenfocada (3 px) bajo una capa negra al 38 %
+ * y el logo blanco de 150 px (o el 40 % del ancho).
+ *
+ * @see RF-226, DT-15
+ */
+
+.islabeya-loader {
+	display: none;
+}
+
+.islabeya-loading .islabeya-loader {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	background: rgba(var(--islabeya-rgb-black), 0.38);
+	-webkit-backdrop-filter: blur(3px);
+	backdrop-filter: blur(3px);
+	opacity: 1;
+	transition: opacity 0.35s ease;
+	/* Salvaguarda sin JS: si loader.js no llega, la capa se va sola a los 5 s (máximo de la REF). */
+	animation: islabeya-loader-out 0.35s ease 5s forwards;
+}
+
+.islabeya-loading .islabeya-loader.is-leaving {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.islabeya-loader__logo {
+	position: relative;
+	width: min(150px, 40vw);
+	aspect-ratio: 882 / 494;
+}
+
+.islabeya-loader__logo svg {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: var(--islabeya-color-on-brand);
+	shape-rendering: geometricPrecision;
+}
+
+.islabeya-loader__sweep {
+	position: absolute;
+	inset: 0;
+}
+
+@keyframes islabeya-loader-out {
+	to {
+		visibility: hidden;
+		opacity: 0;
+		pointer-events: none;
+	}
+}

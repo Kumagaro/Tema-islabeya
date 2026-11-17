@@ -1,0 +1,75 @@
+<?php
+/**
+ * Migraciones de datos versionadas (RA-5, DT-21).
+ *
+ * La opción islabeya_db_version se compara con ISLABEYA_DB_VERSION en admin_init, solo para usuarios
+ * con manage_options y nunca en AJAX. Si difieren, se programa una acción asíncrona de Action Scheduler
+ * que recorre los pasos por lotes. Cada paso es idempotente y devuelve true cuando ya no le queda trabajo;
+ * si devuelve false, la acción se vuelve a programar para el siguiente lote.
+ *
+ * @see DT-21, RA-5
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const ISLABEYA_DB_VERSION = '2.0.0';
+
+/**
+ * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos
+ * (descuento, destacados del vendedor y reglas de reescritura) antes del despliegue (DT-01).
+ *
+ * @return array<string,callable>
+ */
+function islabeya_migration_steps() {
+	return array(
+		'loader_settings' => 'islabeya_migrate_loader_settings',
+	);
+}
+
+/**
+ * Programa la migración si la versión de datos es antigua.
+ */
+function islabeya_maybe_schedule_migrations() {
+	if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( version_compare( (string) get_option( 'islabeya_db_version', '0' ), ISLABEYA_DB_VERSION, '>=' ) ) {
+		return;
+	}
+	if ( ! function_exists( 'as_enqueue_async_action' ) || as_has_scheduled_action( 'islabeya_run_migrations', array(), 'islabeya' ) ) {
+		return;
+	}
+	as_enqueue_async_action( 'islabeya_run_migrations', array(), 'islabeya' );
+}
+add_action( 'admin_init', 'islabeya_maybe_schedule_migrations' );
+
+/**
+ * Ejecuta un lote de cada paso pendiente. Cuando todos terminan, guarda la versión.
+ */
+function islabeya_run_migrations() {
+	foreach ( islabeya_migration_steps() as $step ) {
+		if ( ! call_user_func( $step ) ) {
+			as_enqueue_async_action( 'islabeya_run_migrations', array(), 'islabeya' );
+			return;
+		}
+	}
+	update_option( 'islabeya_db_version', ISLABEYA_DB_VERSION, true );
+}
+add_action( 'islabeya_run_migrations', 'islabeya_run_migrations' );
+
+/**
+ * Paso 3 de DT-21: preloader → pantalla de carga. Conserva si estaba activado y borra los ajustes antiguos
+ * (color de fondo e imagen ya no existen: RF-226.CA4).
+ *
+ * @return bool true: no queda nada por migrar.
+ */
+function islabeya_migrate_loader_settings() {
+	$old = get_theme_mod( 'islabeya_preloader_enable', null );
+	if ( null !== $old && null === get_theme_mod( 'islabeya_loader_enable', null ) ) {
+		set_theme_mod( 'islabeya_loader_enable', wp_validate_boolean( $old ) );
+	}
+	foreach ( array( 'islabeya_preloader_enable', 'islabeya_preloader_bg', 'islabeya_preloader_image_id' ) as $mod ) {
+		remove_theme_mod( $mod );
+	}
+	return true;
+}

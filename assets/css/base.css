@@ -1,0 +1,313 @@
+/**
+ * Estilos base del rediseño: página, enlaces, botones, campos, casillas, foco y utilidades.
+ * Reproduce los componentes de la REF (spec 003, §3) con los colores de DV-01.
+ *
+ * @see RF-200, DV-01, RNF-202, DT-19
+ */
+
+/* ---------- Página ---------- */
+body {
+	margin: 0;
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+}
+
+a {
+	color: var(--islabeya-color-brand-dark);
+}
+
+a:hover {
+	color: var(--islabeya-color-brand-strong);
+}
+
+/* ---------- Foco visible (WCAG 2.4.7 y 1.4.11) ---------- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 2px;
+}
+
+/* ---------- Botones ---------- */
+.islabeya-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: var(--islabeya-control-height);
+	min-height: var(--islabeya-control-height);
+	padding: 0 24px;
+	border: 1.5px solid var(--islabeya-color-brand-strong);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.1;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.islabeya-btn:hover {
+	background: var(--islabeya-color-brand-dark);
+	border-color: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-btn--secondary {
+	background: var(--islabeya-color-surface);
+	border-color: var(--islabeya-color-brand-accent);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-btn--danger {
+	background: var(--islabeya-color-error);
+	border-color: var(--islabeya-color-error);
+}
+
+.islabeya-btn--danger:hover {
+	background: var(--islabeya-color-error-dark);
+	border-color: var(--islabeya-color-error-dark);
+}
+
+.islabeya-btn--block {
+	width: 100%;
+}
+
+.islabeya-btn:disabled,
+.islabeya-btn[aria-disabled="true"] {
+	opacity: 0.4;
+	cursor: not-allowed;
+	background: var(--islabeya-color-brand-strong);
+	border-color: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+}
+
+/* Botón con aspecto de enlace ("Ver todas", "¿Olvidaste tu contraseña?"). */
+.islabeya-link-button {
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-brand-dark);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.islabeya-link-button:hover {
+	color: var(--islabeya-color-brand-strong);
+	text-decoration: underline;
+}
+
+/* ---------- Campos ---------- */
+.islabeya-label {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.islabeya-label__required {
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-field {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--islabeya-control-height);
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+	font-size: 15px;
+	outline: 0;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.islabeya-field::placeholder {
+	color: var(--islabeya-color-placeholder);
+	opacity: 1;
+}
+
+.islabeya-field:hover:not(:focus):not([aria-invalid="true"]) {
+	border-color: var(--islabeya-color-field-border-hover);
+}
+
+.islabeya-field:focus,
+.islabeya-field:focus-visible {
+	border-color: var(--islabeya-color-brand-accent);
+	box-shadow: 0 0 0 3px var(--islabeya-color-focus-halo);
+	outline: 0;
+}
+
+.islabeya-field[aria-invalid="true"] {
+	border-color: var(--islabeya-color-error);
+}
+
+/* Campo con bloque de icono a la izquierda (REF: .ib-icw/.ib-ico). */
+.islabeya-field-icon {
+	position: relative;
+	display: flex;
+	width: 100%;
+	min-width: 0;
+}
+
+.islabeya-field-icon__icon {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 45px;
+	border-radius: var(--islabeya-radius-md) 0 0 var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+	pointer-events: none;
+}
+
+.islabeya-field-icon .islabeya-field {
+	padding-left: 56px;
+}
+
+.islabeya-field-error {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 1px solid var(--islabeya-color-error-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-error-bg);
+	color: #7a271a; /* shortcut: texto del aviso de la REF; pasar a variable si se reutiliza */
+}
+
+/* ---------- Casillas y radios ---------- */
+input[type="checkbox"],
+input[type="radio"] {
+	appearance: none;
+	display: inline-grid;
+	flex-shrink: 0;
+	place-content: center;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	border: 1.5px solid var(--islabeya-color-check-border);
+	background: var(--islabeya-color-surface);
+	vertical-align: middle;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="checkbox"] {
+	border-radius: var(--islabeya-radius-xs);
+}
+
+input[type="radio"] {
+	border-radius: 50%;
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	box-shadow: 0 0 0 4px rgba(21, 173, 60, 0.12);
+}
+
+input[type="checkbox"]:checked {
+	background: var(--islabeya-color-brand-dark);
+	border-color: var(--islabeya-color-brand-dark);
+}
+
+input[type="checkbox"]:checked::before {
+	content: "";
+	width: 10px;
+	height: 5px;
+	border-bottom: 2.5px solid #fff;
+	border-left: 2.5px solid #fff;
+	transform: translateY(-1px) rotate(-45deg);
+}
+
+input[type="radio"]:checked {
+	border-width: 2px;
+	border-color: var(--islabeya-color-brand-dark);
+}
+
+input[type="radio"]:checked::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-dark);
+}
+
+input[type="checkbox"][aria-invalid="true"] {
+	border-color: var(--islabeya-color-error);
+}
+
+/* ---------- Utilidades ---------- */
+.islabeya-sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Área táctil de 44 × 44 px sin cambiar el tamaño visible (RNF-202). */
+.islabeya-touch {
+	position: relative;
+}
+
+.islabeya-touch::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100%, var(--islabeya-touch-target));
+	height: max(100%, var(--islabeya-touch-target));
+	transform: translate(-50%, -50%);
+}
+
+.islabeya-icon {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	flex-shrink: 0;
+	vertical-align: -0.125em;
+}
+
+@media (max-width: 699px) {
+	/* Evita el zum automático de iOS al enfocar campos (REF). */
+	input,
+	select,
+	textarea {
+		font-size: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+	}
+}

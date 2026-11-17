@@ -19,7 +19,7 @@
 	const stack = [];
 	let toastTimer = 0;
 
-	const isVisible = (el) => el.getClientRects().length > 0;
+	const isVisible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 	const focusables = (root) => Array.from(root.querySelectorAll(FOCUSABLE)).filter(isVisible);
 
 	function inertOutside(keep) {
@@ -53,10 +53,12 @@
 		};
 	}
 
+	// Los elementos con data-islabeya-keep (cajón móvil) no usan hidden: su CSS anima data-open.
 	function openDialog(el, opener) {
 		return new Promise((resolve) => {
-			const box = el.querySelector('[aria-modal="true"]') || el;
+			const box = el.querySelector('[aria-modal="true"], [data-islabeya-dialog-box]') || el;
 			el.hidden = false;
+			el.setAttribute('data-open', 'true');
 			stack.push({
 				el,
 				resolve,
@@ -73,7 +75,10 @@
 		if (!layer) {
 			return;
 		}
-		layer.el.hidden = true;
+		layer.el.setAttribute('data-open', 'false');
+		if (!layer.el.hasAttribute('data-islabeya-keep')) {
+			layer.el.hidden = true;
+		}
 		layer.restore();
 		if (!stack.length) {
 			document.body.classList.remove('islabeya-has-dialog');

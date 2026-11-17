@@ -8,7 +8,6 @@
     <!-- ============================================== -->
     <!-- INFORMACIÓN BÁSICA DEL SITIO -->
     <!-- ============================================== -->
-    <title><?php wp_title( '|', true, 'right' ); ?><?php bloginfo( 'name' ); ?></title>
     
     <meta name="description" content="<?php echo esc_attr( get_bloginfo( 'description', 'display' ) ); ?>">
     <meta name="keywords" content="marketplace, tiendas, productos, compras, Cuba, islabeya, ecommerce">
@@ -133,16 +132,4 @@
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
-    <?php
-    $preloader_enabled = get_theme_mod( 'islabeya_preloader_enable', true );
-    $preloader_bg      = get_theme_mod( 'islabeya_preloader_bg', '#ffffff' );
-    $preloader_image_id = (int) get_theme_mod( 'islabeya_preloader_image_id', 0 );
-    $preloader_image_url = $preloader_image_id ? wp_get_attachment_image_url( $preloader_image_id, 'full' ) : '';
-    ?>
-    <div id="islabeya-preloader" class="<?php echo $preloader_enabled ? '' : 'is-hidden'; ?>" style="--islabeya-preloader-bg: <?php echo esc_attr( $preloader_bg ); ?>;">
-        <div class="islabeya-preloader-content">
-            <?php if ( $preloader_image_url ) : ?>
-                <img src="<?php echo esc_url( $preloader_image_url ); ?>" alt="Cargando..." />
-            <?php endif; ?>
-        </div>
-    </div>
+    <?php wp_body_open(); /* SVG del logo y pantalla de carga (RF-226) */ ?>

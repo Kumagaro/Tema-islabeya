@@ -1,689 +1,1218 @@
-/* ============================================
-   Estilos de la barra superior
-   ============================================ */
+/**
+ * Cabecera, menús desplegables, cajón móvil y aviso para visitantes (REF: <!-- HEADER -->, <!-- MENÚ MÓVIL --> y .ib-tip).
+ * Valores tomados de los estilos calculados de la REF (docs/herramientas/capturas/estilos.mjs) con DV-01:
+ * C1 en contadores y avatares, C3 en iconos y foco, C7 en el texto de ejemplo y G4 en el aviso.
+ * Sin :has() (RNF-203): los estados van en atributos data-open y aria-expanded.
+ *
+ * @see RF-201, RF-202, RF-203, DV-01, DT-19
+ */
 
-header {
-    position: sticky;
-    top: 0;
-    z-index: 999;
-}
-
-.header-top {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: space-between;
-    align-items: center;
-    background-color: white;
-    height: clamp(2.5rem, 5vw, 3.5rem);
-    padding: 10px var(--espaciado-general);
-    box-shadow: var(--shadow--natural);
-    z-index: 2;
-    
-}
-.header-top a {
-    height: 100%;
-}
-.header-top img {
-    height: 100%;
+/* ---------- Utilidades de la cabecera ---------- */
+.islabeya-mob-only {
+	display: none !important;
 }
 
-/* ============================================
-   Badge de Envio Gratis
-   ============================================ */
-
-header .badge-envio-gratis-header {
-    display: flex;
-    flex-direction: row;
-    letter-spacing: var(--espaciado--texto);
+.islabeya-skip {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	z-index: 200;
+	padding: 10px 16px;
+	border-radius: var(--islabeya-radius-sm);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	font-weight: 600;
+	transform: translateY(-200%);
 }
 
-.header-top .header-rigt {
-    align-items: center;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+.islabeya-skip:focus {
+	transform: none;
+	color: var(--islabeya-color-on-brand);
 }
 
-.header-top .header-rigt nav {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    align-content: center;
-    flex-wrap: nowrap;
-    justify-content: space-around;
-    align-items: center;
+.islabeya-skip-target:focus {
+	outline: 0;
 }
 
-
-header .badge-envio-gratis-header .badge-header-p1 {
-    font-size: clamp(10px, 1vw, 20px);
-    color: white;
-    background-color: var(--color--primary);
-    margin: 0px;
-    padding: 10px;
-    z-index: 2;
-    border-radius: 50px 50px 50px 0px;
+/* Avatar: foto o inicial sobre verde (C1); visitante: icono sobre verde claro. */
+.islabeya-avatar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-weight: 800;
+	line-height: 1;
 }
 
-header .badge-envio-gratis-header .badge-header-p2 {
-    font-size: clamp(10px, 1vw, 20px);
-    color: var(--color--primary);
-    background-color: var(--color--secondary);
-    margin: 0px;
-    margin-left: -20px;
-    padding: 10px 15px 10px 30px;
-    z-index: 1;
-    border-radius: 0px 50px 50px 0px;
-    line-height: 1;
-    align-self: center;
+.islabeya-avatar img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
-@media (max-width: 1068px) {
-    header .badge-envio-gratis-header {
-        display: none;
-    }
+.islabeya-avatar--sm {
+	width: 32px;
+	height: 32px;
+	font-size: 14px;
 }
 
-/* ============================================
-   Menu movil
-   ============================================ */
-
-.links-container {
-    display: none;
+.islabeya-avatar--md {
+	width: 34px;
+	height: 34px;
+	font-size: 15px;
 }
 
-.links-container a {
-    text-decoration: none;
-    color: black;
-    width: 100%;
-    height: 100%;
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
+.islabeya-avatar--lg {
+	width: 42px;
+	height: 42px;
+	font-size: 16px;
 }
 
-.links-container a:hover {
-    background-color: var(--color--hover_tertiary);
+.islabeya-avatar--guest {
+	background: rgba(var(--islabeya-rgb-brand), 0.12);
+	color: var(--islabeya-color-brand-accent);
+	font-size: 18px;
 }
 
-
-#sidebar-active {
-    display: none;
+/* ---------- Cabecera ---------- */
+.islabeya-header {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	padding: 20px 0 0;
+	background: rgba(var(--islabeya-rgb-white), 0.74);
+	box-shadow: 0 8px 28px -14px rgba(var(--islabeya-rgb-shade), 0.28), inset 0 -1px 0 rgba(var(--islabeya-rgb-white), 0.6);
+	-webkit-backdrop-filter: blur(20px) saturate(180%);
+	backdrop-filter: blur(20px) saturate(180%);
+	font-family: var(--islabeya-font-body);
 }
 
-.open-sidebar-button, .close-sidebar-button {
-    display: none;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.islabeya-header {
+		background: var(--islabeya-color-surface);
+	}
 }
 
-@media (max-width: 800px) {
-    .header-rigt .nav-primary .btn:not(.boton-sesion){
-        display: none !important;
-    }
-    .links-container {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-
-        position: fixed;
-        top: 0;
-        right: -100%;
-        z-index: 10;
-        width: 300px;
-        height: 100vh;
-        
-        /* 👇 ESTO ES LO QUE FALTA - Permitir scroll vertical */
-        overflow-y: auto;
-        overflow-x: hidden;
-        
-        background-color: white;
-        transition: var(--tiempo--transiciones) ease-out;
-    }
-    .links-container a {
-        box-sizing: border-box;
-        height: auto;
-        width: 100%;
-        padding: 20px 30px;
-        justify-content: flex-start;
-    }
-    .open-sidebar-button, .close-sidebar-button {
-        display: block;
-        cursor: pointer;
-    }
-    .close-sidebar-button {
-        padding: 20px;
-    }
-    #sidebar-active:checked ~ .links-container{
-        right: 0 !important;
-    }
-    #sidebar-active:checked ~ #overlay {
-        background: rgba(0, 0, 0, 0.85);;
-        height: 100%;
-        width: 100%;
-        position: fixed;
-        top: 0;
-        left: 0;
-    }
-    .header-top .header-rigt nav {
-        flex-direction: row-reverse;
-    }
-        
-    /* Opcional: mejorar la apariencia del scrollbar */
-    .links-container::-webkit-scrollbar {
-        width: 4px;
-    }
-    
-    .links-container::-webkit-scrollbar-track {
-        background: #f1f1f1;
-    }
-    
-    .links-container::-webkit-scrollbar-thumb {
-        background: #ccc;
-        border-radius: 4px;
-    }
-    
-    .links-container::-webkit-scrollbar-thumb:hover {
-        background: #15ad3c;
-    }
-    
-    /* Asegurar que los elementos ocupen el ancho correcto */
-    .links-container a,
-    .menu-item-categorias-movil {
-        width: 100%;
-        box-sizing: border-box;
-    }
+.islabeya-header__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 28px;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 0 24px;
+	box-sizing: border-box;
 }
 
-/* ==============================================
-   MENÚ DE CATEGORÍAS MÓVIL - ACORDEÓN
-   ============================================== */
-
-/* Ocultar el botón desktop en móvil */
-@media (max-width: 800px) {
-    .boton-categorias,
-    #nav-categorias {
-        display: none !important;
-    }
-    
-    /* Estilos del acordeón móvil */
-    .menu-item-categorias-movil {
-        width: 100%;
-        border-bottom: 1px solid #eee;
-    }
-    
-    .categorias-movil-header {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 20px 30px;
-        cursor: pointer;
-        background-color: white;
-        transition: background 0.2s ease;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    
-    .categorias-movil-header:hover {
-        background-color: var(--color--hover_tertiary, #f5f5f5);
-    }
-    
-    .categorias-movil-header .icon-box {
-        width: 16px;
-        height: 16px;
-        background-size: contain;
-        background-repeat: no-repeat;
-    }
-    
-    .categorias-movil-header .boton-text {
-        flex: 1;
-        text-align: left;
-        font-size: var(--tamaño--secundario) ;
-        font-weight: 500;
-        letter-spacing: 1px;
-    }
-    
-    .categorias-movil-header .icon-arrow-down-movil {
-        width: 16px;
-        height: 16px;
-        display: inline-block;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        background-size: contain;
-        background-repeat: no-repeat;
-        transition: transform 0.3s ease;
-    }
-    
-    /* Rotación de la flecha cuando está abierto */
-    .menu-item-categorias-movil.open .categorias-movil-header .icon-arrow-down-movil {
-        transform: rotate(180deg);
-    }
-    
-    /* Submenú de categorías */
-    .categorias-movil-submenu {
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.4s ease-out;
-        background-color: #f9f9f9;
-    }
-    
-    .menu-item-categorias-movil.open .categorias-movil-submenu {
-        max-height: 500px; /* Ajusta según el número de categorías */
-        transition: max-height 0.4s ease-in;
-    }
-    
-    .categoria-movil-item {
-        display: block;
-        padding: 12px 30px 12px 55px;
-        text-decoration: none;
-        color: #333;
-        font-size: 0.9rem;
-        border-top: 1px solid #eee;
-        transition: background 0.2s ease;
-    }
-    
-    .categoria-movil-item:hover {
-        background-color: var(--color--hover_tertiary, #f0f0f0);
-        color: var(--color--primary, #15ad3c);
-    }
-    
-    /* Ajustes para los otros elementos del menú móvil */
-    .links-container a {
-        border-bottom: 1px solid #eee;
-    }
+.islabeya-header__logo {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	color: var(--islabeya-color-brand); /* logotipo: exento de contraste (WCAG 1.4.3) */
 }
 
-/* ==============================================
-   MENÚ DE TIENDAS MÓVIL - ACORDEÓN
-   ============================================== */
-
-/* Ocultar el botón desktop en móvil */
-@media (max-width: 800px) {
-    .boton-tiendas,
-    #nav-tiendas {
-        display: none !important;
-    }
-    
-    /* Estilos del acordeón de tiendas */
-    .menu-item-tiendas-movil {
-        width: 100%;
-        border-bottom: 1px solid #eee;
-    }
-    
-    .tiendas-movil-header {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 20px 30px;
-        cursor: pointer;
-        background-color: white;
-        transition: background 0.2s ease;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    
-    .tiendas-movil-header:hover {
-        background-color: var(--color--hover_tertiary, #f5f5f5);
-    }
-    
-    .tiendas-movil-header .icon-shop {
-        width: 16px;
-        height: 16px;
-        background-size: contain;
-        background-repeat: no-repeat;
-    }
-    
-    .tiendas-movil-header .boton-text {
-        flex: 1;
-        text-align: left;
-        font-size: var(--tamaño--secundario);
-        font-weight: 500;
-        letter-spacing: 1px;
-    }
-    
-    .tiendas-movil-header .icon-arrow-down-movil {
-        width: 16px;
-        height: 16px;
-        display: inline-block;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        background-size: contain;
-        background-repeat: no-repeat;
-        transition: transform 0.3s ease;
-    }
-    
-    /* Rotación de la flecha cuando está abierto */
-    .menu-item-tiendas-movil.open .tiendas-movil-header .icon-arrow-down-movil {
-        transform: rotate(180deg);
-    }
-    
-    /* Submenú de tiendas */
-    .tiendas-movil-submenu {
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.4s ease-out;
-        background-color: #f9f9f9;
-    }
-    
-    .menu-item-tiendas-movil.open .tiendas-movil-submenu {
-        max-height: 400px; /* Ajusta según el número de tiendas */
-        overflow-y: auto;
-        transition: max-height 0.4s ease-in;
-    }
-    
-    .tienda-movil-item {
-        display: block;
-        padding: 12px 30px 12px 55px;
-        text-decoration: none;
-        color: #333;
-        font-size: 0.9rem;
-        border-top: 1px solid #eee;
-        transition: background 0.2s ease;
-    }
-    
-    .tienda-movil-item:hover {
-        background-color: var(--color--hover_tertiary, #f0f0f0);
-        color: var(--color--primary, #15ad3c);
-    }
-    
-    .tienda-movil-item.no-stores {
-        color: #999;
-        cursor: default;
-    }
-    
-    .tienda-movil-item.no-stores:hover {
-        background-color: transparent;
-        color: #999;
-    }
-    
-    /* Scrollbar del submenú de tiendas */
-    .tiendas-movil-submenu::-webkit-scrollbar {
-        width: 3px;
-    }
-    
-    .tiendas-movil-submenu::-webkit-scrollbar-track {
-        background: #e0e0e0;
-    }
-    
-    .tiendas-movil-submenu::-webkit-scrollbar-thumb {
-        background: #15ad3c;
-        border-radius: 3px;
-    }
+.islabeya-logo {
+	display: block;
+	fill: currentColor;
 }
 
-/* ==============================================
-   Menu inferior
-   ============================================== */
-
-.header-bottom {
-    display: flex;
-    height: min(45px, 45px);
-    background-color: var(--color--secondary);
-    box-shadow: var(--shadow--natural);
-    padding: 0px var(--espaciado-general);
-    justify-content: space-between;
-    align-items: center;
-    anchor-name: --header-bottom;
+.islabeya-header__logo .islabeya-logo {
+	width: 89px;
+	height: 50px;
 }
 
-/* ==============================================
-   Selector de ubicacion
-   ============================================== */
-
-.ubicacion-selector-btn {
-    all: unset;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0;
-    background: transparent;
-    border: none;
-    color: black;
-    filter: opacity(0.5);
-    font-size: var(--tamaño--secundario);
-    font-weight: 500;
-    transition: all var(--tiempo--transiciones) ease;
-    text-decoration: none;
-    line-height: 30px;
-    outline: none;
-    box-shadow: none;
-    font-family: inherit;
-    position: relative;
-    text-transform: capitalize;
-    cursor: pointer;
+/* Buscador */
+.islabeya-search {
+	position: relative;
+	flex: 1 1 360px;
 }
 
-.ubicacion-selector-btn .ubicacion-text { 
-    text-decoration: none; 
-    transition: all var(--tiempo--transiciones) ease; 
-}
-.ubicacion-selector-btn:hover { 
-    background: transparent; 
-    transform: none; 
-}
-.ubicacion-selector-btn:hover .ubicacion-text { 
-    text-decoration: underline; 
-    text-underline-offset: var(--text-decoration-hover-offset); 
-}
-.ubicacion-icon { 
-    display: inline-flex; 
-    align-items: center; 
-    justify-content: center; 
-    width: 16px; 
-    height: 16px; 
-    flex-shrink: 0; 
-}
-.ubicacion-text { 
-    white-space: nowrap; 
-    overflow: hidden; 
-    text-overflow: ellipsis; 
-    max-width: min(50vw, 300px); 
-    line-height: inherit; 
+.islabeya-search__form {
+	display: flex;
+	align-items: center;
+	height: 46px;
+	margin: 0;
+	overflow: hidden;
+	box-sizing: border-box;
+	border: 1px solid rgba(var(--islabeya-rgb-brand-dark), 0.16);
+	border-radius: var(--islabeya-radius-lg);
+	background: rgba(var(--islabeya-rgb-brand-dark), 0.05);
+	box-shadow: inset 0 1px 2px rgba(var(--islabeya-rgb-shade), 0.05);
+	transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.ubicacion-modal { 
-    position: fixed; 
-    top: 0; left: 0; 
-    width: 100%; 
-    height: 100%; 
-    z-index: 2000; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    background: rgba(0, 0, 0, 0.85); 
-    animation: ubModalFadeIn 0.2s ease-out; 
-    font-family: inherit; 
+.islabeya-search__form:hover {
+	background: rgba(var(--islabeya-rgb-brand-dark), 0.08);
 }
 
-@keyframes ubModalFadeIn { 
-    from { opacity: 0; } 
-    to { opacity: 1; } 
+.islabeya-search__form:focus-within {
+	border-color: var(--islabeya-color-brand-accent); /* DV-01 C3 */
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 0 0 3px var(--islabeya-color-focus-halo);
 }
 
-
-.ubicacion-modal-content { 
-    background-image: url(../img/Img-popup.webp);
-    background-position: top right;
-    background-size: contain;
-    border-radius: 10px;
-    width: min(750px, 90%);
-    height: min(400px, 90vw);
-    animation: ubContentSlideIn 0.3s ease-out;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-    position: relative;
-}
-@keyframes ubContentSlideIn { 
-    from { opacity: 0; transform: translateY(-15px) scale(0.98); } 
-    to { opacity: 1; transform: translateY(0) scale(1); } 
-}
-.ubicacion-modal-body {
-    background-color: var(--color--secondary);
-    height: 100%;
-    width: min(350px, 100%);
-    padding: 20px;
-    border-radius: 10px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 2px 0px 20px 10px rgba(0, 0, 0, 0.1);
-}
-.ubicacion-modal-header { 
-    display: flex;
-    padding: 20px 20px;
-    border-bottom: 1px solid #e9ecef;
-    text-align: left;
-    align-items: center;
-    justify-content: space-between;
-}
-#ubicacion-modal-title { 
-    margin: 0; 
-    font-size: 18px; 
-    color: #000; 
-    font-weight: 600; 
-    line-height: 1.3; 
-    text-transform: uppercase;
-    margin-bottom: 20px;
-}
-#ubicacion-selector-form {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    width: 100%;
+.islabeya-search__input {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	padding: 0 16px;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--islabeya-color-brand-dark);
+	caret-color: var(--islabeya-color-brand-accent);
+	font-family: var(--islabeya-font-body);
+	font-size: 15px;
 }
 
-.ubicacion-form-group { 
-    width: 100%;
-    display: flex; 
-    justify-content: center; 
-}
-.ubicacion-label { 
-    display: flex;
-    flex-shrink: 0;
-    width: 40px;
-    height: auto;
-    background-color: var(--color--primary);
-    border-radius: 5px 0 0 5px;
-    justify-content: center;
-    align-items: center;
-}
-.ubicacion-label span {
-    width: 20px;
-    height: 20px;
-}
-.ubicacion-form-group:has(select:focus) > .ubicacion-label {
-    background-color: var(--color--tertiary);
-}
-.spinner { 
-    display: flex;
-    width: 10px;
-    height: 10px;
-    border: 1px solid transparent;
-    border-top: 1px solid White;
-    border-right: 1px solid White;
-    border-radius: 50% !important;
-    animation: ubSpin 0.8s linear infinite !important;
-}
-@keyframes ubSpin { 
-    to { transform: rotate(360deg); } 
-}
-.ubicacion-message { 
-    padding: 10px; 
-    border-radius: 4px; 
-    margin-top: 20px; 
-    text-align: center; 
-    font-size: 14px; 
-}
-.ubicacion-message.success { 
-    background: #d4edda; 
-    color: #155724; 
-    border: 1px solid #c3e6cb; 
-}
-.fkcart-shortcode-container .fkcart-shortcode-icon-wrap {
-    gap: 5px;
-}
-.fkcart-shortcode-icon-wrap .fkcart-icon-checkout {
-    width: 1rem !important;
-}
-.fkcart-shortcode-icon-wrap .fkcart-icon-checkout, 
-.fkcart-shortcode-icon-wrap::after {
-    filter: opacity(0.5);
-}
-.fkcart-shortcode-icon-wrap::after {
-    content: 'Carrito';
-    font-size: .8rem;
-    font-weight: 500;
+.islabeya-search__input:focus-visible {
+	outline: 0; /* el foco lo marca el borde y el halo del formulario */
 }
 
-/* Sub menu Categorias */
-.boton-categorias, 
-.boton-tiendas {
-    cursor: pointer;
-}
-.boton-tiendas {
-    anchor-name: --btn-tiendas;
-}
-.boton-categorias {
-    anchor-name: --btn-categorias;
+.islabeya-search__input::placeholder {
+	color: var(--islabeya-color-placeholder); /* DV-01 C7 */
+	opacity: 1;
 }
 
-#nav-tiendas {
-    position-anchor: --btn-tiendas;
-}
-#nav-categorias {
-    position-anchor: --btn-categorias;
-}
-#nav-categorias, 
-#nav-tiendas {
-    position: absolute;
-    position-area: bottom span-right;
-    border: none;
-    border-radius: 5px;
-    box-shadow: var(--shadow--natural);
-    background: white;
-    z-index: 999;
-    
-    /* Oculto por defecto */
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: translateY(50px);
-    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
-}
-#nav-categorias .categoria-elemento, 
-#nav-tiendas .tienda-elemento {
-    display: flex;
-    text-decoration: none;
-    color: var(--color--text_secondary);
-    height: 30px;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 5px 20px;
-}
-#nav-categorias .categoria-elemento:hover, 
-#nav-tiendas .tienda-elemento:hover {
-    background-color: var(--color--secondary);
-    border-radius: 5px;
-}
-#nav-tiendas .tienda-elemento h3,
-#nav-categorias .categoria-elemento h3 {
-    font-size: .8rem;
-    font-weight: 400;
-    margin: 0;
+.islabeya-search__input::-webkit-search-cancel-button {
+	-webkit-appearance: none;
 }
 
-/* Mostrar menú al hacer hover en el botón O en el menú */
-.boton-categorias:hover + #nav-categorias.categorias-popover,
-#nav-categorias.categorias-popover:hover,
-.boton-tiendas:hover + #nav-tiendas,
-#nav-tiendas:hover {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+.islabeya-search__submit {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-left: 1px solid rgba(var(--islabeya-rgb-brand-dark), 0.14);
+	background: transparent;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 16px;
+	cursor: pointer;
 }
 
-/* Estilo para evitar que el indicador del carrito se superponga a todo */
+/* Iconos */
+.islabeya-header__icons {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 6px;
+}
 
-.fkcart-shortcode-container .fkcart-shortcode-count {
-    z-index: 1 !important;
+.islabeya-hicon {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--islabeya-color-brand-accent); /* DV-01 C3 */
+	font-size: 21px;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+@media (hover: hover) {
+	.islabeya-hicon:hover {
+		background: rgba(var(--islabeya-rgb-brand-dark), 0.07);
+		color: var(--islabeya-color-brand-accent);
+	}
+}
+
+.islabeya-hicon:active {
+	background: rgba(var(--islabeya-rgb-brand-dark), 0.08);
+}
+
+.islabeya-hicon__heart {
+	width: 26px;
+	font-size: 23px;
+}
+
+.islabeya-hcart__icon {
+	flex-shrink: 0;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Relleno solo en el carrito y el checkout, o con el carrito lateral abierto (REF: cartActive). */
+.islabeya-hcart__fill {
+	display: none;
+}
+
+.woocommerce-cart .islabeya-hcart__fill,
+.woocommerce-checkout .islabeya-hcart__fill,
+.islabeya-cart-open .islabeya-hcart__fill {
+	display: inline;
+	fill: currentColor;
+}
+
+.woocommerce-cart .islabeya-hcart__icon circle,
+.woocommerce-checkout .islabeya-hcart__icon circle,
+.islabeya-cart-open .islabeya-hcart__icon circle {
+	fill: currentColor;
+}
+
+/* Contador (C1) */
+.islabeya-hbadge {
+	position: absolute;
+	top: 2px;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border-radius: 9px;
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-body);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.islabeya-header__login {
+	white-space: nowrap;
+}
+
+.islabeya-header__login .islabeya-icon {
+	width: 20px;
+	font-size: 16px;
+}
+
+/* Menú de cuenta */
+.islabeya-account {
+	position: relative;
+}
+
+.islabeya-account__toggle {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 4px;
+	color: var(--islabeya-color-brand-dark);
+	text-decoration: none;
+}
+
+.islabeya-account__toggle:hover {
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-account__hello {
+	max-width: 110px;
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.islabeya-account__menu {
+	position: absolute;
+	top: 52px;
+	right: 0;
+	z-index: 60;
+	width: 250px;
+	overflow: hidden;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 12px 32px rgba(var(--islabeya-rgb-black), 0.2);
+}
+
+.islabeya-account__head {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-account__name {
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-account__email {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-account__seller {
+	align-self: flex-start;
+	margin-top: 6px;
+	padding: 2px 10px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.islabeya-account__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	padding: 0 16px;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.islabeya-account__item:hover {
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-account__item .islabeya-icon {
+	width: 18px;
+	color: var(--islabeya-color-brand-accent); /* C3; en la REF también el de "Cerrar sesión" */
+	font-size: 15px;
+}
+
+.islabeya-account__item--logout {
+	border-top: 1px solid var(--islabeya-color-border);
+	color: var(--islabeya-color-error);
+	font-weight: 600;
+}
+
+.islabeya-account__item--logout:hover {
+	background: var(--islabeya-color-danger-soft);
+	color: var(--islabeya-color-error);
+}
+
+/* Navegación */
+.islabeya-header__nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 28px;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 8px 24px 10px;
+	box-sizing: border-box;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+}
+
+.islabeya-header__navspace {
+	flex-shrink: 0;
+	width: 89px;
+}
+
+.islabeya-header__links {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 0;
+}
+
+.islabeya-header__link {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 36px;
+	padding: 0 20px;
+	box-sizing: border-box;
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-header__link:hover {
+	color: var(--islabeya-color-brand-dark);
+	text-decoration: underline;
+}
+
+.islabeya-header__links > .islabeya-header__link:first-child {
+	padding-left: 0;
+}
+
+.islabeya-header__links > .islabeya-header__link + .islabeya-header__link::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 1px;
+	height: 16px;
+	background: rgba(var(--islabeya-rgb-brand-dark), 0.22);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.islabeya-header__chevron {
+	width: 14px;
+	color: var(--islabeya-color-brand-accent);
+	font-size: 11px;
+	transition: transform 0.2s;
+}
+
+.islabeya-header__link[aria-expanded="true"] .islabeya-header__chevron {
+	transform: rotate(180deg);
+}
+
+.islabeya-header__track {
+	gap: 8px;
+	padding: 0;
+}
+
+.islabeya-header__track .islabeya-icon {
+	color: var(--islabeya-color-brand-accent);
+	font-size: 15px;
+}
+
+/* Desplegables de categorías y tiendas */
+.islabeya-dropdown {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	left: 0;
+	z-index: 55;
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 16px 40px rgba(var(--islabeya-rgb-black), 0.18);
+}
+
+.islabeya-dropdown__inner {
+	display: flex;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 24px;
+	box-sizing: border-box;
+}
+
+.islabeya-dropdown__inner--cats {
+	flex-wrap: wrap;
+	gap: 24px 40px;
+}
+
+.islabeya-dropdown__inner--stores {
+	flex-direction: column;
+	gap: 14px;
+}
+
+.islabeya-dropdown__col {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.islabeya-dropdown__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.islabeya-dropdown__title {
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.islabeya-dropdown__grid {
+	display: grid;
+}
+
+.islabeya-dropdown__grid--cats {
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 4px 16px;
+}
+
+.islabeya-dropdown__grid--stores {
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 6px 16px;
+}
+
+.islabeya-dropdown__cat,
+.islabeya-dropdown__store {
+	display: flex;
+	align-items: center;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	text-decoration: none;
+}
+
+.islabeya-dropdown__cat:hover,
+.islabeya-dropdown__store:hover {
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-dropdown__cat {
+	gap: 12px;
+	padding: 10px;
+	border-radius: var(--islabeya-radius-md);
+}
+
+.islabeya-dropdown__cat-icon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	color: var(--islabeya-color-brand-accent);
+	font-size: 19px;
+}
+
+.islabeya-dropdown__cat-text,
+.islabeya-dropdown__store-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.islabeya-dropdown__cat-name {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-dropdown__cat-sub,
+.islabeya-dropdown__store-sub {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-dropdown__all {
+	align-self: flex-start;
+	padding: 6px 10px;
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.islabeya-dropdown__more {
+	padding: 6px 0;
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.islabeya-dropdown__store {
+	gap: 14px;
+	padding: 12px;
+	border-radius: var(--islabeya-radius-lg);
+}
+
+.islabeya-dropdown__store-initial {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-strong); /* C1 */
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 800;
+}
+
+.islabeya-dropdown__store-text {
+	gap: 2px;
+}
+
+.islabeya-dropdown__store-name {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.islabeya-dropdown__store-count {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* ---------- Cajón móvil ---------- */
+.islabeya-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 130;
+	visibility: hidden;
+	pointer-events: none;
+	transition: visibility 0s linear 0.45s;
+}
+
+.islabeya-drawer[data-open="true"],
+.islabeya-drawer:target {
+	visibility: visible;
+	pointer-events: auto;
+	transition: visibility 0s;
+}
+
+.islabeya-drawer__backdrop {
+	position: absolute;
+	inset: 0;
+	background: var(--islabeya-color-overlay);
+	opacity: 0;
+	transition: opacity 0.4s ease;
+}
+
+.islabeya-drawer[data-open="true"] .islabeya-drawer__backdrop,
+.islabeya-drawer:target .islabeya-drawer__backdrop {
+	opacity: 1;
+}
+
+.islabeya-drawer__panel {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	width: min(86vw, 340px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--islabeya-color-surface);
+	box-shadow: -8px 0 30px rgba(var(--islabeya-rgb-black), 0.2);
+	font-family: var(--islabeya-font-body);
+	transform: translateX(105%);
+	transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+	will-change: transform;
+}
+
+.islabeya-drawer[data-open="true"] .islabeya-drawer__panel,
+.islabeya-drawer:target .islabeya-drawer__panel {
+	transform: none;
+}
+
+.islabeya-scroll-lock,
+.islabeya-scroll-lock body {
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+.islabeya-drawer__head {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 20px 60px 20px 20px;
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-drawer__close {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	color: var(--islabeya-color-on-brand);
+	font-size: 20px;
+}
+
+.islabeya-drawer__close:hover {
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-drawer__head .islabeya-btn {
+	text-decoration: none;
+}
+
+.islabeya-drawer__user {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.islabeya-drawer__user-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.islabeya-drawer__hello {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-drawer__email {
+	overflow: hidden;
+	font-size: 12px;
+	opacity: 0.8;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.islabeya-drawer__invite {
+	font-size: 13px;
+	opacity: 0.85;
+}
+
+.islabeya-drawer__body {
+	display: flex;
+	flex-direction: column;
+	padding: 8px 0;
+}
+
+.islabeya-drawer__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	min-height: 48px;
+	padding: 0 20px;
+	box-sizing: border-box;
+	border: 0;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+	font-size: 15px;
+	font-weight: 600;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.islabeya-drawer__row:hover,
+.islabeya-drawer__subrow:hover {
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-drawer__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.islabeya-drawer__label .islabeya-icon {
+	width: 20px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 16px;
+}
+
+.islabeya-drawer__row--logout,
+.islabeya-drawer__row--logout:hover,
+.islabeya-drawer__row--logout .islabeya-drawer__label .islabeya-icon {
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-drawer__sep {
+	height: 1px;
+	margin: 8px 20px;
+	background: var(--islabeya-color-border);
+}
+
+.islabeya-drawer__count {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	box-sizing: border-box;
+	border-radius: 11px;
+	background: var(--islabeya-color-brand-strong); /* C1 */
+	color: var(--islabeya-color-on-brand);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.islabeya-drawer__count[hidden] {
+	display: none;
+}
+
+.islabeya-drawer__count--soft {
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-drawer__chevron {
+	width: 16px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	transition: transform 0.2s;
+}
+
+.islabeya-drawer__toggle[aria-expanded="true"] .islabeya-drawer__chevron {
+	transform: rotate(180deg);
+}
+
+/* Submenús plegables: solo con JS; sin JS se ven abiertos (Art. VII). */
+.islabeya-js .islabeya-drawer__sub {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.islabeya-js .islabeya-drawer__sub[data-open="true"] {
+	grid-template-rows: 1fr;
+}
+
+.islabeya-drawer__sub > div {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.islabeya-js .islabeya-drawer__sub > div {
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.25s ease, visibility 0s linear 0.35s;
+}
+
+.islabeya-js .islabeya-drawer__sub[data-open="true"] > div {
+	visibility: visible;
+	opacity: 1;
+	transition: opacity 0.3s ease 0.05s, visibility 0s;
+}
+
+.islabeya-drawer__subrow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 0 20px 0 32px;
+	background: var(--islabeya-color-surface-alt);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.islabeya-drawer__subrow .islabeya-icon {
+	width: 18px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 15px;
+}
+
+.islabeya-drawer__subcount {
+	margin-left: auto;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+/* ---------- Aviso para visitantes (G4: fondo opaco #003024) ---------- */
+.islabeya-tip {
+	position: fixed;
+	top: calc(var(--islabeya-header-h, 124px) + 10px);
+	right: max(16px, calc((100vw - var(--islabeya-container)) / 2 + 16px));
+	z-index: 60;
+	width: min(300px, calc(100vw - 32px));
+	padding: 14px 14px 12px 16px;
+	box-sizing: border-box;
+	border: 1px solid rgba(var(--islabeya-rgb-white), 0.28);
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-tip-bg);
+	box-shadow: 0 14px 36px rgba(var(--islabeya-rgb-black), 0.25), inset 0 1px 0 rgba(var(--islabeya-rgb-white), 0.18);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-body);
+	text-align: left;
+	visibility: hidden;
+	opacity: 0;
+	transform: translateY(-8px) scale(0.98);
+	pointer-events: none;
+	transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.islabeya-tip[data-open="true"] {
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+	transition: opacity 0.3s ease, transform 0.35s var(--islabeya-ease), visibility 0s;
+}
+
+.islabeya-tip::before {
+	content: "";
+	position: absolute;
+	top: -7px;
+	right: 96px;
+	width: 14px;
+	height: 14px;
+	border-top: 1px solid rgba(var(--islabeya-rgb-white), 0.28);
+	border-left: 1px solid rgba(var(--islabeya-rgb-white), 0.28);
+	border-radius: 2px;
+	background: var(--islabeya-color-tip-bg);
+	transform: rotate(45deg);
+}
+
+.islabeya-tip__title {
+	margin: 0;
+	color: inherit; /* styles.css antiguo da color a todos los <p> */
+	padding-right: 30px;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.islabeya-tip__text {
+	color: inherit;
+	margin: 4px 0 10px;
+	font-size: 12.5px;
+	line-height: 1.4;
+	opacity: 0.85;
+}
+
+.islabeya-tip__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.islabeya-tip__join,
+.islabeya-tip__login {
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 0 12px;
+	box-sizing: border-box;
+	border-radius: var(--islabeya-radius-pill);
+	color: var(--islabeya-color-on-brand);
+	font-size: 12.5px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.islabeya-tip__join {
+	background: var(--islabeya-color-brand-strong); /* C1 */
+}
+
+.islabeya-tip__login {
+	border: 1.5px solid rgba(var(--islabeya-rgb-white), 0.75);
+}
+
+@media (hover: hover) {
+	/* La REF aclara a #19C445 al pasar el ratón; con texto blanco no llega a 4,5:1, así que se mantiene C1 y solo se eleva. */
+	.islabeya-tip__join:hover {
+		color: var(--islabeya-color-on-brand);
+		box-shadow: 0 6px 16px rgba(var(--islabeya-rgb-brand), 0.35);
+		transform: translateY(-1px);
+	}
+
+	.islabeya-tip__login:hover {
+		border-color: var(--islabeya-color-surface);
+		background: var(--islabeya-color-surface);
+		color: var(--islabeya-color-brand-dark);
+		transform: translateY(-1px);
+	}
+
+	.islabeya-tip__close:hover {
+		background: rgba(var(--islabeya-rgb-white), 0.3);
+		transform: rotate(90deg);
+	}
+}
+
+.islabeya-tip__join:active,
+.islabeya-tip__login:active {
+	transform: scale(0.97);
+}
+
+.islabeya-tip a:focus-visible,
+.islabeya-tip button:focus-visible {
+	outline: 2px solid var(--islabeya-color-on-brand);
+	outline-offset: 2px;
+}
+
+.islabeya-tip__close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid rgba(var(--islabeya-rgb-white), 0.25);
+	border-radius: 50%;
+	background: rgba(var(--islabeya-rgb-white), 0.16);
+	color: var(--islabeya-color-on-brand);
+	font-size: 13px;
+	cursor: pointer;
+	transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+/* ---------- Móvil (corte de la REF: 700 px) ---------- */
+@media (max-width: 700px) {
+	.islabeya-header__navspace {
+		display: none;
+	}
+}
+
+@media (max-width: 699px) {
+	.islabeya-mob-only {
+		display: inline-flex !important;
+	}
+
+	.islabeya-desk-only,
+	.islabeya-desk-flex,
+	.islabeya-header__nav {
+		display: none !important;
+	}
+
+	.islabeya-header {
+		padding-top: 12px;
+	}
+
+	.islabeya-header__row {
+		position: relative;
+		gap: 10px 12px;
+		padding: 0 16px 12px;
+	}
+
+	.islabeya-header__logo .islabeya-logo {
+		width: 71px;
+		height: 40px;
+	}
+
+	.islabeya-header__logo,
+	.islabeya-header__icons {
+		transition: opacity 0.25s ease 0.2s;
+	}
+
+	.islabeya-header__icons {
+		margin-left: auto;
+	}
+
+	/* Buscador desplegable: sin JS se ve en su propia fila (Art. VII). */
+	.islabeya-search {
+		flex: 1 1 100%;
+		order: 3;
+	}
+
+	.islabeya-js .islabeya-search {
+		position: absolute;
+		top: 0;
+		right: 108px;
+		left: 16px;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		height: 44px;
+		visibility: hidden;
+		pointer-events: none;
+		transition: visibility 0s linear 0.5s;
+	}
+
+	.islabeya-js .islabeya-search[data-open="true"] {
+		visibility: visible;
+		pointer-events: auto;
+		transition: visibility 0s;
+	}
+
+	.islabeya-js .islabeya-search .islabeya-search__form {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding-right: 44px;
+		background: rgba(var(--islabeya-rgb-white), 0.97);
+		opacity: 0;
+		clip-path: inset(0 0 0 calc(100% - 44px) round 22px);
+		transition: clip-path 0.5s var(--islabeya-ease), opacity 0.2s ease 0.3s;
+		will-change: clip-path;
+	}
+
+	.islabeya-js .islabeya-search[data-open="true"] .islabeya-search__form {
+		opacity: 1;
+		clip-path: inset(0 0 0 0 round 12px);
+		transition: clip-path 0.5s var(--islabeya-ease), opacity 0.12s ease;
+	}
+
+	.islabeya-js .islabeya-search__submit {
+		display: none;
+	}
+
+	.islabeya-js .islabeya-header__row[data-search-open="true"] .islabeya-header__logo {
+		opacity: 0;
+		transition: opacity 0.15s ease;
+	}
+
+	.islabeya-header__search-toggle {
+		z-index: 6;
+	}
+
+	.islabeya-header__search-icons {
+		position: relative;
+		display: block;
+		width: 24px;
+		height: 24px;
+	}
+
+	.islabeya-header__search-icons .islabeya-icon {
+		position: absolute;
+		inset: 0;
+		width: 24px;
+		height: 1em;
+		margin: auto;
+		font-size: 20px;
+		transition: transform 0.45s var(--islabeya-ease), opacity 0.25s ease;
+	}
+
+	.islabeya-header__search-icon-close {
+		opacity: 0;
+		transform: rotate(-90deg) scale(0.4);
+	}
+
+	.islabeya-header__search-toggle[aria-expanded="true"] .islabeya-header__search-icon-open {
+		opacity: 0;
+		transform: rotate(90deg) scale(0.4);
+	}
+
+	.islabeya-header__search-toggle[aria-expanded="true"] .islabeya-header__search-icon-close {
+		opacity: 1;
+		transform: none;
+	}
+
+	.islabeya-header__menu-toggle {
+		margin-right: -8px;
+	}
+
+	.islabeya-header__menu-toggle .islabeya-icon {
+		width: 26px;
+	}
+
+	.islabeya-tip {
+		top: calc(var(--islabeya-header-h, 68px) + 10px);
+		right: 16px;
+	}
+
+	.islabeya-tip::before {
+		right: 66px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-drawer__backdrop,
+	.islabeya-drawer__panel,
+	.islabeya-search,
+	.islabeya-search__form {
+		transition: none !important;
+	}
 }

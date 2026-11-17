@@ -20,6 +20,7 @@ if ( ! function_exists( 'temaislabeya_setup' ) ) :
         load_theme_textdomain( 'temaislabeya', get_template_directory() . '/languages' );
         add_theme_support( 'automatic-feed-links' );
         add_theme_support( 'post-thumbnails' );
+        add_theme_support( 'title-tag' ); // <title> lo pone WordPress (y Yoast): header.php ya no lo imprime (DT-06)
         register_nav_menus( array(
             'primary'   => __( 'Primary Menu', 'temaislabeya' ),
             'secondary' => __( 'Secondary Menu', 'temaislabeya' ),
@@ -37,39 +38,6 @@ foreach (glob(THEME_DIR . '/inc/*.php') as $file) {
     require_once $file;
 }
 
-// Preloader assets (CSS/JS)
-add_action( 'wp_enqueue_scripts', function() {
-    $enabled = get_theme_mod( 'islabeya_preloader_enable', true );
-    if ( ! $enabled ) {
-        return;
-    }
-
-    wp_enqueue_style(
-        'islabeya-preloader',
-        get_template_directory_uri() . '/assets/css/preloader.css',
-        array(),
-        '1.0'
-    );
-
-    $image_id = (int) get_theme_mod( 'islabeya_preloader_image_id', 0 );
-    $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'full' ) : '';
-
-    wp_enqueue_script(
-        'islabeya-preloader',
-        get_template_directory_uri() . '/assets/js/preloader.js',
-        array(),
-        '1.0',
-        true
-    );
-
-    wp_localize_script( 'islabeya-preloader', 'islabeyaPreloader', array(
-        'enabled' => true,
-        'bg'      => get_theme_mod( 'islabeya_preloader_bg', '#ffffff' ),
-        'image'   => esc_url_raw( $image_url ),
-        'fallbackMs' => 2500,
-    ) );
-
-}, 20 );
 
 
 
@@ -907,26 +875,7 @@ function add_assets() {
     // ============================================
     wp_enqueue_style( 'style', get_stylesheet_uri() );
     wp_enqueue_style( 'temaislabeya_style_main', get_template_directory_uri() . '/assets/css/styles.css' );
-    wp_enqueue_style( 'temaislabeya_header', get_template_directory_uri() . '/assets/css/header.css' );
 
-    // footer.css: no cargar en plantillas footer-fullheight (optimización LCP)
-    $fullheight_templates = array(
-        'page-checkout.php',
-        'page-lost-password.php',
-        'page-mi-cuenta.php',
-        'page-registro.php',
-        'my-account.php'
-    );
-    $is_fullheight = false;
-    foreach ( $fullheight_templates as $template ) {
-        if ( is_page_template( $template ) ) {
-            $is_fullheight = true;
-            break;
-        }
-    }
-    if ( ! $is_fullheight ) {
-        wp_enqueue_style( 'temaislabeya_footer', get_template_directory_uri() . '/assets/css/footer.css' );
-    }
 
     // lista-tiendas: cargar solo en páginas de vendedores (optimización LCP)
     if ( is_page( 'vendedores' ) || is_page( 'store-listing' ) ) {
@@ -1048,7 +997,6 @@ function add_assets() {
     // ============================================
     // SCRIPTS GLOBALES
     // ============================================ 
-    wp_enqueue_script( 'temaislabeya-script-acordeon-menu-movil', get_template_directory_uri() . '/assets/js/acordeon-menu-movil.js', array(), false, true );
     
     // ============================================
     // SCRIPTS CONDICIONALES
@@ -1104,7 +1052,6 @@ function islabeya_add_defer_to_scripts( $tag, $handle ) {
     $defer_scripts = array(
         'temaislabeya-script-carrusel',
         'temaislabeya-script-card-productos',
-        'temaislabeya-script-acordeon-menu-movil',
         'temaislabeya-script-botones-cantidad',
         'temaislabeya-script-variation-swatches',
         'temaislabeya-script-tienda-filtros',

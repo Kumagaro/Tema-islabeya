@@ -50,7 +50,7 @@
 * {
   margin: 0;
   padding: 0;
-  font-family: var(--fuente--principal) !important;
+  /* La fuente la hereda todo de body; un !important aquí impediría Montserrat en los títulos del rediseño (T016). */
 }
 
 *::-webkit-scrollbar {

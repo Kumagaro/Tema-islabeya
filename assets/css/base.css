@@ -303,9 +303,10 @@ input[type="checkbox"][aria-invalid="true"] {
 	transform: translate(-50%, -50%);
 }
 
+/* Alto de 1em y ancho natural del glifo (viewBox), como Font Awesome. */
 .islabeya-icon {
 	display: inline-block;
-	width: 1em;
+	width: auto;
 	height: 1em;
 	fill: currentColor;
 	flex-shrink: 0;

@@ -91,8 +91,29 @@ add_action( 'wp_footer', 'islabeya_print_toast_region', 5 );
 function islabeya_icon( $name, $class = '' ) {
 	$href = get_template_directory_uri() . '/assets/icons/sprite.svg?ver=' . islabeya_asset_version( 'assets/icons/sprite.svg' ) . '#' . $name;
 	printf(
-		'<svg class="%s" aria-hidden="true" focusable="false"><use href="%s"></use></svg>',
+		'<svg class="%s" viewBox="%s" aria-hidden="true" focusable="false"><use href="%s"></use></svg>',
 		esc_attr( trim( 'islabeya-icon ' . $class ) ),
+		esc_attr( islabeya_icon_viewbox( $name ) ),
 		esc_url( $href )
 	);
+}
+
+/**
+ * viewBox de un glifo del sprite. Con él, el icono mide 1em de alto y su anchura natural, como en
+ * Font Awesome; en una caja de ancho fijo queda centrado igual que el glifo de la fuente en la REF.
+ *
+ * @param string $name Símbolo.
+ * @return string
+ */
+function islabeya_icon_viewbox( $name ) {
+	static $boxes = null;
+	if ( null === $boxes ) {
+		$boxes  = array();
+		$sprite = (string) file_get_contents( get_template_directory() . '/assets/icons/sprite.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- archivo local del tema.
+		preg_match_all( '/<symbol id="([^"]+)" viewBox="([^"]+)"/', $sprite, $rows, PREG_SET_ORDER );
+		foreach ( $rows as $row ) {
+			$boxes[ $row[1] ] = $row[2];
+		}
+	}
+	return $boxes[ $name ] ?? '0 0 512 512';
 }

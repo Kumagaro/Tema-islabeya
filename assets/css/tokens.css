@@ -43,6 +43,15 @@
 	--islabeya-color-overlay: rgba(0, 0, 0, 0.45);
 	--islabeya-color-focus-halo: rgba(21, 173, 60, 0.22);
 	--islabeya-color-hover-halo: rgba(21, 173, 60, 0.12); /* halo de casillas y radios */
+	--islabeya-color-danger-soft: #fdecea;         /* hover de "Cerrar sesión" */
+
+	/* Componentes RGB para transparencias de la REF: rgba(var(--islabeya-rgb-…), alfa) */
+	--islabeya-rgb-brand-dark: 0, 63, 48;
+	--islabeya-rgb-brand: 21, 173, 60;
+	--islabeya-rgb-shade: 0, 40, 30;               /* sombras verdosas de la cabecera */
+	--islabeya-rgb-white: 255, 255, 255;
+	--islabeya-rgb-black: 0, 0, 0;
+	--islabeya-rgb-whatsapp: 30, 170, 82;          /* = --islabeya-color-whatsapp (C8) */
 
 	/* Tipografía */
 	--islabeya-font-heading: "Montserrat", sans-serif;

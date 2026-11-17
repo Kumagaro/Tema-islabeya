@@ -50,20 +50,10 @@
     <!-- ============================================== -->
     <!-- PRELOAD DE RECURSOS CRÍTICOS -->
     <!-- ============================================== -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <?php /* Preload solo assets reales del theme. Evita referencias a archivos inexistentes para no generar trabajo extra en la ruta crítica. */ ?>
     <link rel="preload" href="<?php echo esc_url( get_parent_theme_file_uri( '/assets/css/styles.css' ) ); ?>" as="style">
     <link rel="preload" href="<?php echo esc_url( get_parent_theme_file_uri( '/assets/js/preloader.js' ) ); ?>" as="script" />
-    
-    <!-- ============================================== -->
-    <!-- FUENTES (Optimizadas) -->
-    <!-- ============================================== -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    </noscript>
     
     <!-- ============================================== -->
     <!-- CANONICAL URL (Evitar contenido duplicado) -->

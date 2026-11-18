@@ -13,19 +13,26 @@
 (function () {
 	'use strict';
 
-	const FOCUSABLE = 'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+	const FOCUSABLE =
+		'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 	const HAS_INERT = 'inert' in HTMLElement.prototype;
 	const TOAST_MS = 2400;
 	const stack = [];
 	let toastTimer = 0;
 
-	const isVisible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-	const focusables = (root) => Array.from(root.querySelectorAll(FOCUSABLE)).filter(isVisible);
+	const isVisible = (el) =>
+		el.getClientRects().length > 0 &&
+		getComputedStyle(el).visibility !== 'hidden';
+	const focusables = (root) =>
+		Array.from(root.querySelectorAll(FOCUSABLE)).filter(isVisible);
 
 	function inertOutside(keep) {
 		const undo = [];
 		Array.from(document.body.children).forEach((child) => {
-			if (keep.indexOf(child) !== -1 || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(child.tagName)) {
+			if (
+				keep.indexOf(child) !== -1 ||
+				/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(child.tagName)
+			) {
 				return;
 			}
 			if (HAS_INERT) {
@@ -33,7 +40,11 @@
 				child.inert = true;
 				return;
 			}
-			undo.push([child, 'aria-hidden', child.getAttribute('aria-hidden')]);
+			undo.push([
+				child,
+				'aria-hidden',
+				child.getAttribute('aria-hidden'),
+			]);
 			child.setAttribute('aria-hidden', 'true');
 			child.querySelectorAll(FOCUSABLE).forEach((el) => {
 				undo.push([el, 'tabindex', el.getAttribute('tabindex')]);
@@ -56,14 +67,20 @@
 	// Los elementos con data-islabeya-keep (cajón móvil) no usan hidden: su CSS anima data-open.
 	function openDialog(el, opener) {
 		return new Promise((resolve) => {
-			const box = el.querySelector('[aria-modal="true"], [data-islabeya-dialog-box]') || el;
+			const box =
+				el.querySelector(
+					'[aria-modal="true"], [data-islabeya-dialog-box]'
+				) || el;
 			el.hidden = false;
 			el.setAttribute('data-open', 'true');
 			stack.push({
 				el,
 				resolve,
-				opener: opener || document.activeElement,
-				restore: inertOutside([el, document.getElementById('islabeya-toast-region')]),
+				opener: opener || el.ownerDocument.activeElement,
+				restore: inertOutside([
+					el,
+					document.getElementById('islabeya-toast-region'),
+				]),
 			});
 			document.body.classList.add('islabeya-has-dialog');
 			(focusables(box)[0] || box).focus();
@@ -91,10 +108,10 @@
 
 	function toast(message) {
 		const region = document.getElementById('islabeya-toast-region');
-		const icon = document.getElementById('islabeya-toast-icon');
 		if (!region) {
 			return;
 		}
+		const icon = document.getElementById('islabeya-toast-icon');
 		clearTimeout(toastTimer);
 		const box = document.createElement('div');
 		box.className = 'islabeya-toast';
@@ -108,7 +125,8 @@
 
 	document.addEventListener('click', (event) => {
 		const top = stack[stack.length - 1];
-		const closer = top && event.target.closest('[data-islabeya-dialog-close]');
+		const closer =
+			top && event.target.closest('[data-islabeya-dialog-close]');
 		if (closer && top.el.contains(closer)) {
 			event.preventDefault();
 			closeDialog(closer.getAttribute('data-islabeya-dialog-close'));
@@ -129,7 +147,7 @@
 			return;
 		}
 		const items = focusables(top.el);
-		const active = document.activeElement;
+		const active = top.el.ownerDocument.activeElement;
 		if (!items.length) {
 			event.preventDefault();
 			return;
@@ -139,7 +157,10 @@
 		if (event.shiftKey && (active === first || !top.el.contains(active))) {
 			event.preventDefault();
 			last.focus();
-		} else if (!event.shiftKey && (active === last || !top.el.contains(active))) {
+		} else if (
+			!event.shiftKey &&
+			(active === last || !top.el.contains(active))
+		) {
 			event.preventDefault();
 			first.focus();
 		}

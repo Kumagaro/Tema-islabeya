@@ -20,13 +20,18 @@
 	let timer = 0;
 
 	function overlapsFocus() {
-		const el = document.activeElement;
+		const el = tip.ownerDocument.activeElement;
 		if (!el || el === document.body || tip.contains(el)) {
 			return false;
 		}
 		const a = el.getBoundingClientRect();
 		const b = tip.getBoundingClientRect();
-		return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+		return (
+			a.left < b.right &&
+			a.right > b.left &&
+			a.top < b.bottom &&
+			a.bottom > b.top
+		);
 	}
 
 	function announceOnce() {
@@ -35,15 +40,19 @@
 				return;
 			}
 			sessionStorage.setItem(KEY, '1');
-		} catch (e) {
+		} catch {
 			return; // sin sessionStorage no se anuncia, para no repetirlo en cada página
 		}
 		const region = tip.querySelector('[data-islabeya-tip-announce]');
-		region.textContent = tip.querySelector('.islabeya-tip__title').textContent + ' ' + tip.querySelector('.islabeya-tip__text').textContent;
+		region.textContent =
+			tip.querySelector('.islabeya-tip__title').textContent +
+			' ' +
+			tip.querySelector('.islabeya-tip__text').textContent;
 	}
 
 	function update() {
-		const open = !state.closed && !state.drawer && !state.search && !overlapsFocus();
+		const open =
+			!state.closed && !state.drawer && !state.search && !overlapsFocus();
 		if (open && tip.getAttribute('data-open') !== 'true') {
 			announceOnce();
 		}

@@ -26,7 +26,9 @@
 	const text = el.querySelector('.islabeya-loader__text');
 	const logo = el.querySelector('.islabeya-loader__logo');
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const restore = window.islabeyaCore ? window.islabeyaCore.inertOutside([el]) : () => {};
+	const restore = window.islabeyaCore
+		? window.islabeyaCore.inertOutside([el])
+		: () => {};
 	let raf = 0;
 	let done = false;
 
@@ -40,14 +42,22 @@
 				status.textContent = status.getAttribute('data-text');
 			}, 50);
 		}
-	} catch (e) {
+	} catch {
 		// Sin sessionStorage no se anuncia: la capa sigue oculta para los lectores.
 	}
 
-	const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+	const ease = (x) =>
+		x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 	function setMask(deg) {
-		const g = 'conic-gradient(from ' + START_DEG + 'deg at 49.9% 50.6%, #000 ' + deg + 'deg, transparent ' + (deg + 2) + 'deg)';
+		const g =
+			'conic-gradient(from ' +
+			START_DEG +
+			'deg at 49.9% 50.6%, #000 ' +
+			deg +
+			'deg, transparent ' +
+			(deg + 2) +
+			'deg)';
 		sweep.style.webkitMaskImage = g;
 		sweep.style.maskImage = g;
 	}
@@ -56,7 +66,14 @@
 		const p = (now % CYCLE_MS) / CYCLE_MS;
 		const draw = Math.min(1, Math.max(0, (p - 0.12) / 0.5));
 		setMask(ease(draw) * SPAN_DEG);
-		text.style.opacity = p < 0.14 ? 0.25 + (0.75 * p) / 0.14 : p > 0.9 ? 1 - (0.75 * (p - 0.9)) / 0.1 : 1;
+		// Fundido del texto: entra al principio del ciclo y sale al final (REF).
+		let textOpacity = 1;
+		if (p < 0.14) {
+			textOpacity = 0.25 + (0.75 * p) / 0.14;
+		} else if (p > 0.9) {
+			textOpacity = 1 - (0.75 * (p - 0.9)) / 0.1;
+		}
+		text.style.opacity = textOpacity;
 		logo.style.opacity = p > 0.9 ? 1 - (p - 0.9) / 0.1 : 1;
 		raf = requestAnimationFrame(frame);
 	}
@@ -80,7 +97,8 @@
 		}, 380);
 	}
 
-	const hideAfterMin = () => setTimeout(hide, Math.max(0, MIN_MS - performance.now()));
+	const hideAfterMin = () =>
+		setTimeout(hide, Math.max(0, MIN_MS - performance.now()));
 	if (document.readyState === 'complete') {
 		hideAfterMin();
 	} else {

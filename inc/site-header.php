@@ -103,14 +103,24 @@ function islabeya_page_url( $slug ) {
  * @return array<int,array{name:string,url:string,icon:string,sub:string}>
  */
 function islabeya_header_categories() {
-	$terms = get_terms(
-		array(
-			'taxonomy'   => 'product_cat',
-			'parent'     => 0,
-			'hide_empty' => true,
-			'orderby'    => 'menu_order',
-			'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
-		)
+	// La lista de la portada (Personalizador) manda, en su orden y aunque alguna esté vacía, como en la REF.
+	// Sin lista: las categorías padre con productos.
+	$chosen = islabeya_home_category_ids();
+	$terms  = get_terms(
+		$chosen
+			? array(
+				'taxonomy'   => 'product_cat',
+				'include'    => $chosen,
+				'orderby'    => 'include',
+				'hide_empty' => false,
+			)
+			: array(
+				'taxonomy'   => 'product_cat',
+				'parent'     => 0,
+				'hide_empty' => true,
+				'orderby'    => 'menu_order',
+				'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
+			)
 	);
 	if ( is_wp_error( $terms ) ) {
 		return array();
@@ -162,13 +172,13 @@ function islabeya_header_stores() {
 		$info  = dokan_get_store_info( $seller->ID );
 		$name  = ! empty( $info['store_name'] ) ? $info['store_name'] : $seller->display_name;
 		$count = isset( $counts[ $seller->ID ] ) ? (int) $counts[ $seller->ID ]->n : 0;
-		// shortcut: subtítulo = ciudad de la tienda; la REF añade el tipo ("Combos y despensa · Villa Clara"), ver ACLARAR-121.
+		// Subtítulo "Tipo · Ciudad" como en la REF ("Combos y despensa · Villa Clara"); ACLARAR-121, opción b.
 		$city     = isset( $info['address']['city'] ) ? (string) $info['address']['city'] : '';
 		$stores[] = array(
 			'name'    => $name,
 			'url'     => dokan_get_store_url( $seller->ID ),
 			'initial' => mb_strtoupper( mb_substr( $name, 0, 1 ) ),
-			'sub'     => $city,
+			'sub'     => implode( ' · ', array_filter( array( islabeya_store_type( $seller->ID ), $city ) ) ),
 			'count'   => $count,
 		);
 	}

@@ -1,7 +1,7 @@
 <?php
 /**
- * Personalizador: panel "IslaBeya" con las secciones "Pie y contacto" y "Pantalla de carga".
- * La sección "Portada" se añade en F2 (RF-204 a RF-210).
+ * Personalizador: panel "IslaBeya" con las secciones "Portada", "Pie y contacto" y "Pantalla de carga".
+ * De "Portada" ya están las categorías (las usan los menús de la cabecera); el resto llega en F2 (RF-204 a RF-210).
  * Cada control tiene su sanitize_callback y vista previa por recarga (RA-13, DT-07).
  *
  * @see RF-211, RF-223, RF-226.CA4, DT-07
@@ -49,6 +49,33 @@ function islabeya_sanitize_digits( $value ) {
 	return preg_replace( '/\D+/', '', (string) $value );
 }
 
+const ISLABEYA_HOME_CATEGORY_SLOTS = 10;
+
+/**
+ * Categorías elegidas para la portada, en el orden de los huecos (theme_mods islabeya_home_cat_1 a _10).
+ * Las usan la fila de categorías de la portada y los menús de categorías (RF-206.CA1; decisión del aprobador del 2026-11-18).
+ *
+ * @return int[] IDs de término, sin repetidos.
+ */
+function islabeya_home_category_ids() {
+	$ids = array();
+	for ( $i = 1; $i <= ISLABEYA_HOME_CATEGORY_SLOTS; $i++ ) {
+		$ids[] = absint( get_theme_mod( 'islabeya_home_cat_' . $i, 0 ) );
+	}
+	return array_values( array_unique( array_filter( $ids ) ) );
+}
+
+/**
+ * Sanea un hueco de categoría: solo vale una categoría de producto padre.
+ *
+ * @param mixed $value ID recibido.
+ * @return int
+ */
+function islabeya_sanitize_home_category( $value ) {
+	$term = get_term( absint( $value ), 'product_cat' );
+	return ( $term instanceof WP_Term && 0 === (int) $term->parent ) ? (int) $term->term_id : 0;
+}
+
 /**
  * Registra el panel, las secciones y los controles.
  *
@@ -62,6 +89,48 @@ function islabeya_customize_register( $wp_customize ) {
 			'priority' => 30,
 		)
 	);
+
+	// ---------- Portada: categorías (RF-206.CA1; huecos fijos, DT-07) ----------
+	$wp_customize->add_section(
+		'islabeya_home',
+		array(
+			'title'       => __( 'Portada', 'temaislabeya' ),
+			'panel'       => 'islabeya',
+			'description' => __( 'Categorías de la fila de la portada y de los menús de categorías, en este orden. Solo categorías padre.', 'temaislabeya' ),
+		)
+	);
+	$choices = array( 0 => __( '— Ninguna —', 'temaislabeya' ) );
+	$terms   = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'parent'     => 0,
+			'hide_empty' => false,
+		)
+	);
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
+		$choices[ $term->term_id ] = $term->name;
+	}
+	for ( $i = 1; $i <= ISLABEYA_HOME_CATEGORY_SLOTS; $i++ ) {
+		$wp_customize->add_setting(
+			'islabeya_home_cat_' . $i,
+			array(
+				'default'           => 0,
+				'type'              => 'theme_mod',
+				'sanitize_callback' => 'islabeya_sanitize_home_category',
+				'transport'         => 'refresh',
+			)
+		);
+		$wp_customize->add_control(
+			'islabeya_home_cat_' . $i,
+			array(
+				/* translators: %d: número de hueco. */
+				'label'   => sprintf( __( 'Categoría %d', 'temaislabeya' ), $i ),
+				'section' => 'islabeya_home',
+				'type'    => 'select',
+				'choices' => $choices,
+			)
+		);
+	}
 
 	// ---------- Pie y contacto ----------
 	$wp_customize->add_section(

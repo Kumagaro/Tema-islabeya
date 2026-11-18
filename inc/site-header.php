@@ -7,6 +7,8 @@
  * - favoritos, cuenta y avatar solo se pintan con sesión (Kinsta no cachea esas páginas, DT-16).
  *
  * @see RF-201, RF-202, RF-211, DT-06, DT-16
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -32,12 +34,12 @@ function islabeya_category_icons() {
 /**
  * Imprime el logo (símbolo en línea de template-parts/components/logo-defs.php).
  *
- * @param string $class Clases del <svg>.
+ * @param string $classes Clases del <svg>.
  */
-function islabeya_logo( $class = '' ) {
+function islabeya_logo( $classes = '' ) {
 	printf(
 		'<svg class="%s" viewBox="0 0 882 494" aria-hidden="true" focusable="false"><use href="#islabeya-logo-path"></use></svg>',
-		esc_attr( trim( 'islabeya-logo ' . $class ) )
+		esc_attr( trim( 'islabeya-logo ' . $classes ) )
 	);
 }
 
@@ -272,7 +274,7 @@ function islabeya_header_cart_html( $count ) {
 	/* translators: %d: número de productos en el carrito. */
 	$label = sprintf( _n( 'Carrito, %d producto', 'Carrito, %d productos', $count, 'temaislabeya' ), $count );
 	$path  = '<path d="M2.5 3.5h2.4l2.4 11.1a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2l1.8-7.4H5.6"></path>';
-	$fill  = '<path class="islabeya-hcart__fill" d="M5.6 7.3H21l-1.8 7.4a1.6 1.6 0 0 1-1.6 1.2H8.9a1.6 1.6 0 0 1-1.6-1.3Z"></path>'; // visible en carrito y checkout (CSS), como la REF
+	$fill  = '<path class="islabeya-hcart__fill" d="M5.6 7.3H21l-1.8 7.4a1.6 1.6 0 0 1-1.6 1.2H8.9a1.6 1.6 0 0 1-1.6-1.3Z"></path>'; // Visible en carrito y checkout (CSS), como la REF.
 	$svg   = '<svg class="islabeya-hcart__icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $fill . $path . '<circle cx="9.6" cy="20" r="1.5"></circle><circle cx="17.6" cy="20" r="1.5"></circle></svg>';
 	$badge = $count ? '<span class="islabeya-hbadge">' . esc_html( $count ) . '</span>' : '';
 
@@ -299,7 +301,7 @@ function islabeya_drawer_cart_count_html( $count ) {
 function islabeya_header_cart_fragments( $fragments ) {
 	$count = WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0;
 
-	$fragments['a.islabeya-hcart']                    = islabeya_header_cart_html( $count );
+	$fragments['a.islabeya-hcart']                  = islabeya_header_cart_html( $count );
 	$fragments['span.islabeya-drawer__count--cart'] = islabeya_drawer_cart_count_html( $count );
 	return $fragments;
 }

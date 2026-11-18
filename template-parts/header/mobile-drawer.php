@@ -7,26 +7,28 @@
  * y bloqueo del desplazamiento (RF-202.CA1 y CA2).
  *
  * @see RF-202, DV-17
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$user       = $args['user'];
-$categories = islabeya_header_categories();
-$stores     = islabeya_header_stores();
+$islabeya_user       = $args['user'];
+$islabeya_categories = islabeya_header_categories();
+$islabeya_stores     = islabeya_header_stores();
 ?>
 <div id="islabeya-drawer" class="islabeya-drawer" data-open="false" data-islabeya-keep>
 	<a class="islabeya-drawer__backdrop" href="#" data-islabeya-dialog-close="" tabindex="-1" aria-hidden="true"></a>
 	<nav class="islabeya-drawer__panel" aria-label="<?php esc_attr_e( 'Menú', 'temaislabeya' ); ?>" data-islabeya-dialog-box>
 		<div class="islabeya-drawer__head">
 			<a class="islabeya-drawer__close" href="#" role="button" data-islabeya-dialog-close="" aria-label="<?php esc_attr_e( 'Cerrar menú', 'temaislabeya' ); ?>"><?php islabeya_icon( 'xmark' ); ?></a>
-			<?php if ( $user ) : ?>
+			<?php if ( $islabeya_user ) : ?>
 				<div class="islabeya-drawer__user">
-					<span class="islabeya-avatar islabeya-avatar--lg"><?php islabeya_user_avatar( $user ); ?></span>
+					<span class="islabeya-avatar islabeya-avatar--lg"><?php islabeya_user_avatar( $islabeya_user ); ?></span>
 					<span class="islabeya-drawer__user-text">
 						<?php /* translators: %s: nombre del usuario. */ ?>
-						<span class="islabeya-drawer__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), islabeya_user_first_name( $user ) ) ); ?></span>
-						<span class="islabeya-drawer__email"><?php echo esc_html( $user->user_email ); ?></span>
+						<span class="islabeya-drawer__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), islabeya_user_first_name( $islabeya_user ) ) ); ?></span>
+						<span class="islabeya-drawer__email"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
 					</span>
 				</div>
 			<?php else : ?>
@@ -39,8 +41,8 @@ $stores     = islabeya_header_stores();
 			<a class="islabeya-drawer__row" href="<?php echo esc_url( home_url( '/' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'house' ); ?><?php esc_html_e( 'Inicio', 'temaislabeya' ); ?></span></a>
 
 			<?php
-			if ( $user ) :
-				$favs = islabeya_wishlist_count();
+			if ( $islabeya_user ) :
+				$islabeya_favs = islabeya_wishlist_count();
 				?>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'user' ); ?><?php esc_html_e( 'Mi cuenta', 'temaislabeya' ); ?></span></a>
@@ -50,8 +52,8 @@ $stores     = islabeya_header_stores();
 				</a>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_wishlist_url() ); ?>">
 					<span class="islabeya-drawer__label"><?php islabeya_icon( 'heart' ); ?><?php esc_html_e( 'Favoritos', 'temaislabeya' ); ?></span>
-					<?php if ( $favs ) : ?>
-						<span class="islabeya-drawer__count islabeya-drawer__count--soft"><?php echo esc_html( $favs ); ?></span>
+					<?php if ( $islabeya_favs ) : ?>
+						<span class="islabeya-drawer__count islabeya-drawer__count--soft"><?php echo esc_html( $islabeya_favs ); ?></span>
 					<?php endif; ?>
 				</a>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
@@ -67,8 +69,8 @@ $stores     = islabeya_header_stores();
 			</button>
 			<div id="islabeya-drawer-cats" class="islabeya-drawer__sub" data-open="false">
 				<div>
-					<?php foreach ( $categories as $cat ) : ?>
-						<a class="islabeya-drawer__subrow" href="<?php echo esc_url( $cat['url'] ); ?>"><?php islabeya_icon( $cat['icon'] ); ?><?php echo esc_html( $cat['name'] ); ?></a>
+					<?php foreach ( $islabeya_categories as $islabeya_cat ) : ?>
+						<a class="islabeya-drawer__subrow" href="<?php echo esc_url( $islabeya_cat['url'] ); ?>"><?php islabeya_icon( $islabeya_cat['icon'] ); ?><?php echo esc_html( $islabeya_cat['name'] ); ?></a>
 					<?php endforeach; ?>
 				</div>
 			</div>
@@ -81,13 +83,13 @@ $stores     = islabeya_header_stores();
 			</button>
 			<div id="islabeya-drawer-stores" class="islabeya-drawer__sub" data-open="false">
 				<div>
-					<?php foreach ( $stores as $store ) : ?>
-						<a class="islabeya-drawer__subrow" href="<?php echo esc_url( $store['url'] ); ?>"><?php echo esc_html( $store['name'] ); ?><span class="islabeya-drawer__subcount"><?php echo esc_html( islabeya_store_count_text( $store['count'] ) ); ?></span></a>
+					<?php foreach ( $islabeya_stores as $islabeya_store ) : ?>
+						<a class="islabeya-drawer__subrow" href="<?php echo esc_url( $islabeya_store['url'] ); ?>"><?php echo esc_html( $islabeya_store['name'] ); ?><span class="islabeya-drawer__subcount"><?php echo esc_html( islabeya_store_count_text( $islabeya_store['count'] ) ); ?></span></a>
 					<?php endforeach; ?>
 				</div>
 			</div>
 
-			<?php if ( $user ) : ?>
+			<?php if ( $islabeya_user ) : ?>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
 				<a class="islabeya-drawer__row islabeya-drawer__row--logout islabeya-logout" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'right-from-bracket' ); ?><?php esc_html_e( 'Cerrar sesión', 'temaislabeya' ); ?></span></a>
 			<?php endif; ?>

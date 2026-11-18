@@ -6,6 +6,8 @@
  * Máscaras: "text" deja solo el texto; "swoosh" deja solo el arco (barrido de RF-226).
  *
  * @see RF-201, RF-211, RF-226
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

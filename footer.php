@@ -3,6 +3,8 @@
  * Pie del sitio y botón flotante de WhatsApp (REF: <!-- FOOTER --> y <!-- WHATSAPP -->).
  *
  * @see RF-211, RF-223, DV-01 (C8)
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -5,6 +5,8 @@
  * Solo llama a wp_head(): título, descripción, Open Graph, canónica y datos estructurados son de Yoast (DT-06, RNF-205).
  *
  * @see RF-201, RF-202, RF-203, DT-06
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -43,7 +45,7 @@ if ( ! $islabeya_user ) {
 			echo islabeya_header_cart_html( islabeya_printable_cart_count() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado en la función.
 
 			if ( $islabeya_user ) :
-				$islabeya_favs = islabeya_wishlist_count();
+				$islabeya_favs        = islabeya_wishlist_count();
 				$islabeya_on_wishlist = function_exists( 'yith_wcwl_is_wishlist_page' ) && yith_wcwl_is_wishlist_page();
 				/* translators: %d: número de favoritos. */
 				$islabeya_fav_label = sprintf( _n( 'Favoritos, %d guardado', 'Favoritos, %d guardados', $islabeya_favs, 'temaislabeya' ), $islabeya_favs );

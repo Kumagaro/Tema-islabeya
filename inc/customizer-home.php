@@ -5,6 +5,8 @@
  * Cada control tiene su sanitize_callback y vista previa por recarga (RA-13, DT-07).
  *
  * @see RF-211, RF-223, RF-226.CA4, DT-07
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -71,7 +73,7 @@ function islabeya_customize_register( $wp_customize ) {
 		)
 	);
 
-	$fields = array(
+	$fields   = array(
 		'facebook'      => array( __( 'Facebook (URL)', 'temaislabeya' ), 'url', 'esc_url_raw' ),
 		'instagram'     => array( __( 'Instagram (URL)', 'temaislabeya' ), 'url', 'esc_url_raw' ),
 		'phone'         => array( __( 'Teléfono', 'temaislabeya' ), 'text', 'sanitize_text_field' ),

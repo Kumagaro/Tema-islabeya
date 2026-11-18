@@ -6,6 +6,8 @@
  * con islabeya_asset_version() como versión (RA-4).
  *
  * @see RF-200, DT-02, DT-04, DT-05, RA-3, RA-4
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -85,21 +87,21 @@ add_action( 'wp_footer', 'islabeya_print_toast_region', 5 );
  * Los regulares llevan el sufijo "-regular" (heart-regular, trash-can-regular).
  *
  * @param string $name  Identificador del símbolo en assets/icons/sprite.svg.
- * @param string $class Clases adicionales.
+ * @param string $classes Clases adicionales.
  * @see DT-05
  */
-function islabeya_icon( $name, $class = '' ) {
+function islabeya_icon( $name, $classes = '' ) {
 	$href = get_template_directory_uri() . '/assets/icons/sprite.svg?ver=' . islabeya_asset_version( 'assets/icons/sprite.svg' ) . '#' . $name;
 	printf(
 		'<svg class="%s" viewBox="%s" aria-hidden="true" focusable="false"><use href="%s"></use></svg>',
-		esc_attr( trim( 'islabeya-icon ' . $class ) ),
+		esc_attr( trim( 'islabeya-icon ' . $classes ) ),
 		esc_attr( islabeya_icon_viewbox( $name ) ),
 		esc_url( $href )
 	);
 }
 
 /**
- * viewBox de un glifo del sprite. Con él, el icono mide 1em de alto y su anchura natural, como en
+ * Devuelve el viewBox de un glifo del sprite. Con él, el icono mide 1em de alto y su anchura natural, como en
  * Font Awesome; en una caja de ancho fijo queda centrado igual que el glifo de la fuente en la REF.
  *
  * @param string $name Símbolo.

@@ -9,6 +9,8 @@
  * El resto (animación y ocultación) está en loader.js, con defer.
  *
  * @see RF-226, DT-15, RA-13
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -8,6 +8,8 @@
  * si devuelve false, la acción se vuelve a programar para el siguiente lote.
  *
  * @see DT-21, RA-5
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

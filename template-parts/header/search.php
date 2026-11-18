@@ -4,6 +4,8 @@
  * las sugerencias (RF-225) se añaden en F2 con search-suggest.js.
  *
  * @see RF-201, RF-225
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

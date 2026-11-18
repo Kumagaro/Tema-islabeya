@@ -4,25 +4,27 @@
  * Sin JS, el botón es un enlace a "Mi cuenta"; con JS abre el desplegable (patrón de divulgación).
  *
  * @see RF-201.CA1, RF-222
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$user = $args['user'];
-$name = islabeya_user_first_name( $user );
+$islabeya_user = $args['user'];
+$islabeya_name = islabeya_user_first_name( $islabeya_user );
 ?>
 <div class="islabeya-account islabeya-desk-only">
 	<?php /* translators: %s: nombre del usuario. */ ?>
-	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu" aria-label="<?php echo esc_attr( sprintf( __( 'Mi cuenta, %s', 'temaislabeya' ), $name ) ); ?>">
-		<span class="islabeya-avatar islabeya-avatar--md"><?php islabeya_user_avatar( $user ); ?></span>
+	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu" aria-label="<?php echo esc_attr( sprintf( __( 'Mi cuenta, %s', 'temaislabeya' ), $islabeya_name ) ); ?>">
+		<span class="islabeya-avatar islabeya-avatar--md"><?php islabeya_user_avatar( $islabeya_user ); ?></span>
 		<?php /* translators: %s: nombre del usuario. */ ?>
-		<span class="islabeya-account__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), $name ) ); ?></span>
+		<span class="islabeya-account__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), $islabeya_name ) ); ?></span>
 	</a>
 	<div id="islabeya-account-menu" class="islabeya-account__menu" hidden>
 		<div class="islabeya-account__head">
-			<span class="islabeya-account__name"><?php echo esc_html( $name ); ?></span>
-			<span class="islabeya-account__email"><?php echo esc_html( $user->user_email ); ?></span>
-			<?php if ( islabeya_is_seller( $user->ID ) ) : ?>
+			<span class="islabeya-account__name"><?php echo esc_html( $islabeya_name ); ?></span>
+			<span class="islabeya-account__email"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
+			<?php if ( islabeya_is_seller( $islabeya_user->ID ) ) : ?>
 				<span class="islabeya-account__seller"><?php esc_html_e( 'Cuenta de vendedor', 'temaislabeya' ); ?></span>
 			<?php endif; ?>
 		</div>

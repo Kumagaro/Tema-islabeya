@@ -4,6 +4,8 @@
  * Los usan el menú de categorías, la fila de la portada y los filtros.
  *
  * @see RF-206.CA1, ACLARAR-99; catálogo de datos de la spec 001
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

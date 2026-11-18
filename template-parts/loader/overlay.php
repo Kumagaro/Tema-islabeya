@@ -5,6 +5,8 @@
  * Oculta para lectores de pantalla salvo en la primera página de la visita (loader.js, RF-226.CA7).
  *
  * @see RF-226
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

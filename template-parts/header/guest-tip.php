@@ -6,6 +6,8 @@
  * El texto se anuncia una vez por visita desde la región oculta (islabeya_tip_announced, RF-203.CA2).
  *
  * @see RF-203, DT-16, DV-01 (G4)
+ *
+ * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;

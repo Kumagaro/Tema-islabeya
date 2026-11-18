@@ -56,6 +56,7 @@
 	/* Tipografía */
 	--islabeya-font-heading: "Montserrat", sans-serif;
 	--islabeya-font-body: "Poppins", sans-serif;
+	--islabeya-font-system: Arial, sans-serif;     /* contadores de la cabecera: en la REF no heredan la fuente (TE-005) */
 
 	/* Radios */
 	--islabeya-radius-xs: 6px;

@@ -283,7 +283,7 @@
 	border-radius: 9px;
 	background: var(--islabeya-color-brand-strong);
 	color: var(--islabeya-color-on-brand);
-	font-family: var(--islabeya-font-body);
+	font-family: var(--islabeya-font-system);
 	font-size: 11px;
 	font-weight: 700;
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<ruleset name="Tema IslaBeya">
+	<description>WordPress Coding Standards y compatibilidad con PHP 8.2 (constitución §4.2, §7).</description>
+
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/docs/*</exclude-pattern>
+	<exclude-pattern>/.vscode/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="testVersion" value="8.2-"/>
+	<config name="minimum_wp_version" value="7.1"/>
+
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="temaislabeya"/>
+				<element value="woocommerce"/>
+				<element value="dokan-lite"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<!-- Capacidad de WooCommerce para gestionar categorías de producto. -->
+			<property name="custom_capabilities" type="array">
+				<element value="manage_product_terms"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="islabeya"/>
+				<element value="ISLABEYA"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

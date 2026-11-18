@@ -1,0 +1,23 @@
+{
+	"name": "islabeya/tema-islabeya",
+	"description": "Tema IslaBeya. Las dependencias son solo de desarrollo (constitución §4.2).",
+	"type": "wordpress-theme",
+	"license": "proprietary",
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "1.2.1",
+		"phpcompatibility/phpcompatibility-wp": "2.1.8",
+		"squizlabs/php_codesniffer": "3.13.6",
+		"wp-coding-standards/wpcs": "3.4.1"
+	},
+	"config": {
+		"platform": {
+			"php": "8.2.35"
+		},
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"scripts": {
+		"lint": "phpcs"
+	}
+}

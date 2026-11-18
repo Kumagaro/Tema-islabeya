@@ -1,0 +1,27 @@
+{
+	"name": "tema-islabeya",
+	"private": true,
+	"description": "Herramientas de desarrollo del tema IslaBeya. No forman parte del tema en producción.",
+	"engines": {
+		"node": ">=24 <25"
+	},
+	"scripts": {
+		"lint:js": "eslint assets/js",
+		"lint:css": "stylelint \"assets/css/**/*.css\"",
+		"lint:php": "vendor/bin/phpcs",
+		"lint": "npm run lint:js && npm run lint:css && npm run lint:php",
+		"test:e2e": "playwright test"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "4.14.0",
+		"@playwright/test": "1.64.1",
+		"@wordpress/eslint-plugin": "28.0.0",
+		"axe-core": "4.14.0",
+		"browserslist": "4.29.5",
+		"eslint": "10.14.0",
+		"eslint-plugin-compat": "7.0.2",
+		"lighthouse": "13.6.0",
+		"stylelint": "18.0.0",
+		"stylelint-no-unsupported-browser-features": "8.1.2"
+	}
+}

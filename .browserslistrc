@@ -1,0 +1,8 @@
+# Objetivo de compatibilidad (RA-10, ACLARAR-33): Safari iOS >= 15 y Chrome Android >= 90,
+# más los equivalentes de escritorio.
+iOS >= 15
+ChromeAndroid >= 90
+Chrome >= 90
+Edge >= 90
+Firefox >= 90
+Safari >= 15

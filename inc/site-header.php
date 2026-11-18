@@ -314,6 +314,10 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'islabeya_header_cart_fragments
  * @return bool
  */
 function islabeya_uses_site_chrome() {
+	// "Mi cuenta" es una plantilla de WooCommerce (no de página) y usa la cabecera a pantalla completa hasta F4.
+	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		return false;
+	}
 	foreach ( array( 'page-checkout.php', 'page-lost-password.php', 'page-mi-cuenta.php', 'page-registro.php', 'my-account.php' ) as $template ) {
 		if ( is_page_template( $template ) ) {
 			return false;

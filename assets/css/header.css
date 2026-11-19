@@ -76,7 +76,7 @@
 
 .islabeya-avatar--guest {
 	background: rgba(var(--islabeya-rgb-brand), 0.12);
-	color: var(--islabeya-color-brand-accent);
+	color: var(--islabeya-color-brand-strong); /* C1: sobre este fondo verde claro, C3 (#14A338) se queda en 2,87:1 (V-208 en el sitio de referencia) */
 	font-size: 18px;
 }
 

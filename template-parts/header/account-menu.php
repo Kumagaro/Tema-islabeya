@@ -15,8 +15,8 @@ $islabeya_name = islabeya_user_first_name( $islabeya_user );
 ?>
 <div class="islabeya-account islabeya-desk-only">
 	<?php /* translators: %s: nombre del usuario. */ ?>
-	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu" aria-label="<?php echo esc_attr( sprintf( __( 'Mi cuenta, %s', 'temaislabeya' ), $islabeya_name ) ); ?>">
-		<span class="islabeya-avatar islabeya-avatar--md"><?php islabeya_user_avatar( $islabeya_user ); ?></span>
+	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu" aria-label="<?php echo esc_attr( sprintf( __( 'Hola, %s: mi cuenta', 'temaislabeya' ), $islabeya_name ) ); ?>">
+		<span class="islabeya-avatar islabeya-avatar--md" aria-hidden="true"><?php islabeya_user_avatar( $islabeya_user ); ?></span>
 		<?php /* translators: %s: nombre del usuario. */ ?>
 		<span class="islabeya-account__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), $islabeya_name ) ); ?></span>
 	</a>

@@ -130,7 +130,7 @@
 /* Buscador */
 .islabeya-search {
 	position: relative;
-	flex: 1 1 300px; /* REF: 360px; con el carrito de visitante (DV-03) los iconos no cabían en una fila a 768 px */
+	flex: 1 1 360px; /* Como la REF: si los iconos no caben (sesión, o carrito de visitante por DV-03, a 768 px), bajan a otra fila */
 }
 
 .islabeya-search__form {

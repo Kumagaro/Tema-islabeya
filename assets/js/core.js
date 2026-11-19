@@ -48,20 +48,53 @@
 			child.setAttribute('aria-hidden', 'true');
 			child.querySelectorAll(FOCUSABLE).forEach((el) => {
 				undo.push([el, 'tabindex', el.getAttribute('tabindex')]);
+				// Se guarda el tabindex original para que release() pueda devolverlo a una capa interior.
+				if (!el.hasAttribute('data-islabeya-tabindex')) {
+					undo.push([el, 'data-islabeya-tabindex', null]);
+					el.setAttribute(
+						'data-islabeya-tabindex',
+						el.getAttribute('tabindex') ?? ''
+					);
+				}
 				el.setAttribute('tabindex', '-1');
 			});
 		});
-		return function restore() {
-			undo.reverse().forEach(([el, name, previous]) => {
-				if (name === 'inert') {
-					el.inert = previous;
-				} else if (previous === null) {
-					el.removeAttribute(name);
-				} else {
-					el.setAttribute(name, previous);
-				}
-			});
-		};
+		return () => applyUndo(undo);
+	}
+
+	function applyUndo(undo) {
+		undo.reverse().forEach(([el, name, previous]) => {
+			if (name === 'inert') {
+				el.inert = previous;
+			} else if (previous === null) {
+				el.removeAttribute(name);
+			} else {
+				el.setAttribute(name, previous);
+			}
+		});
+	}
+
+	// Un diálogo que se abre sobre otra capa (p. ej. "Cerrar sesión" sobre el cajón) quedó inactivo
+	// con el resto de la página: se libera mientras está abierto y se le devuelve el estado al cerrarlo.
+	function release(el) {
+		const undo = [];
+		if (HAS_INERT) {
+			undo.push([el, 'inert', el.inert]);
+			el.inert = false;
+			return () => applyUndo(undo);
+		}
+		undo.push([el, 'aria-hidden', el.getAttribute('aria-hidden')]);
+		el.removeAttribute('aria-hidden');
+		el.querySelectorAll('[data-islabeya-tabindex]').forEach((node) => {
+			const original = node.getAttribute('data-islabeya-tabindex');
+			undo.push([node, 'tabindex', node.getAttribute('tabindex')]);
+			if (original === '') {
+				node.removeAttribute('tabindex');
+			} else {
+				node.setAttribute('tabindex', original);
+			}
+		});
+		return () => applyUndo(undo);
 	}
 
 	// Los elementos con data-islabeya-keep (cajón móvil) no usan hidden: su CSS anima data-open.
@@ -76,6 +109,7 @@
 			stack.push({
 				el,
 				resolve,
+				released: release(el),
 				opener: opener || el.ownerDocument.activeElement,
 				restore: inertOutside([
 					el,
@@ -97,6 +131,7 @@
 			layer.el.hidden = true;
 		}
 		layer.restore();
+		layer.released();
 		if (!stack.length) {
 			document.body.classList.remove('islabeya-has-dialog');
 		}

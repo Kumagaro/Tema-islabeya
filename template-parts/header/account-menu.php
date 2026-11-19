@@ -14,11 +14,11 @@ $islabeya_user = $args['user'];
 $islabeya_name = islabeya_user_first_name( $islabeya_user );
 ?>
 <div class="islabeya-account islabeya-desk-only">
-	<?php /* translators: %s: nombre del usuario. */ ?>
-	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu" aria-label="<?php echo esc_attr( sprintf( __( 'Hola, %s: mi cuenta', 'temaislabeya' ), $islabeya_name ) ); ?>">
+	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu">
 		<span class="islabeya-avatar islabeya-avatar--md" aria-hidden="true"><?php islabeya_user_avatar( $islabeya_user ); ?></span>
 		<?php /* translators: %s: nombre del usuario. */ ?>
 		<span class="islabeya-account__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), $islabeya_name ) ); ?></span>
+		<span class="islabeya-sr-only"><?php esc_html_e( ': mi cuenta', 'temaislabeya' ); ?></span>
 	</a>
 	<div id="islabeya-account-menu" class="islabeya-account__menu" hidden>
 		<div class="islabeya-account__head">

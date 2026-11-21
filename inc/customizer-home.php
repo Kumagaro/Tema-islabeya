@@ -1,7 +1,8 @@
 <?php
 /**
  * Personalizador: panel "IslaBeya" con las secciones "Portada", "Pie y contacto" y "Pantalla de carga".
- * De "Portada" ya están las categorías (las usan los menús de la cabecera); el resto llega en F2 (RF-204 a RF-210).
+ * Aquí: categorías de la portada (las usan también los menús de la cabecera) y "Oferta del día". El resto de la
+ * portada (carrusel, beneficios, carruseles, bloques y marcas) está en customizer-home-blocks.php (T033).
  * Cada control tiene su sanitize_callback y vista previa por recarga (RA-13, DT-07).
  *
  * @see RF-211, RF-223, RF-226.CA4, DT-07

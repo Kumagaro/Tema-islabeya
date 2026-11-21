@@ -1,0 +1,493 @@
+/**
+ * Tarjeta de producto (REF: article.ib-pcard). Medidas tomadas de los estilos calculados de la REF a 1440 y 375 px.
+ * Colores de tokens.css con DV-01: distintivo, cinta y botón "Carrito" en C1; borde del botón en C3.
+ *
+ * @see RF-212, DV-01, DV-18
+ */
+
+.islabeya-pcard-item {
+	list-style: none;
+}
+
+.islabeya-pcard {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	height: 100%;
+	overflow: hidden;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+	transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.islabeya-pcard:hover {
+	box-shadow: var(--islabeya-shadow-card-hover);
+	transform: translateY(-2px);
+}
+
+.islabeya-pcard [hidden] {
+	display: none !important;
+}
+
+/* ---------- Imagen y distintivos ---------- */
+.islabeya-pcard__media {
+	position: relative;
+	flex: none;
+	height: 170px;
+	overflow: hidden;
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-pcard__img {
+	position: absolute;
+	top: 6px;
+	left: 8px;
+	width: calc(100% - 16px);
+	height: calc(100% - 30px);
+	object-fit: contain;
+	object-position: center bottom;
+
+	/* DV-18: reflejo solo con CSS (no se ve en Firefox). */
+	/* stylelint-disable-next-line property-no-vendor-prefix */
+	-webkit-box-reflect: below 0 linear-gradient(to bottom, transparent 0%, transparent 56%, rgba(var(--islabeya-rgb-white), 0.42) 100%);
+}
+
+.islabeya-pcard--combos .islabeya-pcard__img {
+	top: 10px;
+	left: 10px;
+	width: calc(100% - 20px);
+	height: calc(100% - 20px);
+	object-position: center;
+
+	/* stylelint-disable-next-line property-no-vendor-prefix */
+	-webkit-box-reflect: none;
+}
+
+.islabeya-pcard__off {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	padding: 3px 8px;
+	border-radius: var(--islabeya-radius-xs);
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 12px;
+	font-weight: 800;
+	pointer-events: none;
+}
+
+.islabeya-pcard__deal {
+	position: absolute;
+	top: 32px;
+	right: -34px;
+	z-index: 2;
+	width: 150px;
+	padding: 4px 0;
+	background: var(--islabeya-color-brand-strong);
+	box-shadow: 0 3px 8px rgba(var(--islabeya-rgb-black), 0.18);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 10px;
+	font-weight: 800;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-align: center;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform: rotate(45deg);
+	pointer-events: none;
+}
+
+.islabeya-pcard__soldout {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 2;
+	padding: 7px 14px;
+	border-radius: var(--islabeya-radius-pill);
+	background: rgba(var(--islabeya-rgb-black), 0.72);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 13px;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+/* ---------- Favorito (solo con sesión) ---------- */
+.islabeya-pcard__fav-form {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	z-index: 3;
+	margin: 0;
+}
+
+.islabeya-pcard__deal ~ .islabeya-pcard__fav-form {
+	top: auto;
+	bottom: 8px;
+}
+
+.islabeya-pcard__fav {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 1px 4px rgba(var(--islabeya-rgb-black), 0.15);
+	font-size: 18px;
+	cursor: pointer;
+	transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.islabeya-pcard__fav:hover {
+	background-color: var(--islabeya-color-error-bg);
+	box-shadow: 0 4px 12px rgba(var(--islabeya-rgb-brand-dark), 0.25);
+	transform: scale(1.12);
+}
+
+.islabeya-pcard__fav:active {
+	transform: scale(0.92);
+}
+
+.islabeya-pcard__fav .islabeya-icon {
+	height: 1em;
+}
+
+.islabeya-pcard__fav-fill {
+	position: absolute;
+	color: transparent;
+}
+
+.islabeya-pcard__fav-line {
+	position: relative;
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pcard__fav[aria-pressed="true"] .islabeya-pcard__fav-fill,
+.islabeya-pcard__fav[aria-pressed="true"] .islabeya-pcard__fav-line {
+	color: var(--islabeya-color-favorite);
+}
+
+/* ---------- Texto ---------- */
+.islabeya-pcard__body {
+	display: flex;
+	flex: 1 1 0%;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 14px 14px;
+}
+
+/* Como el botón de la REF: una sola línea queda centrada en vertical en los 38 px. */
+.islabeya-pcard__name {
+	display: flex;
+	align-items: center;
+	min-height: 38px;
+	margin: 0;
+	font-family: var(--islabeya-font-body);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.islabeya-pcard__link {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	color: inherit;
+	text-decoration: none;
+}
+
+/* Toda la tarjeta lleva al producto, sin JS. */
+.islabeya-pcard__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.islabeya-pcard__free {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 10px 4px 8px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 11.5px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.islabeya-pcard__free .islabeya-icon {
+	flex: none;
+	width: 15px;
+	height: 12px;
+}
+
+.islabeya-pcard__before {
+	margin-top: auto;
+	color: var(--islabeya-color-text-muted);
+	font-size: 12px;
+	text-decoration: line-through;
+}
+
+.islabeya-pcard__prow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	margin-top: auto;
+}
+
+.islabeya-pcard__before + .islabeya-pcard__prow {
+	margin-top: 0;
+}
+
+.islabeya-pcard__price {
+	font-size: 21px;
+	font-weight: 500;
+}
+
+.islabeya-pcard__offtxt {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* ---------- Tienda ---------- */
+.islabeya-pcard__store {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	margin-top: 6px;
+	overflow: hidden;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 11.5px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.islabeya-pcard__store strong {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+.islabeya-pcard__store:hover strong {
+	text-decoration: underline;
+}
+
+.islabeya-pcard__seller {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.islabeya-pcard__sav {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-dark);
+	box-shadow: 0 0 0 1px rgba(var(--islabeya-rgb-brand-dark), 0.12);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 10px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.islabeya-pcard__sav--logo {
+	overflow: visible;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.islabeya-pcard__sav img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* ---------- Carrito ---------- */
+.islabeya-pcard__ctarow {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	gap: 8px;
+	width: 100%;
+	margin-top: 8px;
+}
+
+.islabeya-pcard__cta.islabeya-btn {
+	flex: 1 1 auto;
+	gap: 6px;
+	min-width: 0;
+	height: 40px;
+	min-height: 40px;
+	white-space: nowrap;
+}
+
+.islabeya-pcard__ctai {
+	display: none;
+	flex: none;
+}
+
+.islabeya-pcard__incart.islabeya-btn {
+	padding: 0 10px;
+}
+
+.islabeya-pcard__incart .islabeya-pcard__ctai {
+	display: block;
+}
+
+.islabeya-pcard__cta--off {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+/* WooCommerce añade "Ver carrito" tras añadir; la tarjeta ya pasa a "Carrito". */
+.islabeya-pcard .added_to_cart {
+	display: none;
+}
+
+.islabeya-pcard__cta.loading {
+	opacity: 0.7;
+	pointer-events: none;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 699px) {
+	.islabeya-pcard__media {
+		height: 104px;
+	}
+
+	.islabeya-pcard__off {
+		left: 6px;
+		padding: 2px 6px;
+		font-size: 11px;
+	}
+
+	.islabeya-pcard__fav-form {
+		top: 6px;
+		right: 6px;
+	}
+
+	.islabeya-pcard__fav {
+		width: 30px;
+		height: 30px;
+	}
+
+	.islabeya-pcard__body {
+		gap: 2px;
+		padding: 8px 10px 10px;
+	}
+
+	.islabeya-pcard__name {
+		min-height: 0;
+		font-size: 13px;
+		line-height: 1.3;
+	}
+
+	.islabeya-pcard__free {
+		padding: 3px 8px 3px 6px;
+		font-size: 10.5px;
+	}
+
+	.islabeya-pcard__before {
+		overflow: hidden;
+		font-size: 11px;
+		white-space: nowrap;
+	}
+
+	.islabeya-pcard__prow {
+		flex-wrap: nowrap;
+		gap: 6px;
+		margin-bottom: 2px;
+	}
+
+	.islabeya-pcard__before + .islabeya-pcard__prow {
+		margin-top: 2px;
+	}
+
+	.islabeya-pcard__price {
+		font-size: 17px;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.islabeya-pcard__offtxt {
+		display: none;
+	}
+
+	.islabeya-pcard__store {
+		align-items: flex-start;
+		margin-top: 4px;
+		font-size: 11px;
+		line-height: 1.25;
+		white-space: normal;
+	}
+
+	.islabeya-pcard__seller {
+		flex: 1 1 auto;
+		overflow: visible;
+	}
+
+	.islabeya-pcard__sav {
+		width: 18px;
+		height: 18px;
+	}
+
+	.islabeya-pcard__ctarow {
+		margin-top: 6px;
+	}
+
+	.islabeya-pcard__cta.islabeya-btn {
+		gap: 8px;
+		padding: 0 10px;
+	}
+
+	.islabeya-pcard__ctai {
+		display: block;
+	}
+
+	.islabeya-pcard__ctax,
+	.islabeya-pcard__incart .islabeya-pcard__ctal {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-pcard,
+	.islabeya-pcard__fav {
+		transition: none;
+	}
+
+	.islabeya-pcard:hover,
+	.islabeya-pcard__fav:hover,
+	.islabeya-pcard__fav:active {
+		transform: none;
+	}
+}

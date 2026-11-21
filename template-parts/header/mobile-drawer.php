@@ -52,9 +52,7 @@ $islabeya_stores     = islabeya_header_stores();
 				</a>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_wishlist_url() ); ?>">
 					<span class="islabeya-drawer__label"><?php islabeya_icon( 'heart' ); ?><?php esc_html_e( 'Favoritos', 'temaislabeya' ); ?></span>
-					<?php if ( $islabeya_favs ) : ?>
-						<span class="islabeya-drawer__count islabeya-drawer__count--soft"><?php echo esc_html( $islabeya_favs ); ?></span>
-					<?php endif; ?>
+					<span class="islabeya-drawer__count islabeya-drawer__count--soft islabeya-drawer__count--fav"<?php echo $islabeya_favs ? '' : ' hidden'; ?>><?php echo esc_html( $islabeya_favs ); ?></span>
 				</a>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'orders' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'bag-shopping' ); ?><?php esc_html_e( 'Mis compras', 'temaislabeya' ); ?></span></a>

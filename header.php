@@ -50,7 +50,7 @@ if ( ! $islabeya_user ) {
 				/* translators: %d: número de favoritos. */
 				$islabeya_fav_label = sprintf( _n( 'Favoritos, %d guardado', 'Favoritos, %d guardados', $islabeya_favs, 'temaislabeya' ), $islabeya_favs );
 				?>
-				<a class="islabeya-hicon islabeya-desk-flex" href="<?php echo esc_url( islabeya_wishlist_url() ); ?>" aria-label="<?php echo esc_attr( $islabeya_fav_label ); ?>"<?php echo $islabeya_on_wishlist ? ' aria-current="page"' : ''; ?>>
+				<a class="islabeya-hicon islabeya-hfav islabeya-desk-flex" href="<?php echo esc_url( islabeya_wishlist_url() ); ?>" data-count="<?php echo esc_attr( $islabeya_favs ); ?>" aria-label="<?php echo esc_attr( $islabeya_fav_label ); ?>"<?php echo $islabeya_on_wishlist ? ' aria-current="page"' : ''; ?>>
 					<?php islabeya_icon( $islabeya_on_wishlist ? 'heart' : 'heart-regular', 'islabeya-hicon__heart' ); ?>
 					<?php if ( $islabeya_favs ) : ?>
 						<span class="islabeya-hbadge"><?php echo esc_html( $islabeya_favs ); ?></span>

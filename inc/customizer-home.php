@@ -132,6 +132,31 @@ function islabeya_customize_register( $wp_customize ) {
 		);
 	}
 
+	// ---------- Portada: "Oferta del día" (RF-212, ACLARAR-123) ----------
+	$wp_customize->add_setting(
+		'islabeya_home_day_deal',
+		array(
+			'default'           => 0,
+			'type'              => 'theme_mod',
+			'sanitize_callback' => 'islabeya_sanitize_day_deal',
+			'transport'         => 'refresh',
+		)
+	);
+	$deal = absint( get_theme_mod( 'islabeya_home_day_deal', 0 ) );
+	$wp_customize->add_control(
+		'islabeya_home_day_deal',
+		array(
+			'label'       => __( 'Oferta del día: ID del producto', 'temaislabeya' ),
+			'description' => $deal
+				/* translators: %s: nombre del producto. */
+				? sprintf( __( 'Ahora: %s. Déjalo en 0 para no mostrar la cinta.', 'temaislabeya' ), get_the_title( $deal ) )
+				: __( 'El producto que lleva la cinta "Oferta del día" en sus tarjetas. 0 = ninguno.', 'temaislabeya' ),
+			'section'     => 'islabeya_home',
+			'type'        => 'number',
+			'input_attrs' => array( 'min' => 0 ),
+		)
+	);
+
 	// ---------- Pie y contacto ----------
 	$wp_customize->add_section(
 		'islabeya_footer',

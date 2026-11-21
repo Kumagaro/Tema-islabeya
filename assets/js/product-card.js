@@ -1,0 +1,141 @@
+/**
+ * Tarjeta de producto (RF-212).
+ * - "Carrito" en vez de "Añadir al carrito" en los productos que ya están en el carrito. Los IDs llegan en el
+ *   fragmento #islabeya-cart-ids de WooCommerce (el HTML de la página no depende del carrito, RA-16).
+ * - Corazón de favoritos con las acciones AJAX de YITH Wishlist (C-4); sin JS, el formulario GET de YITH.
+ *
+ * @param {Object} $ jQuery (solo para los eventos de WooCommerce, C-4).
+ */
+(function ($) {
+	'use strict';
+
+	function syncCart() {
+		const holder = document.getElementById('islabeya-cart-ids');
+		let ids = [];
+		try {
+			ids = JSON.parse(holder ? holder.dataset.ids : '[]');
+		} catch {
+			ids = [];
+		}
+		document
+			.querySelectorAll('.islabeya-pcard[data-product-id]')
+			.forEach((card) => {
+				const inCart = ids.includes(Number(card.dataset.productId));
+				const add = card.querySelector(
+					'.islabeya-pcard__cta:not(.islabeya-pcard__incart)'
+				);
+				const go = card.querySelector('.islabeya-pcard__incart');
+				if (add && go) {
+					// El foco no se pierde: si estaba en "Añadir", pasa a "Carrito".
+					const hadFocus = add.ownerDocument.activeElement === add;
+					add.hidden = inCart;
+					go.hidden = !inCart;
+					if (inCart && hadFocus) {
+						go.focus();
+					}
+				}
+			});
+	}
+
+	$(document.body).on(
+		'wc_fragments_loaded wc_fragments_refreshed added_to_cart removed_from_cart',
+		// Los fragmentos se sustituyen justo después del evento added_to_cart.
+		() => setTimeout(syncCart, 0)
+	);
+	syncCart();
+
+	const cfg = window.islabeyaCard;
+	if (!cfg) {
+		return;
+	}
+
+	function updateCounters(delta) {
+		document.querySelectorAll('.islabeya-hfav').forEach((link) => {
+			const count = Math.max(
+				0,
+				(parseInt(link.dataset.count, 10) || 0) + delta
+			);
+			link.dataset.count = String(count);
+			link.setAttribute(
+				'aria-label',
+				(count === 1 ? cfg.favOne : cfg.favMany).replace('%d', count)
+			);
+			let badge = link.querySelector('.islabeya-hbadge');
+			if (!count && badge) {
+				badge.remove();
+			} else if (count) {
+				if (!badge) {
+					badge = document.createElement('span');
+					badge.className = 'islabeya-hbadge';
+					link.appendChild(badge);
+				}
+				badge.textContent = String(count);
+			}
+		});
+		document
+			.querySelectorAll('.islabeya-drawer__count--fav')
+			.forEach((el) => {
+				const count = Math.max(
+					0,
+					(parseInt(el.textContent, 10) || 0) + delta
+				);
+				el.textContent = String(count);
+				el.hidden = !count;
+			});
+	}
+
+	document.addEventListener('submit', async (event) => {
+		const form = event.target.closest('.islabeya-pcard__fav-form');
+		if (!form) {
+			return;
+		}
+		event.preventDefault();
+		const button = form.querySelector('.islabeya-pcard__fav');
+		if (button.getAttribute('aria-busy') === 'true') {
+			return;
+		}
+		const on = button.getAttribute('aria-pressed') === 'true';
+		const id = form.closest('.islabeya-pcard').dataset.productId;
+		const body = new URLSearchParams(
+			on
+				? {
+						action: 'remove_from_wishlist',
+						remove_from_wishlist: id,
+						nonce: button.dataset.removeNonce,
+					}
+				: {
+						action: 'add_to_wishlist',
+						add_to_wishlist: id,
+						nonce: button.dataset.addNonce,
+					}
+		);
+		button.setAttribute('aria-busy', 'true');
+		try {
+			const res = await fetch(cfg.ajaxUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				body,
+			});
+			const data = res.ok ? await res.json() : null;
+			// YITH responde result "true"/"exists" al añadir y un objeto con fragments al quitar.
+			const ok =
+				data &&
+				(on
+					? 'fragments' in data
+					: ['true', 'exists'].includes(String(data.result)));
+			if (!ok) {
+				throw new Error('wishlist');
+			}
+			button.setAttribute('aria-pressed', on ? 'false' : 'true');
+			button.setAttribute('aria-label', on ? cfg.add : cfg.remove);
+			if (!on && data.result === 'exists') {
+				return; // Ya estaba: el contador no cambia.
+			}
+			updateCounters(on ? -1 : 1);
+		} catch {
+			window.islabeyaCore.toast(cfg.error);
+		} finally {
+			button.removeAttribute('aria-busy');
+		}
+	});
+})(window.jQuery);

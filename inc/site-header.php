@@ -358,7 +358,8 @@ function islabeya_enqueue_site_chrome() {
 	}
 
 	// WooCommerce 7.8+ ya no encola los fragmentos en todas las páginas; el contador los necesita (RF-201.CA2).
-	if ( wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
+	// WooCommerce lo registra después (prioridad 10); la cola se resuelve al imprimir, así que basta con pedirlo.
+	if ( function_exists( 'WC' ) ) {
 		wp_enqueue_script( 'wc-cart-fragments' );
 	}
 }

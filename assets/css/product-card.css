@@ -42,7 +42,8 @@
 	background: var(--islabeya-color-bg);
 }
 
-.islabeya-pcard__img {
+/* Con más especificidad que ".woocommerce img { height: auto }" de WooCommerce. */
+.islabeya-pcard .islabeya-pcard__img {
 	position: absolute;
 	top: 6px;
 	left: 8px;
@@ -56,7 +57,7 @@
 	-webkit-box-reflect: below 0 linear-gradient(to bottom, transparent 0%, transparent 56%, rgba(var(--islabeya-rgb-white), 0.42) 100%);
 }
 
-.islabeya-pcard--combos .islabeya-pcard__img {
+.islabeya-pcard.islabeya-pcard--combos .islabeya-pcard__img {
 	top: 10px;
 	left: 10px;
 	width: calc(100% - 20px);

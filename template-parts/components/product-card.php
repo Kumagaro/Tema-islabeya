@@ -28,7 +28,7 @@ $islabeya_sold_out = ! $islabeya_product->is_in_stock();
 $islabeya_delivery = islabeya_delivery_info( $islabeya_product );
 $islabeya_classes  = array( 'islabeya-pcard' );
 if ( has_term( 'combos', 'product_cat', $islabeya_id ) ) {
-	$islabeya_classes[] = 'islabeya-pcard--combos'; // La REF no refleja las imágenes de combos.
+	$islabeya_classes[] = 'islabeya-pcard--combos'; // La REF no recorta ni refleja las imágenes de combos.
 }
 
 // Precio: rango de variables como "Desde" (DV-13, RF-013.CA2); el anterior solo en productos simples.
@@ -77,7 +77,7 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 		<?php
 		// Sin imagen, la REF deja el fondo gris: sin el marcador de WooCommerce.
 		if ( $islabeya_product->get_image_id() ) {
-			echo $islabeya_product->get_image( 'woocommerce_thumbnail', array( 'class' => 'islabeya-pcard__img' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce.
+			echo $islabeya_product->get_image( in_array( 'islabeya-pcard--combos', $islabeya_classes, true ) ? 'medium_large' : 'islabeya_card', array( 'class' => 'islabeya-pcard__img' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce.
 		}
 
 		if ( $islabeya_off ) :

@@ -64,7 +64,11 @@ function islabeya_card_metadata( $metadata, $attachment_id ) {
 	if ( is_wp_error( $saved ) ) {
 		return $metadata;
 	}
-	$saved = $editor->save( $editor->generate_filename( 'islabeya-card' ) );
+	// WebP aunque el original sea PNG o JPEG: un PNG fotográfico de 480 px pesa ~220 KB y en WebP ~30 KB (V-211).
+	$webp  = wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) );
+	$saved = $webp
+		? $editor->save( $editor->generate_filename( 'islabeya-card', null, 'webp' ), 'image/webp' )
+		: $editor->save( $editor->generate_filename( 'islabeya-card' ) );
 	if ( is_wp_error( $saved ) ) {
 		return $metadata;
 	}

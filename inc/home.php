@@ -15,43 +15,45 @@ const ISLABEYA_HOME_RAIL_LIMIT = 12;
 
 /**
  * Mayor descuento vigente (en %) de una categoría o de una lista de productos (RF-204.CA4). 0 si no hay oferta.
- * Transient de 1 h que se invalida solo cuando cambia cualquier entrada (last_changed de WordPress en la clave).
- * shortcut: recorre los productos en oferta (≈ 2,5 s en staging sin caché); T035 lo sustituye por la meta
- * _islabeya_discount_pct con una sola consulta.
+ * Una consulta sobre la meta _islabeya_discount_pct (T035), ordenada de mayor a menor; las subcategorías cuentan.
  *
  * @param int   $cat_id      Categoría (0 = ninguna).
  * @param int[] $product_ids Productos (se usan si se dan).
  * @return int
  */
 function islabeya_home_max_discount( $cat_id, $product_ids = array() ) {
-	$key    = 'islabeya_home_off_' . md5( $cat_id . '|' . implode( ',', $product_ids ) . '|' . wp_cache_get_last_changed( 'posts' ) );
-	$cached = get_transient( $key );
-	if ( false !== $cached ) {
-		return (int) $cached;
-	}
-	$on_sale = wc_get_product_ids_on_sale();
-	if ( $product_ids ) {
-		$ids = array_intersect( $product_ids, $on_sale );
-	} elseif ( $cat_id && get_term( $cat_id, 'product_cat' ) instanceof WP_Term ) {
-		$ids = wc_get_products(
+	$args = array(
+		'post_type'      => 'product',
+		'post_status'    => 'publish',
+		'posts_per_page' => 1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+		'meta_key'       => ISLABEYA_DISCOUNT_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- una fila, ordenada por la meta.
+		'orderby'        => 'meta_value_num',
+		'order'          => 'DESC',
+		'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- índice de postmeta por clave.
 			array(
-				'include'  => $on_sale ? $on_sale : array( 0 ),
-				'category' => array( get_term( $cat_id, 'product_cat' )->slug ),
-				'status'   => 'publish',
-				'limit'    => -1,
-				'return'   => 'ids',
-			)
+				'key'     => ISLABEYA_DISCOUNT_META,
+				'value'   => 0,
+				'compare' => '>',
+				'type'    => 'NUMERIC',
+			),
+		),
+	);
+	if ( $product_ids ) {
+		$args['post__in'] = array_map( 'absint', $product_ids );
+	} elseif ( $cat_id ) {
+		$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery -- filtro por categoría del carrusel.
+			array(
+				'taxonomy' => 'product_cat',
+				'terms'    => (int) $cat_id,
+			),
 		);
 	} else {
-		$ids = array();
+		return 0;
 	}
-	$max = 0;
-	foreach ( $ids as $id ) {
-		$product = wc_get_product( $id );
-		$max     = $product ? max( $max, islabeya_product_discount_pct( $product ) ) : $max;
-	}
-	set_transient( $key, $max, HOUR_IN_SECONDS );
-	return $max;
+	$top = get_posts( $args );
+	return $top ? (int) get_post_meta( $top[0], ISLABEYA_DISCOUNT_META, true ) : 0;
 }
 
 /**

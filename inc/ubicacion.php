@@ -247,6 +247,11 @@ add_action('wp_ajax_nopriv_ubicacion_store_location', 'ubicacion_ajax_store_loca
  * Encolar scripts y estilos externos
  */
 function ubicacion_enqueue_scripts() {
+    // RF-030 retirado: la cabecera nueva ya no muestra el selector; solo queda en las páginas con la cabecera antigua
+    // (checkout y cuenta) hasta F3/F4. Decisión del aprobador (2026-11-22), por rendimiento (datos/rendimiento-f1.md).
+    if ( function_exists( 'islabeya_uses_site_chrome' ) && islabeya_uses_site_chrome() ) {
+        return;
+    }
     // Estilos
     wp_enqueue_style('ubicacion-styles', UBICACION_ASSETS_URL . '/css/ubicacion-styles.css', array(), '1.6');
 

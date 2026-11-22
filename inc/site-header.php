@@ -180,6 +180,8 @@ function islabeya_header_stores() {
 			'initial' => mb_strtoupper( mb_substr( $name, 0, 1 ) ),
 			'sub'     => implode( ' · ', array_filter( array( islabeya_store_type( $seller->ID ), $city ) ) ),
 			'count'   => $count,
+			// Logo de la tienda (tarjetas de la portada, RF-208).
+			'logo'    => ! empty( $info['gravatar'] ) ? (string) wp_get_attachment_image_url( (int) $info['gravatar'], 'thumbnail' ) : '',
 		);
 	}
 

@@ -919,12 +919,7 @@ function add_assets() {
         );
     }
     
-    // Página de inicio
-    if ( is_front_page() || is_home() ) {
-        wp_enqueue_style( 'temaislabeya_front-page', get_template_directory_uri() . '/assets/css/front-page.css' );
-        wp_enqueue_style( 'temaislabeya_carruseles-productos', get_template_directory_uri() . '/assets/css/carruseles-productos.css' );
-        wp_enqueue_style( 'temaislabeya_card-productos', get_template_directory_uri() . '/assets/css/card-productos.css' );
-    }
+    // Portada: la del rediseño (inc/home.php, T034).
     
     // Página de tienda, categorías, etiquetas
     if ( is_shop() || is_product_category() || is_product_tag() ) {
@@ -1002,12 +997,7 @@ function add_assets() {
     // SCRIPTS CONDICIONALES
     // ============================================
 
-// Página de inicio
-    if ( is_front_page() || is_home() ) {
-        wp_enqueue_script( 'temaislabeya-script-carrusel', get_template_directory_uri() . '/assets/js/carrusel.js', array(), false, true );
-        wp_enqueue_script( 'temaislabeya-script-control-video', get_template_directory_uri() . '/assets/js/control-video.js', array(), false, true );
-        wp_enqueue_script( 'temaislabeya-script-card-productos', get_template_directory_uri() . '/assets/js/card-productos.js', array(), false, true ); 
-    }
+// Portada: la del rediseño (inc/home.php, T034).
     
     // Scripts de página de producto
     if ( is_product() ) {
@@ -1050,7 +1040,6 @@ add_filter( 'script_loader_tag', 'islabeya_add_defer_to_scripts', 10, 2 );
 function islabeya_add_defer_to_scripts( $tag, $handle ) {
     // Scripts que pueden tener defer (no críticos para el renderizado inicial)
     $defer_scripts = array(
-        'temaislabeya-script-carrusel',
         'temaislabeya-script-card-productos',
         'temaislabeya-script-botones-cantidad',
         'temaislabeya-script-variation-swatches',

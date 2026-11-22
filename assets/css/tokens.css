@@ -45,6 +45,22 @@
 	--islabeya-color-hover-halo: rgba(21, 173, 60, 0.12); /* halo de casillas y radios */
 	--islabeya-color-danger-soft: #fdecea;         /* hover de "Cerrar sesión" */
 
+	/* Portada: colores de los degradados de la REF (carrusel, banners, destacados y sección solar) */
+	--islabeya-color-ink: #0b0b0b;
+	--islabeya-color-ink-2: #1a1a1a;
+	--islabeya-color-ink-3: #1c1c1c;
+	--islabeya-color-ink-4: #262626;
+	--islabeya-color-ink-5: #2a2a2a;
+	--islabeya-color-ink-6: #3a3a3a;
+	--islabeya-color-ink-7: #3e3e3e;
+	--islabeya-color-graphite: #2e3331;
+	--islabeya-color-graphite-2: #151817;
+	--islabeya-color-mist: #f2f4f3;
+	--islabeya-color-mist-2: #dde3e0;
+	--islabeya-color-mist-3: #e1e7e4;
+	--islabeya-color-brand-deep: #0a6b47;
+	--islabeya-color-border-hover: #c9d1cd;
+
 	/* Componentes RGB para transparencias de la REF: rgba(var(--islabeya-rgb-…), alfa) */
 	--islabeya-rgb-brand-dark: 0, 63, 48;
 	--islabeya-rgb-brand: 21, 173, 60;

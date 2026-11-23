@@ -1,0 +1,577 @@
+/**
+ * Listados (REF: <!-- LISTADO -->): barra fija, orden, panel de filtros, rejilla y estado vacío.
+ * Medidas sacadas de los estilos calculados de la REF a 1440 y 375 px (docs/herramientas/capturas/estilos.mjs).
+ *
+ * @see RF-213, DV-11, DV-21, T036
+ */
+
+.islabeya-listing {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	box-sizing: border-box;
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: 24px 24px 64px;
+}
+
+/* ---------- Barra ---------- */
+.islabeya-listbar {
+	position: sticky;
+	top: var(--islabeya-header-h, 124px);
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: -24px -24px 0;
+	padding: 20px 24px 16px;
+	border-bottom: 1px solid var(--islabeya-color-border-alt);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-crumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-crumbs a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-crumbs a:hover {
+	text-decoration: underline;
+}
+
+.islabeya-crumbs__current {
+	overflow: hidden;
+	color: var(--islabeya-color-text);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.islabeya-listbar__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.islabeya-listbar__head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.islabeya-listbar__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 30px;
+	font-weight: 800;
+	line-height: normal;
+}
+
+.islabeya-listbar__count {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-listbar__tools {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+}
+
+.islabeya-sort__label {
+	color: var(--islabeya-color-text-secondary);
+}
+
+/* Botón "Filtros": solo en móvil y con JS (sin JS el panel ya está en la página). */
+.islabeya-fbtn {
+	display: none;
+}
+
+/* ---------- Orden ---------- */
+.islabeya-sort {
+	position: relative;
+}
+
+.islabeya-sort__btn {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	box-sizing: border-box;
+	min-width: 200px;
+	min-height: 44px;
+	padding: 0 16px 0 14px;
+	border: 1.5px solid var(--islabeya-color-border-hover);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	font-weight: 500;
+	list-style: none;
+	cursor: pointer;
+}
+
+.islabeya-sort__btn::-webkit-details-marker {
+	display: none;
+}
+
+.islabeya-sort[open] .islabeya-sort__btn {
+	border-color: var(--islabeya-color-brand);
+}
+
+.islabeya-sort__chev {
+	flex-shrink: 0;
+	width: 16px;
+	height: 13px;
+	color: var(--islabeya-color-brand-dark);
+	transition: transform 0.2s;
+}
+
+.islabeya-sort[open] .islabeya-sort__chev {
+	transform: rotate(180deg);
+}
+
+.islabeya-sort__menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 71;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	box-sizing: border-box;
+	width: 230px;
+	margin: 0;
+	padding: 6px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	box-shadow: var(--islabeya-shadow-dropdown);
+	list-style: none;
+}
+
+.islabeya-sort__opt {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: var(--islabeya-radius-sm);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.islabeya-sort__opt > span {
+	flex: 1;
+}
+
+.islabeya-sort__opt:hover,
+.islabeya-sort__opt[aria-current="true"] {
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-sort__opt[aria-current="true"] {
+	font-weight: 600;
+}
+
+.islabeya-sort__check {
+	flex-shrink: 0;
+	width: 16px;
+	height: 13px;
+	color: var(--islabeya-color-brand-dark);
+	opacity: 0;
+}
+
+.islabeya-sort__opt[aria-current="true"] .islabeya-sort__check {
+	opacity: 1;
+}
+
+/* ---------- Cuerpo: panel y resultados ---------- */
+.islabeya-listing__body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+.islabeya-filters {
+	position: sticky;
+	top: calc(var(--islabeya-header-h, 124px) + var(--islabeya-listbar-h, 100px) + 16px);
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 18px;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 20px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-filters__group {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+}
+
+.islabeya-filters__set {
+	display: contents;
+}
+
+.islabeya-filters__title {
+	margin: 0;
+	padding: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: normal;
+}
+
+.islabeya-filters__check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 32px;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+/* El margen que la REF hereda del navegador en las casillas. */
+.islabeya-filters__check input {
+	margin: 3px 3px 3px 4px;
+}
+
+.islabeya-js .islabeya-filters__apply {
+	display: none;
+}
+
+.islabeya-filters__apply {
+	align-self: flex-start;
+	height: 40px;
+	min-height: 40px;
+	padding: 0 18px;
+	font-size: 14px;
+}
+
+.islabeya-filters__group--rows {
+	gap: 4px;
+	padding-top: 16px;
+	border-top: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-filters__group--rows > .islabeya-filters__title {
+	margin-bottom: 6px;
+}
+
+.islabeya-filters__sep {
+	height: 1px;
+	margin: 6px 0;
+	background: var(--islabeya-color-border);
+}
+
+.islabeya-frow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 10px;
+	border-radius: var(--islabeya-radius-sm);
+	color: var(--islabeya-color-text);
+	font-size: 13px;
+	text-decoration: none;
+}
+
+.islabeya-frow:hover,
+.islabeya-frow[aria-current="true"] {
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-frow[aria-current="true"] {
+	font-weight: 700;
+}
+
+/* DV-11: subcategorías con sangría bajo su padre. */
+.islabeya-frow--sub {
+	padding-left: 22px;
+}
+
+.islabeya-frow__n {
+	flex-shrink: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.islabeya-listing__results {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	gap: 24px;
+	min-width: 0;
+}
+
+.islabeya-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 700px) {
+	/* En el listado de la REF la imagen de la tarjeta mide 180 px (170 en los carruseles). */
+	.islabeya-grid .islabeya-pcard__media {
+		height: 180px;
+	}
+
+	/* La REF lleva un elemento vacío (.ib-fback) como primer hijo: suma un hueco de 24 px antes del panel. */
+	.islabeya-listing__body::before {
+		content: "";
+	}
+}
+
+/* ---------- Paginación (WooCommerce) ---------- */
+.islabeya-listing .woocommerce-pagination ul.page-numbers {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	list-style: none;
+}
+
+.islabeya-listing .woocommerce-pagination ul.page-numbers li {
+	border: 0;
+}
+
+.islabeya-listing .woocommerce-pagination .page-numbers a,
+.islabeya-listing .woocommerce-pagination .page-numbers span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 44px;
+	height: 44px;
+	padding: 0 12px;
+	border: 1.5px solid var(--islabeya-color-border-hover);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-listing .woocommerce-pagination .page-numbers a:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-listing .woocommerce-pagination .page-numbers span.current {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-listing .woocommerce-pagination .page-numbers span.dots {
+	border-color: transparent;
+	background: none;
+}
+
+/* ---------- Estado vacío ---------- */
+.islabeya-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	padding: 56px 24px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+	text-align: center;
+}
+
+.islabeya-empty__logo {
+	width: 56px;
+	height: 56px;
+}
+
+.islabeya-empty__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: normal;
+}
+
+.islabeya-empty__text {
+	max-width: 380px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 699px) {
+	.islabeya-listing {
+		padding: 24px 16px 64px;
+	}
+
+	.islabeya-listbar {
+		gap: 8px;
+		margin: -24px -16px 0;
+		padding: 12px 16px;
+	}
+
+	.islabeya-listbar__row {
+		display: grid;
+		grid-template-areas:
+			"t s f"
+			"c c c";
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: center;
+		gap: 4px 8px;
+	}
+
+	.islabeya-listbar__head,
+	.islabeya-listbar__tools {
+		display: contents;
+	}
+
+	.islabeya-listbar__title {
+		grid-area: t;
+		overflow: hidden;
+		min-width: 0;
+		font-size: 24px;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.islabeya-listbar__count {
+		grid-area: c;
+		font-size: 13px;
+	}
+
+	.islabeya-sort__label {
+		display: none;
+	}
+
+	.islabeya-sort {
+		grid-area: s;
+		justify-self: end;
+	}
+
+	.islabeya-sort__btn {
+		gap: 6px;
+		min-width: 0;
+		min-height: 38px;
+		padding: 0 10px 0 12px;
+		border-width: 1px;
+		font-size: 13px;
+	}
+
+	.islabeya-sort__chev {
+		width: 12px;
+		height: 11px;
+	}
+
+	/* Sin JS no hay botón: el panel está abierto encima de la rejilla. */
+	.islabeya-js .islabeya-fbtn {
+		display: flex;
+		grid-area: f;
+		align-items: center;
+		justify-content: center;
+		justify-self: end;
+		box-sizing: border-box;
+		width: 38px;
+		height: 38px;
+		padding: 0;
+		border: 1.5px solid var(--islabeya-color-border-strong);
+		border-radius: var(--islabeya-radius-md);
+		background: var(--islabeya-color-surface);
+		color: var(--islabeya-color-brand-dark);
+		cursor: pointer;
+	}
+
+	.islabeya-fbtn__icon {
+		width: 18px;
+		height: 15px;
+	}
+
+	.islabeya-js .islabeya-filters {
+		position: fixed;
+		top: calc(var(--islabeya-header-h, 76px) + var(--islabeya-listbar-h, 110px) + 6px);
+		right: 16px;
+		left: auto;
+		z-index: 71;
+		flex: none;
+		width: min(300px, calc(100vw - 32px));
+		max-height: min(62vh, 520px);
+		margin: 0;
+		padding: 16px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border: 1px solid var(--islabeya-color-border);
+		box-shadow: var(--islabeya-shadow-popover);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-8px) scale(0.97);
+		transform-origin: top right;
+		transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
+	}
+
+	.islabeya-js .islabeya-filters[data-open="true"] {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: none;
+		transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+	}
+
+	.islabeya-fback {
+		position: fixed;
+		inset: 0;
+		z-index: 70;
+	}
+
+	.islabeya-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+	}
+
+	/* Aviso para visitantes bajo la barra del listado y sin flecha, como en la REF. */
+	.islabeya-tip {
+		top: calc(var(--islabeya-header-h, 68px) + var(--islabeya-listbar-h, 0px) + 10px);
+	}
+
+	.islabeya-tip::before {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-sort__chev,
+	.islabeya-js .islabeya-filters,
+	.islabeya-js .islabeya-filters[data-open="true"] {
+		transition: none;
+	}
+}

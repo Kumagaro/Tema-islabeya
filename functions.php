@@ -921,13 +921,8 @@ function add_assets() {
     
     // Portada: la del rediseño (inc/home.php, T034).
     
-    // Página de tienda, categorías, etiquetas
-    if ( is_shop() || is_product_category() || is_product_tag() ) {
-        wp_enqueue_style( 'temaislabeya_card-productos', get_template_directory_uri() . '/assets/css/card-productos.css' );
-        wp_enqueue_style( 'temaislabeya_tienda-filtros', get_template_directory_uri() . '/assets/css/tienda-filtros.css' );
-        wp_enqueue_style( 'temaislabeya_lista-tiendas', get_template_directory_uri() . '/assets/css/lista-tiendas.css' );
-    }
-    
+    // Listados: los del rediseño (inc/catalog-filters.php, T036).
+
     // Página de producto individual
     if ( is_product() ) {
         wp_enqueue_style( 'temaislabeya_pagina-producto', get_template_directory_uri() . '/assets/css/pagina-producto.css' );
@@ -1006,11 +1001,6 @@ function add_assets() {
         wp_enqueue_script( 'temaislabeya-script-product-gallery', get_template_directory_uri() . '/assets/js/product-gallery.js', array(), false, true );
     }
     
-    // Scripts de tienda y filtros
-    if ( is_shop() || is_product_category() || is_product_tag() ) {
-        wp_enqueue_script( 'temaislabeya-script-tienda-filtros', get_template_directory_uri() . '/assets/js/tienda-filtros.js', array(), false, true );
-    }
-    
     // Scripts de mi cuenta, registro, lost password
     if ( is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) ) {
         wp_enqueue_script( 'temaislabeya-script-formulario-registro-sesion', get_template_directory_uri() . '/assets/js/formulario-registro-sesion.js', array(), false, true );
@@ -1043,7 +1033,6 @@ function islabeya_add_defer_to_scripts( $tag, $handle ) {
         'temaislabeya-script-card-productos',
         'temaislabeya-script-botones-cantidad',
         'temaislabeya-script-variation-swatches',
-        'temaislabeya-script-tienda-filtros',
         'temaislabeya-script-formulario-registro-sesion',
         'temaislabeya-script-mi-cuenta',
         'islabeya-review-js',

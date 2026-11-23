@@ -96,3 +96,24 @@ function islabeya_delivery_info( $product ) {
 
 	return $info;
 }
+
+/**
+ * Criterio de la píldora "Envío gratis" como `meta_query`, para el filtro de los listados (RF-213.CA2).
+ * Debe coincidir con `free_pill` de islabeya_delivery_info(): hoy solo la quita R1 (`recogida`).
+ *
+ * @return array
+ */
+function islabeya_free_shipping_meta_query() {
+	return array(
+		'relation' => 'OR',
+		array(
+			'key'     => '_shipping_type',
+			'compare' => 'NOT EXISTS',
+		),
+		array(
+			'key'     => '_shipping_type',
+			'value'   => 'recogida',
+			'compare' => '!=',
+		),
+	);
+}

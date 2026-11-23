@@ -1,0 +1,26 @@
+<?php
+/**
+ * Estado vacío del listado (REF: listEmpty): logo, título, texto y "Volver al inicio".
+ * Textos de la REF: búsqueda sin resultados o listado sin productos.
+ *
+ * @see RF-213, T036
+ *
+ * @package IslaBeya
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( is_search() ) {
+	$islabeya_title = __( 'No encontramos resultados', 'temaislabeya' );
+	$islabeya_text  = __( 'Revisa la ortografía o prueba con palabras más generales.', 'temaislabeya' );
+} else {
+	$islabeya_title = __( 'No hay productos disponibles', 'temaislabeya' );
+	$islabeya_text  = __( '¡Volverán pronto!', 'temaislabeya' );
+}
+?>
+<div class="islabeya-empty">
+	<img class="islabeya-empty__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/Favicon.svg' ); ?>" alt="" width="56" height="56">
+	<h2 class="islabeya-empty__title"><?php echo esc_html( $islabeya_title ); ?></h2>
+	<p class="islabeya-empty__text"><?php echo esc_html( $islabeya_text ); ?></p>
+	<a class="islabeya-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Volver al inicio', 'temaislabeya' ); ?></a>
+</div>

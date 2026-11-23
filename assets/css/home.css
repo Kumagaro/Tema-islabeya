@@ -1180,12 +1180,22 @@ a.islabeya-card:hover,
 	gap: 18px;
 }
 
+/* Tres columnas para que el título quede centrado como en la REF y la pausa (DV-05) vaya a su derecha. */
 .islabeya-brands__head {
-	display: flex;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
 	align-items: center;
-	justify-content: center;
 	gap: 12px;
 	text-align: center;
+}
+
+.islabeya-brands__head .islabeya-home-h2 {
+	grid-column: 2;
+}
+
+.islabeya-brands__head .islabeya-motion-toggle {
+	justify-self: start;
+	margin-block: -4px; /* que no aumente la altura de la fila del título */
 }
 
 .islabeya-mq {
@@ -1366,8 +1376,7 @@ a.islabeya-card:hover,
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
-	box-sizing: border-box;
-	width: min(340px, 100%);
+	width: min(340px, 100%); /* content-box, como la REF: 340 px más el relleno */
 	padding: 18px;
 	border-radius: var(--islabeya-radius-2xl);
 	background: var(--islabeya-color-surface);
@@ -1635,8 +1644,9 @@ a.islabeya-card:hover,
 	}
 
 	.islabeya-hero__chips {
+		gap: 8px;
 		margin-top: 2px;
-		zoom: 0.78;
+		zoom: 0.5;
 	}
 
 	.islabeya-hero__cta.islabeya-btn,
@@ -1723,7 +1733,7 @@ a.islabeya-card:hover,
 	}
 
 	.islabeya-rail__head {
-		gap: 8px;
+		gap: 4px; /* hueco de la pausa (DV-05): con 8 px "Ofertas en motos" ya no cabe en una línea */
 		min-height: 0;
 	}
 
@@ -1772,11 +1782,10 @@ a.islabeya-card:hover,
 		height: calc(100% - 22px);
 	}
 
-	.islabeya-feat__cta.islabeya-btn,
-	.islabeya-sol__cta.islabeya-btn,
-	.islabeya-sell__cta.islabeya-btn {
+	/* En la REF esta regla solo gana en los destacados (:has suma especificidad); solar y vende quedan a 15 px. */
+	.islabeya-feat__cta.islabeya-btn {
 		min-height: 42px;
-		height: 42px;
+		height: 48px;
 		padding: 0 16px;
 		font-size: 13px;
 	}

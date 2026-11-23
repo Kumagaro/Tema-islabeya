@@ -17,7 +17,14 @@ $islabeya_crumbs = array();
 $islabeya_title  = __( 'Todos los productos', 'temaislabeya' );
 $islabeya_term   = is_tax( get_object_taxonomies( 'product' ) ) ? get_queried_object() : null;
 
-if ( is_search() ) {
+$islabeya_vendor = islabeya_listing_vendor();
+
+if ( $islabeya_vendor ) {
+	// Tienda del vendedor (RF-213.CA5): "Inicio › Tiendas › {tienda}"; en la REF, "Tiendas › {tienda}" es un solo texto.
+	$islabeya_title = islabeya_store_name( $islabeya_vendor->ID );
+	/* translators: %s: nombre de la tienda. */
+	$islabeya_crumbs[] = array( sprintf( __( 'Tiendas › %s', 'temaislabeya' ), $islabeya_title ), '' );
+} elseif ( is_search() ) {
 	/* translators: %s: texto buscado. */
 	$islabeya_title    = sprintf( __( 'Resultados para “%s”', 'temaislabeya' ), get_search_query( false ) );
 	$islabeya_crumbs[] = array( __( 'Búsqueda', 'temaislabeya' ), '' );

@@ -24,6 +24,18 @@ remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 3
 		<?php get_template_part( 'template-parts/listing/filters' ); ?>
 		<div class="islabeya-listing__results">
 			<?php
+			global $wp_query;
+			if ( ! $wp_query->get( 'wc_query' ) ) {
+				// La tienda del vendedor la consulta Dokan: WooCommerce no rellena el total y no habría paginación.
+				wc_setup_loop(
+					array(
+						'total'        => (int) $wp_query->found_posts,
+						'total_pages'  => (int) $wp_query->max_num_pages,
+						'per_page'     => (int) $wp_query->get( 'posts_per_page' ),
+						'current_page' => max( 1, (int) $wp_query->get( 'paged', 1 ) ),
+					)
+				);
+			}
 			if ( woocommerce_product_loop() ) {
 				do_action( 'woocommerce_before_shop_loop' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- gancho de WooCommerce en su plantilla.
 				echo '<ul class="islabeya-grid">';

@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.1'; // 2.0.1: relleno de _islabeya_discount_pct (T035).
+const ISLABEYA_DB_VERSION = '2.0.2'; // 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos
@@ -26,6 +26,7 @@ function islabeya_migration_steps() {
 	return array(
 		'loader_settings' => 'islabeya_migrate_loader_settings',
 		'discount_pct'    => 'islabeya_migrate_discount_pct',
+		'vendor_featured' => 'islabeya_migrate_vendor_featured',
 	);
 }
 

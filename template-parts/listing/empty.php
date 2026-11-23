@@ -15,7 +15,7 @@ if ( is_search() ) {
 	$islabeya_text  = __( 'Revisa la ortografía o prueba con palabras más generales.', 'temaislabeya' );
 } else {
 	$islabeya_title = __( 'No hay productos disponibles', 'temaislabeya' );
-	$islabeya_text  = __( '¡Volverán pronto!', 'temaislabeya' );
+	$islabeya_text  = islabeya_listing_vendor() ? __( 'Esta tienda aún no tiene productos publicados.', 'temaislabeya' ) : __( '¡Volverán pronto!', 'temaislabeya' );
 }
 ?>
 <div class="islabeya-empty">

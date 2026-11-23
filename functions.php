@@ -944,9 +944,8 @@ function add_assets() {
     }
 
     
-    // Páginas de Dokan (dashboard vendedor, tienda dokan)
-    if ( ( function_exists( 'dokan_is_seller_dashboard' ) && dokan_is_seller_dashboard() ) || 
-         ( function_exists( 'dokan_is_store_page' ) && dokan_is_store_page() ) ) {
+    // Panel del vendedor de Dokan (la tienda pública es un listado del rediseño, T037).
+    if ( function_exists( 'dokan_is_seller_dashboard' ) && dokan_is_seller_dashboard() ) {
         wp_enqueue_style( 'temaislabeya_tienda-dokan', get_template_directory_uri() . '/assets/css/tienda-dokan.css' );
         wp_enqueue_style( 'temaislabeya_dokan', get_template_directory_uri() . '/assets/css/dokan.css' );
         wp_enqueue_style( 'temaislabeya_card-productos', get_template_directory_uri() . '/assets/css/card-productos.css' );

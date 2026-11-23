@@ -18,7 +18,8 @@ function islabeya_add_featured_button_dokan_react() {
     <script>
     (function() {
         'use strict';
-        
+        var NONCE = <?php echo wp_json_encode( wp_create_nonce( 'islabeya_featured' ) ); ?>;
+
         // Función para obtener el ID del producto desde la URL de edición
         function getProductIdFromRow(row) {
             var editLink = row.querySelector('a[href*="/edit"]');
@@ -79,13 +80,6 @@ function islabeya_add_featured_button_dokan_react() {
                     btn.style.opacity = '0.5';
                     btn.disabled = true;
                     
-                    // Verificar si tenemos el nonce
-                    var nonce = '';
-                    var nonceElement = document.querySelector('#dokan-products-data-view input[name="_wpnonce"]');
-                    if (nonceElement) {
-                        nonce = nonceElement.value;
-                    }
-                    
                     fetch(dokan.ajaxurl || '<?php echo admin_url('admin-ajax.php'); ?>', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -93,7 +87,7 @@ function islabeya_add_featured_button_dokan_react() {
                             action: 'islabeya_toggle_product_featured',
                             product_id: productId,
                             featured: newStatus,
-                            nonce: nonce
+                            nonce: NONCE
                         })
                     })
                     .then(response => response.json())
@@ -136,16 +130,23 @@ function islabeya_add_featured_button_dokan_react() {
         }
         
         // Función para obtener el estado inicial de los productos destacados
+        // Solo se pide el estado de los productos que aún no se han pedido: los cambios que hace este código en la
+        // tabla disparan el observador y, sin esto, se pedía otra vez en bucle (V-11, RF-055.CA2 de la spec 001).
+        var asked = {};
         function loadFeaturedStatus() {
             var rows = document.querySelectorAll('.dataviews-view-table tbody tr');
             var productIds = [];
-            
+
             rows.forEach(function(row) {
                 var productId = getProductIdFromRow(row);
-                if (productId) productIds.push(productId);
+                if (productId && !asked[productId]) {
+                    asked[productId] = true;
+                    productIds.push(productId);
+                }
             });
-            
+
             if (productIds.length === 0) return;
+            productIds = productIds.slice(0, 100);
             
             fetch(dokan.ajaxurl || '<?php echo admin_url('admin-ajax.php'); ?>', {
                 method: 'POST',
@@ -153,7 +154,7 @@ function islabeya_add_featured_button_dokan_react() {
                 body: new URLSearchParams({
                     action: 'islabeya_get_products_featured_status',
                     product_ids: JSON.stringify(productIds),
-                    nonce: '<?php echo wp_create_nonce('islabeya_featured_status'); ?>'
+                    nonce: NONCE
                 })
             })
             .then(response => response.json())
@@ -221,59 +222,102 @@ function islabeya_add_featured_button_dokan_react() {
     <?php
 }
 
-/**
- * AJAX Handler para cambiar el estado destacado del producto
+/*
+ * Destacado del vendedor (RF-055 de la spec 001, ACLARAR-54): solo ordena su tienda ("Más relevantes", T037).
+ * Se guarda en el metadato _islabeya_vendor_featured ("yes" o ausente), nunca en el destacado global de
+ * WooCommerce, que queda para el administrador. Las dos acciones piden sesión de vendedor, el nonce
+ * islabeya_featured y que el producto sea suyo (D11).
  */
-add_action( 'wp_ajax_islabeya_toggle_product_featured', 'islabeya_ajax_toggle_product_featured' );
 
-function islabeya_ajax_toggle_product_featured() {
-    // Verificar que el usuario es vendedor
-    if ( ! is_user_logged_in() || ! dokan_is_user_seller( get_current_user_id() ) ) {
-        wp_send_json_error( array( 'message' => 'No tienes permiso para realizar esta acción' ) );
-    }
-    
-    $product_id = intval( $_POST['product_id'] );
-    $featured = sanitize_text_field( $_POST['featured'] );
-    
-    // Verificar que el producto existe y pertenece al vendedor
-    $product = wc_get_product( $product_id );
-    if ( ! $product || $product->get_author_id() != get_current_user_id() ) {
-        wp_send_json_error( array( 'message' => 'Este producto no te pertenece' ) );
-    }
-    
-    $new_featured = ( $featured === 'yes' );
-    $product->set_featured( $new_featured );
-    $product->save();
-    
-    wp_send_json_success( array(
-        'message' => $new_featured ? 'Producto destacado' : 'Producto ya no está destacado',
-        'featured' => $new_featured ? 'yes' : 'no'
-    ) );
+const ISLABEYA_VENDOR_FEATURED_META = '_islabeya_vendor_featured';
+
+/**
+ * Comprueba sesión de vendedor y nonce; si no, responde con error y termina.
+ */
+function islabeya_featured_check_request() {
+	if ( ! is_user_logged_in() || ! function_exists( 'dokan_is_user_seller' ) || ! dokan_is_user_seller( get_current_user_id() ) ) {
+		wp_send_json_error( array( 'message' => __( 'No tienes permiso para realizar esta acción.', 'temaislabeya' ) ), 403 );
+	}
+	if ( ! check_ajax_referer( 'islabeya_featured', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'La sesión ha caducado. Recarga la página e inténtalo de nuevo.', 'temaislabeya' ) ), 403 );
+	}
 }
 
 /**
- * AJAX Handler para obtener el estado destacado de múltiples productos
+ * Marca o desmarca un producto propio como destacado de la tienda. Idempotente: recibe el valor final.
  */
+function islabeya_ajax_toggle_product_featured() {
+	islabeya_featured_check_request();
+	$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificado en islabeya_featured_check_request().
+	$featured   = isset( $_POST['featured'] ) ? sanitize_key( wp_unslash( $_POST['featured'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verificado arriba.
+	if ( ! $product_id || ! in_array( $featured, array( 'yes', 'no' ), true ) ) {
+		wp_send_json_error( array( 'message' => __( 'Datos no válidos.', 'temaislabeya' ) ), 400 );
+	}
+	$product = wc_get_product( $product_id );
+	if ( ! $product || (int) get_post_field( 'post_author', $product_id ) !== get_current_user_id() ) {
+		wp_send_json_error( array( 'message' => __( 'Este producto no es de tu tienda.', 'temaislabeya' ) ), 403 );
+	}
+	if ( 'yes' === $featured ) {
+		update_post_meta( $product_id, ISLABEYA_VENDOR_FEATURED_META, 'yes' );
+	} else {
+		delete_post_meta( $product_id, ISLABEYA_VENDOR_FEATURED_META );
+	}
+	wp_send_json_success(
+		array(
+			'message'  => 'yes' === $featured ? __( 'Producto destacado en tu tienda', 'temaislabeya' ) : __( 'El producto ya no está destacado', 'temaislabeya' ),
+			'featured' => $featured,
+		)
+	);
+}
+add_action( 'wp_ajax_islabeya_toggle_product_featured', 'islabeya_ajax_toggle_product_featured' );
+
+/**
+ * Estado de destacado de hasta 100 productos propios.
+ */
+function islabeya_ajax_get_products_featured_status() {
+	islabeya_featured_check_request();
+	$raw = isset( $_POST['product_ids'] ) ? json_decode( wp_unslash( $_POST['product_ids'] ), true ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verificado arriba; se sanea con absint.
+	if ( ! is_array( $raw ) || ! $raw || count( $raw ) > 100 ) {
+		wp_send_json_error( array( 'message' => __( 'Datos no válidos.', 'temaislabeya' ) ), 400 );
+	}
+	$statuses = array();
+	foreach ( array_unique( array_filter( array_map( 'absint', $raw ) ) ) as $product_id ) {
+		if ( (int) get_post_field( 'post_author', $product_id ) === get_current_user_id() && 'product' === get_post_type( $product_id ) ) {
+			$statuses[ $product_id ] = 'yes' === get_post_meta( $product_id, ISLABEYA_VENDOR_FEATURED_META, true ) ? 'yes' : 'no';
+		}
+	}
+	wp_send_json_success( array( 'statuses' => $statuses ) );
+}
 add_action( 'wp_ajax_islabeya_get_products_featured_status', 'islabeya_ajax_get_products_featured_status' );
 
-function islabeya_ajax_get_products_featured_status() {
-    // Verificar nonce
-    if ( ! wp_verify_nonce( $_POST['nonce'], 'islabeya_featured_status' ) ) {
-        wp_send_json_error( array( 'message' => 'Nonce inválido' ) );
-    }
-    
-    $product_ids = json_decode( stripslashes( $_POST['product_ids'] ), true );
-    if ( ! is_array( $product_ids ) ) {
-        wp_send_json_error( array( 'message' => 'IDs inválidos' ) );
-    }
-    
-    $statuses = array();
-    foreach ( $product_ids as $product_id ) {
-        $product = wc_get_product( $product_id );
-        if ( $product && $product->get_author_id() == get_current_user_id() ) {
-            $statuses[ $product_id ] = $product->get_featured() ? 'yes' : 'no';
-        }
-    }
-    
-    wp_send_json_success( array( 'statuses' => $statuses ) );
+/**
+ * Paso de migración (RF-055.CA3, migración 3; DT-21): los productos destacados hoy cuyo autor es vendedor
+ * reciben _islabeya_vendor_featured = yes. El destacado global no se toca: lo decide el aprobador (TE).
+ *
+ * @return bool true: terminado.
+ */
+function islabeya_migrate_vendor_featured() {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => 'any',
+			'posts_per_page' => -1, // phpcs:ignore WordPress.WP.PostsPerPage -- migración única; los destacados son pocos.
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- migración única.
+				array(
+					'taxonomy' => 'product_visibility',
+					'field'    => 'name',
+					'terms'    => 'featured',
+				),
+			),
+		)
+	);
+	foreach ( $ids as $id ) {
+		$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
+		if ( $author && in_array( 'seller', (array) $author->roles, true ) ) {
+			update_post_meta( $id, ISLABEYA_VENDOR_FEATURED_META, 'yes' );
+		}
+	}
+	return true;
 }

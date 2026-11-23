@@ -141,7 +141,41 @@ function islabeya_is_listing_query( $q ) {
 	if ( $q->is_search() ) {
 		return 'product' === $q->get( 'post_type' );
 	}
-	return $q->is_post_type_archive( 'product' ) || $q->is_tax( get_object_taxonomies( 'product' ) );
+	return $q->is_post_type_archive( 'product' ) || $q->is_tax( get_object_taxonomies( 'product' ) ) || islabeya_is_store_query( $q );
+}
+
+/**
+ * Variable de consulta de la tienda de Dokan (la base de su URL: "store" o "tienda").
+ *
+ * @return string
+ */
+function islabeya_store_query_var() {
+	return function_exists( 'dokan_get_option' ) ? (string) dokan_get_option( 'custom_store_url', 'dokan_general', 'store' ) : '';
+}
+
+/**
+ * ¿Es la consulta principal de la tienda de un vendedor (sin sus subpáginas de valoraciones o condiciones)?
+ *
+ * @param WP_Query $q Consulta.
+ * @return bool
+ */
+function islabeya_is_store_query( $q ) {
+	$var = islabeya_store_query_var();
+	return $var && $q->is_main_query() && $q->get( $var ) && ! $q->get( 'store_review' ) && ! $q->get( 'toc' );
+}
+
+/**
+ * Vendedor de la tienda que se está viendo (RF-213.CA5).
+ *
+ * @return WP_User|null
+ */
+function islabeya_listing_vendor() {
+	global $wp_query;
+	if ( ! $wp_query instanceof WP_Query || ! islabeya_is_store_query( $wp_query ) ) {
+		return null;
+	}
+	$user = get_user_by( 'slug', (string) $wp_query->get( islabeya_store_query_var() ) );
+	return $user ? $user : null;
 }
 
 /**
@@ -249,6 +283,15 @@ function islabeya_listing_pre_get_posts( $q ) {
 		}
 		$f = islabeya_listing_filters();
 		islabeya_apply_listing_filters( $q, $f );
+		if ( islabeya_is_store_query( $q ) ) {
+			// Tienda del vendedor: WooCommerce no ordena esta consulta (la monta Dokan), así que todo el orden es
+			// nuestro; en "Más relevantes" van primero los destacados del propio vendedor (ACLARAR-54).
+			$q->set( 'orderby', 'menu_order title' );
+			$q->set( 'order', 'ASC' );
+			$q->set( 'islabeya_sort', $f['orderby'] );
+			$q->set( 'islabeya_vendor_featured', true );
+			return;
+		}
 		if ( 'rel' === $f['orderby'] || 'discount' === $f['orderby'] ) {
 			// WooCommerce no conoce estos valores: orden base por defecto, y el nuestro delante (posts_clauses).
 			$q->set( 'orderby', $q->is_search() && 'rel' === $f['orderby'] ? 'relevance' : 'menu_order title' );
@@ -286,6 +329,13 @@ function islabeya_listing_clauses( $clauses, $q ) {
 	if ( 'discount' === $sort ) {
 		$clauses['join'] .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} islabeya_dp ON {$wpdb->posts}.ID = islabeya_dp.post_id AND islabeya_dp.meta_key = %s ", ISLABEYA_DISCOUNT_META );
 		$first            = 'CAST(islabeya_dp.meta_value AS UNSIGNED) DESC';
+	} elseif ( 'price' === $sort || 'price-desc' === $sort ) {
+		// Solo en la tienda del vendedor (en el resto ordena WooCommerce): como WooCommerce, mínimo al subir y máximo al bajar.
+		$clauses['join'] .= " LEFT JOIN {$wpdb->wc_product_meta_lookup} islabeya_po ON {$wpdb->posts}.ID = islabeya_po.product_id ";
+		$first            = 'price' === $sort ? 'islabeya_po.min_price ASC' : 'islabeya_po.max_price DESC';
+	} elseif ( 'rel' === $sort && $q->get( 'islabeya_vendor_featured' ) ) {
+		$clauses['join'] .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} islabeya_vf ON {$wpdb->posts}.ID = islabeya_vf.post_id AND islabeya_vf.meta_key = %s AND islabeya_vf.meta_value = 'yes' ", ISLABEYA_VENDOR_FEATURED_META );
+		$first            = 'islabeya_vf.post_id IS NULL ASC';
 	} elseif ( 'rel' === $sort ) {
 		$featured = wc_get_product_visibility_term_ids()['featured'] ?? 0;
 		if ( $featured ) {
@@ -370,16 +420,18 @@ function islabeya_bump_catalog_on_status( $new_status, $old_status, $post ) {
 add_action( 'transition_post_status', 'islabeya_bump_catalog_on_status', 10, 3 );
 
 /**
- * Contexto fijo del listado actual: búsqueda y término del archivo.
+ * Contexto fijo del listado actual: búsqueda, término del archivo y vendedor de la tienda.
  *
- * @return array{s:string,taxonomy:string,term:int}
+ * @return array{s:string,taxonomy:string,term:int,author:int}
  */
 function islabeya_listing_context() {
-	$term = is_tax( get_object_taxonomies( 'product' ) ) ? get_queried_object() : null;
+	$term   = is_tax( get_object_taxonomies( 'product' ) ) ? get_queried_object() : null;
+	$vendor = islabeya_listing_vendor();
 	return array(
 		's'        => is_search() ? get_search_query( false ) : '',
 		'taxonomy' => $term instanceof WP_Term ? $term->taxonomy : '',
 		'term'     => $term instanceof WP_Term ? (int) $term->term_id : 0,
+		'author'   => $vendor ? (int) $vendor->ID : 0,
 	);
 }
 
@@ -426,6 +478,9 @@ function islabeya_listing_ids( $ctx, $f ) {
 	);
 	if ( $ctx['s'] ) {
 		$args['s'] = $ctx['s'];
+	}
+	if ( ! empty( $ctx['author'] ) ) {
+		$args['author'] = $ctx['author'];
 	}
 	return array_map( 'intval', ( new WP_Query( $args ) )->posts );
 }
@@ -549,6 +604,8 @@ function islabeya_listing_url( $set = array() ) {
 			),
 			home_url( '/' )
 		);
+	} elseif ( $ctx['author'] ) {
+		$base = dokan_get_store_url( $ctx['author'] );
 	} elseif ( $ctx['term'] ) {
 		$base = get_term_link( $ctx['term'], $ctx['taxonomy'] );
 	} else {
@@ -588,7 +645,7 @@ function islabeya_listing_term_url( $taxonomy, $term ) {
 	$ctx   = islabeya_listing_context();
 	$param = 'product_cat' === $taxonomy ? 'categoria' : 'marca';
 	$f     = array_merge( islabeya_listing_filters(), array( $param => '' ) );
-	$go    = $ctx['taxonomy'] === $taxonomy || ( 'product_cat' === $taxonomy && ! $ctx['s'] && ! $ctx['taxonomy'] );
+	$go    = $ctx['taxonomy'] === $taxonomy || ( 'product_cat' === $taxonomy && ! $ctx['s'] && ! $ctx['taxonomy'] && ! $ctx['author'] );
 	if ( $go ) {
 		$base = $term ? get_term_link( $term ) : wc_get_page_permalink( 'shop' );
 		return islabeya_listing_add_params( is_wp_error( $base ) ? wc_get_page_permalink( 'shop' ) : $base, $f );
@@ -618,3 +675,32 @@ function islabeya_enqueue_listing() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_listing', 20 );
+
+/**
+ * Nombre público de la tienda de un vendedor (el de Dokan o, si no tiene, su nombre visible).
+ *
+ * @param int $vendor_id Usuario vendedor.
+ * @return string
+ */
+function islabeya_store_name( $vendor_id ) {
+	$info = function_exists( 'dokan_get_store_info' ) ? dokan_get_store_info( $vendor_id ) : array();
+	$name = is_array( $info ) && ! empty( $info['store_name'] ) ? $info['store_name'] : get_the_author_meta( 'display_name', $vendor_id );
+	return (string) $name;
+}
+
+/**
+ * SD Express retirado (RF-058 de la spec 001, ACLARAR-75): sus tiendas antiguas (/tienda/ o /store/ + sdexpress o
+ * sddosel) redirigen con 301 a la categoría de motos (Transporte), con o sin la base de Dokan configurada.
+ */
+function islabeya_redirect_retired_stores() {
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH ), '/' );
+	if ( ! preg_match( '#^(?:tienda|store)/(?:sdexpress|sddosel)(?:/|$)#i', $path ) ) {
+		return;
+	}
+	$term = get_term_by( 'slug', 'motos', 'product_cat' );
+	$term = $term ? $term : get_term_by( 'slug', 'transporte', 'product_cat' );
+	$url  = $term ? get_term_link( $term ) : '';
+	wp_safe_redirect( $url && ! is_wp_error( $url ) ? $url : wc_get_page_permalink( 'shop' ), 301 );
+	exit;
+}
+add_action( 'template_redirect', 'islabeya_redirect_retired_stores', 1 );

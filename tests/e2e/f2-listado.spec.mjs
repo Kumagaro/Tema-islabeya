@@ -115,3 +115,26 @@ test( 'móvil: el botón "Filtros" abre y cierra el panel', async ( { page, isMo
 	await expect( boton ).toBeFocused();
 	await expect( panel ).toBeHidden();
 } );
+
+// ---------- Tienda del vendedor (T037) ----------
+
+test( 'tienda: migas, título, sin incumplimientos y categorías dentro de la tienda', async ( { page } ) => {
+	await abrir( page, '/store/nuevos-tiempos/' );
+	await expect( page.locator( 'h1' ) ).toHaveText( 'Nuevos Tiempos' );
+	await expect( page.locator( '.islabeya-crumbs' ) ).toContainText( 'Tiendas › Nuevos Tiempos' );
+	await expect( page.locator( '.islabeya-frow' ).filter( { hasText: 'Equipos' } ) ).toHaveAttribute( 'href', /\/store\/nuevos-tiempos\/\?categoria=/ );
+	await sinIncumplimientos( page );
+} );
+
+test( 'P-042: una tienda inexistente devuelve 404', async ( { page } ) => {
+	const r = await page.goto( '/store/no-existe-xyz/' );
+	expect( r.status() ).toBe( 404 );
+} );
+
+test( 'RF-058: las tiendas de SD Express redirigen con 301 a motos', async ( { request } ) => {
+	for ( const u of [ '/store/sdexpress/', '/tienda/sdexpress/', '/store/sddosel/', '/tienda/sddosel/' ] ) {
+		const r = await request.get( u, { maxRedirects: 0 } );
+		expect( r.status(), u ).toBe( 301 );
+		expect( r.headers().location, u ).toMatch( /product-category\/(motos|transporte)\/$/ );
+	}
+} );

@@ -25,7 +25,9 @@ while ( have_posts() ) :
 		<main id="primary" class="site-main page-main">
 			<div class="container">
 				<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-					<header class="entry-header"><h1 class="entry-title"><?php the_title(); ?></h1></header>
+					<?php if ( ! ( function_exists( 'is_cart' ) && is_cart() ) ) : // El carrito lleva su propio título (T043). ?>
+						<header class="entry-header"><h1 class="entry-title"><?php the_title(); ?></h1></header>
+					<?php endif; ?>
 					<div class="entry-content"><?php the_content(); ?></div>
 				</article>
 			</div>

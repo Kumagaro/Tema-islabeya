@@ -272,3 +272,71 @@
 		transition: none;
 	}
 }
+
+/* ---------- Página del carrito (sin JS, T043) ---------- */
+.islabeya-cart-page {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 24px 24px 64px;
+	border-radius: var(--islabeya-radius-2xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-cart-page__title {
+	margin: 0 0 8px;
+	font-family: var(--islabeya-font-heading);
+	font-size: 26px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.islabeya-cart-page__form {
+	margin: 0;
+}
+
+.islabeya-cart-page__list {
+	padding: 0;
+	overflow: visible;
+}
+
+.islabeya-cart-page .quantity .qty {
+	box-sizing: border-box;
+	width: 72px;
+	height: 40px;
+	padding: 0 8px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-sm);
+	font: inherit;
+	font-weight: 600;
+	text-align: center;
+}
+
+.islabeya-cart-page .variation {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-cart-page__actions {
+	display: flex;
+	justify-content: flex-end;
+	padding: 14px 0;
+}
+
+.islabeya-cart-page__foot {
+	padding: 18px 0 0;
+}
+
+.islabeya-cart-page .islabeya-cart__continue {
+	text-decoration: none;
+}
+
+@media (max-width: 699px) {
+	.islabeya-cart-page {
+		padding: 16px 16px 48px;
+		border-radius: 0;
+	}
+}

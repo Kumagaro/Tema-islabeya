@@ -109,3 +109,28 @@ test( 'ficha: "Ir al carrito" y papelera sin depender del HTML cacheado', async 
 	await expect( page.locator( 'form.islabeya-buy' ).getByRole( 'button', { name: 'Añadir al carrito' } ) ).toBeVisible();
 	await expect( page.locator( 'form.islabeya-buy' ).getByRole( 'button', { name: 'Añadir al carrito' } ) ).toBeFocused();
 } );
+
+// ---------- Página del carrito sin JS (T043) ----------
+
+test.describe( 'página del carrito sin JS', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'P-074 y P-075: cantidades, eliminación, un solo h1 y noindex', async ( { page, isMobile } ) => {
+		test.skip( isMobile, 'Basta con escritorio' );
+		// Sin JS, "Añadir al carrito" de la tarjeta es un enlace ?add-to-cart= que añade y vuelve.
+		await page.goto( CATEGORIA );
+		await page.locator( '.islabeya-pcard .add_to_cart_button' ).first().click();
+		await page.goto( '/carrito/' );
+		await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Tu carrito (1)' );
+		expect( await page.locator( 'meta[name="robots"]' ).getAttribute( 'content' ) ).toMatch( /noindex/ );
+
+		await page.locator( 'input.qty' ).first().fill( '3' );
+		await page.getByRole( 'button', { name: 'Actualizar carrito' } ).click();
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Tu carrito (3)' );
+
+		await page.getByRole( 'link', { name: /^Eliminar .* del carrito$/ } ).first().click();
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Tu carrito (0)' );
+		await expect( page.getByText( 'Tu carrito está vacío' ) ).toBeVisible();
+	} );
+} );

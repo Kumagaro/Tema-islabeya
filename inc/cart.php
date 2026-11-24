@@ -172,3 +172,33 @@ function islabeya_enqueue_cart() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_cart', 20 );
+
+/**
+ * La página del carrito no se indexa (RF-215.CA4, RNF-205), con Yoast o sin él.
+ *
+ * @param string $robots Valor de Yoast.
+ * @return string
+ */
+function islabeya_cart_page_wpseo_robots( $robots ) {
+	return function_exists( 'is_cart' ) && is_cart() ? 'noindex, follow' : $robots;
+}
+add_filter( 'wpseo_robots', 'islabeya_cart_page_wpseo_robots' );
+
+/**
+ * Lo mismo sin Yoast.
+ *
+ * @param array $robots Directivas.
+ * @return array
+ */
+function islabeya_cart_page_wp_robots( $robots ) {
+	if ( function_exists( 'is_cart' ) && is_cart() ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+		unset( $robots['index'] );
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'islabeya_cart_page_wp_robots' );
+
+// El estado vacío del tema (woocommerce/cart/cart-empty.php) ya dice "Tu carrito está vacío".
+remove_action( 'woocommerce_cart_is_empty', 'wc_empty_cart_message', 10 );

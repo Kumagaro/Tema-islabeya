@@ -109,7 +109,8 @@ function islabeya_enqueue_home() {
 		'in_footer' => true,
 		'strategy'  => 'defer',
 	);
-	wp_enqueue_style( 'islabeya-home', $uri . '/assets/css/home.css', array( 'islabeya-product-card' ), islabeya_asset_version( 'assets/css/home.css' ) );
+	wp_enqueue_style( 'islabeya-rail', $uri . '/assets/css/rail.css', array( 'islabeya-product-card' ), islabeya_asset_version( 'assets/css/rail.css' ) );
+	wp_enqueue_style( 'islabeya-home', $uri . '/assets/css/home.css', array( 'islabeya-rail' ), islabeya_asset_version( 'assets/css/home.css' ) );
 	foreach ( array( 'hero', 'rails', 'marquee' ) as $script ) {
 		wp_enqueue_script( 'islabeya-' . $script, $uri . "/assets/js/{$script}.js", array( 'islabeya-core' ), islabeya_asset_version( "assets/js/{$script}.js" ), $defer );
 	}

@@ -108,13 +108,6 @@ function islabeya_related_products_args( $args ) {
 }
 add_filter( 'woocommerce_output_related_products_args', 'islabeya_related_products_args', 20 );
 
-/**
- * Activa las funcionalidades de la galería de productos en WooCommerce
- */
-function islabeya_activar_galeria_productos() {
-    add_theme_support( 'wc-product-gallery-lightbox' );
-}
-add_action( 'after_setup_theme', 'islabeya_activar_galeria_productos' );
 
 /**
  * Convierte nombre de color a hexadecimal
@@ -156,27 +149,7 @@ function islabeya_eliminar_tabs_producto( $tabs ) {
     return $tabs;
 }
 
-/**
- * Muestra la descripción del producto
- */
-function islabeya_mostrar_descripcion_producto() {
-    global $product;
-    if ( ! $product->get_description() ) return;
-    echo '<div class="islabeya-descripcion-seccion"><div class="product-description">';
-    echo apply_filters( 'the_content', $product->get_description() );
-    echo '</div></div>';
-}
 
-/**
- * Muestra las valoraciones del producto
- */
-function islabeya_mostrar_valoraciones_producto() {
-    global $product;
-    if ( ! comments_open() && ! get_comments_number() ) return;
-    echo '<div class="islabeya-reviews-seccion">';
-    comments_template();
-    echo '</div>';
-}
 
 /**
  * Cambia el número de productos mostrados por página
@@ -895,19 +868,7 @@ function add_assets() {
     // CSS CONDICIONALES (solo en páginas específicas)
     // ============================================
 
-    // Políticas (solo en estas páginas)
-    if (
-        is_page('privacy-policy') ||
-        is_page('politica-de-devoluciones') ||
-        is_page('terminos-y-condiciones-compradores')
-    ) {
-        wp_enqueue_style(
-            'temaislabeya_politicas',
-            get_template_directory_uri() . '/assets/css/politicas.css',
-            array(),
-            '1.0'
-        );
-    }
+    // Páginas legales y genéricas: legal.css (inc/pages.php, T040).
 
     // Seguimiento de Pedido
     if ( is_page('order-tracking') ) {
@@ -923,14 +884,6 @@ function add_assets() {
     
     // Listados: los del rediseño (inc/catalog-filters.php, T036).
 
-    // Página de producto individual
-    if ( is_product() ) {
-        wp_enqueue_style( 'temaislabeya_pagina-producto', get_template_directory_uri() . '/assets/css/pagina-producto.css' );
-        wp_enqueue_style( 'temaislabeya_variation-swatches', get_template_directory_uri() . '/assets/css/variation-swatches.css' );
-        wp_enqueue_style( 'temaislabeya_product-gallery', get_template_directory_uri() . '/assets/css/product-gallery.css' );
-        wp_enqueue_style( 'temaislabeya_card-productos', get_template_directory_uri() . '/assets/css/card-productos.css' );
-        wp_enqueue_style( 'temaislabeya_reserva-badge', get_template_directory_uri() . '/assets/css/pagina-reserva.css' );
-    }
 
     
     // Páginas de mi cuenta (solo si el usuario está logeado)
@@ -993,12 +946,6 @@ function add_assets() {
 
 // Portada: la del rediseño (inc/home.php, T034).
     
-    // Scripts de página de producto
-    if ( is_product() ) {
-        wp_enqueue_script( 'temaislabeya-script-botones-cantidad', get_template_directory_uri() . '/assets/js/botones-cantidad.js', array(), false, true );
-        wp_enqueue_script( 'temaislabeya-script-variation-swatches', get_template_directory_uri() . '/assets/js/variation-swatches.js', array(), false, true );
-        wp_enqueue_script( 'temaislabeya-script-product-gallery', get_template_directory_uri() . '/assets/js/product-gallery.js', array(), false, true );
-    }
     
     // Scripts de mi cuenta, registro, lost password
     if ( is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) ) {
@@ -1006,10 +953,6 @@ function add_assets() {
         wp_enqueue_script( 'temaislabeya-script-mi-cuenta', get_template_directory_uri() . '/assets/js/mi-cuenta.js', array(), false, true );
     }
 
-    if (is_product()) {
-        wp_enqueue_style('islabeya-review-css', get_template_directory_uri() . '/assets/css/review-styles.css', array(), '1.0');
-        wp_enqueue_script('islabeya-review-js', get_template_directory_uri() . '/assets/js/review-script.js', array(), '1.0', true);
-    }
     
     // ============================================
     // INTEL TEL INPUT (solo en checkout, mi cuenta, registro)
@@ -1030,11 +973,8 @@ function islabeya_add_defer_to_scripts( $tag, $handle ) {
     // Scripts que pueden tener defer (no críticos para el renderizado inicial)
     $defer_scripts = array(
         'temaislabeya-script-card-productos',
-        'temaislabeya-script-botones-cantidad',
-        'temaislabeya-script-variation-swatches',
         'temaislabeya-script-formulario-registro-sesion',
         'temaislabeya-script-mi-cuenta',
-        'islabeya-review-js',
     );
 
     if ( in_array( $handle, $defer_scripts ) ) {

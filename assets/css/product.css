@@ -1,0 +1,889 @@
+/**
+ * Ficha de producto (REF: <!-- DETALLE DE PRODUCTO -->). Medidas de los estilos calculados de la REF a 1440 y
+ * 375 px. La barra y las migas reutilizan las del listado (.islabeya-listbar, .islabeya-crumbs, listing.css).
+ *
+ * @see RF-214, DV-08, DV-09, DV-12 a DV-14, T039
+ */
+
+.islabeya-product {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	box-sizing: border-box;
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: 24px 24px 64px;
+}
+
+/* ---------- Barra con migas ---------- */
+.islabeya-pbar {
+	position: sticky;
+	flex-direction: row; /* .islabeya-listbar (listing.css) va en columna */
+	top: var(--islabeya-header-h, 124px);
+	z-index: 20;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 20px;
+	margin: -24px -24px 0;
+	padding: 18px 24px 14px;
+	border-bottom: 1px solid var(--islabeya-color-border-alt);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-pbar .islabeya-crumbs {
+	flex-wrap: wrap;
+}
+
+.islabeya-pbar__close {
+	display: none;
+}
+
+/* ---------- Bloque principal ---------- */
+.islabeya-pmain {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 32px;
+	padding: 24px;
+	border-radius: var(--islabeya-radius-2xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-gallery {
+	display: flex;
+	flex: 999 1 460px;
+	gap: 14px;
+	min-width: 0;
+}
+
+.islabeya-gallery__thumbs {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	gap: 10px;
+}
+
+.islabeya-gallery__thumb {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: 64px;
+	height: 64px;
+	border: 2px solid transparent;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-gallery__thumb[aria-pressed="true"] {
+	border-color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-gallery .islabeya-gallery__thumb img {
+	position: absolute;
+	inset: 4px;
+	width: calc(100% - 8px);
+	height: calc(100% - 8px);
+	object-fit: contain;
+}
+
+.islabeya-gallery__main {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	max-height: 520px;
+	aspect-ratio: 1 / 1;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-gallery__zoom {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	cursor: zoom-in;
+}
+
+.islabeya-gallery .islabeya-gallery__img {
+	position: absolute;
+	inset: 28px;
+	width: calc(100% - 56px);
+	height: calc(100% - 56px);
+	object-fit: contain;
+}
+
+.islabeya-gallery__off {
+	position: absolute;
+	top: 16px;
+	left: 16px;
+	padding: 4px 10px;
+	border-radius: var(--islabeya-radius-sm);
+	background: var(--islabeya-color-brand-strong); /* DV-01 C1 */
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 14px;
+	font-weight: 800;
+	pointer-events: none;
+}
+
+/* ---------- Compra ---------- */
+.islabeya-pbuy {
+	display: flex;
+	flex: 1 1 340px;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+}
+
+.islabeya-pbuy__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.islabeya-pbuy__cat {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-pbuy__fav-form.islabeya-pcard__fav-form {
+	position: static; /* en la tarjeta va encima de la foto */
+	margin: 0;
+}
+
+.islabeya-pcard__fav.islabeya-pbuy__fav {
+	position: static;
+	width: 40px;
+	height: 40px;
+	border: 1px solid var(--islabeya-color-border);
+	box-shadow: none;
+}
+
+.islabeya-pbuy__name {
+	margin: -6px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.islabeya-pbuy__store {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-pbuy__store a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-pbuy__prices {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-top: 6px;
+}
+
+.islabeya-pbuy__before {
+	color: var(--islabeya-color-text-muted);
+	font-size: 15px;
+}
+
+.islabeya-pbuy__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 12px;
+}
+
+.islabeya-pbuy__price {
+	font-size: 36px;
+	font-weight: 500;
+	line-height: 1.1;
+}
+
+.islabeya-pbuy__off {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 17px;
+	font-weight: 600;
+}
+
+.islabeya-pbuy__ship {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-bg);
+	font-size: 14px;
+}
+
+.islabeya-pbuy__ship > span {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.islabeya-pbuy__ship .islabeya-icon {
+	flex-shrink: 0;
+	width: 20px;
+	height: 16px;
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pbuy__ship-main {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+/* Variaciones (DV-13) */
+.islabeya-variations {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.islabeya-variation {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.islabeya-variation__label {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.islabeya-variation__select select {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	font: inherit;
+	font-size: 14px;
+}
+
+.islabeya-opts {
+	display: none;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.islabeya-js .islabeya-opts {
+	display: flex;
+}
+
+.islabeya-js .islabeya-variation__select {
+	display: none;
+}
+
+.islabeya-opt {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.islabeya-opt[aria-pressed="true"] {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-soft);
+	font-weight: 600;
+}
+
+.islabeya-opt:disabled {
+	opacity: 0.4;
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+.islabeya-opt__swatch {
+	width: 16px;
+	height: 16px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: 50%;
+}
+
+.islabeya-variations__reset {
+	align-self: flex-start;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+}
+
+/* El precio y la disponibilidad de la variación van al bloque de precio y a "Disponible" (product.js). */
+.islabeya-js .single_variation_wrap .woocommerce-variation {
+	display: none !important;
+}
+
+.islabeya-buy {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 0;
+}
+
+.islabeya-buy .woocommerce-variation-add-to-cart {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.islabeya-buy__qty {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+}
+
+.islabeya-buy__qty-label {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.islabeya-qty {
+	display: inline-flex;
+	align-items: center;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-md);
+}
+
+.islabeya-qty__btn {
+	display: none;
+	width: 42px;
+	height: 42px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 18px;
+	cursor: pointer;
+}
+
+.islabeya-js .islabeya-qty__btn {
+	display: block;
+}
+
+.islabeya-qty__btn:disabled {
+	opacity: 0.3;
+	cursor: not-allowed;
+}
+
+.islabeya-qty .quantity {
+	display: flex;
+}
+
+.islabeya-qty .qty {
+	box-sizing: border-box;
+	width: 56px;
+	height: 42px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-weight: 600;
+	text-align: center;
+	appearance: textfield;
+}
+
+.islabeya-js .islabeya-qty .qty {
+	width: 34px;
+}
+
+.islabeya-qty .qty::-webkit-inner-spin-button,
+.islabeya-qty .qty::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+}
+
+.islabeya-buy__stock {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.islabeya-buy__stock--out {
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-buy__actions {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.islabeya-buy__actions .islabeya-btn {
+	width: 100%;
+}
+
+.islabeya-buy .single_add_to_cart_button.disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.islabeya-pbuy__trust {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 4px 0 0;
+	padding: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	list-style: none;
+}
+
+.islabeya-pbuy__trust li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.islabeya-pbuy__trust .islabeya-icon {
+	flex-shrink: 0;
+	width: 18px;
+	height: 15px;
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pbuy__trust strong {
+	color: var(--islabeya-color-text);
+}
+
+/* ---------- Detalles y vendedor ---------- */
+.islabeya-pdetails {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+}
+
+.islabeya-pdetails__main {
+	display: flex;
+	flex: 999 1 560px;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.islabeya-pcard-box {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 24px;
+	border-radius: var(--islabeya-radius-2xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-pcard-box__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: normal;
+}
+
+.islabeya-specs {
+	display: grid;
+	grid-template-columns: minmax(140px, 220px) 1fr;
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	font-size: 14px;
+}
+
+.islabeya-specs dt,
+.islabeya-specs dd {
+	margin: 0;
+	padding: 12px 16px;
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-specs dt {
+	font-weight: 600;
+}
+
+/* Filas alternas: la primera gris (#F7F9F8) como en la REF. */
+.islabeya-specs dt:nth-of-type(odd),
+.islabeya-specs dt:nth-of-type(odd) + dd {
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-pdesc {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+/* El párrafo de WordPress hereda el texto de la REF (styles.css le pone otro tamaño a los p). */
+.islabeya-pdesc p {
+	font-size: inherit;
+	line-height: inherit;
+	color: inherit;
+}
+
+.islabeya-pdesc > :first-child {
+	margin-top: 0;
+}
+
+.islabeya-pdesc > :last-child {
+	margin-bottom: 0;
+}
+
+.islabeya-pcard-box:has(.islabeya-pdesc) {
+	gap: 12px;
+}
+
+.islabeya-pvendor {
+	flex: 1 1 300px;
+	gap: 14px;
+	min-width: 0;
+}
+
+.islabeya-pvendor__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.islabeya-pvendor__head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.islabeya-pvendor__avatar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	overflow: hidden;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: 50%;
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 22px;
+	font-weight: 800;
+}
+
+.islabeya-pvendor__avatar img {
+	display: block;
+	width: 68%;
+	height: 68%;
+	object-fit: contain;
+}
+
+.islabeya-pvendor__info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.islabeya-pvendor__name {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-pvendor__city {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-pvendor__more.islabeya-btn {
+	height: 44px;
+	min-height: 44px;
+	border-color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-body);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* ---------- Valoraciones (DV-12) ---------- */
+.islabeya-reviews__avg {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-reviews__avg strong {
+	color: var(--islabeya-color-text);
+	font-size: 18px;
+}
+
+.islabeya-reviews__list {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-review {
+	display: flex;
+	gap: 12px;
+	padding-top: 16px;
+	border-top: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-review__avatar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-weight: 800;
+}
+
+.islabeya-review__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 14px;
+}
+
+.islabeya-review__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+}
+
+.islabeya-review__meta time,
+.islabeya-review__pending,
+.islabeya-reviews__none {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-review__text p {
+	margin: 0;
+	line-height: 1.6;
+}
+
+.islabeya-reviews .star-rating {
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-reviews__form-title {
+	margin: 8px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-reviews__form form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.islabeya-reviews__form p {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	font-size: 14px;
+}
+
+.islabeya-reviews__form input[type="text"],
+.islabeya-reviews__form input[type="email"],
+.islabeya-reviews__form select,
+.islabeya-reviews__form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	font: inherit;
+}
+
+.islabeya-reviews__form .required {
+	color: var(--islabeya-color-error);
+}
+
+/* ---------- Relacionados ---------- */
+.islabeya-prel__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 22px;
+	font-weight: 300;
+	line-height: normal;
+}
+
+.islabeya-prel__title strong {
+	font-weight: 800;
+}
+
+.islabeya-prel {
+	gap: 16px;
+}
+
+/* ---------- Ampliación (DV-14) ---------- */
+.islabeya-zoom__box {
+	position: fixed;
+	inset: 0;
+	z-index: 9001;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 56px 64px;
+	outline: 0;
+}
+
+.islabeya-zoom__img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-zoom__close,
+.islabeya-zoom__nav {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
+	cursor: pointer;
+}
+
+.islabeya-zoom__close {
+	top: 12px;
+	right: 12px;
+}
+
+.islabeya-zoom__nav--prev {
+	left: 12px;
+}
+
+.islabeya-zoom__nav--next {
+	right: 12px;
+}
+
+.islabeya-zoom__close .islabeya-icon,
+.islabeya-zoom__nav .islabeya-icon {
+	height: 18px;
+}
+
+.islabeya-zoom__count {
+	position: absolute;
+	bottom: 16px;
+	left: 50%;
+	margin: 0;
+	padding: 4px 12px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-surface);
+	font-size: 13px;
+	transform: translateX(-50%);
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 699px) {
+	.islabeya-product {
+		padding: 24px 16px 64px;
+	}
+
+	.islabeya-pbar {
+		flex-wrap: nowrap;
+		gap: 8px;
+		margin: -24px -16px 0;
+		padding: 12px 16px;
+	}
+
+	.islabeya-pbar .islabeya-crumbs {
+		flex: 1 1 auto;
+		flex-wrap: nowrap;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.islabeya-pbar .islabeya-crumbs__current {
+		overflow: hidden;
+		min-width: 0;
+		text-overflow: ellipsis;
+	}
+
+	.islabeya-pbar__close {
+		box-sizing: border-box;
+		display: flex;
+		flex: 0 0 34px;
+		align-items: center;
+		justify-content: center;
+		width: 34px;
+		height: 34px;
+		border: 1px solid rgba(var(--islabeya-rgb-brand-dark), 0.14);
+		border-radius: 50%;
+		background: rgba(var(--islabeya-rgb-white), 0.55);
+		color: var(--islabeya-color-brand-dark);
+	}
+
+	.islabeya-pbar__close .islabeya-icon {
+		height: 14px;
+	}
+
+	.islabeya-pmain {
+		gap: 20px;
+		padding: 16px;
+	}
+
+	.islabeya-pcard-box,
+	.islabeya-pcard-box:has(.islabeya-pdesc) {
+		gap: 20px;
+		padding: 16px;
+	}
+
+	.islabeya-prel {
+		gap: 20px;
+		padding: 16px;
+	}
+
+	.islabeya-prel__title {
+		font-size: 18px;
+	}
+
+	.islabeya-zoom__box {
+		padding: 56px 8px;
+	}
+
+	.islabeya-zoom__nav {
+		top: auto;
+		bottom: 12px;
+	}
+}

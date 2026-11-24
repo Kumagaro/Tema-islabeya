@@ -95,7 +95,8 @@
 			return;
 		}
 		const on = button.getAttribute('aria-pressed') === 'true';
-		const id = form.closest('.islabeya-pcard').dataset.productId;
+		// El primer campo oculto lleva el producto: sirve en la tarjeta y en la ficha.
+		const id = form.querySelector('input[type="hidden"]').value;
 		const body = new URLSearchParams(
 			on
 				? {

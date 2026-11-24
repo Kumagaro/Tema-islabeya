@@ -504,10 +504,6 @@ a.islabeya-card:hover,
 	font-weight: 700;
 }
 
-.islabeya-scroller {
-	position: relative;
-}
-
 .islabeya-cats__row {
 	display: grid;
 	grid-auto-columns: calc((100% - 98px) / 8);
@@ -556,121 +552,13 @@ a.islabeya-card:hover,
 	line-height: 1.3;
 }
 
-.islabeya-float {
-	position: absolute;
-	top: 50%;
-	z-index: 2;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 40px;
-	height: 40px;
-	border: 1.5px solid var(--islabeya-color-border-strong);
-	border-radius: 50%;
-	background: var(--islabeya-color-surface);
-	box-shadow: 0 4px 12px rgba(var(--islabeya-rgb-brand-dark), 0.2);
-	color: var(--islabeya-color-brand-dark);
-	font-size: 15px;
-	cursor: pointer;
-	transform: translateY(-50%);
-	transition: background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.islabeya-float:hover {
-	background-color: var(--islabeya-color-brand-soft);
-	box-shadow: 0 6px 18px rgba(var(--islabeya-rgb-brand-dark), 0.3);
-}
-
-.islabeya-float:disabled {
-	display: none;
-}
-
-.islabeya-float--prev {
-	left: -20px;
-}
-
-.islabeya-float--next {
-	right: -20px;
-}
-
-.islabeya-float .islabeya-icon {
-	height: 1em;
-}
-
 /* ---------- Carruseles de ofertas (RF-207) ---------- */
-.islabeya-rail {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-	padding: 24px;
-	border-radius: var(--islabeya-radius-xl);
-	background: var(--islabeya-color-surface);
-}
-
-.islabeya-rail__head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	min-height: 40px;
-}
 
 .islabeya-rail__title-row {
 	display: flex;
 	align-items: center;
 	gap: 16px;
 	min-width: 0;
-}
-
-.islabeya-rail__nav {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.islabeya-rail__arrow {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 40px;
-	height: 40px;
-	padding: 0;
-	border: 1.5px solid var(--islabeya-color-border-strong);
-	border-radius: 50%;
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-brand-dark);
-	font-size: 15px;
-	cursor: pointer;
-}
-
-.islabeya-rail__arrow:disabled {
-	opacity: 0.4;
-	cursor: default;
-}
-
-.islabeya-rail__arrow .islabeya-icon {
-	height: 1em;
-}
-
-.islabeya-rail__track {
-	display: grid;
-	grid-auto-columns: minmax(210px, calc((100% - 80px) / 6));
-	grid-auto-flow: column;
-	align-items: stretch;
-	gap: 16px;
-	margin: -10px -16px -22px;
-	padding: 10px 16px 34px;
-	overflow: auto hidden;
-	list-style: none;
-	overscroll-behavior-x: contain;
-	scroll-padding-inline: 16px;
-	scroll-snap-type: x mandatory;
-	scrollbar-width: none;
-}
-
-.islabeya-rail__item {
-	display: flex;
-	scroll-snap-align: start;
 }
 
 /* ---------- Banners "Disfruta de IslaBeya" ---------- */
@@ -1751,11 +1639,6 @@ a.islabeya-card:hover,
 	.islabeya-rail__title-row {
 		flex: 1 1 100%;
 		justify-content: space-between;
-		gap: 10px;
-	}
-
-	.islabeya-rail__track {
-		grid-auto-columns: 172px;
 		gap: 10px;
 	}
 

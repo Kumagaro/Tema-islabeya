@@ -294,7 +294,7 @@ function islabeya_listing_pre_get_posts( $q ) {
 		}
 		if ( 'rel' === $f['orderby'] || 'discount' === $f['orderby'] ) {
 			// WooCommerce no conoce estos valores: orden base por defecto, y el nuestro delante (posts_clauses).
-			$q->set( 'orderby', $q->is_search() && 'rel' === $f['orderby'] ? 'relevance' : 'menu_order title' );
+			$q->set( 'orderby', 'menu_order title' ); // También en la búsqueda: la REF lista en el orden del catálogo, no por relevancia.
 			$q->set( 'order', 'ASC' );
 			$q->set( 'islabeya_sort', $f['orderby'] );
 		}

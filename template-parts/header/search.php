@@ -1,7 +1,7 @@
 <?php
 /**
- * Buscador de la cabecera. Sin JS busca productos con el buscador de WooCommerce;
- * las sugerencias (RF-225) se añaden en F2 con search-suggest.js.
+ * Buscador de la cabecera. Sin JS lleva al listado de búsqueda de productos (RF-225.CA4);
+ * con JS, search-suggest.js añade las sugerencias (inc/search.php).
  *
  * @see RF-201, RF-225
  *

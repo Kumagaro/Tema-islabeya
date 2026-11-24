@@ -28,6 +28,9 @@
 	--islabeya-color-text: #000;
 	--islabeya-color-text-secondary: #4a4f4d;
 	--islabeya-color-text-muted: #5e6461;
+	--islabeya-color-text-body: #1f2422;          /* texto de las páginas legales (.ib-doc) */
+	--islabeya-color-mark-bg: #fff1a8;             /* <mark> de las páginas legales */
+	--islabeya-color-mark-text: #5a4500;
 	--islabeya-color-placeholder: #5e6461;         /* DV-01 C7 */
 	--islabeya-color-on-brand: #fff;
 
@@ -89,6 +92,7 @@
 	--islabeya-shadow-dropdown: 0 12px 32px rgba(0, 63, 48, 0.18);
 	--islabeya-shadow-popover: 0 14px 36px rgba(0, 63, 48, 0.2);   /* panel de filtros en móvil */
 	--islabeya-shadow-suggest: 0 10px 30px rgba(0, 0, 0, 0.2);      /* sugerencias del buscador */
+	--islabeya-shadow-tab: 0 1px 4px rgba(0, 0, 0, 0.12);            /* pestaña activa de las legales */
 	--islabeya-shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.25);
 	--islabeya-shadow-float: 0 4px 14px rgba(0, 63, 48, 0.22);
 	--islabeya-shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.25);

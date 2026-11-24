@@ -1,75 +1,54 @@
 <?php
 /**
- * The template for displaying all pages
+ * Páginas. Las genéricas usan el formato de lectura de las legales de la REF (DV-19); las tres legales llevan
+ * además las pestañas "Términos", "Privacidad" y "Devoluciones" (RF-221). El contenido es el de WordPress.
+ * Las páginas de WooCommerce, Dokan y YITH (carrito, pago, Mi cuenta, panel, favoritos…) siguen con su
+ * contenedor hasta sus tareas (F3 y F4).
  *
- * This is the template that displays all pages by default.
- * Please note that this is the WordPress construct of pages
- * and that other 'pages' on your WordPress site will use a
- * different template.
+ * @see RF-221, DV-19, T040
  *
  * @package IslaBeya
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
-?>
 
-<main id="primary" class="site-main page-main">
-    <div class="container">
-        <?php
-        // Start the loop.
-        while ( have_posts() ) :
-            the_post();
-            ?>
+while ( have_posts() ) :
+	the_post();
+	$islabeya_special = ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) )
+		|| ( function_exists( 'dokan_is_seller_dashboard' ) && dokan_is_seller_dashboard() )
+		|| preg_match( '/\[(woocommerce_|dokan|yith|wcfm|fibosearch)/i', (string) get_post_field( 'post_content' ) );
 
-            <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-                <?php if ( ! is_front_page() ) : ?>
-                    <header class="entry-header">
-                        <h1 class="entry-title"><?php the_title(); ?></h1>
-                    </header><!-- .entry-header -->
-                <?php endif; ?>
+	if ( $islabeya_special ) :
+		?>
+		<main id="primary" class="site-main page-main">
+			<div class="container">
+				<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+					<header class="entry-header"><h1 class="entry-title"><?php the_title(); ?></h1></header>
+					<div class="entry-content"><?php the_content(); ?></div>
+				</article>
+			</div>
+		</main>
+		<?php
+		continue;
+	endif;
 
-                <div class="entry-content">
-                    <?php
-                    // Mostrar el contenido de la página
-                    the_content();
+	$islabeya_back = wp_get_referer();
+	$islabeya_back = $islabeya_back && wp_parse_url( $islabeya_back, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ? $islabeya_back : home_url( '/' );
+	?>
+	<main class="islabeya-legal">
+		<a class="islabeya-legal__back" href="<?php echo esc_url( $islabeya_back ); ?>"><?php islabeya_icon( 'chevron-left' ); ?><?php esc_html_e( 'Volver', 'temaislabeya' ); ?></a>
+		<?php get_template_part( 'template-parts/components/legal-tabs' ); ?>
+		<article id="post-<?php the_ID(); ?>" <?php post_class( 'islabeya-doc' ); ?>>
+			<h1><?php the_title(); ?></h1>
+			<?php
+			the_content();
+			wp_link_pages();
+			?>
+		</article>
+	</main>
+	<?php
+endwhile;
 
-                    // Si la página tiene paginación (<!--nextpage-->)
-                    wp_link_pages(
-                        array(
-                            'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'islabeya' ),
-                            'after'  => '</div>',
-                        )
-                    );
-                    ?>
-                </div><!-- .entry-content -->
-
-                <?php if ( get_edit_post_link() ) : ?>
-                    <footer class="entry-footer">
-                        <?php
-                        edit_post_link(
-                            sprintf(
-                                /* translators: %s: Name of current post */
-                                esc_html__( 'Edit %s', 'islabeya' ),
-                                the_title( '<span class="screen-reader-text">"', '"</span>', false )
-                            ),
-                            '<span class="edit-link">',
-                            '</span>'
-                        );
-                        ?>
-                    </footer><!-- .entry-footer -->
-                <?php endif; ?>
-            </article><!-- #post-<?php the_ID(); ?> -->
-
-            <?php
-            // If comments are open or we have at least one comment, load up the comment template.
-            if ( comments_open() || get_comments_number() ) :
-                comments_template();
-            endif;
-
-        endwhile; // End the loop.
-        ?>
-    </div><!-- .container -->
-</main><!-- #primary -->
-
-<?php
 get_footer();

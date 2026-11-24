@@ -1,36 +1,24 @@
 <?php
 /**
- * Template Name: Página 404
- * 
+ * Página no encontrada (DV-19): el estado vacío de la REF (logo, título, texto y "Volver al inicio").
+ * WordPress ya responde con el código 404.
+ *
+ * @see DV-19, T041
+ *
  * @package IslaBeya
  */
 
+defined( 'ABSPATH' ) || exit;
+
 get_header();
 ?>
-    <div 
-    style="
-        height: 85vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-    ">  
-        <div>
-            <img src="<?php echo esc_url( get_parent_theme_file_uri( '/assets/img/Imagen Cooming Soon.png' ) ); ?>" 
-            style="
-                width: 400px;
-            "
-            alt="Error 404" aria-hidden>
-        </div>
-        <h1 
-        style="
-            font-size: var(--tamano--principal);
-        ">
-            No se encuentra la página solicitada
-        </h1>
-        <a href="#" class="botones-menu btn-sesion font-medium">
-            <span class="icon-home-2 icon-white"></span>
-            <span class="boton-text">Regresar al Inicio</span>
-        </a>
-    </div>
-<?php get_footer();?>
+<main class="islabeya-listing islabeya-404">
+	<div class="islabeya-empty">
+		<img class="islabeya-empty__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/Favicon.svg' ); ?>" alt="" width="56" height="56">
+		<h1 class="islabeya-empty__title"><?php esc_html_e( 'No encontramos esta página', 'temaislabeya' ); ?></h1>
+		<p class="islabeya-empty__text"><?php esc_html_e( 'Puede que el enlace esté mal escrito o que la página ya no exista.', 'temaislabeya' ); ?></p>
+		<a class="islabeya-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Volver al inicio', 'temaislabeya' ); ?></a>
+	</div>
+</main>
+<?php
+get_footer();

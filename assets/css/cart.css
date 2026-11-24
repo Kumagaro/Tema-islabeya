@@ -1,0 +1,274 @@
+/**
+ * Carrito lateral (REF: <!-- CARRITO -->). La capa, el fondo y la animación son los del cajón móvil
+ * (.islabeya-drawer, header.css); aquí solo el panel de 420 px y su contenido.
+ *
+ * @see RF-215, DV-07, T042
+ */
+
+.islabeya-cart__panel {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	width: 420px;
+	max-width: 100%;
+	background: var(--islabeya-color-surface);
+	box-shadow: -10px 0 30px rgba(var(--islabeya-rgb-black), 0.2);
+	font-family: var(--islabeya-font-body);
+	outline: 0;
+	transform: translateX(105%);
+	transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.islabeya-cart[data-open="true"] .islabeya-cart__panel {
+	transform: none;
+}
+
+.islabeya-cart__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.islabeya-cart__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 18px 20px;
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-cart__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 800;
+	line-height: normal;
+}
+
+.islabeya-cart__close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-on-brand);
+	cursor: pointer;
+}
+
+.islabeya-cart__close .islabeya-icon {
+	height: 18px;
+}
+
+/* ---------- Vacío ---------- */
+.islabeya-cart__empty {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 24px;
+	text-align: center;
+}
+
+.islabeya-cart__empty p {
+	margin: 0;
+}
+
+.islabeya-cart__empty-title {
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.islabeya-cart__empty-text {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-cart__offers.islabeya-btn {
+	height: 44px;
+	min-height: 44px;
+	padding: 0 22px;
+	border-radius: var(--islabeya-radius-sm);
+	font-size: 14px;
+}
+
+/* ---------- Líneas ---------- */
+.islabeya-cart__list {
+	flex: 1;
+	margin: 0;
+	padding: 8px 20px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	list-style: none;
+}
+
+.islabeya-cart__item {
+	display: flex;
+	gap: 14px;
+	padding: 14px 0;
+	border-bottom: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-cart__media {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 72px;
+	overflow: hidden;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-cart__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.islabeya-cart__info {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.islabeya-cart__name {
+	color: var(--islabeya-color-text);
+	font-size: 13px;
+	line-height: 1.35;
+	text-decoration: none;
+}
+
+.islabeya-cart__line {
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.islabeya-cart__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.islabeya-cart__qty {
+	display: inline-flex;
+	align-items: center;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-sm);
+}
+
+.islabeya-cart__step {
+	width: 36px;
+	height: 34px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 18px;
+	cursor: pointer;
+}
+
+.islabeya-cart__step:disabled {
+	opacity: 0.3;
+	cursor: not-allowed;
+}
+
+.islabeya-cart__n {
+	min-width: 28px;
+	font-size: 14px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.islabeya-cart__del,
+.islabeya-cart__continue {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-brand-dark);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.islabeya-cart__del {
+	margin-left: auto;
+}
+
+.islabeya-cart__del .islabeya-icon {
+	height: 14px;
+}
+
+.islabeya-cart__del:hover,
+.islabeya-cart__continue:hover {
+	text-decoration: underline;
+}
+
+.islabeya-cart [aria-busy="true"] {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+/* ---------- Pie ---------- */
+.islabeya-cart__foot {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 18px 20px 22px;
+	border-top: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-cart__foot p {
+	margin: 0;
+}
+
+.islabeya-cart__subtotal {
+	display: flex;
+	justify-content: space-between;
+	font-size: 15px;
+}
+
+.islabeya-cart__subtotal strong {
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.islabeya-cart__note {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-cart__checkout.islabeya-btn {
+	width: 100%;
+	border-radius: var(--islabeya-radius-sm);
+}
+
+.islabeya-cart__continue {
+	align-self: center;
+	padding: 6px;
+	font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-cart__panel {
+		transition: none;
+	}
+}

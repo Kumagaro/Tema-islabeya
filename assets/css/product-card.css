@@ -360,6 +360,23 @@
 	padding: 0 10px;
 }
 
+/* Papelera junto a "Carrito" (REF: .ib-ctadel; ACLARAR-123). */
+.islabeya-pcard__del.islabeya-btn {
+	flex: 0 0 40px;
+	width: 40px;
+	padding: 0;
+}
+
+.islabeya-pcard__del.islabeya-btn:hover {
+	border-color: var(--islabeya-color-error);
+	background: var(--islabeya-color-danger-soft);
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-pcard__del .islabeya-icon {
+	height: 16px;
+}
+
 .islabeya-pcard__incart .islabeya-pcard__ctai {
 	display: block;
 }
@@ -463,6 +480,11 @@
 
 	.islabeya-pcard__ctarow {
 		margin-top: 6px;
+	}
+
+	.islabeya-pcard__del.islabeya-btn {
+		flex-basis: 36px;
+		width: 36px;
 	}
 
 	.islabeya-pcard__cta.islabeya-btn {

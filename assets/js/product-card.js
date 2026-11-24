@@ -25,6 +25,10 @@
 					'.islabeya-pcard__cta:not(.islabeya-pcard__incart)'
 				);
 				const go = card.querySelector('.islabeya-pcard__incart');
+				const del = card.querySelector('.islabeya-pcard__del');
+				if (del) {
+					del.hidden = !inCart;
+				}
 				if (add && go) {
 					// El foco no se pierde: si estaba en "Añadir", pasa a "Carrito".
 					const hadFocus = add.ownerDocument.activeElement === add;
@@ -35,6 +39,17 @@
 					}
 				}
 			});
+		// Ficha (simples): "Añadir al carrito" o "Ir al carrito" + papelera, sin depender del HTML cacheado.
+		document.querySelectorAll('form.islabeya-buy').forEach((form) => {
+			const idField = form.querySelector('input[name="add-to-cart"]');
+			const inCart = !!idField && ids.includes(Number(idField.value));
+			const yes = form.querySelector('[data-islabeya-incart="yes"]');
+			const no = form.querySelector('[data-islabeya-incart="no"]');
+			if (yes && no) {
+				yes.hidden = !inCart;
+				no.hidden = inCart;
+			}
+		});
 	}
 
 	$(document.body).on(

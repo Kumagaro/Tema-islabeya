@@ -430,6 +430,26 @@
 	width: 100%;
 }
 
+/* "Ir al carrito" + papelera (REF: .ib-ddel; ACLARAR-123). */
+.islabeya-buy__incart {
+	display: flex;
+	gap: 10px;
+}
+
+.islabeya-buy__incart[hidden] {
+	display: none;
+}
+
+.islabeya-buy__actions .islabeya-buy__del.islabeya-btn {
+	flex: 0 0 48px;
+	width: 48px;
+	padding: 0;
+}
+
+.islabeya-buy__del .islabeya-icon {
+	height: 18px;
+}
+
 .islabeya-buy .single_add_to_cart_button.disabled {
 	opacity: 0.4;
 	cursor: not-allowed;

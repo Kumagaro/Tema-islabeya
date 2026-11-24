@@ -71,7 +71,7 @@ function islabeya_sanitize_day_deal( $value ) {
  */
 function islabeya_cart_ids_placeholder() {
 	if ( islabeya_uses_site_chrome() ) {
-		echo '<span id="islabeya-cart-ids" data-ids="[]" hidden></span>';
+		echo '<span id="islabeya-cart-ids" data-ids="[]" data-keys="{}" hidden></span>';
 	}
 }
 add_action( 'wp_footer', 'islabeya_cart_ids_placeholder' );
@@ -83,11 +83,15 @@ add_action( 'wp_footer', 'islabeya_cart_ids_placeholder' );
  * @return array
  */
 function islabeya_cart_ids_fragment( $fragments ) {
-	$ids = array();
-	foreach ( WC()->cart ? WC()->cart->get_cart() : array() as $item ) {
+	$ids  = array();
+	$keys = array(); // Producto => clave de su línea, para la papelera (ACLARAR-123).
+	foreach ( WC()->cart ? WC()->cart->get_cart() : array() as $key => $item ) {
 		$ids[] = (int) $item['product_id'];
+		if ( ! isset( $keys[ $item['product_id'] ] ) ) {
+			$keys[ (int) $item['product_id'] ] = $key;
+		}
 	}
-	$fragments['span#islabeya-cart-ids'] = '<span id="islabeya-cart-ids" data-ids="' . esc_attr( wp_json_encode( array_values( array_unique( $ids ) ) ) ) . '" hidden></span>';
+	$fragments['span#islabeya-cart-ids'] = '<span id="islabeya-cart-ids" data-ids="' . esc_attr( wp_json_encode( array_values( array_unique( $ids ) ) ) ) . '" data-keys="' . esc_attr( wp_json_encode( (object) $keys ) ) . '" hidden></span>';
 	return $fragments;
 }
 add_filter( 'woocommerce_add_to_cart_fragments', 'islabeya_cart_ids_fragment' );

@@ -5,7 +5,10 @@
  * (islabeya_buy_now_redirect). La papelera de "Ir al carrito" llega en F3 (ACLARAR-123).
  * Sin JS: campo de cantidad nativo y los dos botones envían el formulario.
  *
- * Args: 'product' (WC_Product), 'in_cart' (bool: solo en simples).
+ * El HTML no depende del carrito (la ficha se cachea, RA-16): se pintan "Añadir al carrito" y el grupo
+ * "Ir al carrito" + papelera, y product-card.js muestra uno u otro con el fragmento #islabeya-cart-ids.
+ *
+ * Args: 'product' (WC_Product).
  *
  * @see RF-214, DV-03, T039
  *
@@ -15,7 +18,6 @@
 defined( 'ABSPATH' ) || exit;
 
 $islabeya_product = $args['product'];
-$islabeya_in_cart = ! empty( $args['in_cart'] );
 ?>
 <div class="islabeya-buy__qty">
 	<span class="islabeya-buy__qty-label" aria-hidden="true"><?php esc_html_e( 'Cantidad', 'temaislabeya' ); ?></span>
@@ -37,9 +39,11 @@ $islabeya_in_cart = ! empty( $args['in_cart'] );
 </div>
 <div class="islabeya-buy__actions">
 	<button type="submit" name="islabeya_buy_now" value="1" class="islabeya-btn islabeya-buy__now single_add_to_cart_button"><?php esc_html_e( 'Comprar ahora', 'temaislabeya' ); ?></button>
-	<?php if ( $islabeya_in_cart ) : ?>
-		<a class="islabeya-btn islabeya-btn--light" href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Ir al carrito', 'temaislabeya' ); ?></a>
-	<?php else : ?>
-		<button type="submit" class="islabeya-btn islabeya-btn--light single_add_to_cart_button"><?php esc_html_e( 'Añadir al carrito', 'temaislabeya' ); ?></button>
+	<button type="submit" class="islabeya-btn islabeya-btn--light single_add_to_cart_button" data-islabeya-incart="no"><?php esc_html_e( 'Añadir al carrito', 'temaislabeya' ); ?></button>
+	<?php if ( $islabeya_product->is_type( 'simple' ) ) : ?>
+		<div class="islabeya-buy__incart" data-islabeya-incart="yes" hidden>
+			<a class="islabeya-btn islabeya-btn--light" href="<?php echo esc_url( wc_get_cart_url() ); ?>" data-islabeya-cart-open><?php esc_html_e( 'Ir al carrito', 'temaislabeya' ); ?></a>
+			<button type="button" class="islabeya-btn islabeya-btn--secondary islabeya-buy__del" data-islabeya-cart-remove="<?php echo esc_attr( $islabeya_product->get_id() ); ?>" aria-label="<?php esc_attr_e( 'Quitar del carrito', 'temaislabeya' ); ?>"><?php islabeya_icon( 'trash-can-regular' ); ?></button>
+		</div>
 	<?php endif; ?>
 </div>

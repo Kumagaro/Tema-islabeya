@@ -290,7 +290,7 @@ function islabeya_header_cart_html( $count ) {
 	$svg   = '<svg class="islabeya-hcart__icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $fill . $path . '<circle cx="9.6" cy="20" r="1.5"></circle><circle cx="17.6" cy="20" r="1.5"></circle></svg>';
 	$badge = $count ? '<span class="islabeya-hbadge">' . esc_html( $count ) . '</span>' : '';
 
-	return '<a class="islabeya-hicon islabeya-hcart islabeya-desk-flex" href="' . esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ) . '" aria-label="' . esc_attr( $label ) . '">' . $svg . $badge . '</a>';
+	return '<a class="islabeya-hicon islabeya-hcart islabeya-desk-flex" aria-haspopup="dialog" href="' . esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ) . '" aria-label="' . esc_attr( $label ) . '">' . $svg . $badge . '</a>';
 }
 
 /**

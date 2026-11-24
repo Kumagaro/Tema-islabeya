@@ -46,7 +46,7 @@ $islabeya_stores     = islabeya_header_stores();
 				?>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'user' ); ?><?php esc_html_e( 'Mi cuenta', 'temaislabeya' ); ?></span></a>
-				<a class="islabeya-drawer__row" href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ); ?>">
+				<a class="islabeya-drawer__row" data-islabeya-cart-open href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ); ?>">
 					<span class="islabeya-drawer__label"><?php islabeya_icon( 'cart-shopping' ); ?><?php esc_html_e( 'Carrito', 'temaislabeya' ); ?></span>
 					<?php echo islabeya_drawer_cart_count_html( islabeya_printable_cart_count() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado en la función. ?>
 				</a>
@@ -56,6 +56,13 @@ $islabeya_stores     = islabeya_header_stores();
 				</a>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'orders' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'bag-shopping' ); ?><?php esc_html_e( 'Mis compras', 'temaislabeya' ); ?></span></a>
+			<?php else : ?>
+				<?php // DV-03: sin sesión también se compra, así que el carrito está en el menú. ?>
+				<div class="islabeya-drawer__sep" role="presentation"></div>
+				<a class="islabeya-drawer__row" data-islabeya-cart-open href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ); ?>">
+					<span class="islabeya-drawer__label"><?php islabeya_icon( 'cart-shopping' ); ?><?php esc_html_e( 'Carrito', 'temaislabeya' ); ?></span>
+					<?php echo islabeya_drawer_cart_count_html( islabeya_printable_cart_count() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado en la función. ?>
+				</a>
 			<?php endif; ?>
 
 			<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'location-dot' ); ?><?php esc_html_e( 'Rastrear envío', 'temaislabeya' ); ?></span></a>

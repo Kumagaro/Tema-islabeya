@@ -159,10 +159,13 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 					<?php endif; ?>
 					<span class="islabeya-sr-only">: <?php echo esc_html( $islabeya_name ); ?></span>
 				</a>
-				<a class="islabeya-btn islabeya-pcard__cta islabeya-pcard__incart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Ir al carrito', 'temaislabeya' ); ?>" hidden>
+				<a class="islabeya-btn islabeya-pcard__cta islabeya-pcard__incart" data-islabeya-cart-open href="<?php echo esc_url( wc_get_cart_url() ); ?>" aria-label="<?php esc_attr_e( 'Ir al carrito', 'temaislabeya' ); ?>" hidden>
 					<?php islabeya_cart_icon( 'islabeya-pcard__ctai' ); ?>
 					<span class="islabeya-pcard__ctal"><?php esc_html_e( 'Carrito', 'temaislabeya' ); ?></span>
 				</a>
+				<?php /* translators: %s: producto. */ ?>
+				<button type="button" class="islabeya-btn islabeya-btn--secondary islabeya-pcard__del" data-islabeya-cart-remove="<?php echo esc_attr( $islabeya_id ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Quitar %s del carrito', 'temaislabeya' ), $islabeya_name ) ); ?>" hidden><?php islabeya_icon( 'trash-can-regular' ); ?></button>
+
 			<?php endif; ?>
 		</div>
 	</div>

@@ -145,7 +145,7 @@ if ( $product->is_type( 'variable' ) ) {
 				</dl>
 			</section>
 			<?php if ( $islabeya_desc ) : ?>
-				<section class="islabeya-pcard-box" aria-labelledby="islabeya-h-desc">
+				<section class="islabeya-pcard-box islabeya-pcard-box--desc" aria-labelledby="islabeya-h-desc">
 					<h2 id="islabeya-h-desc" class="islabeya-pcard-box__title"><?php esc_html_e( 'Descripción', 'temaislabeya' ); ?></h2>
 					<div class="islabeya-pdesc"><?php echo wp_kses_post( wpautop( do_shortcode( $islabeya_desc ) ) ); ?></div>
 				</section>

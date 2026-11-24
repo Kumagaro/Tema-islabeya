@@ -544,7 +544,7 @@
 	margin-bottom: 0;
 }
 
-.islabeya-pcard-box:has(.islabeya-pdesc) {
+.islabeya-pcard-box--desc {
 	gap: 12px;
 }
 
@@ -864,7 +864,7 @@
 	}
 
 	.islabeya-pcard-box,
-	.islabeya-pcard-box:has(.islabeya-pdesc) {
+	.islabeya-pcard-box--desc {
 		gap: 20px;
 		padding: 16px;
 	}

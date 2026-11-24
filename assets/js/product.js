@@ -3,6 +3,7 @@
  * variaciones sincronizadas con el formulario nativo de WooCommerce (DV-13). Sin JS: enlaces a las fotos,
  * campo de cantidad y `select` nativos (Art. VII).
  *
+ * @param {Object} $ jQuery, por los eventos del formulario de variaciones de WooCommerce (C-4).
  * @see RF-214.CA3 a CA5, DT-11, T039
  */
 (function ($) {
@@ -14,9 +15,17 @@
 	const gallery = document.querySelector('[data-islabeya-gallery]');
 	const main = gallery && gallery.querySelector('.islabeya-gallery__img');
 	const zoomLink = gallery && gallery.querySelector('[data-islabeya-zoom]');
-	const thumbs = gallery ? [...gallery.querySelectorAll('.islabeya-gallery__thumb')] : [];
-	const original = main && { src: main.src, srcset: main.srcset, full: zoomLink.href };
-	let photos = thumbs.length ? thumbs.map((t) => t.dataset.full) : zoomLink ? [zoomLink.href] : [];
+	const thumbs = gallery
+		? [...gallery.querySelectorAll('.islabeya-gallery__thumb')]
+		: [];
+	const original = main && {
+		src: main.src,
+		srcset: main.srcset,
+		full: zoomLink.href,
+	};
+	let photos = thumbs.length
+		? thumbs.map((t) => t.dataset.full)
+		: [zoomLink && zoomLink.href].filter(Boolean);
 	let current = 0;
 
 	const show = (src, srcset, full) => {
@@ -33,7 +42,9 @@
 		t.addEventListener('click', (e) => {
 			e.preventDefault();
 			current = i;
-			thumbs.forEach((o) => o.setAttribute('aria-pressed', o === t ? 'true' : 'false'));
+			thumbs.forEach((o) =>
+				o.setAttribute('aria-pressed', o === t ? 'true' : 'false')
+			);
 			show(t.dataset.src, t.dataset.srcset, t.dataset.full);
 		})
 	);
@@ -45,7 +56,9 @@
 	const showZoom = () => {
 		zoomImg.src = photos[current];
 		if (count) {
-			count.textContent = (cfg.photo || '%1$d / %2$d').replace('%1$d', current + 1).replace('%2$d', photos.length);
+			count.textContent = (cfg.photo || '%1$d / %2$d')
+				.replace('%1$d', current + 1)
+				.replace('%2$d', photos.length);
 		}
 	};
 	const step = (d) => {
@@ -62,11 +75,16 @@
 			window.islabeyaCore.openDialog(zoom, zoomLink);
 		});
 		zoom.querySelectorAll('[data-islabeya-zoom-step]').forEach((b) =>
-			b.addEventListener('click', () => step(Number(b.dataset.islabeyaZoomStep)))
+			b.addEventListener('click', () =>
+				step(Number(b.dataset.islabeyaZoomStep))
+			)
 		);
 		// Las flechas pasan de foto solo con el foco dentro del visor (CA4).
 		zoom.addEventListener('keydown', (e) => {
-			if (photos.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+			if (
+				photos.length > 1 &&
+				(e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+			) {
 				e.preventDefault();
 				step(e.key === 'ArrowLeft' ? -1 : 1);
 			}
@@ -76,10 +94,10 @@
 	// ---------- Cantidad ----------
 	document.querySelectorAll('[data-islabeya-qty]').forEach((box) => {
 		const input = box.querySelector('input.qty');
-		const [less, more] = box.querySelectorAll('.islabeya-qty__btn');
 		if (!input) {
 			return;
 		}
+		const [less, more] = box.querySelectorAll('.islabeya-qty__btn');
 		const sync = () => {
 			const v = Number(input.value) || 0;
 			less.disabled = v <= (Number(input.min) || 1);
@@ -107,7 +125,9 @@
 	}
 	const variations = (() => {
 		try {
-			return JSON.parse(form.dataset.product_variations || 'false') || null;
+			return (
+				JSON.parse(form.dataset.product_variations || 'false') || null
+			);
 		} catch {
 			return null;
 		}
@@ -116,12 +136,15 @@
 	const price = document.querySelector('[data-islabeya-price]');
 	const priceInitial = price ? price.innerHTML : '';
 	const stock = form.querySelector('[data-islabeya-stock]');
-	const selectOf = (name) => form.querySelector('select[name="' + name + '"]');
+	const selectOf = (name) =>
+		form.querySelector('select[name="' + name + '"]');
 
 	// Una opción está disponible si hay alguna variación con stock que la lleve y encaje con lo ya elegido.
 	const available = (name, value) => {
 		if (!variations) {
-			const opt = [...selectOf(name).options].find((o) => o.value === value);
+			const opt = [...selectOf(name).options].find(
+				(o) => o.value === value
+			);
 			return !!opt && !opt.disabled;
 		}
 		return variations.some((v) => {
@@ -142,7 +165,10 @@
 			const name = g.dataset.islabeyaOpts;
 			const chosen = selectOf(name).value;
 			g.querySelectorAll('.islabeya-opt').forEach((b) => {
-				b.setAttribute('aria-pressed', b.dataset.value === chosen ? 'true' : 'false');
+				b.setAttribute(
+					'aria-pressed',
+					b.dataset.value === chosen ? 'true' : 'false'
+				);
 				b.disabled = !available(name, b.dataset.value);
 			});
 		});
@@ -155,15 +181,26 @@
 			}
 			const sel = selectOf(g.dataset.islabeyaOpts);
 			$(sel)
-				.val(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.value)
+				.val(
+					b.getAttribute('aria-pressed') === 'true'
+						? ''
+						: b.dataset.value
+				)
 				.trigger('change');
 		})
 	);
 
 	// WooCommerce desactiva los botones con una clase: se anuncia también como aria-disabled.
 	form.querySelectorAll('.single_add_to_cart_button').forEach((b) => {
-		const mark = () => b.setAttribute('aria-disabled', b.classList.contains('disabled') ? 'true' : 'false');
-		new MutationObserver(mark).observe(b, { attributes: true, attributeFilter: ['class'] });
+		const mark = () =>
+			b.setAttribute(
+				'aria-disabled',
+				b.classList.contains('disabled') ? 'true' : 'false'
+			);
+		new MutationObserver(mark).observe(b, {
+			attributes: true,
+			attributeFilter: ['class'],
+		});
 		mark();
 	});
 
@@ -179,9 +216,18 @@
 				stock.textContent = v.is_in_stock ? cfg.inStock : cfg.outStock;
 			}
 			if (main && v.image && v.image.src) {
-				show(v.image.src, v.image.srcset, v.image.full_src || v.image.src);
+				show(
+					v.image.src,
+					v.image.srcset,
+					v.image.full_src || v.image.src
+				);
 				thumbs.forEach((t) => t.setAttribute('aria-pressed', 'false'));
-				photos = [v.image.full_src || v.image.src, ...photos.filter((p) => p !== (v.image.full_src || v.image.src))];
+				photos = [
+					v.image.full_src || v.image.src,
+					...photos.filter(
+						(p) => p !== (v.image.full_src || v.image.src)
+					),
+				];
 			}
 			if (reset) {
 				reset.hidden = false;
@@ -194,8 +240,12 @@
 			}
 			if (main && original) {
 				show(original.src, original.srcset, original.full);
-				photos = thumbs.length ? thumbs.map((t) => t.dataset.full) : [original.full];
-				thumbs.forEach((t, i) => t.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'));
+				photos = thumbs.length
+					? thumbs.map((t) => t.dataset.full)
+					: [original.full];
+				thumbs.forEach((t, i) =>
+					t.setAttribute('aria-pressed', i === 0 ? 'true' : 'false')
+				);
 			}
 			if (reset) {
 				reset.hidden = true;

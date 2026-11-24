@@ -53,7 +53,9 @@
 			return;
 		}
 		active = (i + opts.length) % opts.length;
-		opts.forEach((o, n) => o.setAttribute('aria-selected', n === active ? 'true' : 'false'));
+		opts.forEach((o, n) =>
+			o.setAttribute('aria-selected', n === active ? 'true' : 'false')
+		);
 		input.setAttribute('aria-activedescendant', opts[active].id);
 		opts[active].scrollIntoView({ block: 'nearest' });
 	};
@@ -78,7 +80,10 @@
 			const icon = box.querySelector('.islabeya-search__submit svg');
 			if (icon) {
 				const svg = icon.cloneNode(true);
-				svg.setAttribute('class', 'islabeya-icon islabeya-suggest__icon');
+				svg.setAttribute(
+					'class',
+					'islabeya-icon islabeya-suggest__icon'
+				);
 				o.append(svg);
 			}
 			const name = document.createElement('span');
@@ -87,7 +92,10 @@
 			const price = document.createElement('span');
 			price.className = 'islabeya-suggest__price';
 			// Como la REF, solo el precio vigente y como texto (el rebajado si hay oferta).
-			const doc = new DOMParser().parseFromString(it.price_html, 'text/html');
+			const doc = new DOMParser().parseFromString(
+				it.price_html,
+				'text/html'
+			);
 			const now = doc.querySelector('ins') || doc.body;
 			price.textContent = now.textContent.replace(/\s+/g, ' ').trim();
 			o.append(name, price);
@@ -100,14 +108,23 @@
 			list.append(none);
 		}
 		const all = option('islabeya-sug-all', 'islabeya-suggest__all');
-		all.href = form.action + (form.action.includes('?') ? '&' : '?') + new URLSearchParams(new FormData(form)).toString();
+		all.href =
+			form.action +
+			(form.action.includes('?') ? '&' : '?') +
+			new URLSearchParams(new FormData(form)).toString();
 		all.textContent = cfg.all;
 		list.append(all);
 		list.hidden = false;
 		input.setAttribute('aria-expanded', 'true');
 		active = -1;
 		input.removeAttribute('aria-activedescendant');
-		live.textContent = failed ? cfg.failure : items.length ? cfg.count.replace('%d', items.length) : cfg.none.replace('%s', q);
+		let announce = cfg.none.replace('%s', q);
+		if (failed) {
+			announce = cfg.failure;
+		} else if (items.length) {
+			announce = cfg.count.replace('%d', items.length);
+		}
+		live.textContent = announce;
 	};
 
 	const lookup = (q) => {
@@ -117,7 +134,12 @@
 			return;
 		}
 		const mine = ++seq;
-		fetch(cfg.url + '?action=islabeya_search_suggest&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+		fetch(
+			cfg.url +
+				'?action=islabeya_search_suggest&q=' +
+				encodeURIComponent(q),
+			{ credentials: 'same-origin' }
+		)
 			.then((r) => r.json())
 			.then((res) => {
 				if (mine !== seq) {

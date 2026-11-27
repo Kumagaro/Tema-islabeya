@@ -26,29 +26,17 @@ function islabeya_carrito_necesita_envio_domicilio() {
 		return false;
 	}
 
+	$products = array();
 	foreach ( WC()->cart->get_cart() as $cart_item ) {
-		// Usar variation_id si existe, sino product_id
-		$product_id = ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'];
-		$shipping_type = get_post_meta( $product_id, '_shipping_type', true );
-		
-		// Si es variación y no tiene shipping_type, buscar en el padre
-		if ( empty( $shipping_type ) && ! empty( $cart_item['variation_id'] ) ) {
-			$product = wc_get_product( $product_id );
-			if ( $product && $product->is_type( 'variation' ) ) {
-				$parent_id = $product->get_parent_id();
-				if ( $parent_id ) {
-					$shipping_type = get_post_meta( $parent_id, '_shipping_type', true );
-				}
-			}
-		}
-		
-		// Default: si el meta no existe, se considera "gratuito" (según asignar-envio-pordefecto.php).
-		if ( 'recogida' !== $shipping_type ) {
-			return true;
-		}
+		$products[] = ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'];
 	}
 
-	return false;
+	$province = islabeya_checkout_provincia_envio();
+	if ( $province ) {
+		return 'full' === islabeya_checkout_step2_mode( $products, $province );
+	}
+	// Sin provincia de envío: paso completo si alguna línea no es R1.
+	return 'none' !== islabeya_checkout_step2_mode( $products, 0 );
 }
 
 /**
@@ -155,159 +143,69 @@ function islabeya_checkout_rango_fecha_estimada() {
 }
 
 /**
- * 5c) Determinar el tipo de envío REAL de un producto del carrito/pedido,
- *     reutilizando la misma lógica del badge (inc/badge-envio-info-producto.php).
+ * 5c) Provincia de envío (término raíz de `provincia`) elegida en el formulario del checkout; 0 si no hay.
+ *     Sale de `shipping_state_select` / `shipping_state` del POST o de `post_data` (AJAX de revisión), nunca de la sesión.
  *
- * Casos:
- *  - Moto con cobertura Aerovaradero  -> 'moto_aerovaradero' (envío gratis + detalles Aerovaradero)
- *  - Moto sin cobertura                -> 'moto_gratis' (envío gratis a domicilio)
- *  - Comboxpress (ubicación Villa Clara)-> 'combo_gratis' (envío gratis a Villa Clara)
- *  - Comboxpress (otra ubicación)       -> 'combo_recogida' (recogida en tienda Villa Clara)
- *  - Producto 'recogida'                -> 'recogida' (recogida en local)
- *  - Producto 'gratuito' con provincia que coincide con el vendedor -> 'gratis'
- *  - Producto 'gratuito' con provincia distinta -> 'recogida' (recogida en local)
+ * @return int term_id.
+ */
+function islabeya_checkout_provincia_envio() {
+	$post = array();
+	if ( ! empty( $_POST['post_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		parse_str( wp_unslash( $_POST['post_data'] ), $post ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	}
+	$post = array_merge( $post, wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$name = '';
+	foreach ( array( 'shipping_state_select', 'shipping_state' ) as $key ) {
+		if ( ! empty( $post[ $key ] ) && is_string( $post[ $key ] ) ) {
+			$name = sanitize_text_field( $post[ $key ] );
+			break;
+		}
+	}
+	$term = $name ? get_term_by( 'name', $name, 'provincia' ) : false;
+	while ( $term && $term->parent ) {
+		$term = get_term( $term->parent, 'provincia' );
+	}
+	return $term && ! is_wp_error( $term ) ? (int) $term->term_id : 0;
+}
+
+/**
+ * 5d) Información de entrega REAL de un producto del carrito/pedido con la regla única de islabeya_delivery_info().
+ *     Conserva las claves `tipo`/`etiqueta`/`tienda` que consume el render del checkout y de "gracias".
  *
  * @param int|WC_Product $product_id ID o producto.
- * @return array{ tipo:string, etiqueta:string, tienda:array }
+ * @param int|null       $province   Provincia de envío (term_id raíz); null = la del formulario del checkout.
+ * @return array{ tipo:string, etiqueta:string, tienda:array, provincia?:string }
  */
-function islabeya_checkout_obtener_info_envio_producto( $product_id ) {
-	if ( $product_id instanceof WC_Product ) {
-		$product_id = $product_id->get_id();
-	}
-	$product_id = (int) $product_id;
-	if ( ! $product_id ) {
+function islabeya_checkout_obtener_info_envio_producto( $product_id, $province = null ) {
+	$product = wc_get_product( $product_id );
+	if ( ! $product ) {
 		return array(
 			'tipo'     => 'gratis',
-			'etiqueta' => __( 'Envío gratis a domicilio', 'islabeya' ),
+			'etiqueta' => __( 'Envío gratis a domicilio', 'temaislabeya' ),
 			'tienda'   => array(),
 		);
 	}
+	$info = islabeya_delivery_info( $product, null === $province ? islabeya_checkout_provincia_envio() : $province );
+	$id   = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+	$shop = function_exists( 'obtener_info_tienda_completa' ) ? obtener_info_tienda_completa( $id ) : array();
 
-	// Si es una variación, intentar obtener el shipping_type de la variación primero
-	$shipping_type = get_post_meta( $product_id, '_shipping_type', true );
-	if ( empty( $shipping_type ) ) {
-		// Si no hay en la variación, buscar en el producto padre
-		$product = wc_get_product( $product_id );
-		if ( $product && $product->is_type( 'variation' ) ) {
-			$parent_id = $product->get_parent_id();
-			if ( $parent_id ) {
-				$shipping_type = get_post_meta( $parent_id, '_shipping_type', true );
-				// Actualizar product_id al padre para usar en el resto de la función
-				$product_id = $parent_id;
-			}
-		}
-	}
-
-	// Provincia del vendedor / tienda.
-	$provincia_vendedor = function_exists( 'obtener_provincia_tienda' ) ? obtener_provincia_tienda( $product_id ) : '';
-	$tienda_info        = array();
-	if ( function_exists( 'obtener_info_tienda_completa' ) ) {
-		$tienda_info = obtener_info_tienda_completa( $product_id );
-	}
-
-	// ============ PRIORIDAD: TIPO DE ENVÍO DEL PRODUCTO ============
-	// Primero verificamos el shipping_type directamente (como en badge y card)
-	
-	if ( 'recogida' === $shipping_type ) {
-		return array(
-			'tipo'     => 'recogida',
-			'etiqueta' => __( 'Recogida en local', 'islabeya' ),
-			'tienda'   => $tienda_info,
-		);
-	}
-
-	// gratis-provincia → envío gratis solo a provincias específicas
-	if ( 'gratis-provincia' === $shipping_type ) {
-		// Obtener provincias permitidas usando taxonomía nativa
-		$provincias_terms = wp_get_post_terms( $product_id, 'provincia' );
-		$provincia_nombre = '';
-		
-		if ( ! empty( $provincias_terms ) && ! is_wp_error( $provincias_terms ) ) {
-			$provincia_nombre = $provincias_terms[0]->name;
-		} else {
-			$provincia_nombre = __( 'Provincia específica', 'islabeya' );
-		}
-		
-		return array(
-			'tipo'     => 'gratis_provincia',
-			'etiqueta' => $provincia_nombre,
-			'tienda'   => $tienda_info,
-			'provincia' => $provincia_nombre,
-		);
-	}
-
-	// ============ LÓGICA ESPECIAL PARA MOTOS Y COMBOXPRESS ============
-	// Solo si no hay shipping_type específico, aplicar lógica especial
-	
-	$es_moto = function_exists( 'has_term' ) && has_term( 'motos', 'product_cat', $product_id );
-	$es_comboxpress = function_exists( 'es_tienda_comboxpress' ) && es_tienda_comboxpress( $product_id );
-
-	// Provincia seleccionada en sesión (ubicación).
-	$provincia_seleccionada = '';
-	if ( isset( $_SESSION['province'] ) && intval( $_SESSION['province'] ) !== 0 ) {
-		$location_term = get_term( intval( $_SESSION['province'] ), 'location' );
-		if ( $location_term && ! is_wp_error( $location_term ) ) {
-			$provincia_seleccionada = $location_term->name;
-		}
-	}
-
-	$coinciden = false;
-	if ( ! empty( $provincia_vendedor ) && ! empty( $provincia_seleccionada ) ) {
-		$coinciden = ( strtolower( trim( $provincia_vendedor ) ) === strtolower( trim( $provincia_seleccionada ) ) );
-	}
-
-	// ============ MOTOS ============
-	if ( $es_moto ) {
-		// Todas las motos tienen envío GRATIS.
-		// Con cobertura Aerovaradero (coincide provincia vendedor) se muestran los detalles de Aerovaradero.
-		if ( $coinciden && ! empty( $provincia_seleccionada ) ) {
-			return array(
-				'tipo'     => 'moto_aerovaradero',
-				'etiqueta' => __( 'Envío a través de Aerovaradero S.A.', 'islabeya' ),
-				'tienda'   => $tienda_info,
-			);
-		}
-
-		// Sin cobertura o sin ubicación: envío gratis a domicilio.
-		return array(
-			'tipo'     => 'moto_gratis',
-			'etiqueta' => __( 'Envío gratis a domicilio', 'islabeya' ),
-			'tienda'   => $tienda_info,
-		);
-	}
-
-	// ============ COMBOXPRESS ============
-	if ( $es_comboxpress ) {
-		$es_villa_clara = ( strtolower( trim( $provincia_seleccionada ) ) === 'villa clara' );
-		if ( $es_villa_clara ) {
-			return array(
-				'tipo'     => 'combo_gratis',
-				'etiqueta' => __( 'Envío gratis a Villa Clara', 'islabeya' ),
-				'tienda'   => $tienda_info,
-			);
-		}
-
-		return array(
-			'tipo'     => 'combo_recogida',
-			'etiqueta' => __( 'Recogida en tienda (Villa Clara)', 'islabeya' ),
-			'tienda'   => $tienda_info,
-		);
-	}
-
-	// 'gratuito' (por defecto) → envío gratis si la provincia coincide con el vendedor, si no recogida.
-	if ( $coinciden && ! empty( $provincia_seleccionada ) ) {
-		return array(
-			'tipo'     => 'gratis',
-			'etiqueta' => __( 'Envío gratis a domicilio', 'islabeya' ),
-			'tienda'   => $tienda_info,
-		);
-	}
-
-	return array(
-		'tipo'     => 'recogida',
-		'etiqueta' => __( 'Recogida en local', 'islabeya' ),
-		'tienda'   => $tienda_info,
+	$out = array(
+		'tipo'     => 'gratis',
+		'etiqueta' => $info['ship']['text'],
+		'tienda'   => $shop,
 	);
+	if ( 'recogida' === $info['mode'] ) {
+		$out['tipo']     = 'recogida';
+		$out['etiqueta'] = __( 'Recogida en local', 'temaislabeya' );
+	} elseif ( 'R2' === $info['rule'] ) {
+		$out['tipo'] = 'moto_aerovaradero';
+	} elseif ( 'R4' === $info['rule'] ) {
+		$out['tipo']      = 'gratis_provincia';
+		$names            = wp_list_pluck( array_filter( wp_get_post_terms( $id, 'provincia' ), static fn( $t ) => ! $t->parent ), 'name' );
+		$out['provincia'] = $names ? wp_sprintf( '%l', array_values( $names ) ) : 'Villa Clara'; // Comboxpress sin términos.
+		$out['etiqueta']  = $out['provincia'];
+	}
+	return $out;
 }
 
 /**

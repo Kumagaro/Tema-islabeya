@@ -42,3 +42,24 @@ function save_shipping_to_order($item, $cart_item_key, $values, $order) {
         $item->add_meta_data('Tipo de entrega', $text);
     }
 }
+/**
+ * Copia del transportista en la línea cuya regla es R2 (D2): guarda los valores, no un id, para que
+ * cambiar la regla después no altere pedidos ya hechos. Usa la provincia de envío del formulario.
+ */
+function islabeya_guardar_snapshot_transportista( $item, $cart_item_key, $values ) {
+	$product = ! empty( $values['variation_id'] ) ? $values['variation_id'] : $values['product_id'];
+	if ( 'R2' !== islabeya_delivery_info( $product, islabeya_checkout_provincia_envio() )['rule'] ) {
+		return;
+	}
+	$rule = islabeya_carrier_rule( $product );
+	$item->update_meta_data(
+		'_islabeya_carrier_snapshot',
+		array(
+			'carrier'  => $rule['carrier'],
+			'coverage' => $rule['coverage'],
+			'days'     => $rule['days'],
+		)
+	);
+}
+
+add_action( 'woocommerce_checkout_create_order_line_item', 'islabeya_guardar_snapshot_transportista', 10, 3 );

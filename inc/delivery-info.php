@@ -6,9 +6,10 @@
  * Sin selector de ubicación (RF-030 retirado), así que no depende de la provincia del visitante.
  * Mientras la spec 001 no esté aprobada aplica la lógica actual con los textos de DV-09:
  *   R1 `recogida`                         → recogida en tienda, sin píldora.
- *   R2 regla de transportista (RF-068)    → transportista de la regla, con píldora.
- *   R4/R5 `gratis-provincia` o Comboxpress → envío gratis a esas provincias; en el resto, recogida.
- *   R3 resto (`gratuito` o sin valor)     → envío gratis a domicilio.
+ *   R2 regla de transportista (RF-068), solo sin provincias asignadas → transportista de la regla, con píldora.
+ *   R4/R5 provincias asignadas (raíces de `provincia`) o Comboxpress → envío gratis a esas; en el resto, recogida.
+ *   R3 resto → envío gratis a domicilio.
+ * Con provincia de envío (checkout) se añaden R2b y R5, que pasan a recogida.
  * Plazo (RF-067) y transportista (RF-068) salen de inc/theme-settings.php.
  *
  * @see T030, DT-11, DV-08, DV-09 (spec 003); RF-021, RF-035 (spec 001)
@@ -21,26 +22,34 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Información de entrega de un producto.
  *
- * @param WC_Product|int $product Producto o variación (las provincias son las del producto padre).
+ * Regla de RF-021 (R1-R6). Sin provincia de envío (`$province` = 0) se presenta como fuera del checkout: R1 recogida,
+ * R2/R3/R4 envío. Con ella (término raíz de `provincia`, RF-021.CA4) añade R2b y R5, que pasan a recogida.
+ * Las provincias del producto son sus términos raíz de `provincia`; con ellas nunca se aplica R2 (AU-03, AU-09).
+ *
+ * @param WC_Product|int $product  Producto o variación (las provincias son las del producto padre).
+ * @param int            $province Provincia de envío (term_id de `provincia`); 0 si no hay.
  * @return array{
  *     rule: string,
+ *     mode: string,
  *     free_pill: bool,
  *     ship: array{icon: string, text: string},
  *     note: string,
  *     store: string,
  *     eta: string
- * } `ship` es la línea principal; `note`, la cobertura del transportista; `store`, la línea de tienda
- *   (vacía si no hay); `eta`, la línea de plazo de DV-08.
+ * } `rule` es R1, R2, R2b, R3, R4 o R5; `mode`, `envio` o `recogida`; `ship` es la línea principal; `note`, la
+ *   cobertura del transportista; `store`, la línea de tienda (vacía si no hay); `eta`, la línea de plazo de DV-08.
  */
-function islabeya_delivery_info( $product ) {
-	$product = wc_get_product( $product );
-	$id      = $product ? ( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() ) : 0;
-	$type    = $id ? get_post_meta( $id, '_shipping_type', true ) : '';
+function islabeya_delivery_info( $product, $province = 0 ) {
+	$product  = wc_get_product( $product );
+	$province = (int) $province;
+	$id       = $product ? ( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() ) : 0;
+	$type     = $id ? get_post_meta( $id, '_shipping_type', true ) : '';
 
 	$rule = $id ? islabeya_carrier_rule( $id ) : null;
 	$days = $rule ? $rule['days'] : islabeya_delivery_days();
 	$info = array(
 		'rule'      => 'R3',
+		'mode'      => 'envio',
 		'free_pill' => true,
 		'ship'      => array(
 			'icon' => 'truck-fast',
@@ -56,17 +65,43 @@ function islabeya_delivery_info( $product ) {
 		),
 	);
 
-	if ( 'recogida' === $type ) {
-		$info['rule']      = 'R1';
-		$info['free_pill'] = false;
-		$info['ship']      = array(
-			'icon' => 'store',
-			'text' => __( 'Recogida gratis en tienda', 'temaislabeya' ),
+	$pickup = static function ( $code ) use ( $info ) {
+		return array_merge(
+			$info,
+			array(
+				'rule'      => $code,
+				'mode'      => 'recogida',
+				'free_pill' => false,
+				'ship'      => array(
+					'icon' => 'store',
+					'text' => __( 'Recogida gratis en tienda', 'temaislabeya' ),
+				),
+				'note'      => '',
+			)
 		);
-		return $info;
+	};
+
+	if ( 'recogida' === $type ) {
+		return $pickup( 'R1' );
 	}
 
-	if ( $rule ) {
+	$assigned = array();
+	$terms    = $id ? wp_get_post_terms( $id, 'provincia' ) : array();
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
+		if ( ! $term->parent ) {
+			$assigned[ $term->term_id ] = $term->name;
+		}
+	}
+	if ( ! $assigned && $id && function_exists( 'es_tienda_comboxpress' ) && es_tienda_comboxpress( $id ) ) {
+		// Regla actual de Comboxpress: gratis en Villa Clara y recogida en el resto (ACLARAR-43 la pasa a provincias).
+		$villa                                    = get_term_by( 'name', 'Villa Clara', 'provincia' );
+		$assigned[ $villa ? $villa->term_id : 0 ] = 'Villa Clara';
+	}
+
+	if ( $rule && ! $assigned ) {
+		if ( $province && in_array( $province, array_map( 'intval', $rule['excluded'] ), true ) ) {
+			return $pickup( 'R2b' );
+		}
 		$info['rule']         = 'R2';
 		$info['ship']['text'] = sprintf(
 			/* translators: %s: nombre del transportista */
@@ -77,26 +112,38 @@ function islabeya_delivery_info( $product ) {
 		return $info;
 	}
 
-	$provinces = array();
-	if ( 'gratis-provincia' === $type ) {
-		$provinces = wp_get_post_terms( $id, 'provincia', array( 'fields' => 'names' ) );
-		$provinces = is_wp_error( $provinces ) ? array() : $provinces;
-	} elseif ( $id && function_exists( 'es_tienda_comboxpress' ) && es_tienda_comboxpress( $id ) ) {
-		// Regla actual de Comboxpress: gratis en Villa Clara y recogida en el resto (ACLARAR-43 la pasa a provincias).
-		$provinces = array( 'Villa Clara' );
-	}
-
-	if ( $provinces ) {
+	if ( $assigned ) {
+		if ( $province && ! isset( $assigned[ $province ] ) ) {
+			return $pickup( 'R5' );
+		}
 		$info['rule']         = 'R4';
 		$info['ship']['text'] = sprintf(
 			/* translators: %s: lista de provincias */
 			__( 'Envío gratis a %s', 'temaislabeya' ),
-			wp_sprintf( '%l', $provinces )
+			wp_sprintf( '%l', array_values( $assigned ) )
 		);
 		$info['store'] = __( 'En el resto de provincias, recogida gratis en tienda', 'temaislabeya' );
 	}
 
 	return $info;
+}
+
+/**
+ * Modo del paso de envío del checkout para una provincia de envío (RF-044.CA4).
+ *
+ * @param array $products Productos o variaciones (objetos o ids) del carrito.
+ * @param int   $province Provincia de envío (term_id de `provincia`).
+ * @return string `none` (todas R1: sin paso), `reduced` (todas en recogida con la provincia: R1, R2b o R5) o `full`.
+ */
+function islabeya_checkout_step2_mode( array $products, int $province ): string {
+	$rules = array();
+	foreach ( $products as $product ) {
+		$rules[] = islabeya_delivery_info( $product, $province )['rule'];
+	}
+	if ( ! array_diff( $rules, array( 'R1' ) ) ) {
+		return 'none';
+	}
+	return ! array_diff( $rules, array( 'R1', 'R2b', 'R5' ) ) ? 'reduced' : 'full';
 }
 
 /**

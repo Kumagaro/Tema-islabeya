@@ -89,7 +89,7 @@ $islabeya_stores     = islabeya_header_stores();
 			<div id="islabeya-drawer-stores" class="islabeya-drawer__sub" data-open="false">
 				<div>
 					<?php foreach ( $islabeya_stores as $islabeya_store ) : ?>
-						<a class="islabeya-drawer__subrow" href="<?php echo esc_url( $islabeya_store['url'] ); ?>"><?php echo esc_html( $islabeya_store['name'] ); ?><span class="islabeya-drawer__subcount"><?php echo esc_html( islabeya_store_count_text( $islabeya_store['count'] ) ); ?></span></a>
+						<a class="islabeya-drawer__subrow" href="<?php echo esc_url( $islabeya_store['url'] ); ?>"><span class="islabeya-drawer__storelogo" aria-hidden="true"><?php echo $islabeya_store['logo'] ? '<img src="' . esc_url( $islabeya_store['logo'] ) . '" alt="" width="24" height="24" loading="lazy" decoding="async">' : esc_html( $islabeya_store['initial'] ); ?></span><?php echo esc_html( $islabeya_store['name'] ); ?><span class="islabeya-drawer__subcount"><?php echo esc_html( islabeya_store_count_text( $islabeya_store['count'] ) ); ?></span></a>
 					<?php endforeach; ?>
 				</div>
 			</div>

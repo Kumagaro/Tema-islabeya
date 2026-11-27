@@ -42,7 +42,8 @@
 	--islabeya-color-error-text: #7a271a;          /* texto del aviso de error */
 	--islabeya-color-favorite: #d92d20;
 	--islabeya-color-whatsapp: #1eaa52;            /* DV-01 C8 */
-	--islabeya-color-tip-bg: #003024;              /* DV-01 G4 */
+	--islabeya-color-tip-bg: rgba(0, 48, 36, 0.62); /* aviso como la REF (aprobador, 2026-11-27; revoca DV-01 G4) */
+	--islabeya-color-brand-hover: #19c445;         /* hover de "Crear cuenta" del aviso como la REF (revoca C1 solo ahí) */
 	--islabeya-color-overlay: rgba(0, 0, 0, 0.45);
 	--islabeya-color-focus-halo: rgba(21, 173, 60, 0.22);
 	--islabeya-color-hover-halo: rgba(21, 173, 60, 0.12); /* halo de casillas y radios */

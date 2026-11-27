@@ -688,13 +688,16 @@ function islabeya_store_name( $vendor_id ) {
 	return (string) $name;
 }
 
+// Tiendas retiradas (RF-058 de la spec 001): slugs de Dokan. No salen en los menús y su URL redirige.
+const ISLABEYA_RETIRED_STORES = array( 'sdexpress', 'sddosel' );
+
 /**
  * SD Express retirado (RF-058 de la spec 001, ACLARAR-75): sus tiendas antiguas (/tienda/ o /store/ + sdexpress o
  * sddosel) redirigen con 301 a la categoría de motos (Transporte), con o sin la base de Dokan configurada.
  */
 function islabeya_redirect_retired_stores() {
 	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH ), '/' );
-	if ( ! preg_match( '#^(?:tienda|store)/(?:sdexpress|sddosel)(?:/|$)#i', $path ) ) {
+	if ( ! preg_match( '#^(?:tienda|store)/(?:' . implode( '|', ISLABEYA_RETIRED_STORES ) . ')(?:/|$)#i', $path ) ) {
 		return;
 	}
 	$term = get_term_by( 'slug', 'motos', 'product_cat' );

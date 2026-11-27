@@ -141,37 +141,41 @@ function islabeya_header_categories() {
 }
 
 /**
- * Tiendas aprobadas de Dokan con su número de productos publicados.
+ * Tiendas de Dokan con al menos un producto publicado y disponible (en stock o por encargo), por nombre.
+ * Sin límite de número: el menú se desplaza si hay muchas. Las tiendas retiradas (RF-058) no salen.
  * Una sola consulta agregada y un transient de 1 hora que se borra al guardar productos (DT-10).
  *
- * @return array<int,array{name:string,url:string,initial:string,sub:string,count:int}>
+ * @return array<int,array{name:string,url:string,initial:string,sub:string,count:int,logo:string}>
  */
 function islabeya_header_stores() {
 	$cached = get_transient( 'islabeya_counts_stores' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
-	if ( ! function_exists( 'dokan_get_sellers' ) ) {
+	if ( ! function_exists( 'dokan_is_user_seller' ) ) {
 		return array();
 	}
 
 	global $wpdb;
-	$counts = $wpdb->get_results( "SELECT post_author, COUNT(*) AS n FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status = 'publish' GROUP BY post_author", OBJECT_K ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- consulta agregada, cacheada abajo.
-
-	$sellers = dokan_get_sellers(
-		array(
-			'number'  => 30,
-			'status'  => array( 'approved' ),
-			'orderby' => 'display_name',
-			'order'   => 'ASC',
-		)
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- consulta agregada, cacheada abajo.
+	$counts = $wpdb->get_results(
+		"SELECT p.post_author, COUNT(*) AS n, SUM( s.meta_value IN ( 'instock', 'onbackorder' ) ) AS available
+		FROM {$wpdb->posts} p
+		LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_stock_status'
+		WHERE p.post_type = 'product' AND p.post_status = 'publish'
+		GROUP BY p.post_author
+		HAVING available > 0"
 	);
 
 	$stores = array();
-	foreach ( (array) ( $sellers['users'] ?? array() ) as $seller ) {
+	foreach ( $counts as $row ) {
+		$seller = get_userdata( (int) $row->post_author );
+		if ( ! $seller || ! dokan_is_user_seller( $seller->ID ) || ! dokan_is_seller_enabled( $seller->ID ) || in_array( $seller->user_nicename, ISLABEYA_RETIRED_STORES, true ) ) {
+			continue;
+		}
 		$info  = dokan_get_store_info( $seller->ID );
 		$name  = ! empty( $info['store_name'] ) ? $info['store_name'] : $seller->display_name;
-		$count = isset( $counts[ $seller->ID ] ) ? (int) $counts[ $seller->ID ]->n : 0;
+		$count = (int) $row->n;
 		// Subtítulo "Tipo · Ciudad" como en la REF ("Combos y despensa · Villa Clara"); ACLARAR-121, opción b.
 		$city     = isset( $info['address']['city'] ) ? (string) $info['address']['city'] : '';
 		$stores[] = array(
@@ -185,6 +189,12 @@ function islabeya_header_stores() {
 		);
 	}
 
+	usort(
+		$stores,
+		static function ( $a, $b ) {
+			return strcoll( remove_accents( $a['name'] ), remove_accents( $b['name'] ) );
+		}
+	);
 	set_transient( 'islabeya_counts_stores', $stores, HOUR_IN_SECONDS );
 	return $stores;
 }
@@ -196,6 +206,7 @@ function islabeya_flush_header_stores() {
 	delete_transient( 'islabeya_counts_stores' );
 }
 add_action( 'save_post_product', 'islabeya_flush_header_stores' );
+add_action( 'woocommerce_product_set_stock_status', 'islabeya_flush_header_stores' ); // Una tienda se queda sin nada disponible al venderse.
 add_action( 'dokan_store_profile_saved', 'islabeya_flush_header_stores' );
 
 /**

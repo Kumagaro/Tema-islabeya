@@ -20,7 +20,13 @@ $islabeya_stores = islabeya_header_stores();
 		<div class="islabeya-dropdown__grid islabeya-dropdown__grid--stores">
 			<?php foreach ( $islabeya_stores as $islabeya_store ) : ?>
 				<a class="islabeya-dropdown__store" href="<?php echo esc_url( $islabeya_store['url'] ); ?>">
-					<span class="islabeya-dropdown__store-initial" aria-hidden="true"><?php echo esc_html( $islabeya_store['initial'] ); ?></span>
+					<span class="islabeya-dropdown__store-initial" aria-hidden="true">
+						<?php if ( $islabeya_store['logo'] ) : ?>
+							<img src="<?php echo esc_url( $islabeya_store['logo'] ); ?>" alt="" width="48" height="48" loading="lazy" decoding="async">
+						<?php else : ?>
+							<?php echo esc_html( $islabeya_store['initial'] ); ?>
+						<?php endif; ?>
+					</span>
 					<span class="islabeya-dropdown__store-text">
 						<span class="islabeya-dropdown__store-name"><?php echo esc_html( $islabeya_store['name'] ); ?></span>
 						<?php if ( $islabeya_store['sub'] ) : ?>

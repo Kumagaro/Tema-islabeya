@@ -16,11 +16,20 @@ async function abrir( page ) {
 	await expect( page.locator( 'html' ) ).not.toHaveClass( /islabeya-loading/ );
 }
 
+// EX-01 (plan §10, caduca el 2027-02-27): solo el contraste de los dos botones del aviso, que sigue la REF.
+const EX01 = [ '.islabeya-tip__join', '.islabeya-tip__login' ];
+
 async function sinIncumplimientos( page ) {
 	const builder = new AxeBuilder( { page } ).withTags( WCAG );
 	F1.forEach( ( selector ) => builder.include( selector ) );
 	const { violations } = await builder.analyze();
-	expect( violations.map( ( v ) => `${ v.id }: ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ', ' ) }` ) ).toEqual( [] );
+	const reales = violations
+		.map( ( v ) => ( {
+			id: v.id,
+			nodes: v.nodes.filter( ( n ) => ! ( v.id === 'color-contrast' && EX01.includes( n.target.join( ' ' ) ) ) ),
+		} ) )
+		.filter( ( v ) => v.nodes.length );
+	expect( reales.map( ( v ) => `${ v.id }: ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ', ' ) }` ) ).toEqual( [] );
 }
 
 test( 'cabecera, aviso y pie', async ( { page } ) => {

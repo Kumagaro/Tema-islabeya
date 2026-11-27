@@ -1,7 +1,7 @@
 /**
  * Cabecera, menús desplegables, cajón móvil y aviso para visitantes (REF: <!-- HEADER -->, <!-- MENÚ MÓVIL --> y .ib-tip).
  * Valores tomados de los estilos calculados de la REF (docs/herramientas/capturas/estilos.mjs) con DV-01:
- * C1 en contadores y avatares, C3 en iconos y foco, C7 en el texto de ejemplo y G4 en el aviso.
+ * C1 en contadores y avatares, C3 en iconos y foco, C7 en el texto de ejemplo; el aviso sigue la REF (decisión del aprobador, 2026-11-27).
  * Sin :has() (RNF-203): los estados van en atributos data-open y aria-expanded.
  *
  * @see RF-201, RF-202, RF-203, DV-01, DT-19
@@ -612,9 +612,14 @@
 	gap: 4px 16px;
 }
 
+/* Con muchas tiendas la cuadrícula se desplaza dentro del menú, que no crece más de lo que cabe. */
 .islabeya-dropdown__grid--stores {
 	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 	gap: 6px 16px;
+	max-height: min(420px, calc(100vh - var(--islabeya-header-h, 124px) - 120px));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
 }
 
 .islabeya-dropdown__cat,
@@ -694,10 +699,35 @@
 	width: 48px;
 	height: 48px;
 	border-radius: 50%;
+	overflow: hidden;
 	background: var(--islabeya-color-brand-strong); /* C1 */
 	color: var(--islabeya-color-on-brand);
 	font-family: var(--islabeya-font-heading);
 	font-size: 18px;
+	font-weight: 800;
+}
+
+/* Logo de la tienda (como en las tarjetas de producto); sin logo, la inicial. */
+.islabeya-dropdown__store-initial img,
+.islabeya-drawer__storelogo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-drawer__storelogo {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-strong); /* C1 */
+	color: var(--islabeya-color-on-brand);
+	font-size: 11px;
 	font-weight: 800;
 }
 
@@ -981,7 +1011,7 @@
 	font-size: 12px;
 }
 
-/* ---------- Aviso para visitantes (G4: fondo opaco #003024) ---------- */
+/* ---------- Aviso para visitantes (como la REF por decisión del aprobador del 2026-11-27; revoca G4 y C1 solo aquí) ---------- */
 .islabeya-tip {
 	position: fixed;
 	top: calc(var(--islabeya-header-h, 124px) + 10px);
@@ -993,6 +1023,8 @@
 	border: 1px solid rgba(var(--islabeya-rgb-white), 0.28);
 	border-radius: var(--islabeya-radius-xl);
 	background: var(--islabeya-color-tip-bg);
+	-webkit-backdrop-filter: blur(18px) saturate(170%);
+	backdrop-filter: blur(18px) saturate(170%);
 	box-shadow: 0 14px 36px rgba(var(--islabeya-rgb-black), 0.25), inset 0 1px 0 rgba(var(--islabeya-rgb-white), 0.18);
 	color: var(--islabeya-color-on-brand);
 	font-family: var(--islabeya-font-body);
@@ -1023,6 +1055,8 @@
 	border-left: 1px solid rgba(var(--islabeya-rgb-white), 0.28);
 	border-radius: 2px;
 	background: var(--islabeya-color-tip-bg);
+	-webkit-backdrop-filter: blur(18px);
+	backdrop-filter: blur(18px);
 	transform: rotate(45deg);
 }
 
@@ -1067,7 +1101,7 @@
 }
 
 .islabeya-tip__join {
-	background: var(--islabeya-color-brand-strong); /* C1 */
+	background: var(--islabeya-color-brand);
 }
 
 .islabeya-tip__login {
@@ -1075,8 +1109,8 @@
 }
 
 @media (hover: hover) {
-	/* La REF aclara a #19C445 al pasar el ratón; con texto blanco no llega a 4,5:1, así que se mantiene C1 y solo se eleva. */
 	.islabeya-tip__join:hover {
+		background: var(--islabeya-color-brand-hover) !important;
 		color: var(--islabeya-color-on-brand);
 		box-shadow: 0 6px 16px rgba(var(--islabeya-rgb-brand), 0.35);
 		transform: translateY(-1px);

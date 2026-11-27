@@ -1,6 +1,7 @@
 /**
  * Aviso para visitantes (REF: .ib-tip). Solo existe en el HTML sin sesión (DT-16).
- * - Al cerrarlo reaparece a los 30 s.
+ * - Al cerrarlo queda cerrado en todas las páginas durante HIDE_MS (localStorage islabeya_tip_closed) y
+ *   vuelve en una visita posterior (decisión del aprobador, 2026-11-27; plazo provisional: ACLARAR-130).
  * - No se muestra con el menú móvil o el buscador abiertos.
  * - No tapa el elemento que tiene el foco (WCAG 2.4.11).
  * - Se anuncia una vez por visita (sessionStorage islabeya_tip_announced).
@@ -14,10 +15,20 @@
 	if (!tip) {
 		return;
 	}
-	const REOPEN_MS = 30000;
+	const HIDE_MS = 24 * 60 * 60 * 1000; // ACLARAR-130: plazo provisional.
 	const KEY = 'islabeya_tip_announced';
-	const state = { closed: false, drawer: false, search: false };
-	let timer = 0;
+	const CLOSED = 'islabeya_tip_closed';
+	let closedUntil = 0;
+	try {
+		closedUntil = Number(localStorage.getItem(CLOSED)) || 0;
+	} catch {
+		// Sin localStorage, el aviso sale en cada página.
+	}
+	const state = {
+		closed: Date.now() < closedUntil,
+		drawer: false,
+		search: false,
+	};
 
 	function overlapsFocus() {
 		const el = tip.ownerDocument.activeElement;
@@ -67,11 +78,11 @@
 		}
 		state.closed = true;
 		update();
-		clearTimeout(timer);
-		timer = setTimeout(() => {
-			state.closed = false;
-			update();
-		}, REOPEN_MS);
+		try {
+			localStorage.setItem(CLOSED, String(Date.now() + HIDE_MS));
+		} catch {
+			// Sin localStorage queda cerrado solo en esta página.
+		}
 	});
 
 	document.addEventListener('islabeya:drawer', (event) => {

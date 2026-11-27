@@ -18,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
  */
 function islabeya_product_store( $product ) {
 	$author = get_userdata( (int) get_post_field( 'post_author', $product->get_id() ) );
-	if ( ! $author || ! in_array( 'seller', (array) $author->roles, true ) || ! function_exists( 'dokan_get_store_info' ) ) {
+	// Cualquier vendedor de Dokan (también un administrador con la venta activada), no solo el rol "seller".
+	if ( ! $author || ! function_exists( 'dokan_is_user_seller' ) || ! dokan_is_user_seller( $author->ID ) ) {
 		return null;
 	}
 	$info = dokan_get_store_info( $author->ID );
@@ -54,8 +55,10 @@ function islabeya_product_specs( $product ) {
 	if ( $cats ) {
 		$rows[] = array( __( 'Categoría', 'temaislabeya' ), $cats[0] );
 	}
-	$store  = islabeya_product_store( $product );
-	$rows[] = array( __( 'Vendido por', 'temaislabeya' ), $store ? $store['name'] : 'IslaBeya' );
+	$store = islabeya_product_store( $product );
+	if ( $store ) { // Todo producto lo vende una tienda; sin vendedor no se inventa uno.
+		$rows[] = array( __( 'Vendido por', 'temaislabeya' ), $store['name'] );
+	}
 	$rows[] = array( __( 'Envío', 'temaislabeya' ), islabeya_delivery_info( $product )['free_pill'] ? __( 'Gratis', 'temaislabeya' ) : __( 'Recogida gratis en tienda', 'temaislabeya' ) );
 	$rows[] = array( __( 'Disponibilidad', 'temaislabeya' ), $product->is_in_stock() ? __( 'Disponible', 'temaislabeya' ) : __( 'Agotado', 'temaislabeya' ) );
 	return $rows;

@@ -32,7 +32,7 @@ async function sinIncumplimientos( page, selectores ) {
 }
 
 test.describe( 'aviso para visitantes', () => {
-	test( 'se muestra, se cierra y reaparece a los 30 s', async ( { page } ) => {
+	test( 'se muestra, se cierra y sigue cerrado en otras páginas hasta pasado el plazo', async ( { page } ) => {
 		await page.clock.install();
 		await abrir( page );
 		const tip = page.locator( '#islabeya-tip' );
@@ -41,11 +41,15 @@ test.describe( 'aviso para visitantes', () => {
 		await expect( tip ).toHaveAttribute( 'data-open', 'false' );
 		// El foco pasa al logo y no se pierde (RF-203.CA2).
 		await expect( page.locator( '.islabeya-header__logo' ) ).toBeFocused();
-		// El reloj simulado también avanza solo mientras corre la prueba: se deja margen a cada lado de los 30 s.
-		await page.clock.runFor( 20000 );
-		await expect( tip ).toHaveAttribute( 'data-open', 'false', { timeout: 2000 } );
-		await page.clock.runFor( 15000 );
-		await expect( tip ).toHaveAttribute( 'data-open', 'true' );
+		// Ya no reaparece a los 30 s ni al cambiar de página (decisión del 2026-11-27).
+		await page.clock.runFor( 60000 );
+		await expect( tip ).toHaveAttribute( 'data-open', 'false' );
+		await page.goto( '/' );
+		await expect( page.locator( '#islabeya-tip' ) ).toHaveAttribute( 'data-open', 'false' );
+		// Pasado el plazo (24 h provisionales, ACLARAR-130) vuelve.
+		await page.clock.fastForward( '24:00:01' );
+		await page.reload();
+		await expect( page.locator( '#islabeya-tip' ) ).toHaveAttribute( 'data-open', 'true' );
 	} );
 
 	test( 'P-020: no tapa el elemento que tiene el foco', async ( { page } ) => {

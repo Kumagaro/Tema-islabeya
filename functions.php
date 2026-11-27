@@ -601,23 +601,8 @@ function default_values_for_required_fields( $value, $input ) {
         return $value;
     }
 
-    $default_billing_values = [
-        'billing_country' => 'CU',
-        'billing_postcode' => '00000',
-        'billing_state'    => 'Ciudad de La Habana',
-    ];
-
-    $default_shipping_values = [
-        'shipping_postcode' => '00000',
-        'shipping_state'    => 'Ciudad de La Habana',
-    ];
-
-    if ( array_key_exists( $input, $default_billing_values ) ) {
-        return $is_empty_value ? $default_billing_values[ $input ] : $value;
-    }
-
-    if ( array_key_exists( $input, $default_shipping_values ) ) {
-        return $is_empty_value ? $default_shipping_values[ $input ] : $value;
+    if ( 'billing_country' === $input && $is_empty_value ) {
+        return 'CU';
     }
 
     return $value;
@@ -626,14 +611,6 @@ function default_values_for_required_fields( $value, $input ) {
 add_action( 'woocommerce_checkout_create_order', 'islabeya_forzar_envio_cuba_en_orden', 20, 2 );
 function islabeya_forzar_envio_cuba_en_orden( $order, $data ) {
     $order->set_shipping_country( 'CU' );
-
-    if ( empty( $order->get_shipping_state() ) ) {
-        $order->set_shipping_state( 'Ciudad de La Habana' );
-    }
-
-    if ( empty( $order->get_shipping_postcode() ) ) {
-        $order->set_shipping_postcode( '00000' );
-    }
 
     if ( isset( WC()->customer ) ) {
         WC()->customer->set_shipping_country( 'CU' );
@@ -741,31 +718,6 @@ function islabeya_guardar_campos_envio( $order_id ) {
         $order->update_meta_data( '_shipping_house_number', $house );
     }
 
-    // --- Teléfonos completos con prefijo de país ---
-    // El JS (checkout-pasos.js) crea campos ocultos billing_phone_full y
-    // shipping_phone_full con el número internacional completo (ej: +5351234567).
-    // Aquí los guardamos como meta de la orden y actualizamos el teléfono de la
-    // dirección para que quede el número completo en el pedido.
-
-    // Facturación
-    if ( ! empty( $_POST['billing_phone_full'] ) ) {
-        $billing_full = sanitize_text_field( wp_unslash( $_POST['billing_phone_full'] ) );
-        $order->update_meta_data( '_billing_phone_full', $billing_full );
-        $order->set_billing_phone( $billing_full );
-    } elseif ( $order->get_meta( '_billing_phone_full' ) ) {
-        $billing_full = $order->get_meta( '_billing_phone_full' );
-        $order->set_billing_phone( $billing_full );
-    }
-
-    // Envío
-    if ( ! empty( $_POST['shipping_phone_full'] ) ) {
-        $shipping_full = sanitize_text_field( wp_unslash( $_POST['shipping_phone_full'] ) );
-        $order->update_meta_data( '_shipping_phone_full', $shipping_full );
-        $order->set_shipping_phone( $shipping_full );
-    } elseif ( $order->get_meta( '_shipping_phone_full' ) ) {
-        $shipping_full = $order->get_meta( '_shipping_phone_full' );
-        $order->set_shipping_phone( $shipping_full );
-    }
 
     $order->save();
 }
@@ -820,7 +772,7 @@ add_filter('woocommerce_available_variation', function ($data, $product, $variat
 add_action( 'woocommerce_admin_order_data_after_billing_address', 'mostrar_carnet_en_pedido_admin', 10, 1 );
 function mostrar_carnet_en_pedido_admin( $order ) {
     // Reemplaza 'carnet_identidad' con el nombre de tu campo (meta key)
-    $carnet = $order->get_meta( 'shipping_identity_card' ); 
+    $carnet = islabeya_order_carnet( $order );
     if ( ! empty( $carnet ) ) {
         echo '<p><strong>' . esc_html__( 'Carnet de identidad', 'textdomain' ) . ':</strong> ' . esc_html( $carnet ) . '</p>';
     }
@@ -831,8 +783,11 @@ function mostrar_carnet_en_pedido_admin( $order ) {
  */
 add_action( 'woocommerce_email_after_order_table', 'mostrar_carnet_en_email', 20, 4 );
 function mostrar_carnet_en_email( $order, $sent_to_admin, $plain_text, $email ) {
-    // Reemplaza 'carnet_identidad' con el nombre de tu campo
-    $carnet = $order->get_meta( 'shipping_identity_card' );
+    // El carnet solo va a la tienda, nunca al cliente (AU-17).
+    if ( ! $sent_to_admin ) {
+        return;
+    }
+    $carnet = islabeya_order_carnet( $order );
     if ( ! empty( $carnet ) ) {
         echo '<p><strong>' . esc_html__( 'Carnet de identidad', 'textdomain' ) . ':</strong> ' . esc_html( $carnet ) . '</p>';
     }

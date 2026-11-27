@@ -199,8 +199,8 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 
               <?php
               $extra = array();
-              if ( $order->get_meta( 'shipping_identity_card' ) ) {
-                  $extra[] = 'Carnet: ' . $order->get_meta( 'shipping_identity_card' );
+              if ( islabeya_order_carnet( $order ) ) {
+                  $extra[] = 'Carnet: ' . islabeya_order_carnet( $order );
               }
               if ( $order->get_meta( 'shipping_house_number' ) ) {
                   $extra[] = 'Nº Casa: ' . $order->get_meta( 'shipping_house_number' );

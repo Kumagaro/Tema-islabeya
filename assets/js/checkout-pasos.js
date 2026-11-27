@@ -369,7 +369,8 @@
                     type: 'POST',
                     url: wc_checkout_params.wc_ajax_url.toString().replace('%%endpoint%%', 'apply_coupon'),
                     data: {
-                        coupon_code: codigo
+                        coupon_code: codigo,
+                        security: islabeyaCheckoutPasos.applyCouponNonce
                     },
                     success: function(response) {
                         if (response && response.indexOf('woocommerce-error') === -1) {
@@ -412,7 +413,8 @@
                     type: 'POST',
                     url: wc_checkout_params.wc_ajax_url.toString().replace('%%endpoint%%', 'remove_coupon'),
                     data: {
-                        coupon: codigo
+                        coupon: codigo,
+                        security: islabeyaCheckoutPasos.removeCouponNonce
                     },
                     success: function() {
                         $msg.text('Cupón eliminado.').removeClass('is-error').addClass('is-success');

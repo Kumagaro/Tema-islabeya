@@ -486,7 +486,7 @@ function islabeya_checkout_rellenar_envio_recogida( $data ) {
 		return $data;
 	}
 
-	$copy_fields = array( 'first_name', 'last_name', 'address_1', 'address_2', 'city', 'state', 'postcode', 'country', 'phone', 'email' );
+	$copy_fields = array( 'first_name', 'last_name', 'address_1', 'address_2', 'city', 'state', 'postcode', 'country', 'email' );
 	foreach ( $copy_fields as $field ) {
 		$shipping_key = 'shipping_' . $field;
 		$billing_key  = 'billing_' . $field;
@@ -503,16 +503,6 @@ function islabeya_checkout_rellenar_envio_recogida( $data ) {
 	}
 	if ( empty( $data['shipping_house_number'] ) && ! empty( $data['billing_house_number'] ) ) {
 		$data['shipping_house_number'] = $data['billing_house_number'];
-	}
-	if ( empty( $data['shipping_phone_full'] ) && ! empty( $data['billing_phone_full'] ) ) {
-		$data['shipping_phone_full'] = $data['billing_phone_full'];
-	}
-
-	if ( empty( $data['shipping_postcode'] ) ) {
-		$data['shipping_postcode'] = '00000';
-	}
-	if ( empty( $data['shipping_state'] ) ) {
-		$data['shipping_state'] = 'Ciudad de La Habana';
 	}
 
 	return $data;

@@ -22,21 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *    Si NO hay ningún producto "gratuito" (todo es recogida), el paso 2 no se muestra.
  */
 function islabeya_carrito_necesita_envio_domicilio() {
-	if ( ! WC()->cart || WC()->cart->is_empty() ) {
-		return false;
-	}
-
-	$products = array();
-	foreach ( WC()->cart->get_cart() as $cart_item ) {
-		$products[] = ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'];
-	}
-
-	$province = islabeya_checkout_provincia_envio();
-	if ( $province ) {
-		return 'full' === islabeya_checkout_step2_mode( $products, $province );
-	}
-	// Sin provincia de envío: paso completo si alguna línea no es R1.
-	return 'none' !== islabeya_checkout_step2_mode( $products, 0 );
+	return 'full' === islabeya_checkout_modo();
 }
 
 /**
@@ -410,6 +396,7 @@ wp_localize_script(
 		array(
 			'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
 			'wcAjaxUrl'        => WC_AJAX::get_endpoint( '%%endpoint%%' ),
+			'stepNonce'        => wp_create_nonce( 'islabeya_checkout_step' ),
 			'applyCouponNonce' => wp_create_nonce( 'apply-coupon' ),
 			'removeCouponNonce'=> wp_create_nonce( 'remove-coupon' ),
 			'needsShipping'    => islabeya_carrito_necesita_envio_domicilio(),

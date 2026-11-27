@@ -92,34 +92,181 @@ function islabeya_checkout_normalizar_datos( $data ) {
 add_filter( 'woocommerce_checkout_posted_data', 'islabeya_checkout_normalizar_datos', 30 );
 
 /**
- * Carnet, teléfonos y provincia/municipio del catálogo.
+ * Modo del paso 2 para el carrito y la provincia de envío enviada: 'none', 'reduced' o 'full'.
+ * Sin provincia, cualquier línea que no sea R1 cuenta como 'full'.
+ *
+ * @return string
+ */
+function islabeya_checkout_modo() {
+	if ( ! WC()->cart || WC()->cart->is_empty() ) {
+		return 'none';
+	}
+	$products = array();
+	foreach ( WC()->cart->get_cart() as $cart_item ) {
+		$products[] = ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'];
+	}
+	$province = islabeya_checkout_provincia_envio();
+	$mode     = islabeya_checkout_step2_mode( $products, $province );
+	return ( ! $province && 'none' !== $mode ) ? 'full' : $mode;
+}
+
+/**
+ * Errores propios (carnet, teléfonos, provincia/municipio del catálogo) de un paso; 0 = todos.
+ * Fuente única: la usan el envío final y el endpoint por paso.
+ *
+ * @param array $data Datos normalizados.
+ * @param int   $step 1, 2 o 0 para todos.
+ * @return array[] Lista de { field, code, message }.
+ */
+function islabeya_checkout_errores( $data, $step = 0 ) {
+	$mode   = islabeya_checkout_modo();
+	$full   = 'full' === $mode;
+	$errors = array();
+	$add    = static function ( $at, $code, $field, $message ) use ( &$errors, $step ) {
+		if ( ! $step || $step === $at ) {
+			$errors[] = array(
+				'field'   => $field,
+				'code'    => $code,
+				'message' => $message,
+			);
+		}
+	};
+
+	$card = $full ? 'shipping_identity_card' : 'billing_identity_card';
+	if ( ! preg_match( '/^[0-9]{11}$/', (string) ( $data[ $card ] ?? '' ) ) ) {
+		$add( 'none' === $mode ? 1 : 2, 'islabeya_identity_card', $card, __( 'El carnet de identidad debe tener 11 dígitos.', 'temaislabeya' ) );
+	}
+
+	if ( ! preg_match( '/^\+[1-9][0-9]{1,14}$/', (string) ( $data['billing_phone'] ?? '' ) ) ) {
+		$add( 1, 'islabeya_billing_phone', 'billing_phone', __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ) );
+	}
+	if ( $full && ! preg_match( '/^\+53[0-9]{8}$/', (string) ( $data['shipping_phone'] ?? '' ) ) ) {
+		$add( 2, 'islabeya_shipping_phone', 'shipping_phone', __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ) );
+	}
+
+	if ( $full && ! islabeya_checkout_municipio_term( $data['shipping_state'] ?? '', $data['shipping_city'] ?? '' ) ) {
+		$add( 2, 'islabeya_shipping_geo', 'shipping_state_select', __( 'Elige una provincia y un municipio de la lista.', 'temaislabeya' ) );
+	}
+	return $errors;
+}
+
+/**
+ * Carnet, teléfonos y provincia/municipio del catálogo (envío final; los obligatorios los valida WooCommerce).
  *
  * @param array    $data   Datos enviados.
  * @param WP_Error $errors Errores.
  */
 function islabeya_checkout_validar( $data, $errors ) {
-	$full = islabeya_carrito_necesita_envio_domicilio();
-
-	$card = $full ? 'shipping_identity_card' : 'billing_identity_card';
-	if ( ! preg_match( '/^[0-9]{11}$/', (string) ( $data[ $card ] ?? '' ) ) ) {
-		$errors->add( 'islabeya_identity_card', __( 'El carnet de identidad debe tener 11 dígitos.', 'temaislabeya' ), array( 'id' => $card ) );
-	}
-
-	$phones = array( 'billing_phone' => '/^\+[1-9][0-9]{1,14}$/' );
-	if ( $full ) {
-		$phones['shipping_phone'] = '/^\+53[0-9]{8}$/';
-	}
-	foreach ( $phones as $key => $regex ) {
-		if ( ! preg_match( $regex, (string) ( $data[ $key ] ?? '' ) ) ) {
-			$errors->add( 'islabeya_' . $key, __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ), array( 'id' => $key ) );
-		}
-	}
-
-	if ( $full && ! islabeya_checkout_municipio_term( $data['shipping_state'] ?? '', $data['shipping_city'] ?? '' ) ) {
-		$errors->add( 'islabeya_shipping_geo', __( 'Elige una provincia y un municipio de la lista.', 'temaislabeya' ), array( 'id' => 'shipping_state_select' ) );
+	foreach ( islabeya_checkout_errores( $data ) as $e ) {
+		$errors->add( $e['code'], $e['message'], array( 'id' => $e['field'] ) );
 	}
 }
 add_action( 'woocommerce_after_checkout_validation', 'islabeya_checkout_validar', 20, 2 );
+
+/**
+ * Obligatorios y formato de correo de WooCommerce para los campos de un paso, sin crear nada.
+ * Paso 1: facturación (y carnet si el modo es 'none'); paso 2: envío (y carnet si no es 'none').
+ *
+ * @param array $data Datos normalizados.
+ * @param int   $step 1 o 2.
+ * @return array[] Lista de { field, code, message }.
+ */
+function islabeya_checkout_errores_wc( $data, $step ) {
+	$mode   = islabeya_checkout_modo();
+	$none   = 'none' === $mode;
+	$errors = array();
+	// Sin modo 'full' el envío no se valida (igual que el envío final, ver islabeya_checkout_limpiar_errores_envio_recogida).
+	foreach ( 'full' === $mode ? array( 'billing', 'shipping' ) : array( 'billing' ) as $section ) {
+		foreach ( WC()->checkout()->get_checkout_fields( $section ) as $key => $field ) {
+			$at = ( 'billing' === $section && ( 'billing_identity_card' !== $key || $none ) ) ? 1 : 2;
+			if ( $at !== $step || 'billing_identity_card' === $key || 'shipping_identity_card' === $key ) {
+				continue; // El carnet lo valida islabeya_checkout_errores().
+			}
+			$value = trim( (string) ( $data[ $key ] ?? '' ) );
+			$label = $field['label'] ?? $key;
+			if ( ! empty( $field['required'] ) && '' === $value ) {
+				$select   = in_array( $field['type'] ?? '', array( 'select', 'country', 'state' ), true );
+				$errors[] = array(
+					'field'   => $key,
+					'code'    => 'required',
+					/* translators: %s: nombre del campo. */
+					'message' => sprintf( $select ? __( 'Elige una opción en «%s».', 'temaislabeya' ) : __( 'Completa el campo «%s».', 'temaislabeya' ), $label ),
+				);
+			} elseif ( '' !== $value && in_array( 'email', (array) ( $field['validate'] ?? array() ), true ) && ! is_email( $value ) ) {
+				$errors[] = array(
+					'field'   => $key,
+					'code'    => 'invalid_email',
+					'message' => __( 'Escribe un correo electrónico válido.', 'temaislabeya' ),
+				);
+			}
+		}
+	}
+	return $errors;
+}
+
+/**
+ * Endpoint de validación por paso. Contrato (para el JS de T045):
+ *
+ * POST admin-ajax.php?action=islabeya_checkout_validate_step (logueados y no logueados)
+ *   nonce (islabeya_checkout_step; islabeyaCheckoutPasos.stepNonce), step (1|2) y los campos del formulario
+ *   tal cual los envía form.checkout (incl. billing_phone_country y shipping_state_select).
+ * Respuesta 200: { ok: bool, errors: [ { field, code, message } ], mode: 'none'|'reduced'|'full' }
+ *   `field` es el id del input: billing_first_name, billing_last_name, billing_email, billing_phone, billing_country,
+ *   billing_state, billing_city, billing_address_1, billing_identity_card (paso 1 si mode 'none', si no paso 2),
+ *   shipping_state_select (provincia o municipio no válidos), shipping_city, shipping_address_1,
+ *   shipping_house_number, shipping_first_name, shipping_last_name, shipping_phone, shipping_identity_card.
+ *   `code`: required, invalid_email, islabeya_identity_card, islabeya_billing_phone, islabeya_shipping_phone,
+ *   islabeya_shipping_geo.
+ * Nonce inválido: 403 { ok: false, errors: [], message }. `step` distinto de 1 o 2: 400. Sin efectos secundarios.
+ */
+function islabeya_checkout_validate_step_ajax() {
+	if ( ! wp_verify_nonce( isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '', 'islabeya_checkout_step' ) ) {
+		wp_send_json(
+			array(
+				'ok'      => false,
+				'errors'  => array(),
+				'message' => __( 'La página caducó. Recárgala para continuar.', 'temaislabeya' ),
+			),
+			403
+		);
+	}
+	$step = isset( $_POST['step'] ) ? (int) $_POST['step'] : 0;
+	if ( ! in_array( $step, array( 1, 2 ), true ) ) {
+		wp_send_json(
+			array(
+				'ok'      => false,
+				'errors'  => array(),
+				'message' => __( 'Paso no válido.', 'temaislabeya' ),
+			),
+			400
+		);
+	}
+	if ( ! WC()->cart ) {
+		wc_load_cart();
+	}
+	$data = array();
+	foreach ( WC()->checkout()->get_checkout_fields() as $fields ) {
+		foreach ( array_keys( $fields ) as $key ) {
+			$data[ $key ] = isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ? wc_clean( wp_unslash( $_POST[ $key ] ) ) : '';
+		}
+	}
+	$data = islabeya_checkout_normalizar_datos( $data );
+	// Un error por campo: el obligatorio de WooCommerce gana al propio.
+	$errors = array();
+	foreach ( array_merge( islabeya_checkout_errores_wc( $data, $step ), islabeya_checkout_errores( $data, $step ) ) as $e ) {
+		$errors[ $e['field'] ] = $errors[ $e['field'] ] ?? $e;
+	}
+	$errors = array_values( $errors );
+	wp_send_json(
+		array(
+			'ok'     => ! $errors,
+			'errors' => $errors,
+			'mode'   => islabeya_checkout_modo(),
+		)
+	);
+}
+add_action( 'wp_ajax_islabeya_checkout_validate_step', 'islabeya_checkout_validate_step_ajax' );
+add_action( 'wp_ajax_nopriv_islabeya_checkout_validate_step', 'islabeya_checkout_validate_step_ajax' );
 
 /**
  * Carnet del pedido: el de envío si existe y, si no, el de facturación.

@@ -202,11 +202,11 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
               if ( islabeya_order_carnet( $order ) ) {
                   $extra[] = 'Carnet: ' . islabeya_order_carnet( $order );
               }
-              if ( $order->get_meta( 'shipping_house_number' ) ) {
-                  $extra[] = 'Nº Casa: ' . $order->get_meta( 'shipping_house_number' );
+              if ( $order->get_meta( '_shipping_house_number' ) ) {
+                  $extra[] = 'Nº Casa: ' . $order->get_meta( '_shipping_house_number' );
               }
-              if ( $order->get_meta( 'shipping_phone' ) ) {
-                  $extra[] = 'Teléfono envío: ' . $order->get_meta( 'shipping_phone' );
+              if ( $order->get_meta( '_shipping_phone' ) ) {
+                  $extra[] = 'Teléfono envío: ' . $order->get_meta( '_shipping_phone' );
               }
               if ( $extra ) :
               ?>

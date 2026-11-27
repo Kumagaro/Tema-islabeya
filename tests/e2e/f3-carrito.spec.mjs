@@ -72,7 +72,7 @@ test( 'P-071 y RF-222: cajón accesible, cantidades y eliminación con confirmac
 	await expect( confirmar ).toContainText( '¿Estás seguro de que quieres eliminar el producto del carrito?' );
 	await confirmar.getByRole( 'button', { name: 'Eliminar' } ).click();
 	await expect( cajon ).toContainText( 'Tu carrito está vacío' );
-	await expect( page.locator( '#islabeya-toast-region' ) ).toContainText( 'Quitado del carrito' );
+	await expect( page.locator( '#islabeya-toast-region' ) ).toContainText( 'Producto eliminado del carrito' );
 
 	await page.keyboard.press( 'Escape' );
 	await expect( cajon ).toBeHidden();

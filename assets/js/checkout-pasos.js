@@ -363,7 +363,7 @@
                     return;
                 }
 
-                $btn.prop('disabled', true).text('Aplicando...');
+                window.islabeyaCore.busy($btn[0], true);
 
                 $.ajax({
                     type: 'POST',
@@ -391,7 +391,7 @@
                         $msg.text('Error de conexión. Intenta de nuevo.').removeClass('is-success').addClass('is-error');
                     },
                     complete: function() {
-                        $btn.prop('disabled', false).text('Aplicar');
+                        window.islabeyaCore.busy($btn[0], false);
                     }
                 });
             });
@@ -406,6 +406,7 @@
                 if (!codigo) return;
 
                 $link.closest('.islabeya-checkout-coupon__item').css('opacity', '0.5');
+                window.islabeyaCore.busy($link[0], true);
 
                 $.ajax({
                     type: 'POST',
@@ -420,6 +421,9 @@
                     error: function() {
                         $msg.text('Error al eliminar el cupón.').removeClass('is-success').addClass('is-error');
                         $link.closest('.islabeya-checkout-coupon__item').css('opacity', '1');
+                    },
+                    complete: function() {
+                        window.islabeyaCore.busy($link[0], false);
                     }
                 });
             });

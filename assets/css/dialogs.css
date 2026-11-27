@@ -148,3 +148,55 @@
 		opacity: 1;
 	}
 }
+
+/* ---------- Procesando (desviación pedida por el aprobador: la REF no tiene spinner) ---------- */
+/* El texto conserva su ancho: se oculta sin quitarlo y el anillo ocupa su centro. */
+.is-busy,
+.ajax_add_to_cart.loading,
+.islabeya-btn[aria-busy="true"] {
+	position: relative;
+	cursor: progress;
+	-webkit-text-fill-color: transparent;
+}
+
+.is-busy > *,
+.ajax_add_to_cart.loading > *,
+.islabeya-btn[aria-busy="true"] > * {
+	visibility: hidden;
+}
+
+.is-busy::after,
+.ajax_add_to_cart.loading::after,
+.islabeya-btn[aria-busy="true"]::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	box-sizing: border-box;
+	width: 1em;
+	height: 1em;
+	margin: -0.5em 0 0 -0.5em;
+	border: 2px solid currentcolor;
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: islabeya-spin 0.7s linear infinite;
+}
+
+@keyframes islabeya-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.is-busy::after,
+	.ajax_add_to_cart.loading::after,
+	.islabeya-btn[aria-busy="true"]::after {
+		animation: none;
+	}
+}
+
+/* Con JS, el aviso "añadido al carrito" de la ficha sale como toast (core.js); sin JS se ve. */
+.islabeya-js .single-product .woocommerce-message {
+	display: none;
+}

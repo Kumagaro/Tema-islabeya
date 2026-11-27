@@ -59,6 +59,17 @@
 	);
 	syncCart();
 
+	// Añadir por AJAX (WooCommerce): botón ocupado y aviso de la REF.
+	const texts = window.islabeyaCoreCfg || {};
+	$(document.body)
+		.on('adding_to_cart', (e, $button) => {
+			window.islabeyaCore.busy($button && $button[0], true);
+		})
+		.on('added_to_cart', (e, fragments, hash, $button) => {
+			window.islabeyaCore.busy($button && $button[0], false);
+			window.islabeyaCore.toast(texts.added);
+		});
+
 	const cfg = window.islabeyaCard;
 	if (!cfg) {
 		return;
@@ -106,7 +117,7 @@
 		}
 		event.preventDefault();
 		const button = form.querySelector('.islabeya-pcard__fav');
-		if (button.getAttribute('aria-busy') === 'true') {
+		if (button.classList.contains('is-busy')) {
 			return;
 		}
 		const on = button.getAttribute('aria-pressed') === 'true';
@@ -125,7 +136,7 @@
 						nonce: button.dataset.addNonce,
 					}
 		);
-		button.setAttribute('aria-busy', 'true');
+		window.islabeyaCore.busy(button, true);
 		try {
 			const res = await fetch(cfg.ajaxUrl, {
 				method: 'POST',
@@ -144,14 +155,15 @@
 			}
 			button.setAttribute('aria-pressed', on ? 'false' : 'true');
 			button.setAttribute('aria-label', on ? cfg.add : cfg.remove);
-			if (!on && data.result === 'exists') {
-				return; // Ya estaba: el contador no cambia.
+			window.islabeyaCore.toast(on ? texts.favOff : texts.favOn);
+			// Si ya estaba, el contador no cambia.
+			if (on || data.result !== 'exists') {
+				updateCounters(on ? -1 : 1);
 			}
-			updateCounters(on ? -1 : 1);
 		} catch {
 			window.islabeyaCore.toast(cfg.error);
 		} finally {
-			button.removeAttribute('aria-busy');
+			window.islabeyaCore.busy(button, false);
 		}
 	});
 })(window.jQuery);

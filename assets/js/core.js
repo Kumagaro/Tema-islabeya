@@ -158,6 +158,87 @@
 		toastTimer = setTimeout(() => region.replaceChildren(), TOAST_MS);
 	}
 
+	// Estado "procesando" de un botón o enlace: spinner (dialogs.css) y sin segundo clic. No usa
+	// `disabled`: en el botón que envía un formulario haría perder su name/value.
+	function busy(el, on) {
+		if (!el) {
+			return;
+		}
+		el.classList.toggle('is-busy', on);
+		if (on) {
+			el.setAttribute('aria-busy', 'true');
+			el.setAttribute('aria-disabled', 'true');
+		} else {
+			el.removeAttribute('aria-busy');
+			el.removeAttribute('aria-disabled');
+		}
+	}
+
+	// Un clic (o Intro) sobre algo ocupado no llega a ningún manejador. También el añadir por AJAX de
+	// WooCommerce, que pone la clase `loading`.
+	document.addEventListener(
+		'click',
+		(event) => {
+			if (event.target.closest('.is-busy, .ajax_add_to_cart.loading')) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		},
+		true
+	);
+
+	// Formularios que recargan la página: el botón queda ocupado y no hay segundo envío.
+	document.addEventListener('submit', (event) => {
+		const form = event.target;
+		if (
+			(form.target && form.target !== '_self') ||
+			form.matches('form.checkout')
+		) {
+			return;
+		}
+		if (form.hasAttribute('data-islabeya-submitting')) {
+			event.preventDefault();
+			return;
+		}
+		const submitter = event.submitter;
+		// Se marca al terminar este turno: los manejadores que interceptan el envío (favoritos, buscador...)
+		// corren antes, y si lo cancelan no se marca nada, así que no ven el botón ya ocupado.
+		setTimeout(() => {
+			if (!event.defaultPrevented) {
+				form.setAttribute('data-islabeya-submitting', '');
+				busy(submitter, true);
+			}
+		}, 0);
+	});
+
+	// Al volver atrás (bfcache) la página reaparece tal como quedó: se restauran los botones.
+	window.addEventListener('pageshow', (event) => {
+		if (!event.persisted) {
+			return;
+		}
+		document
+			.querySelectorAll('[data-islabeya-submitting]')
+			.forEach((form) =>
+				form.removeAttribute('data-islabeya-submitting')
+			);
+		document.querySelectorAll('.is-busy').forEach((el) => busy(el, false));
+	});
+
+	// Los avisos de éxito de WooCommerce se muestran como toast (en la ficha, todos; fuera de ella, solo
+	// el de "añadido al carrito", que lleva "Ver carrito"). Sin JS se quedan como aviso.
+	const onProduct = document.body.classList.contains('single-product');
+	document.querySelectorAll('.woocommerce-message').forEach((notice) => {
+		const texts = window.islabeyaCoreCfg;
+		const added = notice.querySelector('a.wc-forward');
+		if (!texts || !(added || onProduct)) {
+			return;
+		}
+		const clone = notice.cloneNode(true);
+		clone.querySelectorAll('a, .button').forEach((el) => el.remove());
+		toast(added ? texts.added : clone.textContent.trim());
+		notice.remove();
+	});
+
 	document.addEventListener('click', (event) => {
 		const top = stack[stack.length - 1];
 		const closer =
@@ -201,5 +282,11 @@
 		}
 	});
 
-	window.islabeyaCore = { openDialog, closeDialog, toast, inertOutside };
+	window.islabeyaCore = {
+		openDialog,
+		closeDialog,
+		toast,
+		inertOutside,
+		busy,
+	};
 })();

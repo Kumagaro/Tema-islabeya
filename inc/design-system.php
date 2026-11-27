@@ -48,6 +48,16 @@ function islabeya_enqueue_design_system() {
 			'strategy'  => 'defer',
 		)
 	);
+	// Textos de la REF (app.html, toast) que usan core.js y product-card.js.
+	wp_localize_script(
+		'islabeya-core',
+		'islabeyaCoreCfg',
+		array(
+			'added'  => __( 'Añadido al carrito', 'temaislabeya' ),
+			'favOn'  => __( 'Guardado en favoritos', 'temaislabeya' ),
+			'favOff' => __( 'Quitado de favoritos', 'temaislabeya' ),
+		)
+	);
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_design_system', 5 );
 

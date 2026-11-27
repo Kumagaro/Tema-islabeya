@@ -50,9 +50,11 @@
 		return body ? body.dataset.nonce : '';
 	};
 
-	const update = async (key, quantity, busy) => {
-		if (busy) {
-			busy.setAttribute('aria-busy', 'true');
+	// "trigger" es el botón pulsado (spinner); "line" es la línea del cajón, si la hay.
+	const update = async (key, quantity, trigger, line) => {
+		core.busy(trigger, true);
+		if (line) {
+			line.setAttribute('aria-busy', 'true');
 		}
 		try {
 			const res = await fetch(cfg.ajaxUrl, {
@@ -77,8 +79,9 @@
 			core.toast(err.message || cfg.error);
 			return false;
 		} finally {
-			if (busy && busy.isConnected) {
-				busy.removeAttribute('aria-busy');
+			core.busy(trigger, false);
+			if (line) {
+				line.removeAttribute('aria-busy');
 			}
 		}
 	};
@@ -99,11 +102,15 @@
 		if (!item) {
 			return;
 		}
+		if (item.hasAttribute('aria-busy')) {
+			return; // Ya hay una petición de esta línea en curso.
+		}
 		const step = e.target.closest('.islabeya-cart__step');
 		if (step && !step.disabled) {
 			update(
 				item.dataset.key,
 				Number(item.dataset.qty) + Number(step.dataset.step),
+				step,
 				item
 			);
 			return;
@@ -120,8 +127,8 @@
 				if (value !== 'confirm') {
 					return;
 				}
-				if (await update(item.dataset.key, 0, item)) {
-					core.toast(cfg.removed);
+				if (await update(item.dataset.key, 0, del, item)) {
+					core.toast(cfg.deleted);
 					// El foco vuelve al cajón (la línea ya no existe).
 					drawer.querySelector('[data-islabeya-dialog-box]').focus();
 				}

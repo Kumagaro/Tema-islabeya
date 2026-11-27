@@ -167,6 +167,7 @@ function islabeya_enqueue_cart() {
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'removed' => __( 'Quitado del carrito', 'temaislabeya' ),
+			'deleted' => __( 'Producto eliminado del carrito', 'temaislabeya' ),
 			'error'   => __( 'No hemos podido actualizar tu carrito. Inténtalo de nuevo.', 'temaislabeya' ),
 		)
 	);

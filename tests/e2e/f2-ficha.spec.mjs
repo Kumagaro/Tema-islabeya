@@ -47,6 +47,27 @@ test( 'con sesión: sin incumplimientos', async ( { page } ) => {
 	await sinIncumplimientos( page );
 } );
 
+test( 'el aviso de WooCommerce "añadido" sale como toast y un segundo clic no reenvía', async ( { page } ) => {
+	await abrir( page, SIMPLE );
+	const envios = [];
+	page.on( 'request', ( r ) => r.method() === 'POST' && ! r.url().includes( 'wc-ajax' ) && envios.push( r.url() ) );
+	const boton = page.getByRole( 'button', { name: 'Añadir al carrito' } );
+	// Dos clics seguidos en la misma página: el segundo no envía y el botón queda ocupado.
+	const ocupado = await boton.evaluate( async ( b ) => {
+		b.click();
+		await new Promise( ( r ) => setTimeout( r, 0 ) );
+		const estado = b.getAttribute( 'aria-busy' );
+		b.click();
+		return estado;
+	} );
+	expect( ocupado ).toBe( 'true' );
+	// El toast dura 2,4 s y aparece al cargar la página nueva: se espera a que exista, no a que termine la carga.
+	await page.locator( '#islabeya-toast-region .islabeya-toast' ).waitFor();
+	await expect( page.locator( '#islabeya-toast-region' ) ).toContainText( 'Añadido al carrito' );
+	await expect( page.locator( '.woocommerce-message' ) ).toHaveCount( 0 );
+	expect( envios ).toHaveLength( 1 );
+} );
+
 test( 'CA5: opciones sin stock desactivadas y precio de la variación', async ( { page } ) => {
 	await abrir( page, VARIABLE );
 	const opcion = ( grupo, valor ) => page.getByRole( 'group', { name: grupo } ).getByRole( 'button', { name: valor } );
@@ -99,6 +120,7 @@ test.describe( 'sin JS', () => {
 		await page.locator( 'select[name="attribute_color"]' ).selectOption( 'Negro' );
 		await page.locator( 'select[name="attribute_talla"]' ).selectOption( 'M' );
 		await page.getByRole( 'button', { name: 'Añadir al carrito' } ).click();
-		await expect( page.locator( '.woocommerce-message, .woocommerce-notices-wrapper' ).first() ).toContainText( /carrito/i );
+		await expect( page.locator( '.woocommerce-message' ) ).toBeVisible();
+		await expect( page.locator( '.woocommerce-message' ) ).toContainText( /carrito/i );
 	} );
 } );

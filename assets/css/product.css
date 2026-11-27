@@ -444,6 +444,14 @@
 	flex: 0 0 48px;
 	width: 48px;
 	padding: 0;
+	border-color: var(--islabeya-color-error);
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-buy__actions .islabeya-buy__del.islabeya-btn:hover {
+	border-color: var(--islabeya-color-error);
+	background: var(--islabeya-color-danger-soft);
+	color: var(--islabeya-color-error);
 }
 
 .islabeya-buy__del .islabeya-icon {

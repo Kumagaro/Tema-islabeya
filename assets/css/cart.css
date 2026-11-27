@@ -211,6 +211,7 @@
 
 .islabeya-cart__del {
 	margin-left: auto;
+	color: var(--islabeya-color-error);
 }
 
 .islabeya-cart__del .islabeya-icon {

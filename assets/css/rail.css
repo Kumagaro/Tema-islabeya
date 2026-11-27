@@ -35,7 +35,7 @@
 	width: 40px;
 	height: 40px;
 	padding: 0;
-	border: 1.5px solid var(--islabeya-color-border-strong);
+	border: 1.5px solid var(--islabeya-color-brand-dark);
 	border-radius: 50%;
 	background: var(--islabeya-color-surface);
 	color: var(--islabeya-color-brand-dark);
@@ -85,9 +85,9 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 40px;
-	height: 40px;
-	border: 1.5px solid var(--islabeya-color-border-strong);
+	width: 44px;
+	height: 44px;
+	border: 1.5px solid var(--islabeya-color-brand-dark);
 	border-radius: 50%;
 	background: var(--islabeya-color-surface);
 	box-shadow: 0 4px 12px rgba(var(--islabeya-rgb-brand-dark), 0.2);
@@ -101,6 +101,11 @@
 .islabeya-float:hover {
 	background-color: var(--islabeya-color-brand-soft);
 	box-shadow: 0 6px 18px rgba(var(--islabeya-rgb-brand-dark), 0.3);
+}
+
+/* styles.css (antiguo) pone button:active { transform: scale(.95) }, que sustituye al translateY(-50%) y baja la flecha. */
+.islabeya-float:active {
+	transform: translateY(-50%);
 }
 
 .islabeya-float:disabled {

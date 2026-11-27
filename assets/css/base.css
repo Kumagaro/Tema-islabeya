@@ -60,7 +60,7 @@ a:hover {
 .islabeya-btn--secondary,
 .islabeya-btn--light {
 	background: var(--islabeya-color-surface);
-	border-color: var(--islabeya-color-brand-accent);
+	border-color: var(--islabeya-color-brand-dark);
 	color: var(--islabeya-color-brand-dark);
 }
 
@@ -330,4 +330,9 @@ input[type="checkbox"][aria-invalid="true"] {
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 	}
+}
+
+/* WooCommerce añade "Ver carrito" tras añadir; la tarjeta ya pasa a "Carrito". */
+.added_to_cart.wc-forward {
+	display: none !important;
 }

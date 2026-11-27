@@ -6,10 +6,10 @@
  * Sin selector de ubicación (RF-030 retirado), así que no depende de la provincia del visitante.
  * Mientras la spec 001 no esté aprobada aplica la lógica actual con los textos de DV-09:
  *   R1 `recogida`                         → recogida en tienda, sin píldora.
- *   R2 categoría `motos`                  → Aerovaradero (texto actual), con píldora.
+ *   R2 regla de transportista (RF-068)    → transportista de la regla, con píldora.
  *   R4/R5 `gratis-provincia` o Comboxpress → envío gratis a esas provincias; en el resto, recogida.
  *   R3 resto (`gratuito` o sin valor)     → envío gratis a domicilio.
- * Cuando se implementen RF-021, RF-067 y RF-068 solo cambia el interior de esta función.
+ * Plazo (RF-067) y transportista (RF-068) salen de inc/theme-settings.php.
  *
  * @see T030, DT-11, DV-08, DV-09 (spec 003); RF-021, RF-035 (spec 001)
  *
@@ -17,10 +17,6 @@
  */
 
 defined( 'ABSPATH' ) || exit;
-
-// shortcut: plazo de la ficha actual (hoy a hoy + 50); pasa a los ajustes de RF-067 al implementarla.
-const ISLABEYA_DELIVERY_MIN_DAYS = 0;
-const ISLABEYA_DELIVERY_MAX_DAYS = 50;
 
 /**
  * Información de entrega de un producto.
@@ -41,6 +37,8 @@ function islabeya_delivery_info( $product ) {
 	$id      = $product ? ( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() ) : 0;
 	$type    = $id ? get_post_meta( $id, '_shipping_type', true ) : '';
 
+	$rule = $id ? islabeya_carrier_rule( $id ) : null;
+	$days = $rule ? $rule['days'] : islabeya_delivery_days();
 	$info = array(
 		'rule'      => 'R3',
 		'free_pill' => true,
@@ -53,8 +51,8 @@ function islabeya_delivery_info( $product ) {
 		'eta'       => sprintf(
 			/* translators: 1: fecha inicial, 2: fecha final */
 			__( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
-			wp_date( 'j M', time() + ISLABEYA_DELIVERY_MIN_DAYS * DAY_IN_SECONDS ),
-			wp_date( 'j M', time() + ISLABEYA_DELIVERY_MAX_DAYS * DAY_IN_SECONDS )
+			wp_date( 'j M', time() + $days['min'] * DAY_IN_SECONDS ),
+			wp_date( 'j M', time() + $days['max'] * DAY_IN_SECONDS )
 		),
 	);
 
@@ -68,10 +66,14 @@ function islabeya_delivery_info( $product ) {
 		return $info;
 	}
 
-	if ( $id && has_term( 'motos', 'product_cat', $id ) ) {
+	if ( $rule ) {
 		$info['rule']         = 'R2';
-		$info['ship']['text'] = __( 'Envío gratis a través de Aerovaradero S.A.', 'temaislabeya' );
-		$info['note']         = __( 'Solo se entrega en los municipios cabecera de provincia.', 'temaislabeya' );
+		$info['ship']['text'] = sprintf(
+			/* translators: %s: nombre del transportista */
+			__( 'Envío gratis a través de %s', 'temaislabeya' ),
+			$rule['carrier']
+		);
+		$info['note'] = $rule['coverage'];
 		return $info;
 	}
 

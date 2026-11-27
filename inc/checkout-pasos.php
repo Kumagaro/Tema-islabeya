@@ -141,15 +141,16 @@ function islabeya_checkout_cupon_columna_derecha() {
 }
 
 /**
- * 5b) Fecha estimada de entrega (rango de 60-90 días desde hoy).
+ * 5b) Fecha estimada de entrega (rango de días de RF-067 desde hoy).
  */
 function islabeya_checkout_rango_fecha_estimada() {
 	$timezone = new DateTimeZone( get_option( 'timezone_string' ) ?: 'UTC' );
 	$hoy      = new DateTime( 'now', $timezone );
+	$dias     = islabeya_delivery_days();
 	$futuroIdeal = clone $hoy;
-	$futuroIdeal->modify( '+60 days' );
+	$futuroIdeal->modify( "+{$dias['min']} days" );
 	$futuroReal   = clone $hoy;
-	$futuroReal->modify( '+90 days' );
+	$futuroReal->modify( "+{$dias['max']} days" );
 	return date_i18n( 'j M', $futuroIdeal->getTimestamp() ) . ' - ' . date_i18n( 'j M', $futuroReal->getTimestamp() );
 }
 

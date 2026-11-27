@@ -36,8 +36,9 @@ while ( have_posts() ) :
 		continue;
 	endif;
 
-	$islabeya_back = wp_get_referer();
-	$islabeya_back = $islabeya_back && wp_parse_url( $islabeya_back, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ? $islabeya_back : home_url( '/' );
+	// "Volver" sube por la jerarquía (la página madre o la portada), no al referer: entre pestañas legales hacía bucle.
+	$islabeya_parent = wp_get_post_parent_id( get_the_ID() );
+	$islabeya_back   = $islabeya_parent ? get_permalink( $islabeya_parent ) : home_url( '/' );
 	?>
 	<main class="islabeya-legal">
 		<a class="islabeya-legal__back" href="<?php echo esc_url( $islabeya_back ); ?>"><?php islabeya_icon( 'chevron-left' ); ?><?php esc_html_e( 'Volver', 'temaislabeya' ); ?></a>

@@ -37,6 +37,20 @@ function islabeya_card_skip_core( $sizes ) {
 add_filter( 'intermediate_image_sizes_advanced', 'islabeya_card_skip_core' );
 
 /**
+ * Todos los tamaños generados, en WebP (el original subido no se toca). Si el servidor no sabe guardar WebP,
+ * WordPress conserva el formato original. Imágenes ya subidas: wp media regenerate (TE-009).
+ *
+ * @param array $formats Formato de salida por formato de entrada.
+ * @return array
+ */
+function islabeya_webp_sizes( $formats ) {
+	$formats['image/jpeg'] = 'image/webp';
+	$formats['image/png']  = 'image/webp';
+	return $formats;
+}
+add_filter( 'image_editor_output_format', 'islabeya_webp_sizes' );
+
+/**
  * Genera islabeya_card recortado y lo añade a los metadatos del adjunto.
  *
  * @param array $metadata      Metadatos.

@@ -22,7 +22,16 @@ for ( $islabeya_i = 1; $islabeya_i <= ISLABEYA_HOME_SLIDES; $islabeya_i++ ) {
 	}
 	$islabeya_cat      = (int) islabeya_home( "slide_{$islabeya_i}_cat" );
 	$islabeya_products = islabeya_home_products( islabeya_home( "slide_{$islabeya_i}_products" ) );
+	// Imagen k: la recortada del Personalizador o, si no hay, la del producto k (la REF usa recortes sin fondo).
+	$islabeya_imgs = array();
+	for ( $islabeya_k = 0; $islabeya_k < 3; $islabeya_k++ ) {
+		$islabeya_img = (int) islabeya_home( "slide_{$islabeya_i}_img_" . ( $islabeya_k + 1 ) );
+		if ( $islabeya_img || isset( $islabeya_products[ $islabeya_k ] ) ) {
+			$islabeya_imgs[] = array( $islabeya_img, $islabeya_products[ $islabeya_k ] ?? null );
+		}
+	}
 	$islabeya_slides[] = array(
+		'imgs'      => $islabeya_imgs,
 		'kicker'    => (string) islabeya_home( "slide_{$islabeya_i}_kicker" ),
 		'title'     => $islabeya_title,
 		'button'    => (string) islabeya_home( "slide_{$islabeya_i}_button" ),
@@ -44,7 +53,7 @@ if ( ! $islabeya_slides ) {
 		<?php
 		foreach ( $islabeya_slides as $islabeya_n => $islabeya_s ) :
 			$islabeya_tag   = 0 === $islabeya_n ? 'h1' : 'h2';
-			$islabeya_count = count( $islabeya_s['products'] );
+			$islabeya_count = count( $islabeya_s['imgs'] );
 			?>
 			<div class="islabeya-hero__slide islabeya-hero__slide--<?php echo esc_attr( $islabeya_s['bg'] ); ?>" role="group" aria-roledescription="<?php esc_attr_e( 'diapositiva', 'temaislabeya' ); ?>"
 				<?php /* translators: 1: número de diapositiva, 2: total. */ ?>
@@ -73,20 +82,25 @@ if ( ! $islabeya_slides ) {
 					<?php if ( $islabeya_count ) : ?>
 						<div class="islabeya-hero__art islabeya-hero__art--<?php echo esc_attr( $islabeya_count ); ?>" aria-hidden="true">
 							<?php
-							foreach ( $islabeya_s['products'] as $islabeya_p ) {
-								// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce.
-								echo $islabeya_p->get_image(
-									'islabeya_card',
-									array(
-										'class'   => 'islabeya-hero__img',
-										'alt'     => '',
-										'loading' => 0 === $islabeya_n ? 'eager' : 'lazy',
-									)
+							foreach ( $islabeya_s['imgs'] as list( $islabeya_img, $islabeya_p ) ) {
+								$islabeya_attr = array(
+									'class'   => 'islabeya-hero__img',
+									'alt'     => '',
+									'loading' => 0 === $islabeya_n ? 'eager' : 'lazy',
 								);
+								// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress y WooCommerce.
+								echo $islabeya_img ? wp_get_attachment_image( $islabeya_img, 'medium_large', false, $islabeya_attr ) : $islabeya_p->get_image( 'islabeya_card', $islabeya_attr );
 							}
 							if ( $islabeya_s['label'] ) :
 								?>
-								<span class="islabeya-hero__tag islabeya-hero__tag--end"><strong><?php echo esc_html( $islabeya_s['label'] ); ?></strong><?php echo $islabeya_s['label_sub'] ? '<span>' . esc_html( $islabeya_s['label_sub'] ) . '</span>' : ''; ?></span>
+								<?php // Con dos líneas, la REF pone la primera pequeña ("Batería · Panel · Inversor") y la segunda grande ("Kit completo"). ?>
+								<span class="islabeya-hero__tag islabeya-hero__tag--end">
+									<?php if ( $islabeya_s['label_sub'] ) : ?>
+										<span class="islabeya-hero__tag-note"><?php echo esc_html( $islabeya_s['label'] ); ?></span><strong><?php echo esc_html( $islabeya_s['label_sub'] ); ?></strong>
+									<?php else : ?>
+										<strong><?php echo esc_html( $islabeya_s['label'] ); ?></strong>
+									<?php endif; ?>
+								</span>
 								<?php
 							else :
 								// Etiquetas de precio: hasta 2 con 2 imágenes; 1 con 3 (como la REF).

@@ -77,13 +77,17 @@ function islabeya_home_blocks() {
 	$fields = array();
 	foreach ( $slides as $i => $d ) {
 		/* translators: %d: número de diapositiva. */
-		$n                                = sprintf( __( 'Diapositiva %d', 'temaislabeya' ), $i );
-		$fields[ "slide_{$i}_kicker" ]    = array( $n . ': ' . __( 'antetítulo', 'temaislabeya' ), 'text', $d[0], 60 );
-		$fields[ "slide_{$i}_title" ]     = array( $n . ': ' . __( 'título (un salto de línea como máximo)', 'temaislabeya' ), 'textarea', $d[1], 60 );
-		$fields[ "slide_{$i}_button" ]    = array( $n . ': ' . __( 'texto del botón', 'temaislabeya' ), 'text', $d[2], 30 );
-		$fields[ "slide_{$i}_cat" ]       = array( $n . ': ' . __( 'categoría (destino y "Hasta X% OFF")', 'temaislabeya' ), 'cat', $d[3], null );
-		$fields[ "slide_{$i}_bg" ]        = array( $n . ': ' . __( 'fondo', 'temaislabeya' ), 'choice', $d[4], $bg_slide );
-		$fields[ "slide_{$i}_products" ]  = array( $n . ': ' . __( 'productos de la imagen (hasta 3 IDs, separados por comas)', 'temaislabeya' ), 'products', '', 3 );
+		$n                               = sprintf( __( 'Diapositiva %d', 'temaislabeya' ), $i );
+		$fields[ "slide_{$i}_kicker" ]   = array( $n . ': ' . __( 'antetítulo', 'temaislabeya' ), 'text', $d[0], 60 );
+		$fields[ "slide_{$i}_title" ]    = array( $n . ': ' . __( 'título (un salto de línea como máximo)', 'temaislabeya' ), 'textarea', $d[1], 60 );
+		$fields[ "slide_{$i}_button" ]   = array( $n . ': ' . __( 'texto del botón', 'temaislabeya' ), 'text', $d[2], 30 );
+		$fields[ "slide_{$i}_cat" ]      = array( $n . ': ' . __( 'categoría (destino y "Hasta X% OFF")', 'temaislabeya' ), 'cat', $d[3], null );
+		$fields[ "slide_{$i}_bg" ]       = array( $n . ': ' . __( 'fondo', 'temaislabeya' ), 'choice', $d[4], $bg_slide );
+		$fields[ "slide_{$i}_products" ] = array( $n . ': ' . __( 'productos de la imagen (hasta 3 IDs, separados por comas)', 'temaislabeya' ), 'products', '', 3 );
+		for ( $k = 1; $k <= 3; $k++ ) {
+			/* translators: %d: posición de la imagen y del producto. */
+			$fields[ "slide_{$i}_img_{$k}" ] = array( $n . ': ' . sprintf( __( 'imagen %1$d recortada, sin fondo (opcional; si no, la del producto %2$d)', 'temaislabeya' ), $k, $k ), 'image', 0, null );
+		}
 		$fields[ "slide_{$i}_free" ]      = array( $n . ': ' . __( 'mostrar "Envío gratis"', 'temaislabeya' ), 'bool', $d[5], null );
 		$fields[ "slide_{$i}_label" ]     = array( $n . ': ' . __( 'etiqueta de texto en lugar de precios (opcional)', 'temaislabeya' ), 'text', 2 === $i ? 'Batería · Panel · Inversor' : '', 40 );
 		$fields[ "slide_{$i}_label_sub" ] = array( $n . ': ' . __( 'segunda línea de la etiqueta', 'temaislabeya' ), 'text', 2 === $i ? 'Kit completo' : '', 30 );

@@ -14,6 +14,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
 ?>
 <div class="woocommerce-shipping-fields">
 	<?php if ( true === WC()->cart->needs_shipping_address() ) : ?>
@@ -44,13 +46,23 @@ defined( 'ABSPATH' ) || exit;
 
 			<?php do_action( 'woocommerce_before_checkout_shipping_form', $checkout ); ?>
 
-			<div class="woocommerce-shipping-fields__field-wrapper">
+			<div class="woocommerce-shipping-fields__field-wrapper islabeya-checkout-fields">
 				<?php
-				// Usar campos nativos de WooCommerce con priorities asignados en functions.php
-				$fields = $checkout->get_checkout_fields( 'shipping' );
-				
-				foreach ( $fields as $key => $field ) {
+				// Campos nativos de WooCommerce en el orden de functions.php (la provincia de envío primero).
+				// 'reduced' (todo se recoge con esa provincia, RF-044.CA4): solo provincia y carnet del comprador.
+				$islabeya_reduced = 'reduced' === islabeya_checkout_modo();
+				$islabeya_billing = $checkout->get_checkout_fields( 'billing' );
+				foreach ( $checkout->get_checkout_fields( 'shipping' ) as $key => $field ) {
+					if ( $islabeya_reduced && 'shipping_state' !== $key && 'shipping_country' !== $key ) {
+						continue;
+					}
 					woocommerce_form_field( $key, $field, $checkout->get_value( $key ) );
+					if ( $islabeya_reduced && 'shipping_state' === $key ) {
+						echo '<p class="islabeya-checkout-aviso">' . esc_html__( 'Con esta provincia, recogerás tu pedido en la tienda.', 'temaislabeya' ) . '</p>';
+						if ( isset( $islabeya_billing['billing_identity_card'] ) ) {
+							woocommerce_form_field( 'billing_identity_card', $islabeya_billing['billing_identity_card'], $checkout->get_value( 'billing_identity_card' ) );
+						}
+					}
 				}
 				?>
 			</div>

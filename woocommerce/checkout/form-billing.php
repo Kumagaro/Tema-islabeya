@@ -17,26 +17,24 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
 ?>
 <div class="woocommerce-billing-fields">
-	<?php if ( wc_ship_to_billing_address_only() && WC()->cart->needs_shipping() ) : ?>
-
-		<h3><?php esc_html_e( 'Billing &amp; Shipping', 'woocommerce' ); ?></h3>
-
-	<?php else : ?>
-
-		<h3><?php esc_html_e( 'Billing details', 'woocommerce' ); ?></h3>
-
-	<?php endif; ?>
-
 	<?php do_action( 'woocommerce_before_checkout_billing_form', $checkout ); ?>
 
-	<div class="woocommerce-billing-fields__field-wrapper">
+	<div class="woocommerce-billing-fields__field-wrapper islabeya-checkout-fields">
 		<?php
-		// Usar campos nativos de WooCommerce con priorities asignados en functions.php
-		$fields = $checkout->get_checkout_fields( 'billing' );
-		
-		foreach ( $fields as $key => $field ) {
+		// Paso 1 (RF-224): contacto y, tras el subtítulo, la dirección de facturación. Sin el carnet del comprador:
+		// solo se pide aquí si el pedido es todo de recogida (modo none); en 'reduced' va en el paso 2.
+		$islabeya_none = 'none' === islabeya_checkout_modo();
+		foreach ( $checkout->get_checkout_fields( 'billing' ) as $key => $field ) {
+			if ( 'billing_identity_card' === $key && ! $islabeya_none ) {
+				continue;
+			}
+			if ( 'billing_country' === $key ) {
+				echo '<h4 class="islabeya-checkout-subtitle">' . esc_html__( 'Dirección de facturación', 'temaislabeya' ) . '</h4>';
+			}
 			woocommerce_form_field( $key, $field, $checkout->get_value( $key ) );
 		}
 		?>

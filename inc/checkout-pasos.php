@@ -65,9 +65,10 @@ remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_
 
 
 /**
- * 5) Render del CUPÓN en la columna derecha.
- *    Formulario propio (NO anidado dentro de form.checkout para evitar HTML inválido).
- *    Usa los endpoints AJAX nativos de WooCommerce (apply_coupon / remove_coupon).
+ * 5) Cupón: enlace «¿Tienes un cupón?» que despliega el campo (details, funciona sin JS).
+ *    Los controles llevan form="islabeya-coupon-form": el <form> vacío está FUERA de form.checkout (HTML válido,
+ *    RF-040.CA3) y sin JS WooCommerce aplica el cupón con el POST y quita con ?remove_coupon (update_cart_action).
+ *    Con JS lo envía checkout-pasos.js por AJAX con el nonce.
  */
 function islabeya_checkout_cupon_columna_derecha() {
 	if ( ! wc_coupons_enabled() ) {
@@ -75,41 +76,15 @@ function islabeya_checkout_cupon_columna_derecha() {
 	}
 	?>
 	<div class="islabeya-checkout-coupon">
-		<div class="islabeya-checkout-coupon__titulo">
-			<span class="icon icon-tag" aria-hidden="true"></span>
-			<span><?php esc_html_e( '¿Tienes un cupón?', 'islabeya' ); ?></span>
-		</div>
-
-		<form class="islabeya-checkout-coupon__form" id="islabeya-coupon-form" method="post">
+		<details class="islabeya-checkout-coupon__details">
+			<summary class="islabeya-checkout-coupon__toggle"><?php esc_html_e( '¿Tienes un cupón?', 'temaislabeya' ); ?></summary>
 			<div class="islabeya-checkout-coupon__row">
-				<input
-					type="text"
-					name="coupon_code"
-					id="islabeya-coupon-code"
-					class="input-text islabeya-coupon-input"
-					placeholder="<?php esc_attr_e( 'Código de cupón', 'islabeya' ); ?>"
-					value=""
-				/>
-				<button type="submit" class="button islabeya-coupon-btn" name="apply_coupon" value="Aplicar">
-					<?php esc_html_e( 'Aplicar', 'islabeya' ); ?>
-				</button>
+				<label class="islabeya-sr-only" for="islabeya-coupon-code"><?php esc_html_e( 'Código de cupón', 'temaislabeya' ); ?></label>
+				<input type="text" form="islabeya-coupon-form" name="coupon_code" id="islabeya-coupon-code" class="islabeya-field islabeya-coupon-input" placeholder="<?php esc_attr_e( 'Código de cupón', 'temaislabeya' ); ?>" autocomplete="off" />
+				<button type="submit" form="islabeya-coupon-form" class="islabeya-btn islabeya-btn--secondary islabeya-coupon-btn" name="apply_coupon" value="Aplicar"><?php esc_html_e( 'Aplicar', 'temaislabeya' ); ?></button>
 			</div>
 			<div class="islabeya-checkout-coupon__mensaje" id="islabeya-coupon-message" role="alert"></div>
-		</form>
-
-		<?php
-		// Mostrar cupones ya aplicados con opción de eliminar.
-		if ( ! empty( WC()->cart->get_applied_coupons() ) ) :
-			?>
-			<ul class="islabeya-checkout-coupon__applied">
-				<?php foreach ( WC()->cart->get_applied_coupons() as $code ) : ?>
-					<li class="islabeya-checkout-coupon__item" data-coupon="<?php echo esc_attr( $code ); ?>">
-						<span class="islabeya-checkout-coupon__code"><?php echo esc_html( $code ); ?></span>
-						<a href="#" class="islabeya-checkout-coupon__remove" data-coupon="<?php echo esc_attr( $code ); ?>" aria-label="<?php esc_attr_e( 'Eliminar cupón', 'islabeya' ); ?>">&times;</a>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		<?php endif; ?>
+		</details>
 	</div>
 	<?php
 }
@@ -283,63 +258,6 @@ function islabeya_checkout_render_info_envio_producto( $product_id ) {
 }
 
 /**
- * 6) Render del bloque de RESUMEN DE ENVÍO (mixto recogida / envío gratuito).
- *    Reutiliza la lógica de `obtener_direccion_dokan_checkout()` (inc/obtener-direccion-tienda.php).
- */
-function islabeya_checkout_resumen_envio() {
-	if ( ! WC()->cart || WC()->cart->is_empty() ) {
-		return;
-	}
-
-	$has_envio    = islabeya_carrito_necesita_envio_domicilio();
-	$has_recogida = islabeya_carrito_tiene_recogida();
-
-	if ( ! $has_envio && ! $has_recogida ) {
-		return;
-	}
-
-	echo '<div class="islabeya-resumen-envio islabeya-resumen-envio--detallado">';
-	echo '<div class="islabeya-resumen-envio__titulo">' . esc_html__( 'Método de entrega', 'islabeya' ) . '</div>';
-
-	foreach ( WC()->cart->get_cart() as $cart_item ) {
-		// Usar variation_id si existe, sino product_id (para productos variables)
-		$product_id = ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'];
-		$product    = $cart_item['data'] ? $cart_item['data'] : wc_get_product( $product_id );
-		$info       = islabeya_checkout_obtener_info_envio_producto( $product_id );
-
-		echo '<div class="islabeya-resumen-envio__producto">';
-		echo '<div class="islabeya-resumen-envio__producto-cabecera">';
-		echo '<span class="islabeya-resumen-envio__producto-nombre">' . esc_html( $product ? $product->get_name() : '' ) . '</span>';
-		echo '<span class="islabeya-resumen-envio__producto-qty">&times; ' . esc_html( $cart_item['quantity'] ) . '</span>';
-		echo '</div>';
-
-		// Banda de estado (color verde=envío, naranja=recogida).
-		$es_envio = in_array( $info['tipo'], array( 'moto_aerovaradero', 'moto_gratis', 'combo_gratis', 'gratis', 'gratis_provincia' ), true );
-		echo '<div class="islabeya-resumen-envio__badge islabeya-resumen-envio__badge--' . ( $es_envio ? 'envio' : 'recogida' ) . '">';
-		
-		// Para gratis-provincia, mostrar imágenes + nombre de provincia
-		if ( $info['tipo'] === 'gratis_provincia' ) {
-			$primera_imagen = get_parent_theme_file_uri( '/assets/img/Gratis provincia.svg' );
-			$segunda_imagen = get_parent_theme_file_uri( '/assets/img/Delivery.svg' );
-			echo '<img src="' . esc_url( $primera_imagen ) . '" alt="" style="width: auto; height: 1rem; margin-right: 4px;">';
-			echo '<img src="' . esc_url( $segunda_imagen ) . '" alt="" style="width: auto; height: 0.8rem; margin-right: 4px;">';
-			echo esc_html( $info['etiqueta'] );
-		} else {
-			echo esc_html( $info['etiqueta'] );
-		}
-		
-		echo '</div>';
-
-		// Detalle rico por producto.
-		islabeya_checkout_render_info_envio_producto( $product_id );
-
-		echo '</div>';
-	}
-
-	echo '</div>';
-}
-
-/**
  * 6b) Render de las tiendas donde recoger (dirección Dokan).
  */
 function islabeya_checkout_render_tiendas_recogida( $vendor_locations ) {
@@ -363,23 +281,61 @@ function islabeya_checkout_render_tiendas_recogida( $vendor_locations ) {
 }
 
 /**
- * 7) Inyectar fragmento extra en `update_order_review` para refrescar el área del cupón
- *    y el bloque de resumen de envío tras cada recálculo AJAX de WooCommerce.
+ * 6c) Lista de productos de la columna «Tu pedido» (solo lectura; −/+ y «Eliminar» llegan en T045 entrega 3).
+ *     Cada línea dice cómo se entrega con la provincia de envío elegida (DV-09).
  */
-add_filter( 'woocommerce_update_order_review_fragments', 'islabeya_checkout_fragmento_cupon_resumen' );
-function islabeya_checkout_fragmento_cupon_resumen( $fragments ) {
-	// Cupón (columna derecha).
-	ob_start();
-	islabeya_checkout_cupon_columna_derecha();
-	$fragments['.islabeya-checkout-coupon'] = ob_get_clean();
+function islabeya_checkout_lista_productos() {
+	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- ganchos de WooCommerce.
+	echo '<ul class="islabeya-checkout-products__list">';
+	foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
+		$product = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
+		if ( ! $product || ! $product->exists() || $cart_item['quantity'] < 1 || ! apply_filters( 'woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key ) ) {
+			continue;
+		}
+		$link = $product->is_visible() ? $product->get_permalink( $cart_item ) : '';
+		$name = esc_html( $product->get_name() );
+		$ship = islabeya_checkout_obtener_info_envio_producto( ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'] );
+		?>
+		<li class="islabeya-checkout-products__item">
+			<span class="islabeya-checkout-products__media" aria-hidden="true"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce. ?></span>
+			<div class="islabeya-checkout-products__info">
+				<?php if ( $link ) : ?>
+					<a class="islabeya-checkout-products__name" href="<?php echo esc_url( $link ); ?>"><?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado arriba. ?></a>
+				<?php else : ?>
+					<span class="islabeya-checkout-products__name"><?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado arriba. ?></span>
+				<?php endif; ?>
+				<?php echo wc_get_formatted_cart_item_data( $cart_item ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce (vendedor y atributos). ?>
+				<span class="islabeya-checkout-products__delivery"><?php islabeya_icon( 'recogida' === $ship['tipo'] ? 'store' : 'truck-fast' ); ?><?php echo esc_html( $ship['etiqueta'] ); ?></span>
+				<?php /* translators: %d: unidades. */ ?>
+				<span class="islabeya-checkout-products__qty"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $cart_item['quantity'] ) ); ?></span>
+			</div>
+			<div class="islabeya-checkout-products__amount">
+				<span class="islabeya-checkout-products__line"><?php echo wp_kses_post( WC()->cart->get_product_subtotal( $product, $cart_item['quantity'] ) ); ?></span>
+				<?php /* translators: %s: precio por unidad. */ ?>
+				<span class="islabeya-checkout-products__unit"><?php echo wp_kses_post( sprintf( __( '%s c/u', 'temaislabeya' ), WC()->cart->get_product_price( $product ) ) ); ?></span>
+			</div>
+		</li>
+		<?php
+	}
+	echo '</ul>';
+	// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+}
 
-	// Resumen de envío (columna derecha).
+/**
+ * 7) Total del desplegable «Ver tu pedido» (móvil) y lista de productos (la entrega depende de la provincia):
+ *    se refrescan con cada recálculo de WooCommerce.
+ *
+ * @param array $fragments Fragmentos de update_order_review.
+ * @return array
+ */
+function islabeya_checkout_fragmento_total( $fragments ) {
+	$fragments['.islabeya-checkout-products__total'] = '<span class="islabeya-checkout-products__total">' . wp_kses_post( WC()->cart->get_total() ) . '</span>';
 	ob_start();
-	islabeya_checkout_resumen_envio();
-	$fragments['.islabeya-resumen-envio'] = ob_get_clean();
-
+	islabeya_checkout_lista_productos();
+	$fragments['.islabeya-checkout-products__list'] = ob_get_clean();
 	return $fragments;
 }
+add_filter( 'woocommerce_update_order_review_fragments', 'islabeya_checkout_fragmento_total' );
 
 /**
  * 8) Pasar variables de configuración al JS del checkout (nonces, URL ajax, flags).
@@ -408,17 +364,6 @@ wp_localize_script(
 			),
 		)
 	);
-}
-
-/**
- * 9) Forzar ocultación del cupón superior de WooCommerce también vía CSS (respaldo).
- */
-add_action( 'wp_head', 'islabeya_checkout_ocultar_cupon_superior_css' );
-function islabeya_checkout_ocultar_cupon_superior_css() {
-	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
-		return;
-	}
-	echo '<style>.woocommerce-form-coupon-toggle, form.checkout_coupon { display:none !important; }</style>';
 }
 
 /**
@@ -512,3 +457,235 @@ function islabeya_checkout_limpiar_errores_envio_recogida( $data, $errors ) {
 	}
 }
 
+
+/**
+ * 12) ¿Es el formulario del checkout (no el pago de un pedido ni «gracias»)?
+ *
+ * @return bool
+ */
+function islabeya_is_checkout_form() {
+	return function_exists( 'is_checkout' ) && is_checkout() && ! is_order_received_page() && ! is_checkout_pay_page();
+}
+
+/**
+ * 13) Recursos del formulario: el CSS del selector de prefijo (T053) va en la cabecera y el checkout no usa
+ *     selectWoo (los desplegables de país son los nativos con el estilo de los campos).
+ */
+add_action(
+	'wp_enqueue_scripts',
+	static function () {
+		if ( islabeya_is_checkout_form() ) {
+			islabeya_enqueue_phone_prefix();
+			wp_dequeue_script( 'selectWoo' );
+			wp_dequeue_style( 'select2' );
+		}
+	},
+	100
+);
+
+/**
+ * 14) Campos con el estilo de la REF: clase de campo, icono (.ib-icw) y teléfono con prefijo.
+ *     Teléfono de facturación: selector de T053 (billing_phone_country); el de envío lleva +53 fijo (RF-041).
+ */
+add_filter(
+	'woocommerce_form_field_args',
+	static function ( $args ) {
+		if ( islabeya_is_checkout_form() && ! in_array( $args['type'], array( 'hidden', 'checkbox' ), true ) ) {
+			$args['input_class'][] = 'islabeya-field';
+			// Desplegables (provincia, municipio): la fila lleva el chevron.
+			if ( in_array( $args['type'], array( 'state', 'select', 'country' ), true ) || in_array( $args['id'], array( 'billing_city', 'shipping_city' ), true ) ) {
+				$args['class'][] = 'islabeya-select-row';
+			}
+		}
+		return $args;
+	}
+);
+
+add_filter(
+	'woocommerce_form_field',
+	static function ( $field, $key, $args, $value ) {
+		// Municipio: desplegable con todos los municipios agrupados por provincia (sin JS); con JS se filtra por la provincia.
+		if ( in_array( $key, array( 'billing_city', 'shipping_city' ), true ) && islabeya_is_checkout_form() ) {
+			return preg_replace_callback(
+				'#<input[^>]*>#',
+				static fn( $m ) => islabeya_checkout_select_municipio( $m[0], $key, $args, (string) $value ),
+				$field,
+				1
+			);
+		}
+		// Campos ocultos (CP y país de envío): solo el <input>, sin etiqueta ni contenedor.
+		if ( 'hidden' === $args['type'] && islabeya_is_checkout_form() ) {
+			return preg_match( '#<input[^>]*>#', $field, $m ) ? $m[0] : $field;
+		}
+		$icons = array(
+			'billing_first_name'     => 'user',
+			'billing_last_name'      => 'user',
+			'billing_email'          => 'envelope',
+			'billing_phone'          => 'phone',
+			'billing_address_1'      => 'house',
+			'billing_identity_card'  => 'shield-halved',
+			'shipping_address_1'     => 'house',
+			'shipping_house_number'  => 'house',
+			'shipping_first_name'    => 'user',
+			'shipping_last_name'     => 'user',
+			'shipping_phone'         => 'phone',
+			'shipping_identity_card' => 'shield-halved',
+		);
+		if ( ! isset( $icons[ $key ] ) || ! islabeya_is_checkout_form() ) {
+			return $field;
+		}
+		ob_start();
+		echo '<span class="islabeya-field-icon__icon">';
+		islabeya_icon( $icons[ $key ] );
+		echo '</span>';
+		$icon = ob_get_clean();
+
+		$before = '';
+		$extra  = '';
+		if ( 'billing_phone' === $key ) {
+			ob_start();
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- solo recuerda el prefijo tras un error; WooCommerce valida el nonce.
+			$chosen = isset( $_POST['billing_phone_country'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['billing_phone_country'] ) ) ) : '';
+			get_template_part(
+				'template-parts/components/phone-prefix',
+				null,
+				array(
+					'id'    => 'billing_phone_country',
+					'name'  => 'billing_phone_country',
+					'value' => isset( islabeya_phone_countries()[ $chosen ] ) ? $chosen : '',
+				)
+			);
+			$before = ob_get_clean();
+			$extra  = ' islabeya-phone-row';
+		} elseif ( 'shipping_phone' === $key ) {
+			$before = '<span class="islabeya-phone-fixed">+53</span>';
+			$extra  = ' islabeya-phone-row';
+		}
+		$field = preg_replace_callback(
+			'#<span class="woocommerce-input-wrapper">(.*?)</span>#s',
+			static fn( $m ) => '<span class="woocommerce-input-wrapper' . $extra . '">' . $before . '<span class="islabeya-field-icon">' . $icon . $m[1] . '</span></span>',
+			$field,
+			1
+		);
+		// El selector de prefijo es un <div>: no cabe dentro de un <p> (el navegador lo sacaría del campo).
+		return 'billing_phone' === $key ? preg_replace( array( '#^<p #', '#</p>$#' ), array( '<div ', '</div>' ), trim( $field ) ) : $field;
+	},
+	10,
+	4
+);
+
+/**
+ * Provincias (términos raíz de `provincia`) con sus municipios (hijos), por nombre.
+ *
+ * @return array<string,string[]>
+ */
+function islabeya_checkout_provincias() {
+	static $tree = null;
+	if ( null === $tree ) {
+		$tree = array();
+		if ( taxonomy_exists( 'provincia' ) ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'   => 'provincia',
+					'hide_empty' => false,
+					'orderby'    => 'name',
+				)
+			);
+			$names = array();
+			foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
+				$names[ $term->term_id ] = $term->name;
+			}
+			foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
+				if ( ! $term->parent ) {
+					$tree[ $term->name ] = $tree[ $term->name ] ?? array();
+				} elseif ( isset( $names[ $term->parent ] ) ) {
+					$tree[ $names[ $term->parent ] ][] = $term->name;
+				}
+			}
+		}
+	}
+	return $tree;
+}
+
+/**
+ * Cuba tiene como «estados» sus provincias (el valor es el nombre, que es lo que valida islabeya_checkout_municipio_term).
+ * Así WooCommerce pinta un desplegable nativo y su JS de países lo respeta.
+ *
+ * @param array $states Estados por país.
+ * @return array
+ */
+function islabeya_checkout_estados_cuba( $states ) {
+	$names = array_keys( islabeya_checkout_provincias() );
+	if ( $names ) {
+		$states['CU'] = array_combine( $names, $names );
+	}
+	return $states;
+}
+add_filter( 'woocommerce_states', 'islabeya_checkout_estados_cuba' );
+
+/**
+ * Desplegable de municipios con optgroup por provincia, conservando los atributos data-* y aria-* del campo.
+ *
+ * @param string $input Etiqueta <input> original de WooCommerce.
+ * @param string $key   Clave del campo.
+ * @param array  $args  Argumentos del campo.
+ * @param string $value Municipio elegido.
+ * @return string
+ */
+function islabeya_checkout_select_municipio( $input, $key, $args, $value ) {
+	preg_match_all( '/\s((?:data|aria)-[\w-]+="[^"]*")/', $input, $attrs );
+	$html  = '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] ) . '" class="' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" data-islabeya-municipios ' . implode( ' ', $attrs[1] ) . '>';
+	$html .= '<option value="">' . esc_html__( 'Selecciona un municipio', 'temaislabeya' ) . '</option>';
+	foreach ( islabeya_checkout_provincias() as $province => $cities ) {
+		if ( ! $cities ) {
+			continue;
+		}
+		$html .= '<optgroup label="' . esc_attr( $province ) . '">';
+		foreach ( $cities as $city ) {
+			$html .= '<option value="' . esc_attr( $city ) . '"' . selected( $value, $city, false ) . '>' . esc_html( $city ) . '</option>';
+		}
+		$html .= '</optgroup>';
+	}
+	return $html . '</select>';
+}
+
+/**
+ * WooCommerce compara la provincia sin distinguir mayúsculas y la guarda en mayúsculas: se devuelve el nombre del
+ * catálogo al pedido.
+ *
+ * @param WC_Order $order Pedido.
+ * @param array    $data  Datos validados.
+ */
+function islabeya_checkout_restaurar_provincia( $order, $data ) {
+	foreach ( array( 'billing', 'shipping' ) as $section ) {
+		$term = ! empty( $data[ $section . '_state' ] ) ? get_term_by( 'name', $data[ $section . '_state' ], 'provincia' ) : false;
+		if ( $term && ! $term->parent ) {
+			$order->{'set_' . $section . '_state'}( $term->name );
+		}
+	}
+}
+add_action( 'woocommerce_checkout_create_order', 'islabeya_checkout_restaurar_provincia', 5, 2 );
+
+/**
+ * Aviso de privacidad del checkout en español y corto.
+ *
+ * @param string $text Texto de WooCommerce.
+ * @param string $type Ámbito (checkout o registration).
+ * @return string
+ */
+function islabeya_checkout_texto_privacidad( $text, $type ) {
+	return 'checkout' === $type ? __( 'Usaremos tus datos para tramitar tu pedido, mejorar tu experiencia y para lo descrito en nuestra [privacy_policy].', 'temaislabeya' ) : $text;
+}
+add_filter( 'woocommerce_get_privacy_policy_text', 'islabeya_checkout_texto_privacidad', 10, 2 );
+
+/**
+ * 15) El paso «Entrega» pide y guarda la dirección de envío aunque WooCommerce no tenga métodos de envío en sus
+ *     zonas (el envío lo fija la regla R1-R6, no una zona): sin esto WooCommerce descarta los campos de envío.
+ *
+ * @param bool $needs Si WooCommerce pide dirección de envío.
+ * @return bool
+ */
+function islabeya_checkout_pide_direccion_envio( $needs ) {
+	return $needs || 'none' !== islabeya_checkout_modo();
+}
+add_filter( 'woocommerce_cart_needs_shipping_address', 'islabeya_checkout_pide_direccion_envio' );

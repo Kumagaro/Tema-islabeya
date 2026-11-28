@@ -332,7 +332,7 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'islabeya_header_cart_fragments
 
 /**
  * ¿La página usa la cabecera y el pie del sitio? Las plantillas a pantalla completa
- * (acceso, registro y checkout actuales) llevan su propia cabecera hasta F3 y F4.
+ * (acceso y registro actuales) llevan su propia cabecera hasta F3 y F4.
  *
  * @return bool
  */
@@ -341,7 +341,7 @@ function islabeya_uses_site_chrome() {
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 		return false;
 	}
-	foreach ( array( 'page-checkout.php', 'page-lost-password.php', 'page-mi-cuenta.php', 'page-registro.php', 'my-account.php' ) as $template ) {
+	foreach ( array( 'page-lost-password.php', 'page-mi-cuenta.php', 'page-registro.php', 'my-account.php' ) as $template ) {
 		if ( is_page_template( $template ) ) {
 			return false;
 		}

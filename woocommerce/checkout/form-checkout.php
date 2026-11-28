@@ -1,185 +1,104 @@
 <?php
 /**
- * Checkout Form - VERSIÓN IslaBeya (2 columnas / 3 pasos)
- *
- * This template can be overridden by copying it to yourtheme/woocommerce/checkout/form-checkout.php.
+ * Formulario del checkout (RF-224, T045): migas y título, columna «Tu pedido» y tarjeta «Finaliza tu compra» con
+ * tres pasos numerados (1 Datos de contacto, 2 Entrega, 3 Método de pago). Sin JS los pasos se ven abiertos uno
+ * debajo de otro y el formulario se envía entero (Art. VII); checkout-pasos.js muestra un paso a la vez.
+ * El cupón va fuera de form.checkout (HTML válido, RF-040.CA3): ver islabeya_checkout_cupon_columna_derecha().
  *
  * @see https://woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
  * @version 9.4.0
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
-// do_action( 'woocommerce_before_checkout_form', $checkout );
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
 
-// If checkout registration is disabled and not logged in, the user cannot checkout.
-// * if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_required() && ! is_user_logged_in() ) {
-// *	echo esc_html( apply_filters( 'woocommerce_checkout_must_be_logged_in_message', __( 'You must be logged in to checkout.', 'woocommerce' ) ) );
-// *	return;
-// * } 
-
-$needs_shipping_step = function_exists( 'islabeya_carrito_necesita_envio_domicilio' ) && islabeya_carrito_necesita_envio_domicilio();
-$steps               = array(
-	1 => __( 'Facturación', 'islabeya' ),
-	2 => __( 'Envío', 'islabeya' ),
-	3 => __( 'Pago', 'islabeya' ),
-);
-
-    // Si no hay envío a domicilio, el paso 2 no se muestra.
-    if ( ! $needs_shipping_step ) {
-        unset( $steps[2] );
-    }
-
-    $step_count = count( $steps );
-    $step_keys  = array_keys( $steps );
+$islabeya_has_delivery = 'none' !== islabeya_checkout_modo(); // Sin paso 2 si todas las líneas son R1 (RF-041.CA9).
+$islabeya_count        = WC()->cart->get_cart_contents_count();
 ?>
+<div class="islabeya-checkout">
+	<div class="islabeya-checkout-head">
+		<nav class="islabeya-crumbs" aria-label="<?php esc_attr_e( 'Ruta', 'temaislabeya' ); ?>">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'temaislabeya' ); ?></a>
+			<span aria-hidden="true">›</span>
+			<a href="<?php echo esc_url( wc_get_cart_url() ); ?>"><?php esc_html_e( 'Carrito', 'temaislabeya' ); ?></a>
+			<span aria-hidden="true">›</span>
+			<span class="islabeya-crumbs__current" aria-current="page"><?php esc_html_e( 'Finalizar compra', 'temaislabeya' ); ?></span>
+		</nav>
+		<div class="islabeya-checkout-head__text">
+			<h1 class="islabeya-checkout-head__title"><?php esc_html_e( 'Finalizar compra', 'temaislabeya' ); ?></h1>
+			<?php /* translators: %d: número de productos. */ ?>
+			<span class="islabeya-checkout-head__count"><?php echo esc_html( sprintf( _n( '%d producto', '%d productos', $islabeya_count, 'temaislabeya' ), $islabeya_count ) ); ?></span>
+		</div>
+	</div>
 
-<form name="checkout" method="post" class="checkout woocommerce-checkout islabeya-checkout-3pasos isla-form" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" aria-label="<?php echo esc_attr__( 'Checkout', 'woocommerce' ); ?>">
+	<?php do_action( 'woocommerce_before_checkout_form', $checkout ); // Avisos y recordatorio de acceso (RF-040.CA2). ?>
 
-	<?php if ( $checkout->get_checkout_fields() ) : ?>
+	<div class="islabeya-checkout__layout">
+		<section class="islabeya-checkout-products" aria-labelledby="islabeya-pedido-titulo">
+			<details class="islabeya-checkout-products__details" open>
+				<summary class="islabeya-checkout-products__summary">
+					<?php /* translators: %s: número de productos con su unidad. */ ?>
+					<span><?php echo esc_html( sprintf( __( 'Ver tu pedido (%s)', 'temaislabeya' ), sprintf( _n( '%d producto', '%d productos', $islabeya_count, 'temaislabeya' ), $islabeya_count ) ) ); ?></span>
+					<span class="islabeya-checkout-products__total"><?php echo wp_kses_post( WC()->cart->get_total() ); ?></span>
+				</summary>
+				<h2 class="islabeya-checkout-products__title" id="islabeya-pedido-titulo"><?php esc_html_e( 'Tu pedido', 'temaislabeya' ); ?></h2>
+				<?php islabeya_checkout_lista_productos(); ?>
+				<a class="islabeya-checkout-products__more" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php islabeya_icon( 'chevron-left' ); ?><?php esc_html_e( 'Seguir comprando', 'temaislabeya' ); ?></a>
+			</details>
+		</section>
 
-		<div class="islabeya-checkout-3pasos__layout">
+		<form name="checkout" method="post" class="checkout woocommerce-checkout islabeya-checkout-3pasos isla-form islabeya-checkout-card" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" aria-label="<?php esc_attr_e( 'Datos para tu compra', 'temaislabeya' ); ?>">
+			<div class="islabeya-checkout-card__head">
+				<h2 class="islabeya-checkout-card__title"><?php esc_html_e( 'Finaliza tu compra', 'temaislabeya' ); ?></h2>
+				<span class="islabeya-checkout-card__hint"><?php esc_html_e( 'Los campos con', 'temaislabeya' ); ?> <span class="islabeya-checkout-required" aria-hidden="true">*</span> <?php esc_html_e( 'son obligatorios.', 'temaislabeya' ); ?></span>
+			</div>
 
-			<!-- ============ COLUMNA IZQUIERDA: FORMULARIO EN PASOS ============ -->
-			<div class="islabeya-checkout-3pasos__col-form">
-
-<!-- Indicador de progreso -->
-				<div class="islabeya-checkout-progress" id="islabeya-checkout-progress" data-step-count="<?php echo esc_attr( $step_count ); ?>">
-					<?php
-					$i = 1;
-					foreach ( $steps as $step_num => $step_label ) :
-						$active = 1 === $step_num ? ' is-active' : '';
-						?>
-						<button
-							type="button"
-							class="islabeya-checkout-progress__item<?php echo esc_attr( $active ); ?>"
-							data-step="<?php echo esc_attr( $step_num ); ?>"
-							aria-current="<?php echo 1 === $step_num ? 'step' : 'false'; ?>"
-						>
-							<span class="islabeya-checkout-progress__num"><?php echo esc_html( $step_num ); ?></span>
-							<span class="islabeya-checkout-progress__label"><?php echo esc_html( $step_label ); ?></span>
-						</button>
-						<?php if ( $i < $step_count ) : ?>
-							<span class="islabeya-checkout-progress__line" data-step="<?php echo esc_attr( $step_num ); ?>" aria-hidden="true"></span>
-						<?php endif; ?>
-						<?php
-						$i++;
-					endforeach;
-					?>
-				</div>
+			<?php if ( $checkout->get_checkout_fields() ) : ?>
 
 				<?php do_action( 'woocommerce_checkout_before_customer_details' ); ?>
 
-<!-- PASO 1: FACTURACIÓN -->	
-				<section class="islabeya-checkout-step islabeya-checkout-step--billing is-active" id="islabeya-step-1" data-step="1">
-					<div class="islabeya-checkout-step__header">
+				<fieldset class="islabeya-checkout-step islabeya-checkout-step--billing is-active" id="islabeya-step-1" data-step="1">
+					<legend class="islabeya-checkout-step__header">
 						<span class="islabeya-checkout-step__num">1</span>
-						<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Datos de facturación', 'islabeya' ); ?></h3>
-					</div>
+						<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Datos de contacto', 'temaislabeya' ); ?></h3>
+					</legend>
 					<div class="islabeya-checkout-step__body">
 						<?php do_action( 'woocommerce_checkout_billing' ); ?>
 					</div>
 					<div class="islabeya-checkout-step__actions">
-						<button type="button" class="button islabeya-checkout-btn islabeya-checkout-btn--next" data-step="1">
-							<?php esc_html_e( 'Continuar', 'islabeya' ); ?>
-							<span class="islabeya-checkout-btn__arrow" aria-hidden="true">→</span>
-						</button>
+						<button type="button" class="islabeya-btn islabeya-checkout-btn islabeya-checkout-btn--next" data-step="1"><?php esc_html_e( 'Continuar', 'temaislabeya' ); ?></button>
 					</div>
-				</section>
+				</fieldset>
 
-				<?php if ( $needs_shipping_step ) : ?>
-<!-- PASO 2: ENVÍO -->
-					<section class="islabeya-checkout-step islabeya-checkout-step--shipping" id="islabeya-step-2" data-step="2">
-						<div class="islabeya-checkout-step__header">
+				<?php if ( $islabeya_has_delivery ) : ?>
+					<fieldset class="islabeya-checkout-step islabeya-checkout-step--shipping" id="islabeya-step-2" data-step="2">
+						<legend class="islabeya-checkout-step__header">
 							<span class="islabeya-checkout-step__num">2</span>
-							<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Dirección de envío', 'islabeya' ); ?></h3>
-						</div>
+							<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></h3>
+						</legend>
 						<div class="islabeya-checkout-step__body">
 							<?php do_action( 'woocommerce_checkout_shipping' ); ?>
 						</div>
 						<div class="islabeya-checkout-step__actions">
-							<button type="button" class="button islabeya-checkout-btn islabeya-checkout-btn--back" data-step="2">
-								<span class="islabeya-checkout-btn__arrow islabeya-checkout-btn__arrow--left" aria-hidden="true">←</span>
-								<?php esc_html_e( 'Volver', 'islabeya' ); ?>
-							</button>
-							<button type="button" class="button islabeya-checkout-btn islabeya-checkout-btn--next" data-step="2">
-								<?php esc_html_e( 'Continuar', 'islabeya' ); ?>
-								<span class="islabeya-checkout-btn__arrow" aria-hidden="true">→</span>
-							</button>
+							<button type="button" class="islabeya-link-button islabeya-checkout-btn islabeya-checkout-btn--back" data-step="2"><?php esc_html_e( 'Volver', 'temaislabeya' ); ?></button>
+							<button type="button" class="islabeya-btn islabeya-checkout-btn islabeya-checkout-btn--next" data-step="2"><?php esc_html_e( 'Continuar', 'temaislabeya' ); ?></button>
 						</div>
-					</section>
+					</fieldset>
 				<?php endif; ?>
-
-<!-- PASO 3 (o 2 si no hay envío): PAGO -->
-				<section class="islabeya-checkout-step islabeya-checkout-step--payment" id="islabeya-step-<?php echo $needs_shipping_step ? 3 : 2; ?>" data-step="<?php echo $needs_shipping_step ? 3 : 2; ?>">
-					<div class="islabeya-checkout-step__header">
-						<span class="islabeya-checkout-step__num"><?php echo $needs_shipping_step ? 3 : 2; ?></span>
-						<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Método de pago', 'islabeya' ); ?></h3>
-					</div>
-<div class="islabeya-checkout-step__body">
-						<?php
-						// Definir $order_button_text antes de renderizar payment.php (requerido por WooCommerce).
-						// Sin esta variable, el botón "Pagar + total" se renderiza vacío en la carga inicial.
-						global $order_button_text;
-						$order_button_text = apply_filters( 'woocommerce_order_button_text', __( 'Realizar pedido', 'woocommerce' ) );
-						wc_get_template( 'checkout/payment.php', array( 'order_button_text' => $order_button_text ) );
-						?>
-					</div>
-					<div class="islabeya-checkout-step__actions">
-						<button type="button" class="button islabeya-checkout-btn islabeya-checkout-btn--back" data-step="<?php echo $needs_shipping_step ? 3 : 2; ?>">
-							<span class="islabeya-checkout-btn__arrow islabeya-checkout-btn__arrow--left" aria-hidden="true">←</span>
-							<?php esc_html_e( 'Volver', 'islabeya' ); ?>
-						</button>
-					</div>
-				</section>
 
 				<?php do_action( 'woocommerce_checkout_after_customer_details' ); ?>
 
-			</div>
+			<?php endif; ?>
 
-			<!-- ============ COLUMNA DERECHA: RESUMEN DEL PEDIDO ============ -->
-			<aside class="islabeya-checkout-3pasos__col-resumen" id="islabeya-checkout-resumen">
-
-				<div class="islabeya-checkout-resumen__inner">
-					<h3 class="islabeya-checkout-resumen__titulo"><?php esc_html_e( 'Resumen del pedido', 'islabeya' ); ?></h3>
-
-				<div class="islabeya-checkout-resumen__productos">
-						<?php do_action( 'woocommerce_checkout_before_order_review' ); ?>
-						<div id="order_review" class="woocommerce-checkout-review-order">
-							<?php wc_get_template( 'checkout/review-order.php' ); ?>
-						</div>
-						<?php do_action( 'woocommerce_checkout_after_order_review' ); ?>
-					</div>
-
-					<?php if ( function_exists( 'islabeya_checkout_cupon_columna_derecha' ) ) : ?>
-						<div class="islabeya-checkout-resumen__cupon">
-							<?php islabeya_checkout_cupon_columna_derecha(); ?>
-						</div>
-					<?php endif; ?>
-
-					<?php if ( function_exists( 'islabeya_checkout_resumen_envio' ) ) : ?>
-						<div class="islabeya-checkout-resumen__envio">
-							<?php islabeya_checkout_resumen_envio(); ?>
-						</div>
-					<?php endif; ?>
-
-					<a class="islabeya-checkout-resumen__seguir-comprando" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
-						<span class="islabeya-checkout-resumen__seguir-comprando-arrow" aria-hidden="true">←</span>
-						<?php esc_html_e( 'Seguir comprando', 'islabeya' ); ?>
-					</a>
-
-				</div>
-
-			</aside>
-
-		</div>
-
-	<?php endif; ?>
-
-</form>
+			<?php do_action( 'woocommerce_checkout_before_order_review' ); ?>
+			<?php woocommerce_checkout_payment(); // Paso «Método de pago», resumen y «Confirmar pedido» (payment.php). ?>
+			<?php do_action( 'woocommerce_checkout_after_order_review' ); ?>
+		</form>
+		<?php // El cupón se envía con este formulario vacío, fuera de form.checkout (sus controles lo referencian con form=). ?>
+		<form id="islabeya-coupon-form" method="post" action="<?php echo esc_url( wc_get_checkout_url() ); ?>"></form>
+	</div>
+</div>
 
 <?php do_action( 'woocommerce_after_checkout_form', $checkout ); ?>
-

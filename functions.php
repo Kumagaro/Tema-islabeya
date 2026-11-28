@@ -260,6 +260,23 @@ function islabeya_default_address_fields_order( $fields ) {
         }
     }
 
+    // Textos de la REF (RF-224). Al pasar por aquí también son los del locale, así que el JS de direcciones de
+    // WooCommerce no los cambia al elegir país.
+    $address_labels = [
+        'first_name' => [ __( 'Nombre', 'temaislabeya' ), __( 'Ej. María', 'temaislabeya' ) ],
+        'last_name'  => [ __( 'Apellidos', 'temaislabeya' ), __( 'Ej. González Pérez', 'temaislabeya' ) ],
+        'country'    => [ __( 'País', 'temaislabeya' ), '' ],
+        'state'      => [ __( 'Provincia', 'temaislabeya' ), '' ],
+        'city'       => [ __( 'Municipio', 'temaislabeya' ), '' ],
+        'address_1'  => [ __( 'Dirección', 'temaislabeya' ), __( 'Calle, número, entre calles', 'temaislabeya' ) ],
+    ];
+    foreach ( $address_labels as $field_key => $texts ) {
+        if ( isset( $fields[ $field_key ] ) ) {
+            $fields[ $field_key ]['label']       = $texts[0];
+            $fields[ $field_key ]['placeholder'] = $texts[1];
+        }
+    }
+
     return $fields;
 }
 
@@ -297,8 +314,8 @@ function custom_override_checkout_fields( $fields ) {
     // Asignar priorities solo para campos personalizados (no estándar)
     // Los campos estándar se ordenan en woocommerce_default_address_fields
     $billing_custom_priorities = [
-        'billing_phone'          => 25,
-        'billing_email'          => 95,
+        'billing_email'          => 30,
+        'billing_phone'          => 40,
         'billing_identity_card'  => 100,
     ];
     
@@ -360,10 +377,9 @@ function custom_override_checkout_fields( $fields ) {
             'data-required' => 'true',
         ];
     }
+    // El código postal lo pone el servidor (RF-041.CA4): va oculto y sin validación del cliente.
     if ( isset( $fields['billing']['billing_postcode'] ) ) {
-        $fields['billing']['billing_postcode']['custom_attributes'] = [
-            'data-required' => 'true',
-        ];
+        $fields['billing']['billing_postcode']['type'] = 'hidden';
     }
     if ( isset( $fields['billing']['billing_address_1'] ) ) {
         $fields['billing']['billing_address_1']['custom_attributes'] = [
@@ -455,9 +471,9 @@ function custom_override_checkout_fields( $fields ) {
     
     // País: select, por defecto CU
     if ( isset( $fields['shipping']['shipping_country'] ) ) {
-        $fields['shipping']['shipping_country']['type']     = 'country';
-        $fields['shipping']['shipping_country']['required'] = true;
-        $fields['shipping']['shipping_country']['class']    = [ 'form-row-wide' ];
+        // Siempre Cuba (la tienda solo envía allí): oculto; el valor lo fija default_values_for_required_fields().
+        $fields['shipping']['shipping_country']['type']     = 'hidden';
+        $fields['shipping']['shipping_country']['required'] = false;
         $fields['shipping']['shipping_country']['default']  = 'CU';
     }
 
@@ -473,11 +489,6 @@ function custom_override_checkout_fields( $fields ) {
             'data-required' => 'true',
         ];
     }
-    if ( isset( $fields['shipping']['shipping_country'] ) ) {
-        $fields['shipping']['shipping_country']['custom_attributes'] = [
-            'data-required' => 'true',
-        ];
-    }
     if ( isset( $fields['shipping']['shipping_state'] ) ) {
         $fields['shipping']['shipping_state']['custom_attributes'] = [
             'data-required' => 'true',
@@ -489,9 +500,7 @@ function custom_override_checkout_fields( $fields ) {
         ];
     }
     if ( isset( $fields['shipping']['shipping_postcode'] ) ) {
-        $fields['shipping']['shipping_postcode']['custom_attributes'] = [
-            'data-required' => 'true',
-        ];
+        $fields['shipping']['shipping_postcode']['type'] = 'hidden';
     }
     if ( isset( $fields['shipping']['shipping_address_1'] ) ) {
         $fields['shipping']['shipping_address_1']['custom_attributes'] = [
@@ -504,7 +513,7 @@ function custom_override_checkout_fields( $fields ) {
         'label'       => __( 'Teléfono', 'islabeya' ),
         'placeholder' => __( 'Número de teléfono', 'islabeya' ),
         'type'        => 'tel',
-        'required'    => true,
+        'required'    => $necesita_envio,
         'class'       => array( 'form-row-wide' ),
         'clear'       => true,
         'validate'    => array( 'phone' ),
@@ -521,7 +530,7 @@ function custom_override_checkout_fields( $fields ) {
         'label'       => __( 'Número de casa / Edificio y apartamento', 'islabeya' ),
         'placeholder' => __( 'Ej: Edificio 12, Apto 3', 'islabeya' ),
         'type'        => 'text',
-        'required'    => true,
+        'required'    => $necesita_envio,
         'class'       => ['form-row-wide'],
         'clear'       => true,
         // Atributos para el sistema de validación global (validaciones.js)
@@ -535,7 +544,7 @@ function custom_override_checkout_fields( $fields ) {
         'label'       => __( 'Carnet de Identidad', 'islabeya' ),
         'placeholder' => __( 'Número de carnet de identidad', 'islabeya' ),
         'type'        => 'text',
-        'required'    => true,
+        'required'    => $necesita_envio,
         'class'       => ['form-row-wide'],
         'clear'       => true,
         // Atributos para el sistema de validación global (validaciones.js)
@@ -573,9 +582,52 @@ function custom_override_checkout_fields( $fields ) {
         ];
     }
 
-    // El orden de los campos se controla mediante priorities nativos de WooCommerce
-    // asignados en este filtro para garantizar el orden correcto.
-    
+    // Provincia y municipio de envío en la misma fila (REF: .ib-pmrow).
+    foreach ( [ 'shipping_state' => 'form-row-first', 'shipping_city' => 'form-row-last' ] as $field_key => $row_class ) {
+        if ( isset( $fields['shipping'][ $field_key ] ) ) {
+            $fields['shipping'][ $field_key ]['class'] = [ $row_class, 'address-field', 'update_totals_on_change' ];
+        }
+    }
+
+    // Textos de cada paso (REF): los del destinatario dejan claro quién recibe.
+    $custom_labels = [
+        'billing_email'          => [ 'billing', __( 'Correo electrónico', 'temaislabeya' ), 'nombre@correo.com' ],
+        'billing_phone'          => [ 'billing', __( 'Teléfono', 'temaislabeya' ), '5 123 4567' ],
+        'billing_identity_card'  => [ 'billing', __( 'Carnet de identidad', 'temaislabeya' ), '' ],
+        'shipping_state'         => [ 'shipping', __( 'Provincia de envío', 'temaislabeya' ), '' ],
+        'shipping_first_name'    => [ 'shipping', __( 'Nombre del destinatario', 'temaislabeya' ), '' ],
+        'shipping_last_name'     => [ 'shipping', __( 'Apellidos del destinatario', 'temaislabeya' ), '' ],
+        'shipping_phone'         => [ 'shipping', __( 'Teléfono del destinatario', 'temaislabeya' ), '5 123 4567' ],
+        'shipping_identity_card' => [ 'shipping', __( 'Carnet del destinatario', 'temaislabeya' ), '' ],
+    ];
+    foreach ( $custom_labels as $field_key => $texts ) {
+        if ( isset( $fields[ $texts[0] ][ $field_key ] ) ) {
+            $fields[ $texts[0] ][ $field_key ]['label'] = $texts[1];
+            if ( '' !== $texts[2] ) {
+                $fields[ $texts[0] ][ $field_key ]['placeholder'] = $texts[2];
+            }
+        }
+    }
+
+    // Paso 2 (T045): la provincia de envío va primero y el destinatario después de la dirección.
+    $shipping_order = [
+        'shipping_country'       => 5,
+        'shipping_state'         => 10,
+        'shipping_city'          => 20,
+        'shipping_address_1'     => 30,
+        'shipping_house_number'  => 40,
+        'shipping_first_name'    => 50,
+        'shipping_last_name'     => 60,
+        'shipping_phone'         => 70,
+        'shipping_identity_card' => 80,
+        'shipping_postcode'      => 90,
+    ];
+    foreach ( $shipping_order as $field_key => $priority ) {
+        if ( isset( $fields['shipping'][ $field_key ] ) ) {
+            $fields['shipping'][ $field_key ]['priority'] = $priority;
+        }
+    }
+
     return $fields;
 }
 
@@ -618,59 +670,14 @@ function islabeya_forzar_envio_cuba_en_orden( $order, $data ) {
 }
 
 /**
- * 3. Cambiar el texto del botón "Realizar pedido" a "Pagar + Cantidad a pagar".
- *    El texto incluye el total del pedido (ej. "Pagar €150,00").
- *    Devuelve HTML para poder estilizar el precio dentro del botón.
+ * 3. Texto del botón de pago como la REF: «Confirmar pedido» (el importe ya está en el resumen, D3).
  */
-add_filter( 'woocommerce_order_button_text', 'islabeya_cambiar_texto_boton_pago' );
-function islabeya_cambiar_texto_boton_pago( $button_text ) {
-    if ( ! WC()->cart ) {
-        return $button_text;
+add_filter(
+    'woocommerce_order_button_text',
+    static function () {
+        return __( 'Confirmar pedido', 'temaislabeya' );
     }
-
-    // Verificar que el carrito no esté vacío.
-    if ( WC()->cart->is_empty() ) {
-        return $button_text;
-    }
-
-    // Obtener el total. En la carga inicial / recálculo AJAX, `get_total()` puede devolver "0"
-    // antes de que se calcule el subtotal. Recorremos a `get_total('edit')` y, si aún es 0,
-    // calculamos el subtotal de los productos del carrito como última opción.
-    $total = WC()->cart->get_total( 'edit' );
-
-    if ( empty( $total ) || 0 == $total ) {
-        // Recalcular totals del carrito.
-        WC()->cart->calculate_totals();
-        $total = WC()->cart->get_total( 'edit' );
-    }
-
-    // Fallback: sumar el subtotal de los ítems si sigue siendo 0.
-    if ( empty( $total ) || 0 == $total ) {
-        $total = 0;
-        foreach ( WC()->cart->get_cart() as $cart_item ) {
-            $line_total = isset( $cart_item['line_total'] ) ? (float) $cart_item['line_total'] : 0;
-            $total     += $line_total;
-        }
-        // Incluir impuestos si corresponden.
-        foreach ( WC()->cart->get_taxes() as $tax ) {
-            $total += (float) $tax;
-        }
-    }
-
-    $total_formateado = wc_price( $total );
-
-    // Texto con HTML: "Pagar " + precio formateado (para estilizar el importe).
-    return sprintf(
-        __( 'Pagar %s', 'islabeya' ),
-        wp_kses_post( $total_formateado )
-    );
-}
-
-/**
- * 3b. Asegurar que el total del botón se actualice tras cada recálculo AJAX.
- *     WooCommerce re-renderiza el botón con $order_button_text en cada
- *     update_order_review, por lo que el filtro ya se re-evalúa.
- */
+);
 
 // ============================================
 // GUARDAR DATOS DE ENVÍO PERSONALIZADOS EN EL PEDIDO
@@ -873,9 +880,12 @@ function add_assets() {
 // Checkout y páginas de FunnelKit
     if ( is_checkout() || ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
         // Nuevo checkout 3 pasos (solo en checkout nativo, no FunnelKit)
-        if ( is_checkout() && ! ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
+        if ( islabeya_is_checkout_form() && ! ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
+            wp_enqueue_style( 'islabeya-checkout', get_template_directory_uri() . '/assets/css/checkout.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/checkout.css' ) );
+            wp_enqueue_script( 'islabeya-checkout-nuevo-js', get_template_directory_uri() . '/assets/js/checkout-pasos.js', array( 'jquery', 'wc-checkout' ), islabeya_asset_version( 'assets/js/checkout-pasos.js' ), true );
+        } elseif ( is_checkout() ) {
+            // Pago y gracias: siguen con su hoja hasta T047 (usan las clases de resumen de envío).
             wp_enqueue_style( 'islabeya-checkout-nuevo', get_template_directory_uri() . '/assets/css/checkout-nuevo.css', array(), '1.0' );
-            wp_enqueue_script( 'islabeya-checkout-nuevo-js', get_template_directory_uri() . '/assets/js/checkout-pasos.js', array( 'jquery', 'wc-checkout' ), '1.0', true );
         }
     }
 
@@ -885,9 +895,9 @@ function add_assets() {
     }
     
     // ============================================
-    // INTEL TEL INPUT (solo en checkout, mi cuenta, registro)
+    // INTEL TEL INPUT (solo en mi cuenta y registro; el checkout usa el selector de T053)
     // ============================================
-    if ( is_checkout() || is_account_page() || is_page( 'registro' ) ) {
+    if ( is_account_page() || is_page( 'registro' ) ) {
         wp_enqueue_style( 'intl-tel-input', 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css', array(), '17.0.8' );
     }
     
@@ -910,9 +920,9 @@ function add_assets() {
 
     
     // ============================================
-    // INTEL TEL INPUT (solo en checkout, mi cuenta, registro)
+    // INTEL TEL INPUT (solo en mi cuenta y registro; el checkout usa el selector de T053)
     // ============================================
-    if ( is_checkout() || is_account_page() || is_page( 'registro' ) ) {
+    if ( is_account_page() || is_page( 'registro' ) ) {
         wp_enqueue_script( 'intl-tel-input', 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js', array(), '17.0.8', true );
         wp_enqueue_script( 'intl-tel-input-utils', 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js', array('intl-tel-input'), '17.0.8', true );
         wp_enqueue_script( 'islabeya-registro', get_template_directory_uri() . '/assets/js/registro.js', array('intl-tel-input'), '1.0.0', true );

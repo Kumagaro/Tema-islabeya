@@ -1,0 +1,825 @@
+/**
+ * Checkout (REF: <!-- CARRITO / FINALIZAR COMPRA -->): barra de título, columna «Tu pedido» y tarjeta
+ * «Finaliza tu compra» con tres pasos numerados. Medidas sacadas de la REF a 1440 y 375 px.
+ * Los pasos solo se pliegan con JS (clase islabeya-js en <html>, Art. VII); sin JS están todos abiertos.
+ * Los pagos con estilo exacto son de T046.
+ *
+ * @see RF-224, DV-04, T045
+ */
+
+.islabeya-checkout {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	box-sizing: border-box;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 24px var(--islabeya-gutter) 64px;
+}
+
+/* ---------- Barra de título (como la del listado) ---------- */
+.islabeya-checkout-head {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: -24px calc(var(--islabeya-gutter) * -1) 0;
+	padding: 20px var(--islabeya-gutter) 16px;
+	border-bottom: 1px solid var(--islabeya-color-border-alt);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-checkout-head__text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.islabeya-checkout-head__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 30px;
+	font-weight: 800;
+	line-height: normal;
+}
+
+.islabeya-checkout-head__count {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-crumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-crumbs a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-crumbs a:hover {
+	text-decoration: underline;
+}
+
+.islabeya-crumbs__current {
+	overflow: hidden;
+	color: var(--islabeya-color-text);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ---------- Avisos de WooCommerce (errores, acceso) ---------- */
+.islabeya-checkout .woocommerce-NoticeGroup,
+.islabeya-checkout .woocommerce-notices-wrapper {
+	margin: 0;
+}
+
+.islabeya-checkout .woocommerce-error,
+.islabeya-checkout .woocommerce-message,
+.islabeya-checkout .woocommerce-info {
+	margin: 0 0 18px;
+}
+
+/* ---------- Disposición ---------- */
+.islabeya-checkout__layout {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+/* ---------- Columna «Tu pedido» ---------- */
+.islabeya-checkout-products {
+	position: sticky;
+	top: calc(var(--islabeya-header-h, 124px) + 16px);
+	flex: 3 1 520px;
+	box-sizing: border-box;
+	min-width: 0;
+	max-height: calc(100vh - var(--islabeya-header-h, 124px) - 32px);
+	padding: 4px 24px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+	overflow-y: auto;
+}
+
+.islabeya-checkout-products__summary {
+	display: none;
+}
+
+.islabeya-checkout-products__title {
+	margin: 20px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 20px;
+	font-weight: 800;
+}
+
+.islabeya-checkout-products__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-checkout-products__item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 20px 0;
+	border-bottom: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-checkout-products__media {
+	position: relative;
+	flex-shrink: 0;
+	width: 104px;
+	height: 104px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-checkout-products__media img {
+	position: absolute;
+	inset: 6px;
+	width: calc(100% - 12px);
+	height: calc(100% - 12px);
+	object-fit: contain;
+}
+
+.islabeya-checkout-products__info {
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.islabeya-checkout-products__name {
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.35;
+	text-decoration: none;
+}
+
+a.islabeya-checkout-products__name:hover {
+	text-decoration: underline;
+}
+
+.islabeya-checkout-products__info .variation {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 4px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-checkout-products__info .variation dt,
+.islabeya-checkout-products__info .variation dd,
+.islabeya-checkout-products__info .variation p {
+	display: inline;
+	margin: 0;
+}
+
+.islabeya-checkout-products__info .variation dd {
+	margin-right: 8px;
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+.islabeya-checkout-products__delivery {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.islabeya-checkout-products__qty {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-checkout-products__amount {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+	min-width: 120px;
+	margin-left: auto;
+}
+
+.islabeya-checkout-products__line {
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.islabeya-checkout-products__unit {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-checkout-products__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 20px 0 16px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-checkout-products__more:hover {
+	text-decoration: underline;
+}
+
+/* ---------- Tarjeta «Finaliza tu compra» ---------- */
+.islabeya-checkout-card {
+	display: flex;
+	flex: 2 1 420px;
+	flex-direction: column;
+	gap: 24px;
+	box-sizing: border-box;
+	max-width: 100%;
+	min-width: 0;
+	margin: 0;
+	padding: 24px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+	scroll-margin-top: calc(var(--islabeya-header-h, 140px) + 24px);
+}
+
+.islabeya-checkout-card__head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.islabeya-checkout-card__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 20px;
+	font-weight: 800;
+}
+
+.islabeya-checkout-card__hint {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-checkout-required,
+.islabeya-checkout-card abbr.required {
+	border: 0;
+	color: var(--islabeya-color-error);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+/* ---------- Pasos ---------- */
+.islabeya-checkout-step {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.islabeya-checkout-step__header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0;
+	margin-bottom: 14px;
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-checkout-step__title {
+	margin: 0;
+	font: inherit;
+}
+
+.islabeya-checkout-step__num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	font-size: 13px;
+}
+
+/* Paso hecho (solo con JS): el número pasa a ✓. */
+.islabeya-checkout-step.is-completed .islabeya-checkout-step__num {
+	font-size: 0;
+}
+
+.islabeya-checkout-step.is-completed .islabeya-checkout-step__num::before {
+	content: "\2713";
+	font-size: 13px;
+}
+
+.islabeya-checkout-step__body {
+	min-width: 0;
+}
+
+/* «Continuar» y «Volver» no hacen falta sin JS: el formulario se envía entero. */
+.islabeya-checkout-step__actions {
+	display: none;
+}
+
+.islabeya-js .islabeya-checkout-step__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 20px;
+}
+
+.islabeya-js .islabeya-checkout-step:not(.is-active) .islabeya-checkout-step__body {
+	display: none;
+}
+
+.islabeya-checkout-btn--next {
+	min-height: var(--islabeya-control-height);
+	padding: 0 26px;
+}
+
+/* ---------- Campos de WooCommerce ---------- */
+.islabeya-checkout-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px 12px;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	float: none;
+	grid-column: 1 / -1;
+	width: auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row-first {
+	grid-column: 1;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row-last {
+	grid-column: 2;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row .islabeya-field {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--islabeya-control-height);
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+	font-size: 15px;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row .islabeya-field-icon .islabeya-field {
+	padding-left: 56px;
+}
+
+.islabeya-checkout-card .form-row label {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.islabeya-checkout-card .woocommerce-input-wrapper {
+	display: block;
+	width: 100%;
+	min-width: 0;
+}
+
+.islabeya-checkout-card .woocommerce-input-wrapper .islabeya-field-icon + .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.islabeya-checkout-card .form-row.woocommerce-invalid .islabeya-field {
+	border-color: var(--islabeya-color-error);
+}
+
+.islabeya-checkout-subtitle {
+	grid-column: 1 / -1;
+	margin: 6px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.islabeya-checkout-aviso {
+	grid-column: 1 / -1;
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* Teléfono: prefijo (selector de T053 o +53 fijo) y campo con icono. */
+.islabeya-phone-row {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+
+.islabeya-phone-row .islabeya-field-icon {
+	flex: 1 1 auto;
+}
+
+.islabeya-phone-fixed {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: var(--islabeya-control-height);
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-bg);
+	font-size: 15px;
+}
+
+.islabeya-checkout-card #ship-to-different-address {
+	display: none;
+}
+
+/* ---------- Método de pago, resumen y confirmar ---------- */
+.islabeya-checkout-payment {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.islabeya-checkout-payment .payment_methods {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-checkout-payment .wc_payment_method {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding: 16px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-checkout-payment .wc_payment_method label {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.islabeya-checkout-payment .wc_payment_method label img {
+	max-height: 24px;
+}
+
+.islabeya-checkout-payment .payment_box {
+	flex: 1 1 100%;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-checkout-payment .payment_box p {
+	margin: 0;
+}
+
+.islabeya-review-table {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-top: 18px;
+	border-top: 1px solid var(--islabeya-color-border);
+	font-size: 14px;
+}
+
+.islabeya-review-table__fila {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.islabeya-review-table__label {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-review-table__valor--free {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+.islabeya-review-table__fila--total {
+	align-items: baseline;
+	padding-top: 10px;
+	border-top: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-review-table__fila--total .islabeya-review-table__label {
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-review-table__fila--total .islabeya-review-table__valor {
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.islabeya-review-table .woocommerce-remove-coupon {
+	margin-left: 8px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 12px;
+}
+
+/* Cupón: enlace que despliega el campo. */
+.islabeya-checkout-coupon__toggle {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.islabeya-checkout-coupon__toggle:hover {
+	text-decoration: underline;
+}
+
+.islabeya-checkout-coupon__row {
+	display: flex;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.islabeya-checkout-coupon__row .islabeya-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.islabeya-checkout-coupon__row .islabeya-btn {
+	flex: 0 0 auto;
+	min-height: var(--islabeya-control-height);
+	padding: 0 18px;
+}
+
+.islabeya-checkout-coupon__mensaje {
+	margin-top: 6px;
+	font-size: 12px;
+}
+
+.islabeya-checkout-coupon__mensaje.is-success {
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-checkout-coupon__mensaje.is-error {
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-checkout-payment .place-order {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+}
+
+.islabeya-checkout-place {
+	min-height: 52px;
+	font-size: 16px;
+}
+
+.islabeya-checkout-legal {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+	text-align: center;
+}
+
+.islabeya-checkout-legal .islabeya-icon {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 11px;
+}
+
+.islabeya-checkout-legal a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.islabeya-checkout-payment .woocommerce-terms-and-conditions-wrapper {
+	font-size: 13px;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 699px) {
+	.islabeya-checkout-head {
+		gap: 8px;
+		padding: 12px var(--islabeya-gutter);
+	}
+
+	.islabeya-checkout-head__title {
+		font-size: 24px;
+		line-height: 1.2;
+	}
+
+	.islabeya-checkout-head__count {
+		font-size: 13px;
+	}
+
+	/* «Ver tu pedido»: la lista se pliega (con JS) para que el formulario empiece arriba. */
+	.islabeya-checkout-products {
+		position: static;
+		flex-basis: 100%;
+		max-height: none;
+		padding: 0 16px;
+		overflow: visible;
+	}
+
+	.islabeya-checkout-products__summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: var(--islabeya-touch-target);
+		padding: 8px 0;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.islabeya-checkout-products__total {
+		font-weight: 700;
+	}
+
+	.islabeya-checkout-products__title {
+		display: none;
+	}
+
+	.islabeya-checkout-products__item {
+		gap: 12px;
+		padding: 16px 0;
+	}
+
+	.islabeya-checkout-products__media {
+		width: 72px;
+		height: 72px;
+	}
+
+	.islabeya-checkout-products__amount {
+		min-width: 0;
+	}
+
+	.islabeya-checkout-products__line {
+		font-size: 16px;
+	}
+
+	.islabeya-checkout-card {
+		flex-basis: 100%;
+		padding: 20px 16px;
+	}
+
+	.islabeya-js .islabeya-checkout-step__actions {
+		flex-direction: column-reverse;
+		align-items: stretch;
+		text-align: center;
+	}
+
+	.islabeya-js .islabeya-checkout-step__actions .islabeya-checkout-btn--next {
+		width: 100%;
+	}
+}
+
+/* ---------- Ajustes sobre los estilos de WooCommerce ---------- */
+.islabeya-checkout-card .woocommerce-input-wrapper.islabeya-phone-row {
+	display: flex;
+}
+
+.islabeya-checkout-card .islabeya-prefix__select[hidden] {
+	display: none;
+}
+
+.woocommerce-checkout #payment.islabeya-checkout-payment {
+	border-radius: 0;
+	background: none;
+}
+
+.woocommerce-checkout #payment.islabeya-checkout-payment div.form-row {
+	padding: 0;
+}
+
+/* ---------- Desplegables nativos (provincia, municipio) con chevron ---------- */
+.islabeya-checkout-card .islabeya-select-row .woocommerce-input-wrapper {
+	position: relative;
+}
+
+.islabeya-checkout-card .islabeya-select-row .woocommerce-input-wrapper::after {
+	content: "";
+	position: absolute;
+	top: calc(50% - 6px);
+	right: 18px;
+	width: 7px;
+	height: 7px;
+	border-right: 2px solid var(--islabeya-color-brand-dark);
+	border-bottom: 2px solid var(--islabeya-color-brand-dark);
+	transform: rotate(45deg);
+	pointer-events: none;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row select.islabeya-field {
+	padding-right: 40px;
+	appearance: none;
+	text-overflow: ellipsis;
+}
+
+/* ---------- Que nada se salga de la tarjeta en pantallas estrechas ---------- */
+.islabeya-checkout-card input,
+.islabeya-checkout-card select {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.islabeya-checkout-card .islabeya-field-icon {
+	min-width: 0;
+}
+
+.islabeya-phone-row .islabeya-prefix {
+	min-width: 0;
+}
+
+@media (max-width: 359px) {
+	.islabeya-checkout-card.checkout .form-row.form-row-first,
+	.islabeya-checkout-card.checkout .form-row.form-row-last {
+		grid-column: 1 / -1;
+	}
+
+	.islabeya-checkout-card {
+		padding: 16px 12px;
+	}
+}
+
+/* ---------- Carga de WooCommerce (blockUI): aspecto del tema, sin el círculo gris del plugin ---------- */
+.islabeya-checkout .blockUI.blockOverlay::before {
+	top: calc(50% - 14px);
+	left: calc(50% - 14px);
+	width: 28px;
+	height: 28px;
+	margin: 0;
+	border: 3px solid var(--islabeya-color-border-strong);
+	border-top-color: var(--islabeya-color-brand-dark);
+	border-radius: 50%;
+	background: none;
+	animation: islabeya-checkout-spin 0.8s linear infinite;
+}
+
+@keyframes islabeya-checkout-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-checkout .blockUI.blockOverlay::before {
+		animation: none;
+	}
+}

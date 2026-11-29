@@ -55,6 +55,17 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 				<span class="islabeya-checkout-card__hint"><?php esc_html_e( 'Los campos con', 'temaislabeya' ); ?> <span class="islabeya-checkout-required" aria-hidden="true">*</span> <?php esc_html_e( 'son obligatorios.', 'temaislabeya' ); ?></span>
 			</div>
 
+			<?php // Alerta agrupada y aviso de paso para lectores de pantalla: las rellena checkout-pasos.js (sin JS no se usan). ?>
+			<div class="islabeya-checkout-alert" id="islabeya-checkout-alert" role="alert" hidden>
+				<?php islabeya_icon( 'triangle-exclamation', 'islabeya-checkout-alert__icon' ); ?>
+				<div class="islabeya-checkout-alert__text">
+					<span class="islabeya-checkout-alert__title"><?php esc_html_e( 'Faltan datos para completar tu compra', 'temaislabeya' ); ?></span>
+					<ul class="islabeya-checkout-alert__list"></ul>
+				</div>
+			</div>
+			<div class="islabeya-sr-only" id="islabeya-checkout-anuncio" aria-live="polite"></div>
+			<template id="islabeya-field-error-tpl"><span class="islabeya-field-error"><?php islabeya_icon( 'circle-exclamation' ); ?><span></span></span></template>
+
 			<?php if ( $checkout->get_checkout_fields() ) : ?>
 
 				<?php do_action( 'woocommerce_checkout_before_customer_details' ); ?>

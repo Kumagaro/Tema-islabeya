@@ -18,6 +18,8 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
 ?>
 <div class="woocommerce-shipping-fields">
+	<?php // Modo con el que se pintó el paso: si la provincia lo cambia, el servidor lo devuelve de nuevo (islabeya_checkout_fragmento_entrega). ?>
+	<input type="hidden" name="islabeya_step2_mode" value="<?php echo esc_attr( islabeya_checkout_modo() ); ?>" />
 	<?php if ( true === WC()->cart->needs_shipping_address() ) : ?>
 
 		<?php

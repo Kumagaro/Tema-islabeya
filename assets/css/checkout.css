@@ -358,6 +358,121 @@ a.islabeya-checkout-products__name:hover {
 	padding: 0 26px;
 }
 
+/* Paso pendiente (solo con JS): solo el título, atenuado con el color de texto suave (AA). */
+.islabeya-checkout-step {
+	scroll-margin-top: calc(var(--islabeya-header-h, 140px) + 24px);
+}
+
+.islabeya-checkout-step.is-pending .islabeya-checkout-step__header {
+	color: var(--islabeya-color-text-muted);
+}
+
+.islabeya-checkout-step.is-pending .islabeya-checkout-step__num {
+	background: var(--islabeya-color-text-muted);
+}
+
+.islabeya-js .islabeya-checkout-step:not(.is-active) .islabeya-checkout-step__actions {
+	display: none;
+}
+
+/* Paso hecho: resumen de una línea con «Editar» (lo crea checkout-pasos.js). */
+.islabeya-checkout-step__summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 16px;
+	margin: -4px 0 0 36px;
+}
+
+.islabeya-checkout-step__summary[hidden] {
+	display: none;
+}
+
+.islabeya-checkout-step__summary p {
+	flex: 1 1 200px;
+	min-width: 0;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-checkout-step__edit {
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+/* ---------- Alerta agrupada de errores (REF app.html: coAlert) ---------- */
+.islabeya-checkout-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 1px solid var(--islabeya-color-error-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-error-bg);
+	color: var(--islabeya-color-error-text);
+}
+
+.islabeya-checkout-alert[hidden] {
+	display: none;
+}
+
+.islabeya-checkout-alert__icon {
+	width: 20px;
+	margin-top: 1px;
+	color: var(--islabeya-color-error);
+	font-size: 16px;
+}
+
+.islabeya-checkout-alert__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.islabeya-checkout-alert__title {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.islabeya-checkout-alert__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.islabeya-checkout-alert__list a {
+	display: inline-block;
+	padding: 3px 0; /* área de 24 px (WCAG 2.5.8) */
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* Mensaje junto al campo (REF app.html: err-*). */
+.islabeya-field-error {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-error);
+	font-size: 12px;
+}
+
+.islabeya-field-error .islabeya-icon {
+	width: 14px;
+	font-size: 11px;
+}
+
+.islabeya-checkout-card .form-row [aria-invalid="true"],
+.islabeya-checkout-card .form-row [aria-invalid="true"] .islabeya-field {
+	border-color: var(--islabeya-color-error);
+}
+
 /* ---------- Campos de WooCommerce ---------- */
 .islabeya-checkout-fields {
 	display: grid;
@@ -464,6 +579,7 @@ a.islabeya-checkout-products__name:hover {
 	border: 1.5px solid var(--islabeya-color-field-border);
 	border-radius: var(--islabeya-radius-md);
 	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-text);
 	font-size: 15px;
 }
 

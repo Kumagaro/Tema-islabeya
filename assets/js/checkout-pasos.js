@@ -1,15 +1,13 @@
 /**
- * CHECKOUT IslaBeya — 3 pasos
+ * CHECKOUT IslaBeya: tres pasos (T045). Dependencias: jQuery, wc-checkout, islabeyaCore.
  *
- * Dependencias: jQuery, WooCommerce checkout
- *
- * Funcionalidades (la reescritura con validación por paso en el servidor es T045 entrega 2):
- * - Navegación entre pasos: un paso abierto a la vez (clases is-active / is-completed; el CSS solo oculta con JS)
- * - Validación de campos obligatorios antes de avanzar
- * - Cupón del resumen vía AJAX
- * - «Ver tu pedido» plegado en móvil
- * - Auto-navegar al paso con error tras validación
- * - Re-inicialización tras fragment refresh de WooCommerce
+ * Sin JS los pasos se ven abiertos y el formulario se envía entero (Art. VII). Con JS:
+ * - Pasos: uno activo; los hechos se pliegan a una línea de resumen con «Editar»; los pendientes, solo el título.
+ * - «Continuar» valida el paso en el servidor (islabeya_checkout_validate_step, Art. III) y avanza o muestra la
+ *   alerta agrupada con enlaces a los campos y el mensaje junto a cada uno.
+ * - «Confirmar pedido» solo se activa en el último paso; Intro en un campo equivale a «Continuar».
+ * - Si el envío final falla (checkout_error), se vuelve al paso del primer error (RF-040.CA1).
+ * - Cupón del resumen por AJAX, «Ver tu pedido» plegado en móvil, municipios según la provincia.
  */
 
 /* global islabeyaCheckoutPasos */
@@ -17,593 +15,552 @@
 (function ($) {
 	'use strict';
 
-	const CHECKOUT = {
-		// Configuración
-		currentStep: 1,
-		stepSelector: '.islabeya-checkout-step',
-		formSelector: 'form.checkout',
+	const cfg = islabeyaCheckoutPasos;
+	const T = cfg.i18n;
+	const STEP = '.islabeya-checkout-step';
+	const ENTREGA_BODY =
+		'.islabeya-checkout-step--shipping .islabeya-checkout-step__body';
 
-		/**
-		 * Obtener número de pasos dinámicamente
-		 */
-		getSteps() {
-			return $(this.stepSelector).length || 3;
+	const form = () => document.querySelector('form.checkout');
+	const pasos = () => Array.from(document.querySelectorAll(STEP));
+	const total = () => pasos().length;
+	const valor = (id) => (document.getElementById(id)?.value || '').trim();
+	const sinMovimiento = () =>
+		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const modoEntrega = () =>
+		form()?.querySelector('input[name="islabeya_step2_mode"]')?.value ||
+		'none';
+
+	/* ---------- Resumen de un paso hecho ---------- */
+	function telefono() {
+		const prefijo = document.getElementById('billing_phone_country');
+		const numero = valor('billing_phone');
+		const dial =
+			prefijo?.selectedOptions[0]?.textContent.match(/\+\d+/)?.[0] || '';
+		return numero.startsWith('+') ? numero : `${dial} ${numero}`.trim();
+	}
+
+	function textoResumen(paso) {
+		let partes = [];
+		if (paso.classList.contains('islabeya-checkout-step--billing')) {
+			partes = [
+				`${valor('billing_first_name')} ${valor('billing_last_name')}`,
+				valor('billing_email'),
+				telefono(),
+			];
+		} else if (
+			paso.classList.contains('islabeya-checkout-step--shipping')
+		) {
+			partes =
+				modoEntrega() === 'reduced'
+					? [T.pickup, valor('shipping_state')]
+					: [
+							valor('shipping_state'),
+							valor('shipping_city'),
+							valor('shipping_address_1'),
+						];
+		}
+		return partes.filter((p) => p.trim()).join(' · ');
+	}
+
+	function pintarResumen(paso, hecho) {
+		if (paso.classList.contains('islabeya-checkout-step--payment')) {
+			return;
+		}
+		const n = paso.dataset.step;
+		let resumen = paso.querySelector('.islabeya-checkout-step__summary');
+		if (!resumen) {
+			resumen = document.createElement('div');
+			resumen.className = 'islabeya-checkout-step__summary';
+			resumen.append(document.createElement('p'));
+			const editar = document.createElement('button');
+			editar.type = 'button';
+			editar.className =
+				'islabeya-link-button islabeya-checkout-step__edit';
+			editar.textContent = 'Editar';
+			resumen.append(editar);
+			paso.querySelector('.islabeya-checkout-step__body').before(resumen);
+		}
+		const editar = resumen.querySelector('button');
+		const titulo = paso
+			.querySelector('.islabeya-checkout-step__title')
+			.textContent.trim();
+		resumen.hidden = !hecho;
+		resumen.firstChild.textContent = textoResumen(paso);
+		editar.dataset.step = n;
+		editar.setAttribute('aria-expanded', 'false');
+		editar.setAttribute('aria-controls', `islabeya-step-${n}-body`);
+		editar.setAttribute(
+			'aria-label',
+			T.edit.replace(
+				'%s',
+				titulo.charAt(0).toLowerCase() + titulo.slice(1)
+			)
+		);
+	}
+
+	/* ---------- Estado de los pasos ---------- */
+	const Pasos = {
+		actual: 1,
+
+		pintar() {
+			pasos().forEach((paso) => {
+				const n = Number(paso.dataset.step);
+				const hecho = n < this.actual;
+				paso.classList.toggle('is-active', n === this.actual);
+				paso.classList.toggle('is-completed', hecho);
+				paso.classList.toggle('is-pending', n > this.actual);
+				paso.querySelector('.islabeya-checkout-step__body').id =
+					`islabeya-step-${n}-body`;
+				pintarResumen(paso, hecho);
+			});
+			Envio.pintarBoton();
 		},
 
 		/**
-		 * Inicializar módulo
+		 * @param {number}  n     Paso al que ir.
+		 * @param {boolean} mover Anunciar el paso, llevar el foco y la vista a su encabezado.
 		 */
-		init() {
-			this.determinarPasoInicial();
-			this.actualizarUI();
-			this.bindNavegacion();
-			this.bindCoupon();
-			this.bindCheckoutEvents();
-			this.bindPedido();
-			this.bindMunicipios();
-		},
-
-		/**
-		 * Si hay error en algún paso, ir a ese paso. Si no, empezar en paso 1.
-		 */
-		determinarPasoInicial() {
-			const self = this;
-			// Buscar el primer paso con errores
-			$(this.stepSelector).each(function () {
-				const $step = $(this);
-				if (
-					$step.find('.woocommerce-error, .woocommerce-invalid')
-						.length > 0
-				) {
-					const stepNum = parseInt($step.data('step'));
-					if (stepNum) {
-						self.currentStep = stepNum;
-						return false;
-					}
-				}
-			});
-		},
-
-		/**
-		 * Actualizar la UI: visibilidad de pasos, estado del progreso, botones
-		 */
-		actualizarUI() {
-			const self = this;
-			const steps = this.getSteps();
-
-			// 1. Visibilidad de pasos
-			$(this.stepSelector).each(function () {
-				const $step = $(this);
-				const stepNum = parseInt($step.data('step'));
-
-				if (stepNum === self.currentStep) {
-					$step.addClass('is-active').removeClass('is-completed');
-				} else if (stepNum < self.currentStep) {
-					$step.removeClass('is-active').addClass('is-completed');
-				} else {
-					$step.removeClass('is-active is-completed');
-				}
-			});
-
-			// 2. Botón Volver: mostrar solo cuando NO estamos en el paso actual
-			$('.islabeya-checkout-btn--back').each(function () {
-				const $btn = $(this);
-				const stepNum = parseInt($btn.data('step'));
-				// Mostrar el botón de volver solo si pertenece al paso actual Y no es paso 1
-				if (stepNum === self.currentStep && stepNum > 1) {
-					$btn.show();
-				} else {
-					$btn.hide();
-				}
-			});
-
-			// 3. Botón Continuar: mostrar solo en el paso actual, ocultar en el último paso
-			$('.islabeya-checkout-btn--next').each(function () {
-				const $btn = $(this);
-				const stepNum = parseInt($btn.data('step'));
-				if (stepNum === self.currentStep && stepNum < steps) {
-					$btn.show();
-				} else {
-					$btn.hide();
-				}
-			});
-		},
-
-		/**
-		 * Ir a un paso específico
-		 * @param {number} step
-		 */
-		irAlPaso(step) {
-			const steps = this.getSteps();
-			if (step < 1 || step > steps) {
+		ir(n, mover) {
+			this.actual = Math.min(Math.max(n, 1), total());
+			this.pintar();
+			if (!mover) {
 				return;
 			}
-			this.currentStep = step;
-			this.actualizarUI();
-			// Scroll al inicio del formulario
-			$('html, body').animate(
-				{
-					scrollTop: $(this.formSelector).offset().top - 60,
-				},
-				300
+			const paso = document.querySelector(`${STEP}.is-active`);
+			const titulo = paso.querySelector('.islabeya-checkout-step__title');
+			titulo.tabIndex = -1;
+			titulo.focus({ preventScroll: true });
+			paso.scrollIntoView({
+				behavior: sinMovimiento() ? 'auto' : 'smooth',
+				block: 'start',
+			});
+			const anuncio = document.getElementById(
+				'islabeya-checkout-anuncio'
+			);
+			anuncio.textContent = '';
+			setTimeout(() => {
+				anuncio.textContent = T.step
+					.replace('%1$s', this.actual)
+					.replace('%2$s', total())
+					.replace('%3$s', titulo.textContent.trim());
+			}, 50);
+		},
+
+		botonContinuar() {
+			return document.querySelector(
+				`${STEP}.is-active .islabeya-checkout-btn--next`
+			);
+		},
+	};
+
+	/* ---------- Alerta agrupada y mensajes junto a cada campo ---------- */
+	const Errores = {
+		alerta: () => document.getElementById('islabeya-checkout-alert'),
+
+		/**
+		 * Campo del error; la provincia/municipio no válidos llegan como shipping_state_select.
+		 *
+		 * @param {string} id Id del campo que da el servidor.
+		 * @return {Element|null} Campo.
+		 */
+		campo(id) {
+			return (
+				(id &&
+					(document.getElementById(id) ||
+						(id === 'shipping_state_select' &&
+							(document.getElementById('shipping_city') ||
+								document.getElementById('shipping_state'))))) ||
+				null
 			);
 		},
 
+		limpiar() {
+			const alerta = this.alerta();
+			alerta.hidden = true;
+			alerta.querySelector('ul').replaceChildren();
+			document
+				.querySelectorAll('.islabeya-field-error')
+				.forEach((mensaje) => mensaje.remove());
+			document
+				.querySelectorAll('form.checkout [aria-invalid="true"]')
+				.forEach((campo) => this.quitarMarca(campo));
+		},
+
+		quitarMarca(campo) {
+			campo.removeAttribute('aria-invalid');
+			const id = `${campo.id}-error`;
+			const ids = (campo.getAttribute('aria-describedby') || '')
+				.split(' ')
+				.filter((d) => d && d !== id);
+			if (ids.length) {
+				campo.setAttribute('aria-describedby', ids.join(' '));
+			} else {
+				campo.removeAttribute('aria-describedby');
+			}
+			campo.closest('.form-row')?.classList.remove('woocommerce-invalid');
+		},
+
 		/**
-		 * Validar que los campos de Provincia y Municipio/Población del paso
-		 * actual no estén vacíos. Se aplica a facturación (paso 1) y envío (paso 2).
-		 * @param {jQuery} $step El paso activo
-		 * @return {boolean} true si ambas selecciones son válidas
+		 * Quita el error de un campo en cuanto se corrige (mensaje, marca y entrada de la alerta).
+		 *
+		 * @param {Element} campo Campo corregido.
 		 */
-		validarProvinciaMunicipio($step) {
-			let valido = true;
-			const stepNum = parseInt($step.data('step'));
+		corregir(campo) {
+			document.getElementById(`${campo.id}-error`)?.remove();
+			this.quitarMarca(campo);
+			const alerta = this.alerta();
+			alerta
+				.querySelector(`a[href="#${campo.id}"]`)
+				?.closest('li')
+				.remove();
+			alerta.hidden = !alerta.querySelector('li');
+		},
 
-			// Determinar prefijo según el paso (facturación o envío)
-			const prefijo = stepNum === 1 ? 'billing' : 'shipping';
-
-			const campos = [
-				{ id: prefijo + '_state', tipo: 'provincia' },
-				{ id: prefijo + '_city', tipo: 'municipio' },
-			];
-
-			$.each(campos, function (i, campo) {
-				const $select = $('#' + campo.id);
-				// Buscar también el select reemplazado por searchable (si existe)
-				const $searchable = $('#' + campo.id + '_select');
-
-				// Elegir qué elemento validar
-				let $target = null;
-				if ($searchable.length && $searchable.is('select')) {
-					$target = $searchable;
-				} else if ($select.length) {
-					$target = $select;
-				}
-
-				if (!$target) {
-					return;
-				} // El campo no existe
-
-				const valor = $target.val();
-				const vacio =
-					!valor ||
-					(typeof valor === 'string' && valor.trim() === '');
-
-				// Limpiar/marcar el trigger del searchable
-				const $trigger = $target
-					.closest('.searchable-select-wrapper')
-					.find('.searchable-select-trigger');
-				const $row = $target.closest('.form-row');
-
-				if (vacio) {
-					valido = false;
-					if ($trigger.length) {
-						$trigger.addClass('isla-invalid');
-						$trigger.css('border-color', '#e74c3c');
-					} else {
-						$target.addClass('isla-invalid');
-						$row.addClass(
-							'woocommerce-invalid woocommerce-invalid-required-field'
-						);
-					}
-					// Mensaje simple
-					if ($row.length && !$row.find('.isla-error-msg').length) {
-						const msg =
-							campo.tipo === 'provincia'
-								? 'Selecciona la provincia'
-								: 'Selecciona el municipio';
-						const $msg = $(
-							'<div class="isla-error-msg">' + msg + '</div>'
-						);
-						if (
-							$trigger.closest('.searchable-select-wrapper')
-								.length
-						) {
-							$msg.insertAfter(
-								$trigger.closest('.searchable-select-wrapper')
-							);
-						} else {
-							$msg.insertAfter($target);
-						}
-					}
+		/**
+		 * @param {Array} errores Lista de { field, message }.
+		 * @return {Element[]} Campos con error en el orden del documento.
+		 */
+		mostrar(errores) {
+			this.limpiar();
+			const lista = this.alerta().querySelector('ul');
+			const campos = [];
+			errores.forEach((e) => {
+				const campo = this.campo(e.field);
+				const li = document.createElement('li');
+				if (campo) {
+					const enlace = document.createElement('a');
+					enlace.href = `#${campo.id}`;
+					enlace.textContent = e.message;
+					li.append(enlace);
+					this.marcar(campo, e.message);
+					campos.push(campo);
 				} else {
-					// Limpiar error
-					if ($trigger.length) {
-						$trigger
-							.removeClass('isla-invalid')
-							.css('border-color', '');
-					} else {
-						$target.removeClass('isla-invalid');
-						$row.removeClass(
-							'woocommerce-invalid woocommerce-invalid-required-field'
-						);
-					}
-					if ($row.length) {
-						$row.find('.isla-error-msg').remove();
-					}
+					li.textContent = e.message;
 				}
+				lista.append(li);
 			});
-
-			return valido;
-		},
-
-		validarPasoActual() {
-			const self = this;
-			const $step = $(this.stepSelector + '.is-active');
-			const stepNum = parseInt($step.data('step'));
-
-			// 1. Primero validar Provincia y Municipio (siempre, en pasos 1 y 2)
-			if (stepNum === 1 || stepNum === 2) {
-				if (!self.validarProvinciaMunicipio($step)) {
-					// Cancelar la validación global si provincia/municipio están vacíos
-					const $primerError = $step.find('.isla-invalid').first();
-					if ($primerError.length) {
-						$('html', 'body').animate(
-							{
-								scrollTop: $primerError.offset().top - 120,
-							},
-							300
-						);
-					}
-					return false;
-				}
-			}
-
-			// 2. Delegar el resto de la validación al sistema global IslaValidate
-			if (
-				typeof window.IslaValidate !== 'undefined' &&
-				typeof window.IslaValidate.validarPaso === 'function'
-			) {
-				return window.IslaValidate.validarPaso(stepNum);
-			}
-
-			// ===== Fallback si IslaValidate no está disponible =====
-			let valido = true;
-
-			// Encontrar todos los campos requeridos en el paso actual
-			$step
-				.find(
-					'.form-row.validate-required input, .form-row.validate-required select, .form-row.validate-required textarea'
-				)
-				.each(function () {
-					const $input = $(this);
-
-					// Si el campo está oculto (ej: select reemplazado por searchable), omitir
-					if (!$input.is(':visible') && !$input.is('select')) {
-						return;
-					}
-					const $row = $input.closest('.form-row');
-					const valor = $input.val();
-
-					// Quitar clases de error previas
-					$row.removeClass(
-						'woocommerce-invalid woocommerce-invalid-required-field'
-					);
-
-					if (
-						!valor ||
-						(typeof valor === 'string' && valor.trim() === '')
-					) {
-						$row.addClass(
-							'woocommerce-invalid woocommerce-invalid-required-field'
-						);
-						valido = false;
-					}
-				});
-
-			// Si hay searchable-selects, verificar que tengan valor
-			$step.find('.searchable-select-trigger').each(function () {
-				const $trigger = $(this);
-				const $select = $trigger
-					.closest('.searchable-select-wrapper')
-					.find('select');
-				if (
-					$select.length &&
-					$select.prop('required') &&
-					!$select.val()
-				) {
-					valido = false;
-					$trigger.css('border-color', '#e74c3c');
-				} else {
-					$trigger.css('border-color', '');
-				}
-			});
-
-			if (!valido) {
-				// Mostrar un mensaje amigable
-				const $firstError = $step
-					.find('.woocommerce-invalid-required-field')
-					.first();
-				if ($firstError.length) {
-					$('html, body').animate(
-						{
-							scrollTop: $firstError.offset().top - 100,
-						},
-						300
-					);
-					$firstError.find('input, select').first().focus();
-				}
-			}
-
-			return valido;
-		},
-
-		/**
-		 * Vincular botones Continuar / Volver
-		 */
-		bindNavegacion() {
-			const self = this;
-
-			// Botón "Continuar" (siguiente paso)
-			$(document).on(
-				'click',
-				'.islabeya-checkout-btn--next',
-				function (e) {
-					e.preventDefault();
-					const $btn = $(this);
-					const stepActual = parseInt($btn.data('step'));
-
-					if (stepActual !== self.currentStep) {
-						return;
-					}
-
-					// Validar paso actual antes de avanzar
-					if (!self.validarPasoActual()) {
-						return;
-					}
-
-					// Avanzar al siguiente paso
-					self.irAlPaso(stepActual + 1);
-				}
+			this.alerta().hidden = false;
+			return campos.sort((a, b) =>
+				a.compareDocumentPosition(b) ===
+				Node.DOCUMENT_POSITION_FOLLOWING
+					? -1
+					: 1
 			);
+		},
 
-			// Botón "Volver" (paso anterior)
-			$(document).on(
-				'click',
-				'.islabeya-checkout-btn--back',
-				function (e) {
-					e.preventDefault();
-					const $btn = $(this);
-					const stepActual = parseInt($btn.data('step'));
-
-					if (stepActual !== self.currentStep) {
-						return;
-					}
-
-					self.irAlPaso(stepActual - 1);
-				}
+		marcar(campo, texto) {
+			const fila = campo.closest('.form-row');
+			if (!fila || document.getElementById(`${campo.id}-error`)) {
+				return;
+			}
+			const mensaje = document
+				.getElementById('islabeya-field-error-tpl')
+				.content.firstElementChild.cloneNode(true);
+			mensaje.id = `${campo.id}-error`;
+			mensaje.lastElementChild.textContent = texto;
+			fila.append(mensaje);
+			fila.classList.add('woocommerce-invalid');
+			campo.setAttribute('aria-invalid', 'true');
+			campo.setAttribute(
+				'aria-describedby',
+				`${campo.getAttribute('aria-describedby') || ''} ${mensaje.id}`.trim()
 			);
 		},
 
 		/**
-		 * Municipio según la provincia elegida (facturación y envío): el desplegable llega con todos los municipios
-		 * agrupados por provincia (así funciona sin JS) y aquí se deja solo el de la provincia elegida.
+		 * Foco al primer campo con error (o a la alerta si no hay campo) con la vista centrada.
+		 *
+		 * @param {Element[]} campos Campos con error.
 		 */
-		bindMunicipios() {
-			const filtrar = (prefijo) => {
-				const provincia = document.getElementById(prefijo + '_state');
-				const ciudad = document.getElementById(prefijo + '_city');
-				if (!provincia || !ciudad || ciudad.tagName !== 'SELECT') {
-					return;
-				}
-				if (!ciudad.islabeyaGrupos) {
-					ciudad.islabeyaGrupos = Array.from(
-						ciudad.querySelectorAll('optgroup')
-					).map((g) => ({
-						label: g.label,
-						valores: Array.from(g.children).map((o) => o.value),
-					}));
-				}
-				const elegido = ciudad.value;
-				const grupos = provincia.value
-					? ciudad.islabeyaGrupos.filter(
-							(g) => g.label === provincia.value
-						)
-					: ciudad.islabeyaGrupos;
-				const primero = ciudad.options[0];
-				ciudad.replaceChildren(primero);
-				grupos.forEach((g) => {
-					let padre = ciudad;
-					if (!provincia.value) {
-						padre = ciudad.appendChild(
-							document.createElement('optgroup')
-						);
-						padre.label = g.label;
-					}
-					g.valores.forEach((v) => {
-						const o = document.createElement('option');
-						o.value = v;
-						o.textContent = v;
-						o.selected = v === elegido;
-						padre.appendChild(o);
-					});
-				});
-			};
-			const todos = () => ['billing', 'shipping'].forEach(filtrar);
-			$(document.body).on(
-				'change country_to_state_changed',
-				'#billing_state, #shipping_state',
-				todos
-			);
-			$(document.body).on('country_to_state_changed', todos);
-			todos();
-		},
-
-		/**
-		 * «Ver tu pedido»: en móvil la lista empieza plegada; en escritorio siempre abierta (sin JS, abierta).
-		 */
-		bindPedido() {
-			const $details = $('.islabeya-checkout-products__details');
-			const media = window.matchMedia('(max-width: 699px)');
-			const ajustar = function () {
-				$details.prop('open', !media.matches);
-			};
-			ajustar();
-			media.addEventListener('change', ajustar);
-		},
-
-		/**
-		 * Vincular cupón en columna derecha (AJAX)
-		 */
-		bindCoupon() {
-			// Aplicar cupón
-			$(document).on('click', '.islabeya-coupon-btn', function (e) {
-				e.preventDefault();
-				const $btn = $(this);
-				const $input = $btn
-					.closest('.islabeya-checkout-coupon')
-					.find('.islabeya-coupon-input');
-				const $msg = $btn
-					.closest('.islabeya-checkout-coupon')
-					.find('.islabeya-checkout-coupon__mensaje');
-				const codigo = $input.val().trim();
-
-				if (!codigo) {
-					$msg.text('Introduce un código de cupón.')
-						.removeClass('is-success')
-						.addClass('is-error');
-					return;
-				}
-
-				window.islabeyaCore.busy($btn[0], true);
-
-				$.ajax({
-					type: 'POST',
-					url: window.wc_checkout_params.wc_ajax_url
-						.toString()
-						.replace('%%endpoint%%', 'apply_coupon'),
-					data: {
-						coupon_code: codigo,
-						security: islabeyaCheckoutPasos.applyCouponNonce,
-					},
-					success(response) {
-						if (
-							response &&
-							response.indexOf('woocommerce-error') === -1
-						) {
-							$msg.text('¡Cupón aplicado!')
-								.removeClass('is-error')
-								.addClass('is-success');
-							$input.val('');
-						} else {
-							// Extraer mensaje de error
-							let errorMsg = 'El cupón no es válido.';
-							const match = response.match(
-								/<li[^>]*>([\s\S]*?)<\/li>/
-							);
-							if (match) {
-								errorMsg = $(match[0]).text();
-							}
-							$msg.text(errorMsg)
-								.removeClass('is-success')
-								.addClass('is-error');
-						}
-						// Refrescar todo el checkout
-						$(document.body).trigger('update_checkout');
-					},
-					error() {
-						$msg.text('Error de conexión. Intenta de nuevo.')
-							.removeClass('is-success')
-							.addClass('is-error');
-					},
-					complete() {
-						window.islabeyaCore.busy($btn[0], false);
-					},
-				});
-			});
-
-			// Enter en input de cupón
-			$(document).on('keydown', '.islabeya-coupon-input', function (e) {
-				if (e.key === 'Enter' || e.keyCode === 13) {
-					e.preventDefault();
-					$(this)
-						.closest('.islabeya-checkout-coupon')
-						.find('.islabeya-coupon-btn')
-						.trigger('click');
-				}
-			});
-		},
-
-		/**
-		 * Escuchar eventos de WooCommerce Checkout para re-inicializar
-		 */
-		bindCheckoutEvents() {
-			const self = this;
-
-			// El cupón se vuelve a pintar con cada recálculo: se recuerda si estaba abierto y lo escrito.
-			$(document.body).on('update_checkout', function () {
-				const $c = $('.islabeya-checkout-coupon');
-				self.cupon = {
-					abierto: $c.find('details').prop('open'),
-					codigo: $c.find('.islabeya-coupon-input').val(),
-				};
-			});
-
-			// Después de actualizar fragmentos de checkout
-			$(document.body).on('updated_checkout', function () {
-				if (self.cupon) {
-					const $c = $('.islabeya-checkout-coupon');
-					$c.find('details').prop('open', self.cupon.abierto);
-					$c.find('.islabeya-coupon-input').val(self.cupon.codigo);
-				}
-				// Re-inicializar la UI de pasos
-				self.determinarPasoInicial();
-				self.actualizarUI();
-				// Re-aplicar estilos a searchable-selects si existen
-				if (typeof window.makeSearchableSelect !== 'undefined') {
-					$('.js-searchable-select').each(function () {
-						if (!$(this).data('searchable-initialized')) {
-							window.makeSearchableSelect(this);
-						}
-					});
-				}
-			});
-
-			// Cuando hay errores de checkout, detectar en qué paso están
-			$(document.body).on('checkout_error', function () {
-				// Buscar errores en los pasos
-				let stepConError = 1;
-				$(self.stepSelector).each(function () {
-					const $step = $(this);
-					if (
-						$step.find('.woocommerce-error, .woocommerce-invalid')
-							.length > 0
-					) {
-						const stepNum = parseInt($step.data('step'));
-						if (stepNum) {
-							stepConError = stepNum;
-							return false;
-						}
-					}
-				});
-
-				// Si el paso con error no es el actual, navegar automáticamente
-				if (stepConError !== self.currentStep) {
-					self.irAlPaso(stepConError);
-				}
+		enfocar(campos) {
+			const destino = campos[0] || this.alerta();
+			if (destino === this.alerta()) {
+				destino.tabIndex = -1;
+			}
+			destino.focus({ preventScroll: true });
+			destino.scrollIntoView({
+				behavior: sinMovimiento() ? 'auto' : 'smooth',
+				block: 'center',
 			});
 		},
 	};
 
+	/* ---------- Validación del paso en el servidor ---------- */
+	async function validarEnServidor(paso) {
+		const datos = new FormData(form());
+		datos.set('action', 'islabeya_checkout_validate_step');
+		datos.set('nonce', cfg.stepNonce);
+		datos.set('step', String(paso));
+		const respuesta = await fetch(cfg.ajaxUrl, {
+			method: 'POST',
+			body: datos,
+			credentials: 'same-origin',
+		});
+		const json = await respuesta.json().catch(() => null);
+		if (!json || (!json.ok && !json.errors?.length)) {
+			throw new Error(json?.message || T.netError);
+		}
+		return json;
+	}
+
+	async function continuar(reintento) {
+		const boton = Pasos.botonContinuar();
+		const n = Pasos.actual;
+		if (!boton || n >= total()) {
+			return;
+		}
+		window.islabeyaCore.busy(boton, true);
+		try {
+			const res = await validarEnServidor(n);
+			if (!res.ok) {
+				Errores.enfocar(Errores.mostrar(res.errors));
+				return;
+			}
+			// La provincia cambió el modo y el paso Entrega aún no se ha rehecho: se pide y se vuelve a intentar.
+			if (
+				!reintento &&
+				modoEntrega() !== 'none' &&
+				res.mode !== 'none' &&
+				res.mode !== modoEntrega()
+			) {
+				$(document.body).one('updated_checkout', () => continuar(true));
+				$(document.body).trigger('update_checkout');
+				return;
+			}
+			Errores.limpiar();
+			Pasos.ir(n + 1, true);
+		} catch (error) {
+			Errores.enfocar(
+				Errores.mostrar([
+					{ field: '', message: error.message || T.netError },
+				])
+			);
+		} finally {
+			window.islabeyaCore.busy(boton, false);
+		}
+	}
+
+	/* ---------- Envío final ---------- */
+	const Envio = {
+		/** «Confirmar pedido» solo en el último paso (el botón se rehace con cada recálculo). */
+		pintarBoton() {
+			const boton = document.getElementById('place_order');
+			if (!boton) {
+				return;
+			}
+			const activo = Pasos.actual === total();
+			boton.disabled = !activo;
+			if (activo) {
+				boton.removeAttribute('aria-disabled');
+			} else {
+				boton.setAttribute('aria-disabled', 'true');
+			}
+		},
+
+		/** WooCommerce devolvió errores: se recogen en la alerta y se vuelve al paso del primero. */
+		errorDelServidor() {
+			const grupo = $('.woocommerce-NoticeGroup-checkout');
+			let errores = grupo
+				.find('li')
+				.map((i, li) => ({
+					field: li.dataset.id || '',
+					message: li.textContent.trim(),
+				}))
+				.get();
+			if (!errores.length) {
+				errores = [
+					{ field: '', message: grupo.text().trim() || T.payError },
+				];
+			}
+			grupo.remove();
+			const campos = Errores.mostrar(errores);
+			const paso = campos.length
+				? campos[0].closest(STEP)
+				: pasos()[total() - 1];
+			Pasos.ir(Number(paso.dataset.step), false);
+			Errores.enfocar(campos);
+		},
+	};
+
+	/* ---------- Entrega: se rehace si la provincia cambia el modo; los valores escritos se conservan ---------- */
+	const Entrega = {
+		cuerpo: null,
+		valores: {},
+
+		guardar() {
+			this.cuerpo = document.querySelector(ENTREGA_BODY);
+			this.valores = {};
+			this.cuerpo
+				?.querySelectorAll(
+					'input[name]:not([type="hidden"]), select[name]'
+				)
+				.forEach((c) => (this.valores[c.name] = c.value));
+		},
+
+		restaurar() {
+			const cuerpo = document.querySelector(ENTREGA_BODY);
+			if (!cuerpo || cuerpo === this.cuerpo) {
+				return;
+			}
+			cuerpo
+				.querySelectorAll(
+					'input[name]:not([type="hidden"]), select[name]'
+				)
+				.forEach((c) => {
+					const carnet = /identity_card$/.test(c.name);
+					const v =
+						this.valores[c.name] ??
+						(carnet
+							? (this.valores.shipping_identity_card ??
+								this.valores.billing_identity_card)
+							: undefined);
+					if (v !== undefined) {
+						c.value = v;
+					}
+				});
+		},
+	};
+
 	/**
-	 * WooCommerce solo usa #shipping_* en update_checkout si
-	 * #ship-to-different-address input está checked. Sin eso, s_country
-	 * toma el valor de billing_country y falla la zona de envío.
+	 * Municipio según la provincia elegida (facturación y envío): el desplegable llega con todos los municipios
+	 * agrupados por provincia (así funciona sin JS) y aquí se deja solo el de la provincia elegida.
 	 */
-	function ensureShipToDifferentAddress() {
-		// Solo cuando el formulario de envío existe (paso 2 visible / domicilio).
+	function filtrarMunicipios() {
+		['billing', 'shipping'].forEach((prefijo) => {
+			const provincia = document.getElementById(prefijo + '_state');
+			const ciudad = document.getElementById(prefijo + '_city');
+			if (!provincia || !ciudad || ciudad.tagName !== 'SELECT') {
+				return;
+			}
+			if (!ciudad.islabeyaGrupos) {
+				ciudad.islabeyaGrupos = Array.from(
+					ciudad.querySelectorAll('optgroup')
+				).map((g) => ({
+					label: g.label,
+					valores: Array.from(g.children).map((o) => o.value),
+				}));
+			}
+			const elegido = ciudad.value;
+			const grupos = provincia.value
+				? ciudad.islabeyaGrupos.filter(
+						(g) => g.label === provincia.value
+					)
+				: ciudad.islabeyaGrupos;
+			ciudad.replaceChildren(ciudad.options[0]);
+			grupos.forEach((g) => {
+				let padre = ciudad;
+				if (!provincia.value) {
+					padre = ciudad.appendChild(
+						document.createElement('optgroup')
+					);
+					padre.label = g.label;
+				}
+				g.valores.forEach((v) => {
+					const o = document.createElement('option');
+					o.value = v;
+					o.textContent = v;
+					o.selected = v === elegido;
+					padre.appendChild(o);
+				});
+			});
+		});
+	}
+
+	/** «Ver tu pedido»: en móvil la lista empieza plegada; en escritorio siempre abierta (sin JS, abierta). */
+	function iniciarPedido() {
+		const $details = $('.islabeya-checkout-products__details');
+		const media = window.matchMedia('(max-width: 699px)');
+		const ajustar = () => $details.prop('open', !media.matches);
+		ajustar();
+		media.addEventListener('change', ajustar);
+	}
+
+	/** Cupón en la columna derecha (AJAX). */
+	function iniciarCupon() {
+		$(document).on('click', '.islabeya-coupon-btn', function (e) {
+			e.preventDefault();
+			const $btn = $(this);
+			const $caja = $btn.closest('.islabeya-checkout-coupon');
+			const $input = $caja.find('.islabeya-coupon-input');
+			const $msg = $caja.find('.islabeya-checkout-coupon__mensaje');
+			const codigo = $input.val().trim();
+
+			if (!codigo) {
+				$msg.text('Introduce un código de cupón.')
+					.removeClass('is-success')
+					.addClass('is-error');
+				return;
+			}
+
+			window.islabeyaCore.busy($btn[0], true);
+
+			$.ajax({
+				type: 'POST',
+				url: window.wc_checkout_params.wc_ajax_url
+					.toString()
+					.replace('%%endpoint%%', 'apply_coupon'),
+				data: {
+					coupon_code: codigo,
+					security: cfg.applyCouponNonce,
+				},
+				success(response) {
+					if (
+						response &&
+						response.indexOf('woocommerce-error') === -1
+					) {
+						$msg.text('¡Cupón aplicado!')
+							.removeClass('is-error')
+							.addClass('is-success');
+						$input.val('');
+					} else {
+						let errorMsg = 'El cupón no es válido.';
+						const match = response.match(
+							/<li[^>]*>([\s\S]*?)<\/li>/
+						);
+						if (match) {
+							errorMsg = $(match[0]).text();
+						}
+						$msg.text(errorMsg)
+							.removeClass('is-success')
+							.addClass('is-error');
+					}
+					$(document.body).trigger('update_checkout');
+				},
+				error() {
+					$msg.text('Error de conexión. Intenta de nuevo.')
+						.removeClass('is-success')
+						.addClass('is-error');
+				},
+				complete() {
+					window.islabeyaCore.busy($btn[0], false);
+				},
+			});
+		});
+
+		$(document).on('keydown', '.islabeya-coupon-input', function (e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				$(this)
+					.closest('.islabeya-checkout-coupon')
+					.find('.islabeya-coupon-btn')
+					.trigger('click');
+			}
+		});
+	}
+
+	/**
+	 * WooCommerce solo usa #shipping_* en update_checkout si #ship-to-different-address está marcado; sin eso
+	 * s_country toma el valor de billing_country y falla la zona de envío.
+	 */
+	function forzarEnvioACuba() {
 		if (
 			!$('#shipping_country').length &&
 			!$('.woocommerce-shipping-fields__field-wrapper').length
 		) {
 			return;
 		}
-
 		const $form = $('form.checkout');
-		if (!$form.length) {
-			return;
-		}
-
 		let $wrap = $('#ship-to-different-address');
 		if (!$wrap.length) {
 			$wrap = $(
@@ -611,7 +568,6 @@
 			);
 			$form.prepend($wrap);
 		}
-
 		let $checkbox = $wrap.find('input[name="ship_to_different_address"]');
 		if (!$checkbox.length) {
 			$checkbox = $(
@@ -619,38 +575,127 @@
 			);
 			$wrap.append($checkbox);
 		}
-
 		$checkbox.prop('checked', true).attr('checked', 'checked');
+		const $pais = $('#shipping_country');
+		if ($pais.length && $pais.val() !== 'CU') {
+			$pais.val('CU');
+		}
 	}
 
-	function forceShippingCountryToCU() {
-		ensureShipToDifferentAddress();
-
-		const $shippingCountry = $('#shipping_country');
-		if (!$shippingCountry.length) {
+	/* ---------- Arranque ---------- */
+	function iniciar() {
+		const formulario = form();
+		if (!formulario) {
 			return;
 		}
+		// El servidor es la fuente de la validación (Art. III): required y type=email quedan como ayuda del navegador.
+		formulario.noValidate = true;
 
-		if ($shippingCountry.val() !== 'CU') {
-			$shippingCountry.val('CU');
-		}
+		formulario.addEventListener('click', (e) => {
+			const boton = e.target.closest('button');
+			if (!boton) {
+				return;
+			}
+			if (boton.matches('.islabeya-checkout-btn--next')) {
+				e.preventDefault();
+				continuar(false);
+			} else if (boton.matches('.islabeya-checkout-btn--back')) {
+				e.preventDefault();
+				Errores.limpiar();
+				Pasos.ir(Pasos.actual - 1, true);
+			} else if (boton.matches('.islabeya-checkout-step__edit')) {
+				e.preventDefault();
+				Errores.limpiar();
+				Pasos.ir(Number(boton.dataset.step), true);
+			}
+		});
+
+		// Intro en un campo de los pasos anteriores equivale a «Continuar».
+		formulario.addEventListener('keydown', (e) => {
+			if (
+				e.key === 'Enter' &&
+				!e.isComposing &&
+				e.target.form === formulario &&
+				e.target.matches(
+					'input:not([type="submit"], [type="button"], [type="checkbox"], [type="radio"]), select'
+				) &&
+				Pasos.actual < total()
+			) {
+				e.preventDefault();
+				continuar(false);
+			}
+		});
+
+		// Sin llegar al último paso no se envía el pedido (antes que los manejadores de WooCommerce).
+		document.addEventListener(
+			'submit',
+			(e) => {
+				if (e.target === formulario && Pasos.actual < total()) {
+					e.preventDefault();
+					e.stopImmediatePropagation();
+				}
+			},
+			true
+		);
+
+		const corregir = (e) => {
+			if (document.getElementById(`${e.target.id}-error`)) {
+				Errores.corregir(e.target);
+			}
+		};
+		formulario.addEventListener('input', corregir);
+		formulario.addEventListener('change', corregir);
+
+		Errores.alerta().addEventListener('click', (e) => {
+			const enlace = e.target.closest('a[href^="#"]');
+			if (!enlace) {
+				return;
+			}
+			e.preventDefault();
+			const campo = document.getElementById(enlace.hash.slice(1));
+			if (campo) {
+				Errores.enfocar([campo]);
+			}
+		});
+
+		$(document.body)
+			.on(
+				'change country_to_state_changed',
+				'#billing_state, #shipping_state',
+				filtrarMunicipios
+			)
+			.on('country_to_state_changed', filtrarMunicipios)
+			.on('checkout_place_order', () => Errores.limpiar())
+			.on('checkout_error', () => Envio.errorDelServidor())
+			.on('update_checkout', () => {
+				Entrega.guardar();
+				// El cupón se vuelve a pintar con cada recálculo: se recuerda si estaba abierto y lo escrito.
+				const $c = $('.islabeya-checkout-coupon');
+				Entrega.cupon = {
+					abierto: $c.find('details').prop('open'),
+					codigo: $c.find('.islabeya-coupon-input').val(),
+				};
+				forzarEnvioACuba();
+			})
+			.on('updated_checkout', () => {
+				if (Entrega.cupon) {
+					const $c = $('.islabeya-checkout-coupon');
+					$c.find('details').prop('open', Entrega.cupon.abierto);
+					$c.find('.islabeya-coupon-input').val(Entrega.cupon.codigo);
+				}
+				Entrega.restaurar();
+				filtrarMunicipios();
+				Pasos.ir(Math.min(Pasos.actual, total()), false);
+				setTimeout(forzarEnvioACuba, 200);
+			});
+
+		filtrarMunicipios();
+		iniciarPedido();
+		iniciarCupon();
+		forzarEnvioACuba();
+		Entrega.guardar();
+		Pasos.ir(1, false);
 	}
 
-	// Inicializar cuando el DOM esté listo
-	$(document).ready(function () {
-		// Esperar un momento para que WooCommerce cargue sus scripts
-		setTimeout(function () {
-			CHECKOUT.init();
-			forceShippingCountryToCU();
-		}, 300);
-	});
-
-	$(document.body).on('updated_checkout', function () {
-		setTimeout(forceShippingCountryToCU, 200);
-	});
-
-	// Antes de cada recálculo AJAX / envío del pedido.
-	$(document.body).on('update_checkout checkout_place_order', function () {
-		forceShippingCountryToCU();
-	});
+	$(iniciar);
 })(jQuery);

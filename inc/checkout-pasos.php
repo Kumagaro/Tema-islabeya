@@ -338,6 +338,31 @@ function islabeya_checkout_fragmento_total( $fragments ) {
 add_filter( 'woocommerce_update_order_review_fragments', 'islabeya_checkout_fragmento_total' );
 
 /**
+ * Paso «Entrega» de nuevo cuando la provincia cambia el modo (reducido o completo, RF-044.CA4); si no cambia, no se
+ * toca para no quitar el foco ni lo escrito. El modo anterior viaja en el campo oculto islabeya_step2_mode.
+ *
+ * @param array $fragments Fragmentos de update_order_review.
+ * @return array
+ */
+function islabeya_checkout_fragmento_entrega( $fragments ) {
+	$mode = islabeya_checkout_modo();
+	$post = array();
+	if ( ! empty( $_POST['post_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		parse_str( wp_unslash( $_POST['post_data'] ), $post ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	}
+	if ( 'none' === $mode || ! isset( $post['islabeya_step2_mode'] ) || $post['islabeya_step2_mode'] === $mode ) {
+		return $fragments;
+	}
+	ob_start();
+	echo '<div class="islabeya-checkout-step__body">';
+	wc_get_template( 'checkout/form-shipping.php', array( 'checkout' => WC()->checkout() ) );
+	echo '</div>';
+	$fragments['.islabeya-checkout-step--shipping .islabeya-checkout-step__body'] = ob_get_clean();
+	return $fragments;
+}
+add_filter( 'woocommerce_update_order_review_fragments', 'islabeya_checkout_fragmento_entrega' );
+
+/**
  * 8) Pasar variables de configuración al JS del checkout (nonces, URL ajax, flags).
  */
 add_action( 'wp_enqueue_scripts', 'islabeya_checkout_pasos_localize', 100 );
@@ -358,6 +383,13 @@ wp_localize_script(
 			'needsShipping'    => islabeya_carrito_necesita_envio_domicilio(),
 			'hasShippingStep'  => islabeya_carrito_necesita_envio_domicilio(),
 			'i18n'             => array(
+				/* translators: 1: paso actual, 2: total de pasos, 3: título del paso. */
+				'step'         => __( 'Paso %1$s de %2$s: %3$s', 'temaislabeya' ),
+				/* translators: %s: título del paso. */
+				'edit'         => __( 'Editar %s', 'temaislabeya' ),
+				'pickup'       => __( 'Recogida en tienda', 'temaislabeya' ),
+				'netError'     => __( 'No pudimos comprobar los datos. Revisa tu conexión e inténtalo de nuevo.', 'temaislabeya' ),
+				'payError'     => __( 'No se pudo completar el pedido. Revisa el método de pago.', 'temaislabeya' ),
 				'fillRequired' => __( 'Completa los campos obligatorios antes de continuar.', 'islabeya' ),
 				'couponApplied'=> __( 'Cupón aplicado correctamente.', 'islabeya' ),
 				'couponError'  => __( 'No se pudo aplicar el cupón.', 'islabeya' ),

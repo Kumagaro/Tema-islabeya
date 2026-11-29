@@ -821,7 +821,8 @@ function add_assets() {
     // SISTEMA DE VALIDACIÓN GLOBAL (CSS + JS)
     // Se carga en páginas con formularios .isla-form
     // ============================================
-    if ( is_checkout() || is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) || is_page( 'login' ) ) {
+    // El checkout por pasos valida en el servidor (checkout-pasos.js): validaciones.js no se carga ahí.
+    if ( ( is_checkout() && ! islabeya_is_checkout_form() ) || is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) || is_page( 'login' ) ) {
         wp_enqueue_style( 'islabeya-validaciones', get_template_directory_uri() . '/assets/css/validaciones.css', array(), '1.0' );
         wp_enqueue_script( 'islabeya-validaciones', get_template_directory_uri() . '/assets/js/validaciones.js', array( 'jquery' ), '1.0', true );
     }

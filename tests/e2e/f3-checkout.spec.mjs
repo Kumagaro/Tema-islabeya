@@ -68,6 +68,9 @@ test.describe( 'sin JavaScript', () => {
 			await expect( page.locator( `.islabeya-checkout-step[data-step="${ paso }"] .islabeya-checkout-step__body` ) ).toBeVisible();
 		}
 		await expect( page.locator( '.islabeya-checkout-btn' ).first() ).toBeHidden();
+		await expect( page.locator( '#islabeya-checkout-alert' ) ).toBeHidden();
+		await expect( page.locator( '#place_order' ) ).toBeEnabled();
+		await expect( page.locator( '.islabeya-checkout-step__summary' ) ).toHaveCount( 0 );
 		await page.locator( '#place_order' ).click();
 		await expect( page.locator( '.woocommerce-error li' ).first() ).toBeVisible();
 		expect( await page.locator( '.woocommerce-error li' ).count() ).toBeGreaterThan( 3 );
@@ -103,6 +106,7 @@ for ( const ancho of [ 375, 360, 320 ] ) {
 }
 
 test( 'provincia y municipio: desplegables que se filtran y el servidor valida', async ( { page } ) => {
+	test.setTimeout( 400000 ); // el sitio de referencia local es lento: dos recálculos seguidos pueden pasar de 3 min
 	await abrirConCarrito( page, CON_ENVIO );
 	const provincia = page.locator( '#shipping_state' );
 	const municipio = page.locator( '#shipping_city' );
@@ -152,5 +156,224 @@ test.describe( 'sin JavaScript (municipios)', () => {
 		await expect( page.locator( '#shipping_state' ) ).toHaveJSProperty( 'tagName', 'SELECT' );
 		expect( await page.locator( '#shipping_city optgroup' ).count() ).toBeGreaterThan( 10 );
 		expect( await page.locator( '#shipping_city optgroup[label="Villa Clara"] option' ).count() ).toBeGreaterThan( 0 );
+	} );
+} );
+
+/* ---------- Pasos con JS (T045 entrega 2) ---------- */
+const PASO = ( n ) => `.islabeya-checkout-step[data-step="${ n }"]`;
+const sinCarga = ( page ) => page.waitForFunction( () => ! document.querySelector( '.blockUI' ), null, { timeout: 120000 } );
+const clickContinuar = ( page, n ) => page.locator( `${ PASO( n ) } .islabeya-checkout-btn--next` ).click();
+const activo = ( page, n ) => expect( page.locator( PASO( n ) ) ).toHaveClass( /is-active/, { timeout: 120000 } );
+
+async function axeLimpio( page ) {
+	const resultado = await new AxeBuilder( { page } ).withTags( WCAG ).exclude( '.islabeya-tip' ).analyze();
+	expect( resultado.violations.map( ( v ) => `${ v.id }: ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ' | ' ) }` ) ).toEqual( [] );
+}
+
+async function elegirProvincia( page, prefijo, provincia ) {
+	await page.selectOption( `#${ prefijo }_state`, provincia );
+	await sinCarga( page );
+	const municipio = await page.locator( `#${ prefijo }_city option` ).evaluateAll( ( os ) => os.map( ( o ) => o.value ).filter( Boolean )[ 0 ] );
+	await page.selectOption( `#${ prefijo }_city`, municipio );
+}
+
+async function rellenarContacto( page, carnet ) {
+	await page.fill( '#billing_first_name', 'María' );
+	await page.fill( '#billing_last_name', 'González' );
+	await page.fill( '#billing_email', 'maria@example.com' );
+	await page.fill( '#billing_phone', '55512345' );
+	if ( ! ( await page.locator( '#billing_country' ).inputValue() ) ) {
+		await page.selectOption( '#billing_country', 'CU' );
+	}
+	await elegirProvincia( page, 'billing', 'La Habana' );
+	await page.fill( '#billing_address_1', 'Calle 1 #2 entre 3 y 4' );
+	if ( carnet ) {
+		await page.fill( '#billing_identity_card', carnet );
+	}
+}
+
+async function rellenarEnvio( page, carnet ) {
+	await elegirProvincia( page, 'shipping', 'Villa Clara' );
+	await page.fill( '#shipping_address_1', 'Calle 5 #6' );
+	await page.fill( '#shipping_house_number', '12' );
+	await page.fill( '#shipping_first_name', 'Pedro' );
+	await page.fill( '#shipping_last_name', 'Pérez' );
+	await page.fill( '#shipping_phone', '55598765' );
+	await page.fill( '#shipping_identity_card', carnet );
+}
+
+test.describe( 'pasos con JS', () => {
+	test( 'Continuar con el paso 1 vacío no avanza: alerta con enlaces y foco en el primer error', async ( { page } ) => {
+		await abrirConCarrito( page, CON_ENVIO );
+		await sinCarga( page );
+		await expect( page.locator( 'form.checkout' ) ).toHaveJSProperty( 'noValidate', true );
+		await expect( page.locator( '#place_order' ) ).toBeDisabled();
+		await expect( page.locator( '#place_order' ) ).toHaveAttribute( 'aria-disabled', 'true' );
+		await axeLimpio( page ); // paso 1 activo
+		await clickContinuar( page, 1 );
+		const alerta = page.locator( '#islabeya-checkout-alert' );
+		await expect( alerta ).toBeVisible( { timeout: 120000 } );
+		await expect( alerta ).toHaveAttribute( 'role', 'alert' );
+		await expect( alerta ).toContainText( 'Faltan datos para completar tu compra' );
+		await activo( page, 1 );
+		const enlaces = alerta.locator( 'a' );
+		expect( await enlaces.count() ).toBeGreaterThan( 3 );
+		await expect( page.locator( '#billing_first_name' ) ).toBeFocused();
+		await expect( page.locator( '#billing_first_name' ) ).toHaveAttribute( 'aria-invalid', 'true' );
+		await expect( page.locator( '#billing_first_name' ) ).toHaveAttribute( 'aria-describedby', /billing_first_name-error/ );
+		await expect( page.locator( '#billing_first_name-error' ) ).toBeVisible();
+		await axeLimpio( page ); // paso 1 con errores
+		// El enlace de la alerta enfoca su campo y, al corregirlo, el error desaparece.
+		await enlaces.nth( 1 ).click();
+		const destino = await enlaces.nth( 1 ).getAttribute( 'href' );
+		await expect( page.locator( destino ) ).toBeFocused();
+		await page.locator( '#billing_first_name' ).fill( 'María' );
+		await expect( page.locator( '#billing_first_name-error' ) ).toHaveCount( 0 );
+		await expect( page.locator( '#billing_first_name' ) ).not.toHaveAttribute( 'aria-invalid', 'true' );
+	} );
+
+	test( 'datos válidos pliegan el paso 1 con su resumen; Editar lo reabre; Volver no valida', async ( { page } ) => {
+		await abrirConCarrito( page, CON_ENVIO );
+		await sinCarga( page );
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await expect( page.locator( PASO( 1 ) ) ).toHaveClass( /is-completed/ );
+		await expect( page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( /^María González · maria@example\.com · \+53 ?55512345$/ );
+		await expect( page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__body` ) ).toBeHidden();
+		await expect( page.locator( `${ PASO( 3 ) } .islabeya-checkout-step__body` ) ).toBeHidden();
+		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 2 de 3: Entrega' );
+		const editar = page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__edit` );
+		await expect( editar ).toHaveAttribute( 'aria-expanded', 'false' );
+		await expect( editar ).toHaveAttribute( 'aria-label', 'Editar datos de contacto' );
+		await expect( editar ).toHaveAttribute( 'aria-controls', 'islabeya-step-1-body' );
+		await expect( page.locator( '#place_order' ) ).toBeDisabled();
+		await axeLimpio( page ); // paso 2 activo con el 1 plegado
+		// Volver abre el paso 1 sin validar; Continuar de nuevo lo da por bueno (los datos siguen ahí).
+		await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--back` ).click();
+		await activo( page, 1 );
+		await expect( page.locator( PASO( 2 ) ) ).toHaveClass( /is-pending/ );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await editar.click();
+		await activo( page, 1 );
+		await expect( page.locator( '#billing_first_name' ) ).toBeVisible();
+	} );
+
+	test( 'tres pasos: «Confirmar pedido» solo activo en el 3, con 1 y 2 plegados', async ( { page } ) => {
+		await abrirConCarrito( page, CON_ENVIO );
+		await sinCarga( page );
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await expect( page.locator( '#place_order' ) ).toBeDisabled();
+		await rellenarEnvio( page, '90010112345' );
+		await sinCarga( page );
+		await clickContinuar( page, 2 );
+		await activo( page, 3 );
+		await expect( page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( /^Villa Clara · .+ · Calle 5 #6$/ );
+		await expect( page.locator( '#place_order' ) ).toBeEnabled();
+		await expect( page.locator( '#place_order' ) ).not.toHaveAttribute( 'aria-disabled', 'true' );
+		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 3 de 3: Método de pago' );
+		await expect( page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__num` ) ).toHaveCSS( 'font-size', '0px' ); // el ✓ ocupa su lugar
+		await axeLimpio( page ); // paso 3 activo con 1 y 2 plegados
+		// Editar el paso 2 deja el 3 pendiente y el botón vuelve a quedar desactivado.
+		await page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__edit` ).click();
+		await activo( page, 2 );
+		await expect( page.locator( '#place_order' ) ).toBeDisabled();
+	} );
+
+	test( 'Intro en un campo del paso 1 equivale a Continuar y no envía el pedido', async ( { page } ) => {
+		const envios = [];
+		page.on( 'request', ( r ) => r.url().includes( 'wc-ajax=checkout' ) && envios.push( r.url() ) );
+		await abrirConCarrito( page, CON_ENVIO );
+		await sinCarga( page );
+		await page.locator( '#billing_first_name' ).press( 'Enter' );
+		await expect( page.locator( '#islabeya-checkout-alert' ) ).toBeVisible( { timeout: 120000 } );
+		await activo( page, 1 );
+		expect( envios ).toEqual( [] );
+		await expect( page.locator( '#billing_first_name' ) ).toBeFocused();
+	} );
+
+	test( 'modo none: del paso 1 se pasa directo al pago (paso 2 de 2)', async ( { page } ) => {
+		await abrirConCarrito( page, SOLO_RECOGIDA );
+		await sinCarga( page );
+		await rellenarContacto( page, '90010112345' );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await expect( page.locator( PASO( 2 ) ) ).toHaveClass( /islabeya-checkout-step--payment/ );
+		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 2 de 2: Método de pago' );
+		await expect( page.locator( '#place_order' ) ).toBeEnabled();
+		await axeLimpio( page );
+	} );
+
+	test( 'el envío final con error del servidor vuelve al paso del primer error', async ( { page } ) => {
+		// El servidor da por buenos los pasos 1 y 2 para llegar al pago; el error llega con el envío final.
+		await page.route( '**/admin-ajax.php*', ( ruta ) => ( ruta.request().postData() || '' ).includes( 'islabeya_checkout_validate_step' ) ? ruta.fulfill( { json: { ok: true, errors: [], mode: 'full' } } ) : ruta.continue() );
+		await abrirConCarrito( page, CON_ENVIO );
+		await sinCarga( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await clickContinuar( page, 2 );
+		await activo( page, 3 );
+		await page.locator( '#place_order' ).click();
+		await activo( page, 1 );
+		const alerta = page.locator( '#islabeya-checkout-alert' );
+		await expect( alerta ).toBeVisible( { timeout: 120000 } );
+		await expect( page.locator( '.woocommerce-NoticeGroup-checkout' ) ).toHaveCount( 0 );
+		await expect( page.locator( '#billing_first_name' ) ).toBeFocused();
+		await expect( alerta.locator( 'a[href="#billing_first_name"]' ) ).toBeVisible();
+
+		// Con el contacto bien y el carnet del destinatario mal, el primer error es del paso 2.
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await rellenarEnvio( page, '123' );
+		await sinCarga( page );
+		await clickContinuar( page, 2 );
+		await activo( page, 3 );
+		await page.locator( '#place_order' ).click();
+		await activo( page, 2 );
+		await expect( alerta.locator( 'a[href="#shipping_identity_card"]' ) ).toBeVisible( { timeout: 120000 } );
+		await expect( page.locator( '#shipping_identity_card' ) ).toBeFocused();
+		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
+	} );
+
+	test( 'móvil: Continuar a todo el ancho y Volver centrado debajo', async ( { page } ) => {
+		test.skip( ( page.viewportSize()?.width ?? 1440 ) > 699, 'solo móvil' );
+		await abrirConCarrito( page, CON_ENVIO );
+		await sinCarga( page );
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		const cuerpo = await page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__body` ).boundingBox();
+		const continuar = await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--next` ).boundingBox();
+		const volver = await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--back` ).boundingBox();
+		expect( Math.abs( continuar.width - cuerpo.width ) ).toBeLessThan( 2 );
+		expect( volver.y ).toBeGreaterThan( continuar.y + continuar.height - 1 );
+		expect( Math.abs( volver.x + volver.width / 2 - ( continuar.x + continuar.width / 2 ) ) ).toBeLessThan( 2 );
+	} );
+
+	const REDUCIDO = process.env.ISLABEYA_PRODUCTO_REDUCIDO; // id de un producto con provincias asignadas (R4/R5): no hay ninguno en el catálogo de pruebas.
+	test( 'modo reducido: con una provincia fuera de la cobertura el paso Entrega pide solo provincia y carnet', async ( { page } ) => {
+		test.skip( ! REDUCIDO, 'sin ISLABEYA_PRODUCTO_REDUCIDO (producto R4/R5)' );
+		await abrirConCarrito( page, [ [ Number( REDUCIDO ), 1 ] ] );
+		await sinCarga( page );
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await expect( page.locator( '#shipping_address_1' ) ).toHaveCount( 1 );
+		await page.selectOption( '#shipping_state', 'Holguín' );
+		await sinCarga( page );
+		await expect( page.locator( '#shipping_address_1' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.islabeya-checkout-aviso' ) ).toContainText( 'recogerás tu pedido en la tienda' );
+		await expect( page.locator( '#billing_identity_card' ) ).toBeVisible();
+		await expect( page.locator( '#shipping_state' ) ).toHaveValue( 'Holguín' );
+		await page.fill( '#billing_identity_card', '90010112345' );
+		await clickContinuar( page, 2 );
+		await activo( page, 3 );
+		await expect( page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( 'Recogida en tienda · Holguín' );
+		await expect( page.locator( '#place_order' ) ).toBeEnabled();
+		await axeLimpio( page );
 	} );
 } );

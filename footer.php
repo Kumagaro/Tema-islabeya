@@ -40,7 +40,7 @@ $islabeya_whatsapp = islabeya_contact( 'whatsapp' );
 				<a href="<?php echo esc_url( islabeya_url( 'shop' ) ); ?>"><?php esc_html_e( 'Todos los productos', 'temaislabeya' ); ?></a>
 				<a href="<?php echo esc_url( islabeya_url( 'offers' ) ); ?>"><?php esc_html_e( 'Ofertas', 'temaislabeya' ); ?></a>
 				<a href="<?php echo esc_url( islabeya_url( 'stores' ) ); ?>"><?php esc_html_e( 'Tiendas', 'temaislabeya' ); ?></a>
-				<a href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><?php esc_html_e( 'Rastrear envío', 'temaislabeya' ); ?></a>
+				<a href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><?php esc_html_e( 'Rastrea tu envío', 'temaislabeya' ); ?></a>
 			</nav>
 
 			<nav class="islabeya-footer__col islabeya-footer__col--links" aria-label="<?php esc_attr_e( 'Enlaces', 'temaislabeya' ); ?>">

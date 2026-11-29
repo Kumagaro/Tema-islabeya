@@ -65,7 +65,7 @@ $islabeya_stores     = islabeya_header_stores();
 				</a>
 			<?php endif; ?>
 
-			<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'location-dot' ); ?><?php esc_html_e( 'Rastrear envío', 'temaislabeya' ); ?></span></a>
+			<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'location-dot' ); ?><?php esc_html_e( 'Rastrea tu envío', 'temaislabeya' ); ?></span></a>
 			<div class="islabeya-drawer__sep" role="presentation"></div>
 
 			<button type="button" class="islabeya-drawer__row islabeya-drawer__toggle" aria-expanded="false" aria-controls="islabeya-drawer-cats">

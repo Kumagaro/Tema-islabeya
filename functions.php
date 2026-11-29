@@ -833,16 +833,8 @@ function add_assets() {
 
     // Páginas legales y genéricas: legal.css (inc/pages.php, T040).
 
-    // Seguimiento de Pedido
-    if ( is_page('order-tracking') ) {
-        wp_enqueue_style(
-            'temaislabeya_seguimiento-pedido',
-            get_template_directory_uri() . '/assets/css/seguimiento-pedido.css',
-            array(),
-            '1.0'
-        );
-    }
-    
+    // Seguimiento de pedido: tracking.css (inc/order-tracking.php, T048).
+
     // Portada: la del rediseño (inc/home.php, T034).
     
     // Listados: los del rediseño (inc/catalog-filters.php, T036).

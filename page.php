@@ -16,6 +16,21 @@ get_header();
 
 while ( have_posts() ) :
 	the_post();
+	if ( islabeya_is_tracking_page() ) : // Seguimiento de pedido (RF-227, T048): migas, título y tarjeta.
+		?>
+		<main id="primary" class="site-main islabeya-track">
+			<nav class="islabeya-track__crumbs" aria-label="<?php esc_attr_e( 'Ruta', 'temaislabeya' ); ?>">
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'temaislabeya' ); ?></a>
+				<span aria-hidden="true">›</span>
+				<span aria-current="page"><?php esc_html_e( 'Rastrea tu envío', 'temaislabeya' ); ?></span>
+			</nav>
+			<h1 class="islabeya-track__h1"><?php esc_html_e( 'Rastrea tu envío', 'temaislabeya' ); ?></h1>
+			<?php the_content(); ?>
+		</main>
+		<?php
+		continue;
+	endif;
+
 	$islabeya_special = ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) )
 		|| ( function_exists( 'dokan_is_seller_dashboard' ) && dokan_is_seller_dashboard() )
 		|| preg_match( '/\[(woocommerce_|dokan|yith|wcfm|fibosearch)/i', (string) get_post_field( 'post_content' ) );

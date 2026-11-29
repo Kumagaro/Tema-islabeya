@@ -1,0 +1,259 @@
+/**
+ * Seguimiento de pedido (RF-227, DV-17). La REF no tiene esta pantalla: se compone con la tarjeta de «Pedido
+ * confirmado» (app.html: coDone, 640 px, radio 20, sombra verde, relleno 40/32), los campos con icono, el botón
+ * principal y la alerta de error de base.css. Sustituye a seguimiento-pedido.css.
+ *
+ * @see RF-227, DV-17, T048
+ */
+
+.islabeya-track {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	box-sizing: border-box;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 24px var(--islabeya-gutter) 64px;
+}
+
+/* Migas de pan (mismas medidas que las del checkout; esa hoja no se carga aquí). */
+.islabeya-track__crumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-track__crumbs a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-track__crumbs a:hover {
+	text-decoration: underline;
+}
+
+.islabeya-track__crumbs [aria-current] {
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-track__h1 {
+	margin: 0 auto;
+	width: 100%;
+	max-width: 640px;
+	font-family: var(--islabeya-font-heading);
+	font-size: 28px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+/* WooCommerce envuelve el código corto en .woocommerce. */
+.islabeya-track .woocommerce {
+	width: 100%;
+}
+
+/* ---------- Tarjeta (coDone) ---------- */
+.islabeya-track__card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
+	padding: 40px 32px;
+	border-radius: var(--islabeya-radius-3xl);
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 10px 40px rgba(var(--islabeya-rgb-brand-dark), 0.12);
+}
+
+.islabeya-track__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 22px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.islabeya-track__intro {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.islabeya-track__alert-icon {
+	flex: none;
+	margin-top: 1px;
+	color: var(--islabeya-color-error);
+}
+
+/* ---------- Formulario ---------- */
+.islabeya-track__form {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin: 0;
+}
+
+.islabeya-track__row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.islabeya-track__help {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+/* ---------- Resultado ---------- */
+.islabeya-track__facts {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 12px 16px;
+	margin: 0;
+	padding: 18px 20px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-bg);
+	font-size: 14px;
+}
+
+.islabeya-track__facts dt {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-track__facts dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-track__status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 12px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.islabeya-track__status.is-problem {
+	background: var(--islabeya-color-error-bg);
+	color: var(--islabeya-color-error-text);
+}
+
+/* Cronología: texto e icono; el paso actual lleva además borde y peso, no solo color. */
+.islabeya-track__steps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-track__step {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+	line-height: 1.3;
+	text-align: center;
+}
+
+.islabeya-track__dot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 32px;
+	height: 32px;
+	border: 2px solid var(--islabeya-color-border-strong);
+	border-radius: 50%;
+	background: var(--islabeya-color-surface);
+	font-size: 14px;
+}
+
+.islabeya-track__step.is-done .islabeya-track__dot {
+	border-color: var(--islabeya-color-brand-strong);
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-track__step.is-current {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 700;
+}
+
+.islabeya-track__step.is-current .islabeya-track__dot {
+	border-color: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-track__subtitle {
+	margin: 12px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-track__items {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-track__item {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 14px 0;
+	border-top: 1px solid var(--islabeya-color-border);
+	font-size: 14px;
+}
+
+.islabeya-track__name {
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-track__meta {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-track__delivery {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+@media (max-width: 480px) {
+	.islabeya-track {
+		padding-right: 16px;
+		padding-left: 16px;
+	}
+
+	.islabeya-track__card {
+		padding: 28px 20px;
+	}
+
+	.islabeya-track__steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: 14px;
+	}
+}

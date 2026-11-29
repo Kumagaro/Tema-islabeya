@@ -476,6 +476,80 @@
 		media.addEventListener('change', ajustar);
 	}
 
+	/**
+	 * Plazo de entrega con el reloj del navegador (RF-021.CA3): el servidor pinta una primera versión con sus días
+	 * (data-min / data-max) y aquí se rehace con la fecha de hoy de la persona.
+	 */
+	function pintarPlazos() {
+		const formato = window.islabeyaCheckoutPasos?.i18n?.eta;
+		const fecha = new Intl.DateTimeFormat(
+			document.documentElement.lang || 'es',
+			{ day: 'numeric', month: 'short' }
+		);
+		document
+			.querySelectorAll('.islabeya-checkout-products__eta')
+			.forEach((el) => {
+				const dia = (n) => {
+					const d = new Date();
+					d.setDate(d.getDate() + Number(n));
+					return fecha.format(d).replace(/\./g, '');
+				};
+				if (formato && el.dataset.min) {
+					el.querySelector('span').textContent = formato
+						.replace('%1$s', dia(el.dataset.min))
+						.replace('%2$s', dia(el.dataset.max));
+				}
+			});
+	}
+
+	/**
+	 * Si al quitar productos el paso 2 aparece o desaparece (modo none), la página se recarga conservando lo escrito.
+	 */
+	const BORRADOR = 'islabeyaCheckoutBorrador';
+	function guardarBorrador() {
+		const v = {};
+		form()
+			?.querySelectorAll(
+				'input[name]:not([type="hidden"]):not([type="checkbox"]), select[name]'
+			)
+			.forEach((c) => (v[c.name] = c.value));
+		try {
+			sessionStorage.setItem(BORRADOR, JSON.stringify(v));
+		} catch {
+			/* sin almacenamiento: se pierde lo escrito, pero el pedido sigue bien */
+		}
+	}
+
+	function restaurarBorrador() {
+		try {
+			const v = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
+			sessionStorage.removeItem(BORRADOR);
+			Object.entries(v || {}).forEach(([nombre, texto]) => {
+				// El carnet pasa del paso 2 al 1 (o al revés) con el modo.
+				const c =
+					form().elements[nombre] ||
+					(/identity_card$/.test(nombre)
+						? form().elements.billing_identity_card
+						: null);
+				if (c && !c.value) {
+					c.value = texto;
+				}
+			});
+		} catch {
+			/* sin borrador */
+		}
+	}
+
+	function modoCambiado() {
+		const modo = document.querySelector('.islabeya-checkout-products__list')
+			?.dataset.mode;
+		return (
+			modo !== undefined &&
+			!!document.querySelector('.islabeya-checkout-step--shipping') !==
+				(modo !== 'none')
+		);
+	}
+
 	/** Cupón en la columna derecha (AJAX). */
 	function iniciarCupon() {
 		$(document).on('click', '.islabeya-coupon-btn', function (e) {
@@ -683,13 +757,22 @@
 					$c.find('details').prop('open', Entrega.cupon.abierto);
 					$c.find('.islabeya-coupon-input').val(Entrega.cupon.codigo);
 				}
+				if (modoCambiado()) {
+					guardarBorrador();
+					window.location.reload();
+					return;
+				}
 				Entrega.restaurar();
+				pintarPlazos();
 				filtrarMunicipios();
 				Pasos.ir(Math.min(Pasos.actual, total()), false);
 				setTimeout(forzarEnvioACuba, 200);
 			});
 
 		filtrarMunicipios();
+		restaurarBorrador();
+		filtrarMunicipios();
+		pintarPlazos();
 		iniciarPedido();
 		iniciarCupon();
 		forzarEnvioACuba();

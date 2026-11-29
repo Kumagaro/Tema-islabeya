@@ -377,3 +377,161 @@ test.describe( 'pasos con JS', () => {
 		await axeLimpio( page );
 	} );
 } );
+
+/* ---------- T045 entrega 3: columna «Tu pedido» editable ---------- */
+const LINEA = ( page, n ) => page.locator( '.islabeya-checkout-products__item' ).nth( n );
+const TOTAL = ( page ) => page.locator( '.islabeya-checkout-products__total' ).first();
+const CONFIRMAR = ( page ) => page.locator( '#islabeya-cart-remove-dialog' ).getByRole( 'button', { name: 'Eliminar' } );
+
+async function abrirPedido( page, items ) {
+	await abrirConCarrito( page, items );
+	await sinCarga( page );
+	// En móvil la lista va plegada en «Ver tu pedido».
+	if ( ! ( await page.locator( '.islabeya-checkout-products__details' ).evaluate( ( d ) => d.open ) ) ) {
+		await page.locator( '.islabeya-checkout-products__summary' ).click();
+	}
+}
+
+test.describe( 'Tu pedido editable (con JS)', () => {
+	test( 'cada línea: imagen, nombre, vendedor, −/+, Eliminar, importe y unitario; entrega y plazo por línea', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		const moto = LINEA( page, 0 );
+		await expect( moto.locator( '.islabeya-checkout-products__media img' ) ).toBeVisible();
+		await expect( moto.locator( '.islabeya-checkout-products__name' ) ).toContainText( 'Moto Torvan' );
+		await expect( moto.locator( '.islabeya-checkout-products__seller' ) ).toHaveText( /^Vendedor: \S+/ );
+		await expect( moto.getByRole( 'button', { name: /^Quitar una unidad de Moto Torvan/ } ) ).toBeVisible();
+		await expect( moto.getByRole( 'button', { name: /^Añadir una unidad de Moto Torvan/ } ) ).toBeVisible();
+		await expect( moto.getByRole( 'link', { name: /^Eliminar Moto Torvan/ } ) ).toBeVisible();
+		await expect( moto.locator( '.islabeya-checkout-products__line' ) ).toContainText( '€' );
+		await expect( moto.locator( '.islabeya-checkout-products__unit' ) ).toHaveText( /€.+\sEUR\sc\/u$/ );
+		await expect( moto.locator( '.islabeya-checkout-products__delivery' ) ).toContainText( 'Envío gratis' );
+		await expect( moto.locator( '.islabeya-checkout-products__eta' ) ).toHaveText( /Entrega estimada: del \d+ \S+ al \d+ \S+/ );
+		for ( const n of [ 1, 2 ] ) {
+			const linea = LINEA( page, n );
+			await expect( linea.locator( '.islabeya-checkout-products__delivery' ) ).toHaveText( 'Recogida en local' );
+			await expect( linea.locator( '.islabeya-checkout-products__eta' ) ).toHaveCount( 0 );
+			await expect( linea.locator( '.islabeya-checkout-products__stores, .islabeya-checkout-products__pickup' ) ).toHaveCount( 1 );
+		}
+		await expect( page.locator( '.islabeya-checkout-products__more' ) ).toHaveText( 'Seguir comprando' );
+	} );
+
+	test( '+ sube la cantidad, cambia el total y el foco vuelve al mismo control', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		const antes = await TOTAL( page ).innerText();
+		await LINEA( page, 0 ).getByRole( 'button', { name: /^Añadir una unidad/ } ).click();
+		await expect( LINEA( page, 0 ).locator( '.islabeya-cart__n' ) ).toHaveText( '2', { timeout: 120000 } );
+		await sinCarga( page );
+		expect( await TOTAL( page ).innerText() ).not.toBe( antes );
+		await expect( page.locator( '.islabeya-checkout-head__count' ) ).toHaveText( '5 productos' );
+		await expect( page.locator( '.islabeya-checkout-products__label' ) ).toContainText( '5 productos' );
+		await expect( page.locator( '*:focus' ) ).toHaveAttribute( 'aria-label', /^Añadir una unidad de Moto/ );
+		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toContainText( 'Cantidad de Moto' );
+		await LINEA( page, 0 ).getByRole( 'button', { name: /^Quitar una unidad/ } ).click();
+		await expect( LINEA( page, 0 ).locator( '.islabeya-cart__n' ) ).toHaveText( '1', { timeout: 120000 } );
+	} );
+
+	test( '− con una unidad abre el diálogo de eliminar; Cancelar no quita nada', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		await LINEA( page, 0 ).getByRole( 'button', { name: /^Quitar una unidad/ } ).click();
+		await expect( page.locator( '#islabeya-cart-remove-dialog' ) ).toHaveAttribute( 'data-open', 'true' );
+		await expect( page.locator( '#islabeya-cart-remove-dialog [data-islabeya-cart-remove-name]' ) ).toContainText( 'Moto Torvan' );
+		await page.locator( '#islabeya-cart-remove-dialog' ).getByRole( 'button', { name: 'Cancelar' } ).click();
+		await expect( page.locator( '#islabeya-cart-remove-dialog' ) ).toHaveAttribute( 'data-open', 'false' );
+		await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 3 );
+	} );
+
+	test( 'eliminar con confirmación quita la línea y recalcula', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		const antes = await TOTAL( page ).innerText();
+		await LINEA( page, 1 ).getByRole( 'link', { name: /^Eliminar/ } ).click();
+		await CONFIRMAR( page ).click();
+		await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 2, { timeout: 120000 } );
+		await sinCarga( page );
+		expect( await TOTAL( page ).innerText() ).not.toBe( antes );
+		await expect( page.locator( '.islabeya-checkout-products__name', { hasText: 'Harina' } ) ).toHaveCount( 0 );
+		await expect( page.locator( '*:focus' ) ).toHaveClass( /islabeya-checkout-products__name/ );
+	} );
+
+	test( 'eliminar la última línea lleva al carrito vacío', async ( { page } ) => {
+		await abrirPedido( page, [ [ 49, 1 ] ] );
+		await LINEA( page, 0 ).getByRole( 'link', { name: /^Eliminar/ } ).click();
+		await CONFIRMAR( page ).click();
+		await page.waitForURL( /\/(cart|carrito)\/?/, { timeout: 120000 } );
+		await expect( page.getByText( 'Tu carrito está vacío' ).first() ).toBeVisible();
+	} );
+
+	test( 'un cambio de cantidad no borra lo escrito ni cambia el paso activo', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		await page.fill( '#billing_first_name', 'María' );
+		await page.fill( '#billing_email', 'maria@example.com' );
+		await LINEA( page, 1 ).getByRole( 'button', { name: /^Añadir una unidad/ } ).click();
+		await expect( LINEA( page, 1 ).locator( '.islabeya-cart__n' ) ).toHaveText( '3', { timeout: 120000 } );
+		await sinCarga( page );
+		await expect( page.locator( '#billing_first_name' ) ).toHaveValue( 'María' );
+		await expect( page.locator( '#billing_email' ) ).toHaveValue( 'maria@example.com' );
+		await activo( page, 1 );
+	} );
+
+	test( 'eliminar la única línea de envío conserva lo escrito aunque el paso Entrega desaparezca', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		await page.fill( '#billing_first_name', 'María' );
+		await LINEA( page, 0 ).getByRole( 'link', { name: /^Eliminar/ } ).click();
+		await CONFIRMAR( page ).click();
+		await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 2, { timeout: 120000 } );
+		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 0, { timeout: 120000 } );
+		await sinCarga( page );
+		await expect( page.locator( '#billing_first_name' ) ).toHaveValue( 'María' );
+	} );
+
+	test( 'axe con la lista abierta', async ( { page } ) => {
+		await abrirPedido( page, CON_ENVIO );
+		const resultado = await new AxeBuilder( { page } ).withTags( WCAG ).exclude( '.islabeya-tip' ).analyze();
+		expect( resultado.violations.map( ( v ) => `${ v.id }: ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ' | ' ) }` ) ).toEqual( [] );
+	} );
+
+	for ( const ancho of [ 375, 360, 320 ] ) {
+		test( `lista editable sin desbordamiento a ${ ancho } px y con área táctil de 44 px`, async ( { page } ) => {
+			await page.setViewportSize( { width: ancho, height: 800 } );
+			await abrirPedido( page, CON_ENVIO );
+			const medidas = await page.evaluate( () => {
+				const lista = document.querySelector( '.islabeya-checkout-products' ).getBoundingClientRect();
+				const fuera = [ ...document.querySelectorAll( '.islabeya-checkout-products__item *' ) ]
+					.filter( ( e ) => e.offsetParent )
+					.filter( ( e ) => {
+						const r = e.getBoundingClientRect();
+						return r.right > lista.right + 0.5 || r.left < lista.left - 0.5;
+					} )
+					.map( ( e ) => e.className.baseVal ?? e.className );
+				const tactil = [ ...document.querySelectorAll( '.islabeya-checkout-products .islabeya-cart__step, .islabeya-checkout-products .islabeya-cart__del' ) ].map( ( b ) => {
+					b.scrollIntoView( { block: 'center' } );
+					const r = b.getBoundingClientRect();
+					const x = r.left + r.width / 2;
+					const arriba = document.elementFromPoint( x, r.top - 1.5 );
+					const abajo = document.elementFromPoint( x, r.bottom + 1.5 );
+					return b.classList.contains( 'islabeya-cart__del' )
+						? r.height >= 44
+						: ( r.height >= 40 && ( b.contains( arriba ) || b.contains( abajo ) ) );
+				} );
+				return { ancho: document.documentElement.scrollWidth, ventana: window.innerWidth, fuera, tactil };
+			} );
+			expect( medidas.ancho ).toBeLessThanOrEqual( medidas.ventana );
+			expect( medidas.fuera ).toEqual( [] );
+			expect( medidas.tactil.every( Boolean ) ).toBe( true );
+		} );
+	}
+} );
+
+test.describe( 'Tu pedido sin JavaScript', () => {
+	test.use( { javaScriptEnabled: false } );
+
+	test( 'sin −/+ y «Eliminar» es el enlace de WooCommerce que vuelve al checkout', async ( { page } ) => {
+		await abrirConCarrito( page, CON_ENVIO );
+		await expect( page.locator( '.islabeya-checkout-products .islabeya-cart__qty' ).first() ).toBeHidden();
+		await expect( page.locator( '.islabeya-checkout-products__qty' ).first() ).toHaveText( 'Cantidad: 1' );
+		const enlace = LINEA( page, 1 ).getByRole( 'link', { name: /^Eliminar/ } );
+		expect( await enlace.getAttribute( 'href' ) ).toContain( '_wpnonce=' );
+		await enlace.click();
+		await page.waitForURL( /\/checkout\//, { timeout: 120000 } );
+		await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 2 );
+	} );
+} );

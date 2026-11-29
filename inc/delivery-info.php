@@ -35,8 +35,9 @@ defined( 'ABSPATH' ) || exit;
  *     ship: array{icon: string, text: string},
  *     note: string,
  *     store: string,
+ *     days: array{min:int,max:int},
  *     eta: string
- * } `rule` es R1, R2, R2b, R3, R4 o R5; `mode`, `envio` o `recogida`; `ship` es la línea principal; `note`, la
+ * } `days` son los días del plazo (para recalcular las fechas en el navegador); `rule` es R1, R2, R2b, R3, R4 o R5; `mode`, `envio` o `recogida`; `ship` es la línea principal; `note`, la
  *   cobertura del transportista; `store`, la línea de tienda (vacía si no hay); `eta`, la línea de plazo de DV-08.
  */
 function islabeya_delivery_info( $product, $province = 0 ) {
@@ -57,6 +58,7 @@ function islabeya_delivery_info( $product, $province = 0 ) {
 		),
 		'note'      => '',
 		'store'     => '',
+		'days'      => $days,
 		'eta'       => sprintf(
 			/* translators: 1: fecha inicial, 2: fecha final */
 			__( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),

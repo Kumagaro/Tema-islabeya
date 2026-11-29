@@ -29,7 +29,7 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 		<div class="islabeya-checkout-head__text">
 			<h1 class="islabeya-checkout-head__title"><?php esc_html_e( 'Finalizar compra', 'temaislabeya' ); ?></h1>
 			<?php /* translators: %d: número de productos. */ ?>
-			<span class="islabeya-checkout-head__count"><?php echo esc_html( sprintf( _n( '%d producto', '%d productos', $islabeya_count, 'temaislabeya' ), $islabeya_count ) ); ?></span>
+			<span class="islabeya-checkout-head__count"><?php echo esc_html( islabeya_checkout_texto_productos( $islabeya_count ) ); ?></span>
 		</div>
 	</div>
 
@@ -40,7 +40,7 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 			<details class="islabeya-checkout-products__details" open>
 				<summary class="islabeya-checkout-products__summary">
 					<?php /* translators: %s: número de productos con su unidad. */ ?>
-					<span><?php echo esc_html( sprintf( __( 'Ver tu pedido (%s)', 'temaislabeya' ), sprintf( _n( '%d producto', '%d productos', $islabeya_count, 'temaislabeya' ), $islabeya_count ) ) ); ?></span>
+					<span class="islabeya-checkout-products__label"><?php echo esc_html( sprintf( __( 'Ver tu pedido (%s)', 'temaislabeya' ), islabeya_checkout_texto_productos( $islabeya_count ) ) ); ?></span>
 					<span class="islabeya-checkout-products__total"><?php echo wp_kses_post( WC()->cart->get_total() ); ?></span>
 				</summary>
 				<h2 class="islabeya-checkout-products__title" id="islabeya-pedido-titulo"><?php esc_html_e( 'Tu pedido', 'temaislabeya' ); ?></h2>

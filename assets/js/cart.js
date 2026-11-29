@@ -51,7 +51,7 @@
 	};
 
 	// "trigger" es el botón pulsado (spinner); "line" es la línea del cajón, si la hay.
-	const update = async (key, quantity, trigger, line) => {
+	const update = async (key, quantity, trigger, line, token = nonce()) => {
 		core.busy(trigger, true);
 		if (line) {
 			line.setAttribute('aria-busy', 'true');
@@ -62,7 +62,7 @@
 				credentials: 'same-origin',
 				body: new URLSearchParams({
 					action: 'islabeya_cart_update',
-					nonce: nonce(),
+					nonce: token,
 					cart_item_key: key,
 					quantity: String(quantity),
 				}),
@@ -158,5 +158,116 @@
 				}
 			}, 50);
 		}
+	});
+
+	// ---------- Checkout («Tu pedido»): los mismos −/+ y «Eliminar», y después update_checkout ----------
+	const askRemove = (item, trigger) => {
+		if (!confirmDialog) {
+			return Promise.resolve(false);
+		}
+		const name = confirmDialog.querySelector(
+			'[data-islabeya-cart-remove-name]'
+		);
+		if (name) {
+			name.textContent = item.dataset.name;
+		}
+		return core
+			.openDialog(confirmDialog, trigger)
+			.then((value) => value === 'confirm');
+	};
+
+	// Tras el recálculo de WooCommerce el foco vuelve al mismo control (o al siguiente lógico) y se anuncia la cantidad.
+	const refreshCheckout = (list, index, kind, name, qty) =>
+		new Promise((resolve) => {
+			let done = false;
+			const finish = () => {
+				if (done) {
+					return;
+				}
+				done = true;
+				clearTimeout(timer);
+				$(document.body).off('updated_checkout', finish);
+				resolve();
+			};
+			const timer = setTimeout(() => {
+				list.removeAttribute('aria-busy');
+				finish();
+			}, 60000);
+			$(document.body).on('updated_checkout', finish);
+			$(document.body).trigger('update_checkout');
+		}).then(() => {
+			const items = document.querySelectorAll(
+				'.islabeya-checkout-products__list .islabeya-cart__item'
+			);
+			const item = items[Math.min(index, items.length - 1)];
+			const live = document.getElementById('islabeya-checkout-anuncio');
+			if (live && qty > 0) {
+				live.textContent = cfg.qtyNow
+					.replace('%1$s', name)
+					.replace('%2$s', String(qty));
+			}
+			if (!item) {
+				return;
+			}
+			const step = item.querySelector(`[data-step="${kind}"]`);
+			(kind !== 'del' && step && !step.disabled
+				? step
+				: item.querySelector(
+						kind === 'del'
+							? '.islabeya-checkout-products__name'
+							: '.islabeya-cart__del'
+					)
+			)?.focus();
+		});
+
+	document.addEventListener('click', async (e) => {
+		const list = e.target.closest('.islabeya-checkout-products__list');
+		const control = e.target.closest(
+			'.islabeya-cart__step, .islabeya-cart__del'
+		);
+		const item = control && control.closest('.islabeya-cart__item');
+		if (!list || !item || e.ctrlKey || e.metaKey || e.shiftKey) {
+			return;
+		}
+		e.preventDefault(); // «Eliminar» es un enlace con nonce de WooCommerce que solo se usa sin JS.
+		if (list.hasAttribute('aria-busy') || item.hasAttribute('aria-busy')) {
+			return;
+		}
+		const kind = control.dataset.step || 'del';
+		let qty = control.dataset.step
+			? Number(item.dataset.qty) + Number(control.dataset.step)
+			: 0;
+		if (qty < 1 && !(await askRemove(item, control))) {
+			return;
+		}
+		qty = Math.max(qty, 0);
+		const items = Array.from(list.querySelectorAll('.islabeya-cart__item'));
+		const last = qty === 0 && items.length === 1;
+		if (
+			!(await update(
+				item.dataset.key,
+				qty,
+				control,
+				item,
+				list.dataset.nonce
+			))
+		) {
+			return;
+		}
+		if (qty === 0) {
+			core.toast(cfg.deleted);
+		}
+		if (last) {
+			window.location.assign(cfg.cartUrl);
+			return;
+		}
+		list.setAttribute('aria-busy', 'true');
+		refreshCheckout(
+			list,
+			items.indexOf(item),
+			qty === 0 ? 'del' : kind,
+			item.dataset.name,
+			qty
+		);
 	});
 })(window.jQuery);

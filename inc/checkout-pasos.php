@@ -154,6 +154,9 @@ function islabeya_checkout_obtener_info_envio_producto( $product_id, $province =
 		'tipo'     => 'gratis',
 		'etiqueta' => $info['ship']['text'],
 		'tienda'   => $shop,
+		'eta'      => $info['eta'],
+		'dias'     => $info['days'],
+		'nota'     => $info['note'],
 	);
 	if ( 'recogida' === $info['mode'] ) {
 		$out['tipo']     = 'recogida';
@@ -258,59 +261,116 @@ function islabeya_checkout_render_info_envio_producto( $product_id ) {
 }
 
 /**
- * 6b) Render de las tiendas donde recoger (dirección Dokan).
+ * 6b) Tiendas donde recoger (RF-043.CA2): nombre, dirección y contacto del vendedor.
+ *
+ * @param array[] $stores Cada una con store_name, address, phone y email.
  */
-function islabeya_checkout_render_tiendas_recogida( $vendor_locations ) {
-	if ( empty( $vendor_locations ) ) {
+function islabeya_checkout_render_tiendas_recogida( $stores ) {
+	if ( ! $stores ) {
 		return;
 	}
-	echo '<div class="islabeya-resumen-envio__tiendas">';
-	foreach ( $vendor_locations as $vendor_data ) {
-		echo '<div class="islabeya-resumen-envio__tienda">';
-		echo '<div class="islabeya-resumen-envio__tienda-nombre"><span class="icon icon-shop" aria-hidden="true"></span> ' . esc_html( $vendor_data['store_name'] ) . '</div>';
-		echo '<div class="islabeya-resumen-envio__tienda-direccion">' . wp_kses_post( $vendor_data['address_html'] ) . '</div>';
-		if ( ! empty( $vendor_data['phone'] ) ) {
-			echo '<div class="islabeya-resumen-envio__tienda-contacto"><span class="icon icon-phone" aria-hidden="true"></span> ' . esc_html( $vendor_data['phone'] ) . '</div>';
+	echo '<ul class="islabeya-checkout-products__stores">';
+	foreach ( $stores as $store ) {
+		echo '<li><strong>' . esc_html( $store['store_name'] ) . '</strong>';
+		foreach ( array( 'address', 'phone', 'email' ) as $key ) {
+			if ( ! empty( $store[ $key ] ) ) {
+				echo '<span>' . esc_html( $store[ $key ] ) . '</span>';
+			}
 		}
-		if ( ! empty( $vendor_data['email'] ) ) {
-			echo '<div class="islabeya-resumen-envio__tienda-contacto"><span class="icon icon-letter" aria-hidden="true"></span> ' . esc_html( $vendor_data['email'] ) . '</div>';
-		}
-		echo '</div>';
+		echo '</li>';
 	}
-	echo '</div>';
+	echo '</ul>';
 }
 
 /**
- * 6c) Lista de productos de la columna «Tu pedido» (solo lectura; −/+ y «Eliminar» llegan en T045 entrega 3).
- *     Cada línea dice cómo se entrega con la provincia de envío elegida (DV-09).
+ * «N producto(s)» de la cabecera y de «Ver tu pedido».
+ *
+ * @param int $count Unidades en el carrito.
+ * @return string
+ */
+function islabeya_checkout_texto_productos( $count ) {
+	/* translators: %d: número de productos. */
+	return sprintf( _n( '%d producto', '%d productos', $count, 'temaislabeya' ), $count );
+}
+
+/**
+ * 6c) Lista de productos de la columna «Tu pedido» (RF-224, disposición §6): imagen, nombre, vendedor, entrega con la
+ *     provincia elegida (DV-09), plazo (DV-08), −/+ y «Eliminar» como el carrito lateral (cart.js) y los importes.
+ *     Sin JS no hay −/+ y «Eliminar» es el enlace con nonce de WooCommerce, que vuelve aquí (usa el referer).
  */
 function islabeya_checkout_lista_productos() {
 	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- ganchos de WooCommerce.
-	echo '<ul class="islabeya-checkout-products__list">';
+	$province = islabeya_checkout_provincia_envio();
+	printf( '<ul class="islabeya-checkout-products__list" data-mode="%s" data-nonce="%s">', esc_attr( islabeya_checkout_modo() ), esc_attr( wp_create_nonce( 'islabeya_cart' ) ) );
 	foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
 		$product = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
 		if ( ! $product || ! $product->exists() || $cart_item['quantity'] < 1 || ! apply_filters( 'woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key ) ) {
 			continue;
 		}
-		$link = $product->is_visible() ? $product->get_permalink( $cart_item ) : '';
-		$name = esc_html( $product->get_name() );
-		$ship = islabeya_checkout_obtener_info_envio_producto( ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'] );
+		$link   = $product->is_visible() ? $product->get_permalink( $cart_item ) : '';
+		$title  = $product->get_name();
+		$qty    = (int) $cart_item['quantity'];
+		$max    = $product->get_max_purchase_quantity();
+		$ship   = islabeya_checkout_obtener_info_envio_producto( ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'], $province );
+		$parent = wc_get_product( $cart_item['product_id'] );
+		$seller = $parent ? islabeya_product_store( $parent ) : null;
 		?>
-		<li class="islabeya-checkout-products__item">
+		<li class="islabeya-checkout-products__item islabeya-cart__item" data-key="<?php echo esc_attr( $cart_item_key ); ?>" data-qty="<?php echo esc_attr( $qty ); ?>" data-name="<?php echo esc_attr( $title ); ?>">
 			<span class="islabeya-checkout-products__media" aria-hidden="true"><?php echo $product->get_image( 'woocommerce_thumbnail', array( 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce. ?></span>
 			<div class="islabeya-checkout-products__info">
 				<?php if ( $link ) : ?>
-					<a class="islabeya-checkout-products__name" href="<?php echo esc_url( $link ); ?>"><?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado arriba. ?></a>
+					<a class="islabeya-checkout-products__name" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $title ); ?></a>
 				<?php else : ?>
-					<span class="islabeya-checkout-products__name"><?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado arriba. ?></span>
+					<span class="islabeya-checkout-products__name"><?php echo esc_html( $title ); ?></span>
 				<?php endif; ?>
-				<?php echo wc_get_formatted_cart_item_data( $cart_item ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce (vendedor y atributos). ?>
+				<?php if ( $seller ) : ?>
+					<?php /* translators: %s: tienda vendedora. */ ?>
+					<span class="islabeya-checkout-products__seller"><?php echo wp_kses( sprintf( __( 'Vendedor: %s', 'temaislabeya' ), '<strong>' . esc_html( $seller['name'] ) . '</strong>' ), array( 'strong' => array() ) ); ?></span>
+				<?php endif; ?>
+				<?php echo $product->is_type( 'variation' ) ? wc_get_formatted_variation( $product ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce (atributos de la variación). ?>
 				<span class="islabeya-checkout-products__delivery"><?php islabeya_icon( 'recogida' === $ship['tipo'] ? 'store' : 'truck-fast' ); ?><?php echo esc_html( $ship['etiqueta'] ); ?></span>
-				<?php /* translators: %d: unidades. */ ?>
-				<span class="islabeya-checkout-products__qty"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $cart_item['quantity'] ) ); ?></span>
+				<?php if ( 'recogida' === $ship['tipo'] ) : ?>
+					<?php
+					$dokan = $parent && function_exists( 'obtener_direccion_dokan_checkout' ) ? obtener_direccion_dokan_checkout( (int) get_post_field( 'post_author', $parent->get_id() ) ) : false;
+					if ( $dokan && $dokan['has_address'] ) {
+						$address = $dokan['address_data'];
+						islabeya_checkout_render_tiendas_recogida(
+							array(
+								array(
+									'store_name' => $seller ? $seller['name'] : $dokan['store_name'],
+									'address'    => implode( ', ', array_filter( array( $address['street_1'], $address['street_2'], $address['city'] ) ) ),
+									'phone'      => $dokan['phone'],
+									'email'      => $dokan['email'],
+								),
+							)
+						);
+					} else {
+						echo '<span class="islabeya-checkout-products__pickup">' . esc_html__( 'El vendedor te contactará para acordar la recogida.', 'temaislabeya' ) . '</span>';
+					}
+					?>
+				<?php else : ?>
+					<?php // Con JS, checkout-pasos.js recalcula las fechas con el reloj del navegador (RF-021.CA3). ?>
+					<span class="islabeya-checkout-products__eta" data-min="<?php echo esc_attr( $ship['dias']['min'] ); ?>" data-max="<?php echo esc_attr( $ship['dias']['max'] ); ?>"><?php islabeya_icon( 'calendar' ); ?><span><?php echo esc_html( $ship['eta'] ); ?></span></span>
+					<?php if ( $ship['nota'] ) : ?>
+						<span class="islabeya-checkout-products__note"><?php echo esc_html( $ship['nota'] ); ?></span>
+					<?php endif; ?>
+				<?php endif; ?>
+				<div class="islabeya-cart__row">
+					<div class="islabeya-cart__qty">
+						<?php /* translators: %s: producto. */ ?>
+						<button type="button" class="islabeya-cart__step" data-step="-1" aria-label="<?php echo esc_attr( sprintf( __( 'Quitar una unidad de %s', 'temaislabeya' ), $title ) ); ?>">−</button>
+						<span class="islabeya-cart__n"><?php echo esc_html( $qty ); ?></span>
+						<?php /* translators: %s: producto. */ ?>
+						<button type="button" class="islabeya-cart__step" data-step="1" aria-label="<?php echo esc_attr( sprintf( __( 'Añadir una unidad de %s', 'temaislabeya' ), $title ) ); ?>"<?php disabled( $max > 0 && $qty >= $max ); ?>>+</button>
+					</div>
+					<?php /* translators: %d: unidades. */ ?>
+					<span class="islabeya-checkout-products__qty"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $qty ) ); ?></span>
+					<?php /* translators: %s: producto. */ ?>
+					<a class="islabeya-cart__del" href="<?php echo esc_url( wc_get_cart_remove_url( $cart_item_key ) ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Eliminar %s', 'temaislabeya' ), $title ) ); ?>"><?php islabeya_icon( 'trash-can-regular' ); ?><?php esc_html_e( 'Eliminar', 'temaislabeya' ); ?></a>
+				</div>
 			</div>
 			<div class="islabeya-checkout-products__amount">
-				<span class="islabeya-checkout-products__line"><?php echo wp_kses_post( WC()->cart->get_product_subtotal( $product, $cart_item['quantity'] ) ); ?></span>
+				<span class="islabeya-checkout-products__line"><?php echo wp_kses_post( WC()->cart->get_product_subtotal( $product, $qty ) ); ?></span>
 				<?php /* translators: %s: precio por unidad. */ ?>
 				<span class="islabeya-checkout-products__unit"><?php echo wp_kses_post( sprintf( __( '%s c/u', 'temaislabeya' ), WC()->cart->get_product_price( $product ) ) ); ?></span>
 			</div>
@@ -330,6 +390,10 @@ function islabeya_checkout_lista_productos() {
  */
 function islabeya_checkout_fragmento_total( $fragments ) {
 	$fragments['.islabeya-checkout-products__total'] = '<span class="islabeya-checkout-products__total">' . wp_kses_post( WC()->cart->get_total() ) . '</span>';
+	$count = (int) WC()->cart->get_cart_contents_count();
+	/* translators: %s: número de productos con su unidad. */
+	$fragments['.islabeya-checkout-products__label'] = '<span class="islabeya-checkout-products__label">' . esc_html( sprintf( __( 'Ver tu pedido (%s)', 'temaislabeya' ), islabeya_checkout_texto_productos( $count ) ) ) . '</span>';
+	$fragments['.islabeya-checkout-head__count']     = '<span class="islabeya-checkout-head__count">' . esc_html( islabeya_checkout_texto_productos( $count ) ) . '</span>';
 	ob_start();
 	islabeya_checkout_lista_productos();
 	$fragments['.islabeya-checkout-products__list'] = ob_get_clean();
@@ -388,6 +452,8 @@ wp_localize_script(
 				/* translators: %s: título del paso. */
 				'edit'         => __( 'Editar %s', 'temaislabeya' ),
 				'pickup'       => __( 'Recogida en tienda', 'temaislabeya' ),
+				/* translators: 1: fecha inicial, 2: fecha final. */
+				'eta'          => __( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
 				'netError'     => __( 'No pudimos comprobar los datos. Revisa tu conexión e inténtalo de nuevo.', 'temaislabeya' ),
 				'payError'     => __( 'No se pudo completar el pedido. Revisa el método de pago.', 'temaislabeya' ),
 				'fillRequired' => __( 'Completa los campos obligatorios antes de continuar.', 'islabeya' ),

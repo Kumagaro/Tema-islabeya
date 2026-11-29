@@ -207,6 +207,86 @@ a.islabeya-checkout-products__name:hover {
 	font-size: 13px;
 }
 
+.islabeya-checkout-products__seller {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-checkout-products__seller strong {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+.islabeya-checkout-products__eta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-checkout-products__note,
+.islabeya-checkout-products__pickup,
+.islabeya-checkout-products__stores {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-checkout-products__stores {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-checkout-products__stores li {
+	display: flex;
+	flex-direction: column;
+	overflow-wrap: anywhere;
+}
+
+/* −/+ y «Eliminar» son los del carrito lateral (cart.css) con las medidas de la REF; el área táctil llega a 44 px. */
+.islabeya-checkout-products .islabeya-cart__row {
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 8px 16px;
+	margin-top: 6px;
+}
+
+.islabeya-checkout-products .islabeya-cart__step {
+	position: relative;
+	width: 40px;
+	height: 40px;
+}
+
+.islabeya-checkout-products .islabeya-cart__step::after {
+	position: absolute;
+	inset: -2px;
+	content: "";
+}
+
+.islabeya-checkout-products .islabeya-cart__n {
+	min-width: 32px;
+	font-size: 15px;
+}
+
+.islabeya-checkout-products .islabeya-cart__del {
+	min-height: var(--islabeya-touch-target);
+}
+
+.islabeya-checkout-products [aria-busy="true"] {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+/* Sin JS no hay −/+: se ve la cantidad y «Eliminar» es el enlace de WooCommerce. */
+html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
+.islabeya-js .islabeya-checkout-products__qty {
+	display: none;
+}
+
 .islabeya-checkout-products__amount {
 	display: flex;
 	flex-direction: column;

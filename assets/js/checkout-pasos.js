@@ -656,6 +656,72 @@
 		}
 	}
 
+	/* ---------- Pago (T046) ---------- */
+	/**
+	 * Estilos del Card Input de MONEI (V-201): su iframe no hereda el CSS, así que el plugin lee
+	 * `wc_monei_params.cardInputStyle` cada vez que monta el componente. Se rellena con los tokens del tema
+	 * (fuente, tamaño, color, borde, radio y alto de los campos) sin tocar el plugin. Sin MONEI no hace nada.
+	 * El tema no ve nunca los datos de tarjeta: viven en el iframe de MONEI (DV-02).
+	 */
+	function estilosMonei() {
+		const params = window.wc_monei_params;
+		if (!params) {
+			return;
+		}
+		const css = getComputedStyle(document.documentElement);
+		const t = (nombre) =>
+			css.getPropertyValue('--islabeya-' + nombre).trim();
+		const fuente = t('font-body');
+		params.cardInputStyle = {
+			...params.cardInputStyle,
+			base: {
+				height: t('control-height'),
+				padding: '0 14px',
+				fontFamily: fuente,
+				fontSize: '15px',
+				color: t('color-text'),
+				border: '1.5px solid ' + t('color-field-border'),
+				borderRadius: t('radius-md'),
+			},
+			input: {
+				background: 'none',
+				fontFamily: fuente,
+				fontSize: '15px',
+				color: t('color-text'),
+			},
+			invalid: {
+				color: t('color-error'),
+				border: '1.5px solid ' + t('color-error'),
+			},
+		};
+	}
+
+	/** «Confirmar pedido» ocupado mientras viaja el pedido; si el servidor no lo acepta se libera (con éxito se redirige). */
+	function ocuparAlConfirmar() {
+		const esPedido = (opciones) =>
+			/wc-ajax=checkout/.test(opciones.url || '');
+		$(document)
+			.on('ajaxSend', (e, xhr, opciones) => {
+				if (esPedido(opciones)) {
+					window.islabeyaCore.busy(
+						document.getElementById('place_order'),
+						true
+					);
+				}
+			})
+			.on('ajaxComplete', (e, xhr, opciones) => {
+				if (
+					esPedido(opciones) &&
+					xhr.responseJSON?.result !== 'success'
+				) {
+					window.islabeyaCore.busy(
+						document.getElementById('place_order'),
+						false
+					);
+				}
+			});
+	}
+
 	/* ---------- Arranque ---------- */
 	function iniciar() {
 		const formulario = form();
@@ -664,6 +730,8 @@
 		}
 		// El servidor es la fuente de la validación (Art. III): required y type=email quedan como ayuda del navegador.
 		formulario.noValidate = true;
+		estilosMonei();
+		ocuparAlConfirmar();
 
 		formulario.addEventListener('click', (e) => {
 			const boton = e.target.closest('button');

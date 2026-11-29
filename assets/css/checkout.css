@@ -674,49 +674,187 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	gap: 24px;
 }
 
-.islabeya-checkout-payment .payment_methods {
+/*
+ * Selector de método (T046, DV-02). Cada método es una tarjeta seleccionable: el radio va dentro de la etiqueta
+ * (posicionado) y `radio:checked + label` pinta la elegida sin :has() (RNF-203). Bajo ella va la caja con los campos
+ * de la pasarela. Sin JS se ven todas las cajas; con JS solo la del método elegido (WooCommerce también las
+ * muestra y oculta con estilos en línea, de ahí el !important).
+ */
+.woocommerce-checkout #payment.islabeya-checkout-payment ul.payment_methods {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
 	margin: 0;
 	padding: 0;
+	border: 0;
 	list-style: none;
 }
 
 .islabeya-checkout-payment .wc_payment_method {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+}
+
+.islabeya-checkout-payment .wc_payment_method > .input-radio {
+	position: absolute;
+	top: 16px;
+	left: 14px;
+	z-index: 1;
+}
+
+.islabeya-checkout-payment .wc_payment_method > label {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 6px 10px;
+	box-sizing: border-box;
+	min-height: 52px;
+	margin: 0;
+	padding: 14px 14px 14px 46px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 24px;
+	cursor: pointer;
+}
+
+.islabeya-checkout-payment .wc_payment_method > .input-radio:checked + label {
+	border-color: var(--islabeya-color-brand-accent);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-checkout-payment .wc_payment_method > .input-radio:focus-visible + label {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
+}
+
+.islabeya-pay-icons {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 10px;
+	gap: 6px;
+}
+
+.islabeya-pay-icons img {
+	max-height: 24px;
+	width: auto;
+	margin: 0;
+}
+
+.woocommerce-checkout #payment.islabeya-checkout-payment div.payment_box {
+	margin: 0;
+	width: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	box-sizing: border-box;
+	padding: 16px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.woocommerce-checkout #payment.islabeya-checkout-payment div.payment_box::before {
+	display: none;
+}
+
+.islabeya-checkout-payment .payment_box p {
+	margin: 0;
+}
+
+.islabeya-js .islabeya-checkout-payment .wc_payment_method > .input-radio:not(:checked) ~ .payment_box {
+	display: none !important;
+}
+
+.islabeya-pay-redirect {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--islabeya-color-text);
+	font-weight: 600;
+}
+
+/* Una sola pasarela: sin selector, la tarjeta y su caja son una sola caja como la REF. */
+.islabeya-pay--single .wc_payment_method {
+	gap: 14px;
 	padding: 16px;
 	border: 1.5px solid var(--islabeya-color-border-strong);
 	border-radius: var(--islabeya-radius-lg);
 	background: var(--islabeya-color-surface);
 }
 
-.islabeya-checkout-payment .wc_payment_method label {
-	display: flex;
-	flex: 1 1 auto;
-	align-items: center;
-	gap: 10px;
-	margin: 0;
-	font-size: 14px;
-	font-weight: 600;
-	cursor: pointer;
+.islabeya-pay--single .wc_payment_method > label,
+.islabeya-pay--single .wc_payment_method > .input-radio:checked + label {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: none;
 }
 
-.islabeya-checkout-payment .wc_payment_method label img {
-	max-height: 24px;
+.woocommerce-checkout #payment.islabeya-checkout-payment .islabeya-pay--single div.payment_box {
+	padding: 0;
+	border: 0;
 }
 
-.islabeya-checkout-payment .payment_box {
-	flex: 1 1 100%;
-	color: var(--islabeya-color-text-secondary);
+/* Campos de pasarela: nombre del titular de MONEI y campos de ejemplo con el aspecto de los del tema. */
+.islabeya-checkout-payment .payment_box label {
+	display: block;
+	margin: 0 0 6px;
+	color: var(--islabeya-color-text);
 	font-size: 13px;
+	font-weight: 600;
 }
 
-.islabeya-checkout-payment .payment_box p {
+.islabeya-checkout-payment .payment_box input[type="text"],
+.islabeya-checkout-payment .payment_box input[type="tel"],
+.islabeya-checkout-payment .payment_box input[type="password"] {
+	width: 100%;
+	box-sizing: border-box;
+	min-height: var(--islabeya-control-height);
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font: 15px var(--islabeya-font-body);
+}
+
+.islabeya-checkout-payment .payment_box input:focus-visible {
+	border-color: var(--islabeya-color-brand-accent);
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 0;
+}
+
+.islabeya-checkout-payment .payment_box fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
 	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.islabeya-checkout-payment .payment_box .monei-card-input {
+	min-width: 0;
+}
+
+.islabeya-checkout-payment .payment_box .wc-block-components-validation-error {
+	color: var(--islabeya-color-error);
+	font-size: 12px;
+}
+
+.islabeya-checkout-payment .payment_box .wc-block-components-validation-error:empty {
+	display: none;
 }
 
 .islabeya-review-table {

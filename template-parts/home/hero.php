@@ -4,7 +4,10 @@
  *
  * - 3 huecos del Personalizador; se omite un hueco sin título.
  * - Solo el título de la primera diapositiva es <h1> (RF-204.CA2); el resto, <h2> con el mismo aspecto.
- * - Imágenes: la composición base de la REF para 1, 2 o 3 productos, con etiquetas de precio de los productos.
+ * - Imágenes: la composición base de la REF para 1, 2 o 3 imágenes recortadas (del Personalizador o del tema),
+ *   con etiquetas de precio de los productos.
+ * - Campaña activa (islabeya_home_campaign()): sus diapositivas van solas y las normales quedan ocultas
+ *   (data-fallback); hero.js las muestra si la campaña vence con la página ya en caché.
  * - Sin JS se ve la primera diapositiva; los puntos y la pausa los muestra hero.js (DV-05).
  *
  * @see RF-204, DV-01, DV-05, T034
@@ -22,12 +25,11 @@ for ( $islabeya_i = 1; $islabeya_i <= ISLABEYA_HOME_SLIDES; $islabeya_i++ ) {
 	}
 	$islabeya_cat      = (int) islabeya_home( "slide_{$islabeya_i}_cat" );
 	$islabeya_products = islabeya_home_products( islabeya_home( "slide_{$islabeya_i}_products" ) );
-	// Imagen k: la recortada del Personalizador o, si no hay, la del producto k (la REF usa recortes sin fondo).
+	// Claves de las imágenes recortadas (la REF usa recortes sin fondo): la del Personalizador o la del tema.
 	$islabeya_imgs = array();
-	for ( $islabeya_k = 0; $islabeya_k < 3; $islabeya_k++ ) {
-		$islabeya_img = (int) islabeya_home( "slide_{$islabeya_i}_img_" . ( $islabeya_k + 1 ) );
-		if ( $islabeya_img || isset( $islabeya_products[ $islabeya_k ] ) ) {
-			$islabeya_imgs[] = array( $islabeya_img, $islabeya_products[ $islabeya_k ] ?? null );
+	for ( $islabeya_k = 1; $islabeya_k <= 3; $islabeya_k++ ) {
+		if ( islabeya_home_image_data( "slide_{$islabeya_i}_img_{$islabeya_k}" ) ) {
+			$islabeya_imgs[] = "slide_{$islabeya_i}_img_{$islabeya_k}";
 		}
 	}
 	$islabeya_slides[] = array(
@@ -44,18 +46,26 @@ for ( $islabeya_i = 1; $islabeya_i <= ISLABEYA_HOME_SLIDES; $islabeya_i++ ) {
 		'label_sub' => (string) islabeya_home( "slide_{$islabeya_i}_label_sub" ),
 	);
 }
-if ( ! $islabeya_slides ) {
+$islabeya_camp = islabeya_home_campaign();
+if ( ! $islabeya_slides && ! $islabeya_camp ) {
 	return;
 }
+$islabeya_dots = count( $islabeya_camp ? $islabeya_camp : $islabeya_slides );
 ?>
-<section class="islabeya-hero" aria-roledescription="<?php esc_attr_e( 'carrusel', 'temaislabeya' ); ?>" aria-label="<?php esc_attr_e( 'Destacados', 'temaislabeya' ); ?>" data-islabeya-hero>
+<section class="islabeya-hero<?php echo $islabeya_camp ? ' islabeya-hero--camp' : ''; ?>" aria-roledescription="<?php esc_attr_e( 'carrusel', 'temaislabeya' ); ?>" aria-label="<?php esc_attr_e( 'Destacados', 'temaislabeya' ); ?>" data-islabeya-hero>
+	<?php if ( $islabeya_camp ) : ?>
+		<h1 class="islabeya-sr-only" data-ends="<?php echo esc_attr( $islabeya_camp[0]['ends'] ); ?>"><?php esc_html_e( 'Ofertas de Black Friday en IslaBeya', 'temaislabeya' ); ?></h1>
+	<?php endif; ?>
 	<div class="islabeya-hero__track">
 		<?php
+		if ( $islabeya_camp ) {
+			get_template_part( 'template-parts/home/hero-campaign', null, array( 'slides' => $islabeya_camp ) );
+		}
 		foreach ( $islabeya_slides as $islabeya_n => $islabeya_s ) :
-			$islabeya_tag   = 0 === $islabeya_n ? 'h1' : 'h2';
+			$islabeya_tag   = ( 0 === $islabeya_n && ! $islabeya_camp ) ? 'h1' : 'h2';
 			$islabeya_count = count( $islabeya_s['imgs'] );
 			?>
-			<div class="islabeya-hero__slide islabeya-hero__slide--<?php echo esc_attr( $islabeya_s['bg'] ); ?>" role="group" aria-roledescription="<?php esc_attr_e( 'diapositiva', 'temaislabeya' ); ?>"
+			<div class="islabeya-hero__slide islabeya-hero__slide--<?php echo esc_attr( $islabeya_s['bg'] ); ?>"<?php echo $islabeya_camp ? ' hidden data-fallback' : ''; ?> role="group" aria-roledescription="<?php esc_attr_e( 'diapositiva', 'temaislabeya' ); ?>"
 				<?php /* translators: 1: número de diapositiva, 2: total. */ ?>
 				aria-label="<?php echo esc_attr( sprintf( __( '%1$d de %2$d', 'temaislabeya' ), $islabeya_n + 1, count( $islabeya_slides ) ) ); ?>">
 				<a class="islabeya-hero__area" href="<?php echo esc_url( $islabeya_s['url'] ); ?>" tabindex="-1" aria-hidden="true"></a>
@@ -82,14 +92,16 @@ if ( ! $islabeya_slides ) {
 					<?php if ( $islabeya_count ) : ?>
 						<div class="islabeya-hero__art islabeya-hero__art--<?php echo esc_attr( $islabeya_count ); ?>" aria-hidden="true">
 							<?php
-							foreach ( $islabeya_s['imgs'] as list( $islabeya_img, $islabeya_p ) ) {
-								$islabeya_attr = array(
-									'class'   => 'islabeya-hero__img',
-									'alt'     => '',
-									'loading' => 0 === $islabeya_n ? 'eager' : 'lazy',
+							foreach ( $islabeya_s['imgs'] as $islabeya_key ) {
+								// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress.
+								echo islabeya_home_image(
+									$islabeya_key,
+									array(
+										'class'   => 'islabeya-hero__img',
+										'alt'     => '',
+										'loading' => ( 0 === $islabeya_n && ! $islabeya_camp ) ? 'eager' : 'lazy',
+									)
 								);
-								// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress y WooCommerce.
-								echo $islabeya_img ? wp_get_attachment_image( $islabeya_img, 'medium_large', false, $islabeya_attr ) : $islabeya_p->get_image( 'islabeya_card', $islabeya_attr );
 							}
 							if ( $islabeya_s['label'] ) :
 								?>
@@ -128,12 +140,12 @@ if ( ! $islabeya_slides ) {
 			</div>
 		<?php endforeach; ?>
 	</div>
-	<?php if ( count( $islabeya_slides ) > 1 ) : ?>
+	<?php if ( $islabeya_dots > 1 ) : ?>
 		<div class="islabeya-hero__controls" hidden>
-			<?php foreach ( $islabeya_slides as $islabeya_n => $islabeya_s ) : ?>
+			<?php for ( $islabeya_n = 0; $islabeya_n < $islabeya_dots; $islabeya_n++ ) : ?>
 				<?php /* translators: %d: número de diapositiva. */ ?>
 				<button type="button" class="islabeya-hero__dot" data-slide="<?php echo esc_attr( $islabeya_n ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Ver banner %d', 'temaislabeya' ), $islabeya_n + 1 ) ); ?>"<?php echo 0 === $islabeya_n ? ' aria-current="true"' : ''; ?>><span></span></button>
-			<?php endforeach; ?>
+			<?php endfor; ?>
 			<button type="button" class="islabeya-motion-toggle" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>">
 				<?php islabeya_icon( 'pause', 'islabeya-motion-toggle__pause' ); ?>
 				<?php islabeya_icon( 'play', 'islabeya-motion-toggle__play' ); ?>

@@ -13,10 +13,9 @@ defined( 'ABSPATH' ) || exit;
 
 $islabeya_brands = array();
 for ( $islabeya_i = 1; $islabeya_i <= ISLABEYA_HOME_BRANDS; $islabeya_i++ ) {
-	$islabeya_img = (int) islabeya_home( "brand_{$islabeya_i}_img" );
-	if ( $islabeya_img ) {
+	if ( islabeya_home_image_data( "brand_{$islabeya_i}_img" ) ) {
 		$islabeya_brands[] = array(
-			'img'  => $islabeya_img,
+			'key'  => "brand_{$islabeya_i}_img",
 			'name' => (string) islabeya_home( "brand_{$islabeya_i}_name" ),
 			'link' => (string) islabeya_home( "brand_{$islabeya_i}_link" ),
 		);
@@ -40,15 +39,14 @@ if ( ! $islabeya_brands ) {
 				<ul class="islabeya-mq__set"<?php echo $islabeya_copy ? ' aria-hidden="true"' : ' aria-label="' . esc_attr__( 'Marcas colaboradoras', 'temaislabeya' ) . '"'; ?>>
 					<?php
 					foreach ( $islabeya_brands as $islabeya_brand ) :
-						$islabeya_image = wp_get_attachment_image(
-							$islabeya_brand['img'],
-							'medium',
-							false,
+						$islabeya_image = islabeya_home_image(
+							$islabeya_brand['key'],
 							array(
 								'alt'       => $islabeya_copy ? '' : $islabeya_brand['name'],
 								'loading'   => 'lazy',
 								'draggable' => 'false',
-							)
+							),
+							'medium'
 						);
 						?>
 						<li class="islabeya-mq__brand">

@@ -49,19 +49,75 @@
 
 	document.querySelectorAll('[data-islabeya-hero]').forEach((hero) => {
 		const track = hero.querySelector('.islabeya-hero__track');
-		const slides = [...track.children];
-		const dots = [...hero.querySelectorAll('.islabeya-hero__dot')];
 		const controls = hero.querySelector('.islabeya-hero__controls');
-		if (slides.length < 2 || !controls) {
-			return;
-		}
-		controls.hidden = false;
+		let slides = [...track.children].filter((s) => !s.hidden);
+		const dots = [...hero.querySelectorAll('.islabeya-hero__dot')];
 		let current = 0;
 		let timer = 0;
 		let paused = false;
 		let hold = false;
 
+		// RA-16: la página puede venir de caché con la campaña ya vencida; se retira aquí lo que lleva data-ends pasado.
+		// Si no queda ninguna diapositiva, salen las normales (data-fallback) y la primera pasa a llevar el h1.
+		const prune = () => {
+			const gone = [...hero.querySelectorAll('[data-ends]')].filter(
+				(el) => Date.now() >= Date.parse(el.dataset.ends)
+			);
+			if (!gone.length) {
+				return false;
+			}
+			gone.forEach((el) => el.remove());
+			slides = [...track.children].filter((s) => !s.hidden);
+			if (!slides.length) {
+				slides = [...track.querySelectorAll('[data-fallback]')];
+				slides.forEach((s) => {
+					s.hidden = false;
+				});
+				const title = slides[0]?.querySelector('h2');
+				if (title) {
+					const h1 = document.createElement('h1');
+					h1.className = title.className;
+					h1.innerHTML = title.innerHTML;
+					title.replaceWith(h1);
+				}
+			}
+			slides.forEach((s, i) =>
+				s.setAttribute(
+					'aria-label',
+					s
+						.getAttribute('aria-label')
+						.replace(/^\d+(\D+)\d+$/, `${i + 1}$1${slides.length}`)
+				)
+			);
+			while (dots.length > slides.length) {
+				dots.pop().remove();
+			}
+			while (dots.length && dots.length < slides.length) {
+				const d = dots[0].cloneNode(true);
+				dots[dots.length - 1].after(d);
+				dots.push(d);
+			}
+			dots.forEach((d, i) =>
+				d.setAttribute(
+					'aria-label',
+					d.getAttribute('aria-label').replace(/\d+/, i + 1)
+				)
+			);
+			if (controls) {
+				controls.hidden = slides.length < 2;
+			}
+			return true;
+		};
+		prune();
+		if (slides.length < 2 || !controls) {
+			return;
+		}
+		controls.hidden = false;
+
 		const go = (n) => {
+			if (prune()) {
+				n = 0;
+			}
 			current = (n + slides.length) % slides.length;
 			track.style.transform = `translateX(${-100 * current}%)`;
 			hero.dataset.slide = slides[current].className.match(
@@ -76,17 +132,18 @@
 		};
 		const schedule = () => {
 			clearInterval(timer);
-			if (!paused && !hold && !reduced.matches) {
+			if (!paused && !hold && !reduced.matches && slides.length > 1) {
 				timer = setInterval(() => go(current + 1), 6000);
 			}
 		};
 
-		dots.forEach((d, i) =>
-			d.addEventListener('click', () => {
+		controls.addEventListener('click', (e) => {
+			const i = dots.indexOf(e.target.closest('.islabeya-hero__dot'));
+			if (i >= 0) {
 				go(i);
 				schedule();
-			})
-		);
+			}
+		});
 		hero.addEventListener('mouseenter', () => {
 			hold = true;
 			schedule();

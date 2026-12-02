@@ -28,19 +28,8 @@ defined( 'ABSPATH' ) || exit;
 						'img'  => 'islabeya-pban__img',
 						'img2' => 'islabeya-pban__img2',
 					) as $islabeya_key => $islabeya_class ) {
-						$islabeya_img = (int) islabeya_home( "banner_{$islabeya_i}_{$islabeya_key}" );
-						if ( $islabeya_img ) {
-							echo wp_get_attachment_image(
-								$islabeya_img,
-								'medium_large',
-								false,
-								array(
-									'class'   => $islabeya_class,
-									'alt'     => '',
-									'loading' => 'lazy',
-								)
-							);
-						}
+						// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress.
+						echo islabeya_home_image( "banner_{$islabeya_i}_{$islabeya_key}", array( 'class' => $islabeya_class ) );
 					}
 					?>
 				</span>

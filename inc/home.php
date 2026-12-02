@@ -98,6 +98,38 @@ function islabeya_home_products( $ids ) {
 }
 
 /**
+ * Diapositivas de la campaña si está activada y no ha vencido; si no, un array vacío. El HTML es cacheable
+ * (RA-16): hero.js retira en el navegador las diapositivas cuyo data-ends ya pasó.
+ *
+ * @return array<int,array{n:int,url:string,alt:string,ends:string}>
+ */
+function islabeya_home_campaign() {
+	if ( ! islabeya_home( 'campaign_on' ) ) {
+		return array();
+	}
+	try {
+		$end = new DateTimeImmutable( (string) islabeya_home( 'campaign_end' ), new DateTimeZone( 'America/Havana' ) );
+	} catch ( Exception $e ) {
+		return array(); // Fecha vacía o inválida: sin campaña.
+	}
+	if ( $end->getTimestamp() <= time() ) {
+		return array();
+	}
+	$slides = array();
+	foreach ( array( 1, 2, 3 ) as $i ) {
+		$cat      = (int) islabeya_home( "camp_{$i}_cat" );
+		$link     = $cat ? get_term_link( $cat, 'product_cat' ) : '';
+		$slides[] = array(
+			'n'    => $i,
+			'url'  => $link && ! is_wp_error( $link ) ? $link : wc_get_page_permalink( 'shop' ),
+			'alt'  => (string) islabeya_home( "camp_{$i}_alt" ),
+			'ends' => $end->format( 'c' ),
+		);
+	}
+	return $slides;
+}
+
+/**
  * Encola la portada (solo en la portada).
  */
 function islabeya_enqueue_home() {

@@ -5,7 +5,8 @@
  * destacadas, la sección solar, 5 carruseles y 12 marcas. Todo con sanitize_callback y vista previa por recarga.
  *
  * Los valores por defecto son los textos de la REF (con el sustituto de DV-06 en el primer beneficio).
- * Las categorías por defecto se buscan por los slugs sugeridos en RF-206.CA2.
+ * Las categorías por defecto se buscan por los slugs sugeridos en RF-206.CA2 (de "a/b" cuenta el último tramo).
+ * Las imágenes no llevan valor por defecto aquí: las del tema están en inc/home-defaults.php.
  * La lectura es islabeya_home( 'clave' ), que ya devuelve el valor por defecto.
  *
  * @see RF-204, RF-205, RF-207, RF-209, DT-07, DV-06, T033
@@ -85,8 +86,8 @@ function islabeya_home_blocks() {
 		$fields[ "slide_{$i}_bg" ]       = array( $n . ': ' . __( 'fondo', 'temaislabeya' ), 'choice', $d[4], $bg_slide );
 		$fields[ "slide_{$i}_products" ] = array( $n . ': ' . __( 'productos de la imagen (hasta 3 IDs, separados por comas)', 'temaislabeya' ), 'products', '', 3 );
 		for ( $k = 1; $k <= 3; $k++ ) {
-			/* translators: %d: posición de la imagen y del producto. */
-			$fields[ "slide_{$i}_img_{$k}" ] = array( $n . ': ' . sprintf( __( 'imagen %1$d recortada, sin fondo (opcional; si no, la del producto %2$d)', 'temaislabeya' ), $k, $k ), 'image', 0, null );
+			/* translators: %d: posición de la imagen. */
+			$fields[ "slide_{$i}_img_{$k}" ] = array( $n . ': ' . sprintf( __( 'imagen %1$d recortada, sin fondo (opcional; si no, la del tema)', 'temaislabeya' ), $k ), 'image', 0, null );
 		}
 		$fields[ "slide_{$i}_free" ]      = array( $n . ': ' . __( 'mostrar "Envío gratis"', 'temaislabeya' ), 'bool', $d[5], null );
 		$fields[ "slide_{$i}_label" ]     = array( $n . ': ' . __( 'etiqueta de texto en lugar de precios (opcional)', 'temaislabeya' ), 'text', 2 === $i ? 'Batería · Panel · Inversor' : '', 40 );
@@ -94,6 +95,29 @@ function islabeya_home_blocks() {
 	}
 	$blocks['islabeya_home_hero'] = array(
 		'title'  => __( 'Portada: carrusel principal', 'temaislabeya' ),
+		'fields' => $fields,
+	);
+
+	// ---------- Campaña (sustituye al carrusel principal hasta su fecha de fin) ----------
+	$camp   = array(
+		1 => array( 'cat:motos/combustion', 'Black Friday. Motos de combustión Torvan: 15 % de descuento hasta el 3 de diciembre' ),
+		2 => array( 'cat:motos/electricas', 'Black Friday. Motos eléctricas Torvan: 10 % de descuento hasta el 3 de diciembre' ),
+		3 => array( 'cat:kits-solares', 'Black Friday. Kits solares: 5 % de descuento hasta el 3 de diciembre' ),
+	);
+	$fields = array(
+		'campaign_on'  => array( __( 'Mostrar la campaña en lugar del carrusel principal', 'temaislabeya' ), 'bool', true, null ),
+		'campaign_end' => array( __( 'Fin de la campaña (AAAA-MM-DD HH:MM:SS, hora de Cuba; vacío = desactivada)', 'temaislabeya' ), 'text', '2026-12-03 23:59:59', 19 ),
+	);
+	foreach ( $camp as $i => $d ) {
+		/* translators: %d: número de banner de campaña. */
+		$n                           = sprintf( __( 'Banner de campaña %d', 'temaislabeya' ), $i );
+		$fields[ "camp_{$i}_img_d" ] = array( $n . ': ' . __( 'imagen de escritorio 1920×600 (opcional; si no, la del tema)', 'temaislabeya' ), 'image', 0, null );
+		$fields[ "camp_{$i}_img_m" ] = array( $n . ': ' . __( 'imagen móvil 1080×1080 (opcional; si no, la del tema)', 'temaislabeya' ), 'image', 0, null );
+		$fields[ "camp_{$i}_cat" ]   = array( $n . ': ' . __( 'categoría de destino', 'temaislabeya' ), 'cat', $d[0], null );
+		$fields[ "camp_{$i}_alt" ]   = array( $n . ': ' . __( 'texto alternativo', 'temaislabeya' ), 'text', $d[1], 160 );
+	}
+	$blocks['islabeya_home_campaign'] = array(
+		'title'  => __( 'Portada: campaña', 'temaislabeya' ),
 		'fields' => $fields,
 	);
 
@@ -189,7 +213,18 @@ function islabeya_home_blocks() {
 		/* translators: %d: número de marca. */
 		$n                           = sprintf( __( 'Marca %d', 'temaislabeya' ), $i );
 		$fields[ "brand_{$i}_img" ]  = array( $n . ': ' . __( 'logo', 'temaislabeya' ), 'image', 0, null );
-		$fields[ "brand_{$i}_name" ] = array( $n . ': ' . __( 'nombre (texto alternativo)', 'temaislabeya' ), 'text', '', 40 );
+		$fields[ "brand_{$i}_name" ] = array(
+			$n . ': ' . __( 'nombre (texto alternativo)', 'temaislabeya' ),
+			'text',
+			array(
+				1 => 'Cemento Chagres',
+				2 => 'Torvan',
+				3 => 'Milexus',
+				4 => 'Sako',
+				5 => 'Nuevos Tiempos',
+			)[ $i ] ?? '',
+			40,
+		);
 		$fields[ "brand_{$i}_link" ] = array( $n . ': ' . __( 'enlace (opcional)', 'temaislabeya' ), 'url', '', null );
 	}
 	$blocks['islabeya_home_brands'] = array(
@@ -235,7 +270,7 @@ function islabeya_home_default( $key ) {
 	$field   = islabeya_home_field( $key );
 	$default = $field ? $field[2] : '';
 	if ( is_string( $default ) && 0 === strpos( $default, 'cat:' ) ) {
-		$term    = get_term_by( 'slug', substr( $default, 4 ), 'product_cat' );
+		$term    = get_term_by( 'slug', basename( substr( $default, 4 ) ), 'product_cat' );
 		$default = $term ? (int) $term->term_id : 0;
 	}
 	return $default;

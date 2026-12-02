@@ -31,19 +31,8 @@ $islabeya_off = islabeya_home_max_discount( $islabeya_cat );
 			2 => 'inv',
 			3 => 'bat',
 		) as $islabeya_k => $islabeya_class ) {
-			$islabeya_img = (int) islabeya_home( "solar_img_{$islabeya_k}" );
-			if ( $islabeya_img ) {
-				echo wp_get_attachment_image(
-					$islabeya_img,
-					'medium_large',
-					false,
-					array(
-						'class'   => 'islabeya-sol__img islabeya-sol__' . $islabeya_class,
-						'alt'     => '',
-						'loading' => 'lazy',
-					)
-				);
-			}
+			// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress.
+			echo islabeya_home_image( "solar_img_{$islabeya_k}", array( 'class' => 'islabeya-sol__img islabeya-sol__' . $islabeya_class ) );
 		}
 		?>
 		<span class="islabeya-sol__floor"></span>

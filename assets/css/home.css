@@ -1842,3 +1842,44 @@ a.islabeya-card:hover,
 		transform: none;
 	}
 }
+
+/* ---------- Campaña en el carrusel: imagen completa, 3,2:1 en escritorio y 1:1 en móvil ---------- */
+.islabeya-hero__slide--camp {
+	height: auto;
+	padding: 0;
+	aspect-ratio: 16 / 5;
+}
+
+.islabeya-hero__camp-link,
+.islabeya-hero__camp-link picture,
+.islabeya-hero__camp-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.islabeya-hero__camp-img {
+	object-fit: cover;
+}
+
+/* El panel de beneficios solapa 48 px por debajo del carrusel: se deja ese hueco para no tapar la imagen ni los puntos. */
+.islabeya-hero--camp {
+	margin-bottom: 48px;
+}
+
+.islabeya-hero--camp .islabeya-hero__controls {
+	bottom: 12px;
+}
+
+@media (max-width: 699px) {
+	/* En móvil los puntos van en una franja bajo la imagen cuadrada (sin solape con el botón de la imagen). */
+	.islabeya-hero--camp {
+		margin-bottom: 0;
+		padding-bottom: 40px;
+		background: var(--islabeya-color-ink-2);
+	}
+
+	.islabeya-hero__slide--camp {
+		aspect-ratio: 1 / 1;
+	}
+}

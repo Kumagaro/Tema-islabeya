@@ -577,30 +577,31 @@ add_filter(
  */
 function islabeya_checkout_provincias() {
 	static $tree = null;
-	if ( null === $tree ) {
-		$tree = array();
-		if ( taxonomy_exists( 'provincia' ) ) {
-			$terms = get_terms(
-				array(
-					'taxonomy'   => 'provincia',
-					'hide_empty' => false,
-					'orderby'    => 'name',
-				)
-			);
-			$names = array();
-			foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
-				$names[ $term->term_id ] = $term->name;
-			}
-			foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
-				if ( ! $term->parent ) {
-					$tree[ $term->name ] = $tree[ $term->name ] ?? array();
-				} elseif ( isset( $names[ $term->parent ] ) ) {
-					$tree[ $names[ $term->parent ] ][] = $term->name;
-				}
+	// No se memoriza un árbol vacío: si algún plugin pide los estados de WooCommerce antes de que se registre la
+	// taxonomía `provincia`, el resultado vacío se quedaría para toda la petición y el municipio saldría en blanco.
+	if ( null === $tree && taxonomy_exists( 'provincia' ) ) {
+		$tree  = array();
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'provincia',
+				'hide_empty' => false,
+				'orderby'    => 'name',
+			)
+		);
+		$terms = is_wp_error( $terms ) ? array() : $terms;
+		$names = array();
+		foreach ( $terms as $term ) {
+			$names[ $term->term_id ] = $term->name;
+		}
+		foreach ( $terms as $term ) {
+			if ( ! $term->parent ) {
+				$tree[ $term->name ] = $tree[ $term->name ] ?? array();
+			} elseif ( isset( $names[ $term->parent ] ) ) {
+				$tree[ $names[ $term->parent ] ][] = $term->name;
 			}
 		}
 	}
-	return $tree;
+	return $tree ?? array();
 }
 
 /**

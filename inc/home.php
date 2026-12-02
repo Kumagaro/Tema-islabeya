@@ -88,16 +88,6 @@ function islabeya_home_rail_products( $cat_id ) {
 }
 
 /**
- * Productos válidos de una lista "1,2,3" del Personalizador.
- *
- * @param string $ids IDs separados por comas.
- * @return WC_Product[]
- */
-function islabeya_home_products( $ids ) {
-	return array_values( array_filter( array_map( 'wc_get_product', array_filter( array_map( 'absint', explode( ',', (string) $ids ) ) ) ) ) );
-}
-
-/**
  * Diapositivas de la campaña si está activada y no ha vencido; si no, un array vacío. El HTML es cacheable
  * (RA-16): hero.js retira en el navegador las diapositivas cuyo data-ends ya pasó.
  *

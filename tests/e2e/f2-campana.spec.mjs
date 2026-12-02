@@ -257,7 +257,7 @@ test.describe('entorno nuevo (cero imágenes en el Personalizador)', () => {
 			// Los elementos de la portada con imagen existen (no desaparecen por falta de adjuntos).
 			await expect(
 				page.locator('.islabeya-promos__card img')
-			).toHaveCount(2);
+			).toHaveCount(3);
 			await expect(page.locator('.islabeya-sol img')).toHaveCount(3);
 			await expect(
 				page.locator('.islabeya-mq__set').first().locator('img')

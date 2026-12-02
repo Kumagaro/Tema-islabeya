@@ -20,27 +20,31 @@ function islabeya_home_defaults() {
 	}
 	$map = array(
 		// Carrusel principal (recortes sin fondo).
-		'slide_1_img_1' => array( 'home/torvan-zmax-180.webp', 480, 641 ),
-		'slide_1_img_2' => array( 'home/torvan-tunder-180-fc.webp', 480, 648 ),
-		'slide_2_img_1' => array( 'home/panel-solar.webp', 264, 372 ),
-		'slide_2_img_2' => array( 'home/bateria-lifepo4.webp', 455, 732 ),
-		'slide_2_img_3' => array( 'home/inversor-hibrido.webp', 480, 657 ),
-		'slide_3_img_1' => array( 'home/torvan-zielo.webp', 480, 543 ),
-		'slide_3_img_2' => array( 'home/torvan-72v.webp', 480, 503 ),
-		'slide_3_img_3' => array( 'home/torvan-volt.webp', 480, 475 ),
+		'slide_1_img_1'    => array( 'home/torvan-zmax-180.webp', 480, 641 ),
+		'slide_1_img_2'    => array( 'home/torvan-tunder-180-fc.webp', 480, 648 ),
+		'slide_2_img_1'    => array( 'home/panel-solar.webp', 264, 372 ),
+		'slide_2_img_2'    => array( 'home/bateria-lifepo4.webp', 455, 732 ),
+		'slide_2_img_3'    => array( 'home/inversor-hibrido.webp', 480, 657 ),
+		'slide_3_img_1'    => array( 'home/torvan-zielo.webp', 480, 543 ),
+		'slide_3_img_2'    => array( 'home/torvan-72v.webp', 480, 503 ),
+		'slide_3_img_3'    => array( 'home/torvan-volt.webp', 480, 475 ),
 		// «Disfruta de IslaBeya».
-		'banner_1_img'  => array( 'home/banner-panel-solar.webp', 264, 372 ),
-		'banner_2_img'  => array( 'home/banner-torvan-raptor.webp', 567, 690 ),
+			'banner_1_img' => array( 'home/panel-solar.webp', 264, 372 ),
+		'banner_1_img2'    => array( 'home/bateria-lifepo4.webp', 455, 732 ),
+		'banner_2_img'     => array( 'home/torvan-raptor-180-fc.webp', 516, 643 ),
+		// Tarjetas destacadas.
+		'feat_1_img'       => array( 'home/torvan-raptor-180-fc.webp', 516, 643 ),
+		'feat_2_img'       => array( 'home/torvan-volt.webp', 480, 475 ),
 		// Sección solar.
-		'solar_img_1'   => array( 'home/panel-solar.webp', 264, 372 ),
-		'solar_img_2'   => array( 'home/inversor-hibrido.webp', 480, 657 ),
-		'solar_img_3'   => array( 'home/bateria-lifepo4.webp', 455, 732 ),
+		'solar_img_1'      => array( 'home/panel-solar.webp', 264, 372 ),
+		'solar_img_2'      => array( 'home/inversor-hibrido.webp', 480, 657 ),
+		'solar_img_3'      => array( 'home/bateria-lifepo4.webp', 455, 732 ),
 		// Marcas (logos SVG: el alto/ancho es el de su viewBox).
-		'brand_1_img'   => array( 'home/marca-cemento-chagres.svg', 2332, 639 ),
-		'brand_2_img'   => array( 'home/marca-torvan.svg', 1909, 359 ),
-		'brand_3_img'   => array( 'home/marca-milexus.svg', 758, 115 ),
-		'brand_4_img'   => array( 'home/marca-sako.svg', 1883, 805 ),
-		'brand_5_img'   => array( 'home/marca-nuevos-tiempos.webp', 128, 47 ),
+		'brand_1_img'      => array( 'home/marca-cemento-chagres.svg', 2332, 639 ),
+		'brand_2_img'      => array( 'home/marca-torvan.svg', 1909, 359 ),
+		'brand_3_img'      => array( 'home/marca-milexus.svg', 758, 115 ),
+		'brand_4_img'      => array( 'home/marca-sako.svg', 1883, 805 ),
+		'brand_5_img'      => array( 'home/marca-nuevos-tiempos.webp', 128, 47 ),
 	);
 	// Campaña Black Friday: 1 combustión, 2 eléctricas, 3 solares; escritorio 1920×600 y móvil 1080×1080.
 	foreach ( array(

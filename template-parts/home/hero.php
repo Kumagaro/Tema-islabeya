@@ -24,7 +24,7 @@ for ( $islabeya_i = 1; $islabeya_i <= ISLABEYA_HOME_SLIDES; $islabeya_i++ ) {
 		continue;
 	}
 	$islabeya_cat      = (int) islabeya_home( "slide_{$islabeya_i}_cat" );
-	$islabeya_products = islabeya_home_products( islabeya_home( "slide_{$islabeya_i}_products" ) );
+	$islabeya_products = islabeya_home_products( "slide_{$islabeya_i}_products" );
 	// Claves de las imágenes recortadas (la REF usa recortes sin fondo): la del Personalizador o la del tema.
 	$islabeya_imgs = array();
 	for ( $islabeya_k = 1; $islabeya_k <= 3; $islabeya_k++ ) {

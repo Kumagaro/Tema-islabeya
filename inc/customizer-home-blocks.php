@@ -71,9 +71,9 @@ function islabeya_home_blocks() {
 
 	// ---------- Carrusel principal (RF-204) ----------
 	$slides = array(
-		1 => array( 'Motos exclusivas Torvan', "Muévete con\nestilo", 'Ver motos', 'cat:motos', 'dark', true ),
-		2 => array( 'Energía solar para tu hogar', "Autonomía\neléctrica", 'Ver kits solares', 'cat:kits-solares', 'light', false ),
-		3 => array( 'Motos eléctricas', "Cero gasolina,\ncero ruido", 'Ver eléctricas', 'cat:motos', 'graphite', true ),
+		1 => array( 'Motos exclusivas Torvan', "Muévete con\nestilo", 'Ver motos', 'cat:motos|transporte', 'dark', true, 'moto-torvan-z-max-180cc,moto-torvan-tunder-180cc-fibra-de-carbono|moto-torvan-tunder-180cc' ),
+		2 => array( 'Energía solar para tu hogar', "Autonomía\neléctrica", 'Ver kits solares', 'cat:kits-solares|solares', 'light', false, 'panel-solar-monocristalino,bateria-lifepo4-sako-5-kwh,inversor-hibrido-de-red-sako-3-6-kw' ),
+		3 => array( 'Motos eléctricas', "Cero gasolina,\ncero ruido", 'Ver eléctricas', 'cat:motos|transporte', 'graphite', true, 'moto-electrica-torvan-zielo,moto-electrica-torvan-72v,moto-electrica-torvan-volt' ),
 	);
 	$fields = array();
 	foreach ( $slides as $i => $d ) {
@@ -84,7 +84,7 @@ function islabeya_home_blocks() {
 		$fields[ "slide_{$i}_button" ]   = array( $n . ': ' . __( 'texto del botón', 'temaislabeya' ), 'text', $d[2], 30 );
 		$fields[ "slide_{$i}_cat" ]      = array( $n . ': ' . __( 'categoría (destino y "Hasta X% OFF")', 'temaislabeya' ), 'cat', $d[3], null );
 		$fields[ "slide_{$i}_bg" ]       = array( $n . ': ' . __( 'fondo', 'temaislabeya' ), 'choice', $d[4], $bg_slide );
-		$fields[ "slide_{$i}_products" ] = array( $n . ': ' . __( 'productos de la imagen (hasta 3 IDs, separados por comas)', 'temaislabeya' ), 'products', '', 3 );
+		$fields[ "slide_{$i}_products" ] = array( $n . ': ' . __( 'productos de la imagen (hasta 3 IDs, separados por comas; vacío = los de siempre)', 'temaislabeya' ), 'products', $d[6], 3 );
 		for ( $k = 1; $k <= 3; $k++ ) {
 			/* translators: %d: posición de la imagen. */
 			$fields[ "slide_{$i}_img_{$k}" ] = array( $n . ': ' . sprintf( __( 'imagen %1$d recortada, sin fondo (opcional; si no, la del tema)', 'temaislabeya' ), $k ), 'image', 0, null );
@@ -164,8 +164,8 @@ function islabeya_home_blocks() {
 
 	// ---------- Bloques intercalados: banners, tarjetas destacadas y sección solar (RF-207) ----------
 	$banners = array(
-		1 => array( 'Energía solar', 'Hasta 25% de descuento', 'Autonomía para tu hogar', 'Kits solares potentes para no preocuparte por la energía.', 'cat:kits-solares', 'green' ),
-		2 => array( 'Motos Torvan', 'Estilo y potencia', 'Elegancia y exclusividad', 'Torvan lo tiene todo: estilo, calidad y durabilidad.', 'cat:motos', 'black' ),
+		1 => array( 'Energía solar', 'Hasta 25% de descuento', 'Autonomía para tu hogar', 'Kits solares potentes para no preocuparte por la energía.', 'cat:kits-solares|solares', 'green' ),
+		2 => array( 'Motos Torvan', 'Estilo y potencia', 'Elegancia y exclusividad', 'Torvan lo tiene todo: estilo, calidad y durabilidad.', 'cat:motos|transporte', 'black' ),
 	);
 	$fields  = array();
 	foreach ( $banners as $i => $d ) {
@@ -181,13 +181,13 @@ function islabeya_home_blocks() {
 		$fields[ "banner_{$i}_img2" ]   = array( $n . ': ' . __( 'segunda imagen (opcional)', 'temaislabeya' ), 'image', 0, null );
 	}
 	$featured = array(
-		1 => array( 'Torvan RAPTOR', 'Fibra de carbono · 180cc', 'Moto exclusiva disponible en nuestra tienda', 'dark' ),
-		2 => array( 'Torvan VOLT', 'Eléctrica · Cero gasolina', 'Ligera, silenciosa y lista para la ciudad', 'light' ),
+		1 => array( 'Torvan RAPTOR', 'Fibra de carbono · 180cc', 'Moto exclusiva disponible en nuestra tienda', 'dark', 'moto-torvan-raptor-180cc-fibra-de-carbono|moto-torvan-raptor-180cc|moto-torvan-raptor-180cc-2' ),
+		2 => array( 'Torvan VOLT', 'Eléctrica · Cero gasolina', 'Ligera, silenciosa y lista para la ciudad', 'light', 'moto-electrica-torvan-volt' ),
 	);
 	foreach ( $featured as $i => $d ) {
 		/* translators: %d: número de tarjeta destacada. */
 		$n                             = sprintf( __( 'Tarjeta destacada %d', 'temaislabeya' ), $i );
-		$fields[ "feat_{$i}_product" ] = array( $n . ': ' . __( 'ID del producto (precio e imagen)', 'temaislabeya' ), 'product', 0, null );
+		$fields[ "feat_{$i}_product" ] = array( $n . ': ' . __( 'ID del producto (precio y destino; vacío = el de siempre)', 'temaislabeya' ), 'product', $d[4], null );
 		$fields[ "feat_{$i}_title" ]   = array( $n . ': ' . __( 'título', 'temaislabeya' ), 'text', $d[0], 40 );
 		$fields[ "feat_{$i}_kicker" ]  = array( $n . ': ' . __( 'antetítulo', 'temaislabeya' ), 'text', $d[1], 40 );
 		$fields[ "feat_{$i}_text" ]    = array( $n . ': ' . __( 'texto', 'temaislabeya' ), 'text', $d[2], 80 );
@@ -198,7 +198,7 @@ function islabeya_home_blocks() {
 	$fields['solar_title_strong']    = array( __( 'Sección solar: final del título en negrita', 'temaislabeya' ), 'text', 'eléctrica', 30 );
 	$fields['solar_text']            = array( __( 'Sección solar: texto', 'temaislabeya' ), 'textarea', 'Importamos y vendemos equipos solares para tu hogar. Disfruta de libertad energética, incluso cuando se va la corriente.', 200 );
 	$fields['solar_button']          = array( __( 'Sección solar: texto del botón', 'temaislabeya' ), 'text', 'Ver kits solares', 30 );
-	$fields['solar_cat']             = array( __( 'Sección solar: categoría (destino y "−X%")', 'temaislabeya' ), 'cat', 'cat:kits-solares', null );
+	$fields['solar_cat']             = array( __( 'Sección solar: categoría (destino y "−X%")', 'temaislabeya' ), 'cat', 'cat:kits-solares|solares', null );
 	$fields['solar_img_1']           = array( __( 'Sección solar: imagen del panel', 'temaislabeya' ), 'image', 0, null );
 	$fields['solar_img_2']           = array( __( 'Sección solar: imagen del inversor', 'temaislabeya' ), 'image', 0, null );
 	$fields['solar_img_3']           = array( __( 'Sección solar: imagen de la batería', 'temaislabeya' ), 'image', 0, null );
@@ -257,25 +257,100 @@ function islabeya_home_field( $key ) {
  * @return mixed
  */
 function islabeya_home( $key ) {
-	return get_theme_mod( 'islabeya_home_' . $key, islabeya_home_default( $key ) );
+	$value = get_theme_mod( 'islabeya_home_' . $key, islabeya_home_default( $key ) );
+	// Un ID de categoría guardado que ya no existe (otro sitio o categoría borrada) cae al valor por defecto, por slug.
+	if ( $value && str_ends_with( $key, '_cat' ) && ! term_exists( (int) $value, 'product_cat' ) ) {
+		return islabeya_home_default( $key );
+	}
+	return $value;
 }
 
 /**
- * Valor por defecto de un ajuste de la portada ("cat:slug" se resuelve al ID de la categoría, o 0).
+ * ID de la primera categoría que exista de una lista de slugs "a|b" (un slug "padre/hijo" usa el último tramo).
+ *
+ * @param string $spec Candidatos.
+ * @return int 0 si ninguna existe.
+ */
+function islabeya_home_term_id( $spec ) {
+	foreach ( explode( '|', $spec ) as $slug ) {
+		$term = get_term_by( 'slug', basename( $slug ), 'product_cat' );
+		if ( $term ) {
+			return (int) $term->term_id;
+		}
+	}
+	return 0;
+}
+
+/**
+ * Valor por defecto de un ajuste de la portada: sin IDs; las categorías "cat:slug|otro" se resuelven por slug (o 0)
+ * y los productos (tipos product y products) por slug en islabeya_home_product(s), así que aquí son 0 y vacío.
  *
  * @param string $key Clave sin el prefijo islabeya_home_.
  * @return mixed
  */
 function islabeya_home_default( $key ) {
-	$field   = islabeya_home_field( $key );
-	$default = $field ? $field[2] : '';
-	if ( is_string( $default ) && 0 === strpos( $default, 'cat:' ) ) {
-		$term    = get_term_by( 'slug', basename( substr( $default, 4 ) ), 'product_cat' );
-		$default = $term ? (int) $term->term_id : 0;
+	$field = islabeya_home_field( $key );
+	if ( $field && 'product' === $field[1] ) {
+		return 0;
 	}
-	return $default;
+	if ( $field && 'products' === $field[1] ) {
+		return '';
+	}
+	$default = $field ? $field[2] : '';
+	return is_string( $default ) && 0 === strpos( $default, 'cat:' ) ? islabeya_home_term_id( substr( $default, 4 ) ) : $default;
 }
 
+/**
+ * Producto publicado de un ajuste de la portada: el ID guardado si es válido; si no, el primer slug por defecto que exista.
+ *
+ * @param string $key Clave sin el prefijo islabeya_home_ (tipo product).
+ * @return WC_Product|null
+ */
+function islabeya_home_product( $key ) {
+	$list = islabeya_home_slug_products( (int) islabeya_home( $key ), islabeya_home_field( $key )[2] );
+	return $list ? $list[0] : null;
+}
+
+/**
+ * Productos publicados de un ajuste de la portada (tipo products, "1,2,3"): los IDs guardados que sean válidos o, si
+ * no hay ninguno, los slugs por defecto ("a,b|c": coma separa productos, | candidatos de un mismo producto).
+ *
+ * @param string $key Clave sin el prefijo islabeya_home_.
+ * @return WC_Product[]
+ */
+function islabeya_home_products( $key ) {
+	return islabeya_home_slug_products( (string) islabeya_home( $key ), islabeya_home_field( $key )[2] );
+}
+
+/**
+ * Productos de una lista de IDs (publicados) o, si no queda ninguno, de la lista de slugs por defecto.
+ *
+ * @param int|string $ids  IDs ("1,2" o uno).
+ * @param string     $spec Slugs por defecto.
+ * @return WC_Product[]
+ */
+function islabeya_home_slug_products( $ids, $spec ) {
+	$out = array();
+	foreach ( array_filter( array_map( 'absint', explode( ',', (string) $ids ) ) ) as $id ) {
+		$product = wc_get_product( $id );
+		if ( $product && 'publish' === $product->get_status() ) {
+			$out[] = $product;
+		}
+	}
+	if ( ! $out ) {
+		foreach ( explode( ',', $spec ) as $candidates ) {
+			foreach ( explode( '|', $candidates ) as $slug ) {
+				$post    = '' === $slug ? null : get_page_by_path( $slug, OBJECT, 'product' );
+				$product = $post && 'publish' === $post->post_status ? wc_get_product( $post ) : null;
+				if ( $product ) {
+					$out[] = $product;
+					break;
+				}
+			}
+		}
+	}
+	return $out;
+}
 /**
  * Función de saneado de un campo según su tipo (los valores no válidos se guardan vacíos o como 0).
  *

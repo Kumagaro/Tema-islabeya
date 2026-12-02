@@ -615,7 +615,31 @@ function islabeya_checkout_estados_cuba( $states ) {
 	}
 	return $states;
 }
-add_filter( 'woocommerce_states', 'islabeya_checkout_estados_cuba' );
+// Prioridad 1000: la última palabra sobre otros plugins que también filtran los estados (p. ej. «Cities Shipping Zones», 999).
+add_filter( 'woocommerce_states', 'islabeya_checkout_estados_cuba', 1000 );
+
+/**
+ * WooCommerce guarda la lista de estados la primera vez que alguien la pide y no la recalcula. Si un plugin la pidió
+ * antes de que este filtro se aplicara, Cuba se queda sin provincias (campo de texto) en toda la petición. Aquí se
+ * detecta y se reinicia la caché interna para que se recalcule con el filtro (se ve en la lista de estados que WooCommerce
+ * entrega al navegador: `wc_country_select_params.countries`).
+ */
+function islabeya_checkout_refresh_states() {
+	if ( ! function_exists( 'WC' ) || ! WC()->countries || WC()->countries->get_states( 'CU' ) || ! islabeya_checkout_provincias() ) {
+		return;
+	}
+	try {
+		$cache = new ReflectionProperty( WC_Countries::class, 'geo_cache' );
+		$cache->setAccessible( true ); // Necesario hasta PHP 8.1.
+		$data = $cache->getValue( WC()->countries );
+		unset( $data['states'] );
+		$cache->setValue( WC()->countries, $data );
+	} catch ( ReflectionException $e ) {
+		return; // WooCommerce cambió su clase: no se hace nada.
+	}
+}
+add_action( 'init', 'islabeya_checkout_refresh_states', 99 );
+add_action( 'woocommerce_init', 'islabeya_checkout_refresh_states', 99 );
 
 /**
  * Desplegable de municipios con optgroup por provincia, conservando los atributos data-* y aria-* del campo.

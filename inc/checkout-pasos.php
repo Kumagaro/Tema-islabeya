@@ -577,31 +577,28 @@ add_filter(
  */
 function islabeya_checkout_provincias() {
 	static $tree = null;
-	// No se memoriza un árbol vacío: si algún plugin pide los estados de WooCommerce antes de que se registre la
-	// taxonomía `provincia`, el resultado vacío se quedaría para toda la petición y el municipio saldría en blanco.
-	if ( null === $tree && taxonomy_exists( 'provincia' ) ) {
-		$tree  = array();
-		$terms = get_terms(
-			array(
-				'taxonomy'   => 'provincia',
-				'hide_empty' => false,
-				'orderby'    => 'name',
-			)
+	if ( null === $tree ) {
+		// Se lee de la base de datos y no con get_terms(): la taxonomía `provincia` la registra un plugin y en producción
+		// WooCommerce pide los estados (filtro woocommerce_states) ANTES de que esté registrada; con get_terms() el árbol
+		// salía vacío, Cuba no tenía provincias (campo de texto a mano) y WooCommerce se queda con esa lista toda la petición.
+		global $wpdb;
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- consulta fija y sin entrada del usuario, memorizada por petición.
+			"SELECT t.term_id, t.name, tt.parent FROM {$wpdb->term_taxonomy} tt INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tt.taxonomy = 'provincia' ORDER BY t.name ASC"
 		);
-		$terms = is_wp_error( $terms ) ? array() : $terms;
+		$tree  = array();
 		$names = array();
-		foreach ( $terms as $term ) {
-			$names[ $term->term_id ] = $term->name;
+		foreach ( (array) $rows as $row ) {
+			$names[ (int) $row->term_id ] = $row->name;
 		}
-		foreach ( $terms as $term ) {
-			if ( ! $term->parent ) {
-				$tree[ $term->name ] = $tree[ $term->name ] ?? array();
-			} elseif ( isset( $names[ $term->parent ] ) ) {
-				$tree[ $names[ $term->parent ] ][] = $term->name;
+		foreach ( (array) $rows as $row ) {
+			if ( ! (int) $row->parent ) {
+				$tree[ $row->name ] = $tree[ $row->name ] ?? array();
+			} elseif ( isset( $names[ (int) $row->parent ] ) ) {
+				$tree[ $names[ (int) $row->parent ] ][] = $row->name;
 			}
 		}
 	}
-	return $tree ?? array();
+	return $tree;
 }
 
 /**

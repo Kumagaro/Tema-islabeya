@@ -274,6 +274,16 @@ a.islabeya-checkout-products__name:hover {
 
 .islabeya-checkout-products .islabeya-cart__del {
 	min-height: var(--islabeya-touch-target);
+	text-decoration: none;
+}
+
+.islabeya-checkout-products .islabeya-cart__del:hover {
+	text-decoration: underline;
+}
+
+/* Con 1 unidad el «−» abre el diálogo de eliminar (decisión del aprobador) y se ve apagado como en el carrito lateral y la REF. */
+.islabeya-checkout-products__item[data-qty="1"] .islabeya-cart__step[data-step="-1"] {
+	opacity: 0.3;
 }
 
 .islabeya-checkout-products [aria-busy="true"] {
@@ -348,6 +358,7 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	font-family: var(--islabeya-font-heading);
 	font-size: 20px;
 	font-weight: 800;
+	line-height: normal;
 }
 
 .islabeya-checkout-card__hint {
@@ -388,6 +399,7 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 .islabeya-checkout-step__title {
 	margin: 0;
 	font: inherit;
+	line-height: normal;
 }
 
 .islabeya-checkout-step__num {

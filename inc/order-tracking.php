@@ -30,6 +30,15 @@ function islabeya_is_tracking_page() {
 }
 
 /**
+ * Páginas con datos del pedido (seguimiento, pedido recibido y pago pendiente): fuera de caché y sin indexar (T047).
+ *
+ * @return bool
+ */
+function islabeya_is_private_order_page() {
+	return islabeya_is_tracking_page() || ( function_exists( 'is_order_received_page' ) && ( is_order_received_page() || is_checkout_pay_page() ) );
+}
+
+/**
  * Clave del contador: huella con sal de la IP (nunca la IP en claro, Art. VIII.10).
  *
  * @param string $ip IP del visitante.
@@ -141,10 +150,10 @@ function islabeya_track_request( $set = null ) {
 }
 
 /**
- * Cabeceras, 429 y procesado del formulario (POST con el nonce nativo de WooCommerce).
+ * Cabeceras (también en pedido recibido y pago), 429 y procesado del formulario (POST con el nonce nativo de WooCommerce).
  */
 function islabeya_track_init() {
-	if ( ! islabeya_is_tracking_page() ) {
+	if ( ! islabeya_is_private_order_page() ) {
 		return;
 	}
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -152,6 +161,9 @@ function islabeya_track_init() {
 	}
 	header( 'Cache-Control: no-store, private' );
 	header( 'Pragma: no-cache' );
+	if ( ! islabeya_is_tracking_page() ) {
+		return;
+	}
 
 	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- el nonce se comprueba en la condición.
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! isset( $_POST['orderid'] ) ) {
@@ -303,7 +315,7 @@ function islabeya_track_place( $order ) {
  * @return string
  */
 function islabeya_track_wpseo_robots( $robots ) {
-	return islabeya_is_tracking_page() ? 'noindex, follow' : $robots;
+	return islabeya_is_private_order_page() ? 'noindex, follow' : $robots;
 }
 add_filter( 'wpseo_robots', 'islabeya_track_wpseo_robots' );
 
@@ -314,7 +326,7 @@ add_filter( 'wpseo_robots', 'islabeya_track_wpseo_robots' );
  * @return array
  */
 function islabeya_track_wp_robots( $robots ) {
-	if ( islabeya_is_tracking_page() ) {
+	if ( islabeya_is_private_order_page() ) {
 		$robots['noindex'] = true;
 		$robots['follow']  = true;
 		unset( $robots['index'], $robots['nofollow'] );

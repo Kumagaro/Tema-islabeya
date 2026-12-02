@@ -1,0 +1,203 @@
+/**
+ * Pedido confirmado, pago pendiente y recibo (REF: coDone; RF-216, DV-02, DV-19, T047). Tarjeta de 640 px; el
+ * selector de método y los campos de la pasarela son los del checkout (checkout.css, T046).
+ *
+ * @see RF-216, T047
+ */
+
+.woocommerce-checkout-container {
+	box-sizing: border-box;
+	max-width: var(--islabeya-container);
+	margin: 0 auto;
+	padding: 24px var(--islabeya-gutter) 64px;
+}
+
+/* Avisos de WooCommerce (errores del pago) con el ancho de la tarjeta. */
+.woocommerce-checkout-container .woocommerce-notices-wrapper,
+.woocommerce-checkout-container > .woocommerce > .woocommerce-error,
+.woocommerce-checkout-container > .woocommerce > .woocommerce-message,
+.woocommerce-checkout-container > .woocommerce > .woocommerce-info {
+	max-width: 640px;
+	margin: 0 auto;
+}
+
+.islabeya-done__card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 640px;
+	margin: 16px auto 0;
+	padding: 40px 32px;
+	border-radius: var(--islabeya-radius-3xl);
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 10px 40px rgba(var(--islabeya-rgb-brand-dark), 0.12);
+	text-align: center;
+}
+
+.islabeya-done__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 72px;
+	color: var(--islabeya-color-brand-accent);
+	font-size: 40px;
+	line-height: 1;
+}
+
+.islabeya-done__icon--error {
+	color: var(--islabeya-color-error);
+}
+
+.islabeya-done__icon--pay {
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-done__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 28px;
+	font-weight: 800;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-done__text {
+	max-width: 460px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.islabeya-done__text strong {
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-done__summary {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 12px 16px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 10px 0 0;
+	padding: 18px 20px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-bg);
+	font-size: 14px;
+	text-align: left;
+}
+
+.islabeya-done__summary dt {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-done__summary dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-done__summary .islabeya-done__total {
+	padding-top: 10px;
+	border-top: 1px solid var(--islabeya-color-border-strong);
+}
+
+.islabeya-done__summary dt.islabeya-done__total {
+	color: var(--islabeya-color-text);
+	font-weight: 700;
+}
+
+.islabeya-done__summary dd.islabeya-done__total {
+	font-size: 18px;
+	font-weight: 800;
+}
+
+/* Plazo (DV-08) y cobertura del transportista bajo el tipo de entrega. */
+.islabeya-done__note {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-top: 4px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.islabeya-done__extra,
+.islabeya-done__gateway {
+	width: 100%;
+	box-sizing: border-box;
+	text-align: left;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-done__extra:empty,
+.islabeya-done__gateway:empty {
+	display: none;
+}
+
+.islabeya-done__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: center;
+	margin-top: 8px;
+}
+
+.islabeya-done__actions .islabeya-btn {
+	min-height: 48px;
+	padding: 0 26px;
+}
+
+/* «Seguir comprando» e «Intentar de nuevo»: oscuro como la REF (.ib-btn-dark). */
+.islabeya-done__btn {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-done__btn:hover {
+	border-color: var(--islabeya-color-brand-strong);
+	background: var(--islabeya-color-brand-strong);
+}
+
+.islabeya-btn--secondary:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-brand-dark);
+}
+
+/* Pago pendiente: selector y campos de la pasarela dentro de la tarjeta. */
+.islabeya-done__form {
+	width: 100%;
+	text-align: left;
+}
+
+.islabeya-done__form .islabeya-checkout-payment {
+	margin-top: 6px;
+}
+
+.islabeya-done__form .islabeya-checkout-payment .form-row {
+	margin: 0;
+}
+
+@media (max-width: 480px) {
+	.islabeya-done__card {
+		padding: 32px 20px;
+	}
+
+	.islabeya-done__title {
+		font-size: 24px;
+	}
+
+	.islabeya-done__summary {
+		padding: 16px;
+	}
+
+}

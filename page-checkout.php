@@ -1,13 +1,12 @@
 <?php
 /**
- * Página del checkout (RF-224, T045): el formulario usa la cabecera y el pie del sitio; el pago de un pedido y
- * «gracias» siguen con la plantilla a pantalla completa hasta T047.
+ * Página del checkout (RF-224, T045) y, con la misma cabecera y pie del sitio, el pago de un pedido y
+ * «pedido recibido» (RF-216, T047).
  *
  * @package temaislabeya
  */
 
-$islabeya_full = function_exists( 'is_order_received_page' ) && ( is_order_received_page() || is_checkout_pay_page() );
-get_header( $islabeya_full ? 'fullheight' : '' );
+get_header();
 ?>
 
 <main id="primary" class="woocommerce-checkout-container">
@@ -32,4 +31,4 @@ get_header( $islabeya_full ? 'fullheight' : '' );
 	?>
 </main>
 
-<?php get_footer( $islabeya_full ? 'fullheight' : '' ); ?>
+<?php get_footer(); ?>

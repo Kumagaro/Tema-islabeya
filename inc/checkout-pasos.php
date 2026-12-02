@@ -90,20 +90,6 @@ function islabeya_checkout_cupon_columna_derecha() {
 }
 
 /**
- * 5b) Fecha estimada de entrega (rango de días de RF-067 desde hoy).
- */
-function islabeya_checkout_rango_fecha_estimada() {
-	$timezone = new DateTimeZone( get_option( 'timezone_string' ) ?: 'UTC' );
-	$hoy      = new DateTime( 'now', $timezone );
-	$dias     = islabeya_delivery_days();
-	$futuroIdeal = clone $hoy;
-	$futuroIdeal->modify( "+{$dias['min']} days" );
-	$futuroReal   = clone $hoy;
-	$futuroReal->modify( "+{$dias['max']} days" );
-	return date_i18n( 'j M', $futuroIdeal->getTimestamp() ) . ' - ' . date_i18n( 'j M', $futuroReal->getTimestamp() );
-}
-
-/**
  * 5c) Provincia de envío (término raíz de `provincia`) elegida en el formulario del checkout; 0 si no hay.
  *     Sale de `shipping_state_select` / `shipping_state` del POST o de `post_data` (AJAX de revisión), nunca de la sesión.
  *
@@ -170,94 +156,6 @@ function islabeya_checkout_obtener_info_envio_producto( $product_id, $province =
 		$out['etiqueta']  = $out['provincia'];
 	}
 	return $out;
-}
-
-/**
- * 5d) Render del detalle de envío de un producto (HTML).
- *
- * @param int|WC_Product $product_id ID o producto.
- */
-function islabeya_checkout_render_info_envio_producto( $product_id ) {
-	$info = islabeya_checkout_obtener_info_envio_producto( $product_id );
-	$tipo = $info['tipo'];
-	$tienda = $info['tienda'];
-
-	$rango = islabeya_checkout_rango_fecha_estimada();
-
-	echo '<div class="islabeya-envio-detalle islabeya-envio-detalle--' . esc_attr( $tipo ) . '">';
-
-	switch ( $tipo ) {
-		case 'moto_aerovaradero':
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--verde">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Envío a través de Aerovaradero S.A.', 'islabeya' ) . '</span>';
-			echo '<p class="islabeya-envio-detalle__linea">' . esc_html__( 'Empresa cubana especializada en carga aérea con más de 32 años de experiencia, certificada ISO 9001:2015.', 'islabeya' ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea"><strong>' . esc_html__( 'Importante:', 'islabeya' ) . '</strong> ' . esc_html__( 'Las motos se entregan únicamente en municipios cabecera de provincia. Todas las provincias aplican.', 'islabeya' ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__fecha"><strong>' . esc_html__( 'Entrega estimada:', 'islabeya' ) . '</strong> ' . esc_html( $rango ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__exito"><span>81,73%</span> ' . esc_html__( 'llegan antes de este rango de días', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-
-		case 'moto_gratis':
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--verde">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Envío gratis a domicilio', 'islabeya' ) . '</span>';
-			echo '<p class="islabeya-envio-detalle__linea"><strong>' . esc_html__( 'Todas las motos se envían gratis a domicilio.', 'islabeya' ) . '</strong></p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__fecha"><strong>' . esc_html__( 'Entrega estimada:', 'islabeya' ) . '</strong> ' . esc_html( $rango ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__exito"><span>81,73%</span> ' . esc_html__( 'llegan antes de este rango de días', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-
-		case 'combo_gratis':
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--verde">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Envío gratis a Villa Clara', 'islabeya' ) . '</span>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__fecha"><strong>' . esc_html__( 'Entrega estimada:', 'islabeya' ) . '</strong> ' . esc_html( $rango ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__exito"><span>81,73%</span> ' . esc_html__( 'llegan antes de este rango de días', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-
-		case 'combo_recogida':
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--naranja">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Recogida en tienda (Villa Clara)', 'islabeya' ) . '</span>';
-			echo '<p class="islabeya-envio-detalle__linea">' . esc_html__( 'Disponible solo con envío gratis para VILLA CLARA. Para otras provincias, recoger en tienda física ubicada en Villa Clara.', 'islabeya' ) . '</p>';
-			if ( ! empty( $tienda['nombre'] ) ) {
-				echo '<p class="islabeya-envio-detalle__linea"><strong>' . esc_html__( 'Recoger en:', 'islabeya' ) . '</strong> ' . esc_html( $tienda['nombre'] ) . ( ! empty( $tienda['direccion'] ) ? ' - ' . esc_html( $tienda['direccion'] ) : '' ) . '</p>';
-			}
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__aviso">' . esc_html__( 'Importante: Presentar identificación y comprobante de compra.', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-
-		case 'recogida':
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--naranja">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Recogida en local', 'islabeya' ) . '</span>';
-			if ( ! empty( $tienda['nombre'] ) ) {
-				echo '<p class="islabeya-envio-detalle__linea"><strong>' . esc_html__( 'Recoger en:', 'islabeya' ) . '</strong> ' . esc_html( $tienda['nombre'] ) . ( ! empty( $tienda['direccion'] ) ? ' - ' . esc_html( $tienda['direccion'] ) : '' ) . '</p>';
-			} else {
-				echo '<p class="islabeya-envio-detalle__linea">' . esc_html__( 'Recoge el producto en la tienda física del vendedor.', 'islabeya' ) . '</p>';
-			}
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__aviso">' . esc_html__( 'Importante: Presentar identificación y comprobante de compra.', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-
-		case 'gratis_provincia':
-			$provincia_nombre = isset( $info['provincia'] ) ? $info['provincia'] : '';
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--morado">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Envío gratis y entrega solo a', 'islabeya' ) . ' ' . esc_html( $provincia_nombre ) . '</span>';
-			echo '<p class="islabeya-envio-detalle__linea">' . esc_html__( 'Este producto solo se envía y se entrega a su domicilio en', 'islabeya' ) . ' ' . esc_html( $provincia_nombre ) . '. ' . esc_html__( 'A otras provincias no se hace entrega.', 'islabeya' ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__fecha"><strong>' . esc_html__( 'Entrega estimada:', 'islabeya' ) . '</strong> ' . esc_html( $rango ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__exito"><span>81,73%</span> ' . esc_html__( 'llegan antes de este rango de días', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-
-		case 'gratis':
-		default:
-			echo '<div class="islabeya-envio-detalle__bloque islabeya-envio-detalle__bloque--verde">';
-			echo '<span class="islabeya-envio-detalle__titulo">' . esc_html__( 'Envío gratis a domicilio', 'islabeya' ) . '</span>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__fecha"><strong>' . esc_html__( 'Entrega estimada:', 'islabeya' ) . '</strong> ' . esc_html( $rango ) . '</p>';
-			echo '<p class="islabeya-envio-detalle__linea islabeya-envio-detalle__exito"><span>81,73%</span> ' . esc_html__( 'llegan antes de este rango de días', 'islabeya' ) . '</p>';
-			echo '</div>';
-			break;
-	}
-
-	echo '</div>';
 }
 
 /**

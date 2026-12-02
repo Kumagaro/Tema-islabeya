@@ -16,8 +16,8 @@ async function abrir( page ) {
 	await expect( page.locator( 'html' ) ).not.toHaveClass( /islabeya-loading/ );
 }
 
-// EX-01 (plan §10, caduca el 2027-02-27): solo el contraste de los dos botones del aviso, que sigue la REF.
-const EX01 = [ '.islabeya-tip__join', '.islabeya-tip__login' ];
+// EX-01, caduca 2027-02-27 (plan §10): solo el contraste de los botones, el título y el texto del aviso, que siguen la REF.
+const EX01 = [ '.islabeya-tip__join', '.islabeya-tip__login', '.islabeya-tip__title', '.islabeya-tip__text' ];
 
 async function sinIncumplimientos( page ) {
 	const builder = new AxeBuilder( { page } ).withTags( WCAG );

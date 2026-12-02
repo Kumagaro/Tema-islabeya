@@ -21,12 +21,6 @@ foreach ( $order->get_items() as $item ) {
 	$lines[] = array( $item, islabeya_track_line_delivery( $item, $place['province_id'] ) );
 }
 $all_pickup = $lines && ! array_filter( array_column( array_column( $lines, 1 ), 'pickup' ), static fn( $p ) => ! $p );
-$steps      = array(
-	1 => __( 'Recibido', 'temaislabeya' ),
-	2 => __( 'En preparación', 'temaislabeya' ),
-	3 => $all_pickup ? __( 'Listo para recoger', 'temaislabeya' ) : __( 'Enviado', 'temaislabeya' ),
-	4 => __( 'Entregado', 'temaislabeya' ),
-);
 ?>
 <section class="islabeya-track__card islabeya-track__card--result" aria-labelledby="islabeya-track-titulo">
 	<h2 class="islabeya-track__title" id="islabeya-track-titulo">
@@ -44,17 +38,16 @@ $steps      = array(
 		<?php endif; ?>
 	</dl>
 
-	<?php if ( $track_status['step'] ) : ?>
-		<ol class="islabeya-track__steps" aria-label="<?php esc_attr_e( 'Progreso del pedido', 'temaislabeya' ); ?>">
-			<?php foreach ( $steps as $n => $label ) : ?>
-				<?php $class = $n < $track_status['step'] ? 'is-done' : ( $n === $track_status['step'] ? 'is-current' : '' ); ?>
-				<li class="islabeya-track__step <?php echo esc_attr( $class ); ?>"<?php echo 'is-current' === $class ? ' aria-current="step"' : ''; ?>>
-					<span class="islabeya-track__dot"><?php islabeya_icon( 'is-done' === $class ? 'check' : 'circle-dot' ); ?></span>
-					<span><?php echo esc_html( $label ); ?><span class="islabeya-sr-only"><?php echo esc_html( 'is-done' === $class ? __( ': completado', 'temaislabeya' ) : ( 'is-current' === $class ? __( ': paso actual', 'temaislabeya' ) : __( ': pendiente', 'temaislabeya' ) ) ); ?></span></span>
-				</li>
-			<?php endforeach; ?>
-		</ol>
-	<?php endif; ?>
+	<?php
+	get_template_part(
+		'template-parts/order/timeline',
+		null,
+		array(
+			'step'   => $track_status['step'],
+			'pickup' => $all_pickup,
+		)
+	);
+	?>
 
 	<h3 class="islabeya-track__subtitle"><?php esc_html_e( 'Productos', 'temaislabeya' ); ?></h3>
 	<ul class="islabeya-track__items">

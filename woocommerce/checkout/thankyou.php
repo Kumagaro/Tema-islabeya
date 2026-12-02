@@ -1,9 +1,7 @@
 <?php
 /**
- * Thankyou page — VERSIÓN IslaBeya (2 columnas)
- *
- * Columna izquierda: mensaje de éxito, overview, direcciones, método de entrega y acciones.
- * Columna derecha: resumen del pedido (productos y totales).
+ * Pedido recibido — tarjeta de la REF (coDone, RF-216, T047). Sin direcciones, teléfono ni correo en pantalla
+ * (Art. VIII.10); sin clave válida del pedido solo un mensaje neutro.
  *
  * This template can be overridden by copying it to yourtheme/woocommerce/checkout/thankyou.php.
  *
@@ -11,143 +9,99 @@
  * @package WooCommerce\Templates
  * @version 8.1.0
  *
- * @var WC_Order $order
+ * @var WC_Order|false $order
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
+$islabeya_order = islabeya_done_key_ok( $order ) ? $order : false;
 ?>
+<div class="woocommerce-order islabeya-done">
 
-<div class="woocommerce-order">
+	<?php if ( ! $islabeya_order ) : ?>
 
-	<?php
-	if ( $order ) :
-
-		do_action( 'woocommerce_before_thankyou', $order->get_id() );
-		?>
-
-		<?php if ( $order->has_status( 'failed' ) ) : ?>
-
-			<div class="islabeya-gracias__layout islabeya-gracias__layout--fallo">
-				<div class="islabeya-gracias__col-main">
-					<div class="islabeya-gracias__fallo">
-						<p class="woocommerce-notice woocommerce-notice--error woocommerce-thankyou-order-failed"><?php esc_html_e( 'Unfortunately your order cannot be processed as the originating bank/merchant has declined your transaction. Please attempt your purchase again.', 'woocommerce' ); ?></p>
-
-						<div class="islabeya-gracias__fallo-acciones">
-							<a href="<?php echo esc_url( $order->get_checkout_payment_url() ); ?>" class="button pay"><?php esc_html_e( 'Pay', 'woocommerce' ); ?></a>
-							<?php if ( is_user_logged_in() ) : ?>
-								<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>" class="button pay"><?php esc_html_e( 'My account', 'woocommerce' ); ?></a>
-							<?php endif; ?>
-						</div>
-					</div>
-				</div>
-
-				<?php if ( function_exists( 'islabeya_gracias_productos' ) ) : ?>
-					<aside class="islabeya-gracias__col-resumen">
-						<div class="islabeya-checkout-resumen__inner">
-							<h3 class="islabeya-checkout-resumen__titulo"><?php esc_html_e( 'Resumen del pedido', 'islabeya' ); ?></h3>
-							<?php islabeya_gracias_productos( $order ); ?>
-							<?php if ( function_exists( 'islabeya_gracias_totales' ) ) : ?>
-								<?php islabeya_gracias_totales( $order ); ?>
-							<?php endif; ?>
-						</div>
-					</aside>
-				<?php endif; ?>
+		<section class="islabeya-done__card">
+			<h1 class="islabeya-done__title"><?php esc_html_e( 'No podemos mostrar este pedido.', 'temaislabeya' ); ?></h1>
+			<div class="islabeya-done__actions">
+				<a class="islabeya-btn islabeya-done__btn" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Seguir comprando', 'temaislabeya' ); ?></a>
 			</div>
-
-		<?php else : ?>
-
-			<div class="islabeya-gracias__layout">
-
-				<!-- ============ COLUMNA IZQUIERDA: CONFIRMACIÓN ============ -->
-				<div class="islabeya-gracias__col-main">
-
-					<div class="islabeya-gracias__mensaje">
-						<p class="islabeya-gracias__mensaje-texto">
-							<span class="islabeya-gracias__check" aria-hidden="true">✓</span>
-							<?php esc_html_e( '¡Gracias por tu compra! Hemos recibido tu pedido', 'islabeya' ); ?>
-						</p>
-					</div>
-
-					<?php wc_get_template( 'checkout/order-received.php', array( 'order' => $order ) ); ?>
-
-					<ul class="woocommerce-order-overview woocommerce-thankyou-order-details order_details islabeya-gracias__overview">
- 
-						<li class="woocommerce-order-overview__order order">
-							<?php esc_html_e( 'Número de pedido:', 'islabeya' ); ?>
-							<strong><?php echo $order->get_order_number(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>
-						</li>
-
-						<li class="woocommerce-order-overview__date date">
-							<?php esc_html_e( 'Fecha:', 'islabeya' ); ?>
-							<strong><?php echo wc_format_datetime( $order->get_date_created() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>
-						</li>
-
-						<?php if ( is_user_logged_in() && $order->get_user_id() === get_current_user_id() && $order->get_billing_email() ) : ?>
-							<li class="woocommerce-order-overview__email email">
-								<?php esc_html_e( 'Email:', 'islabeya' ); ?>
-								<strong><?php echo $order->get_billing_email(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>
-							</li>
-						<?php endif; ?>
-
-						<li class="woocommerce-order-overview__total total">
-							<?php esc_html_e( 'Total:', 'islabeya' ); ?>
-							<strong><?php echo $order->get_formatted_order_total(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong>
-						</li>
-
-						<?php if ( $order->get_payment_method_title() ) : ?>
-							<li class="woocommerce-order-overview__payment-method method">
-								<?php esc_html_e( 'Método de pago:', 'islabeya' ); ?>
-								<strong><?php echo wp_kses_post( $order->get_payment_method_title() ); ?></strong>
-							</li>
-						<?php endif; ?>
-
-					</ul>
-
-					<?php if ( function_exists( 'islabeya_gracias_direcciones' ) ) : ?>
-						<?php islabeya_gracias_direcciones( $order ); ?>
-					<?php endif; ?>
-
-					<div class="islabeya-gracias__acciones">
-						<a class="islabeya-gracias__accion islabeya-gracias__accion--secundaria" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
-							<span aria-hidden="true">←</span>
-							<?php esc_html_e( 'Seguir comprando', 'islabeya' ); ?>
-						</a>
-						<a class="islabeya-gracias__accion islabeya-gracias__accion--principal" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">
-							<?php esc_html_e( 'Ver mi pedido', 'islabeya' ); ?>
-							<span aria-hidden="true">→</span>
-						</a>
-					</div>
-
-				</div>
-
-				<!-- ============ COLUMNA DERECHA: RESUMEN DEL PEDIDO ============ -->
-				<aside class="islabeya-gracias__col-resumen">
-
-					<div class="islabeya-checkout-resumen__inner">
-						<h3 class="islabeya-checkout-resumen__titulo"><?php esc_html_e( 'Resumen del pedido', 'islabeya' ); ?></h3>
-
-						<?php if ( function_exists( 'islabeya_gracias_productos' ) ) : ?>
-							<?php islabeya_gracias_productos( $order ); ?>
-						<?php endif; ?>
-
-						<?php if ( function_exists( 'islabeya_gracias_totales' ) ) : ?>
-							<?php islabeya_gracias_totales( $order ); ?>
-						<?php endif; ?>
-					</div>
-
-					<?php if ( function_exists( 'islabeya_gracias_resumen_envio' ) ) : ?>
-						<?php islabeya_gracias_resumen_envio( $order ); ?>
-					<?php endif; ?>
-
-				</aside>
-
-			</div>
-
-		<?php endif; ?>
+		</section>
 
 	<?php else : ?>
+		<?php
+		do_action( 'woocommerce_before_thankyou', $islabeya_order->get_id() );
+		$islabeya_extra = islabeya_done_gateway_output( $islabeya_order );
+		$islabeya_shop  = home_url( '/' );
+		?>
 
-		<?php wc_get_template( 'checkout/order-received.php', array( 'order' => false ) ); ?>
+		<?php if ( $islabeya_order->has_status( 'failed' ) ) : ?>
+
+			<section class="islabeya-done__card" role="alert">
+				<span class="islabeya-done__icon islabeya-done__icon--error"><?php islabeya_icon( 'circle-exclamation' ); ?></span>
+				<h1 class="islabeya-done__title"><?php esc_html_e( 'El pago no se pudo completar', 'temaislabeya' ); ?></h1>
+				<p class="islabeya-done__text">
+					<?php
+					/* translators: %s: número de pedido. */
+					printf( wp_kses( __( 'Tu pedido <strong>%s</strong> sigue sin pagar. Puedes intentarlo de nuevo con el mismo método u otro.', 'temaislabeya' ), array( 'strong' => array() ) ), esc_html( $islabeya_order->get_order_number() ) );
+					?>
+				</p>
+				<?php echo $islabeya_extra ? '<div class="islabeya-done__extra">' . $islabeya_extra . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- salida de las pasarelas. ?>
+				<div class="islabeya-done__actions">
+					<a class="islabeya-btn islabeya-done__btn" href="<?php echo esc_url( $islabeya_order->get_checkout_payment_url() ); ?>"><?php esc_html_e( 'Intentar de nuevo', 'temaislabeya' ); ?></a>
+					<a class="islabeya-btn islabeya-btn--secondary" href="<?php echo esc_url( $islabeya_shop ); ?>"><?php esc_html_e( 'Seguir comprando', 'temaislabeya' ); ?></a>
+				</div>
+			</section>
+
+		<?php else : ?>
+			<?php
+			$islabeya_name     = $islabeya_order->get_billing_first_name();
+			$islabeya_delivery = islabeya_done_delivery( $islabeya_order );
+			?>
+
+			<section class="islabeya-done__card" role="status">
+				<span class="islabeya-done__icon"><?php islabeya_icon( 'check' ); ?></span>
+				<h1 class="islabeya-done__title">
+					<?php
+					/* translators: %s: nombre de pila. */
+					echo esc_html( $islabeya_name ? sprintf( __( '¡Gracias por tu compra, %s!', 'temaislabeya' ), $islabeya_name ) : __( '¡Gracias por tu compra!', 'temaislabeya' ) );
+					?>
+				</h1>
+				<p class="islabeya-done__text">
+					<?php
+					/* translators: %s: número de pedido. */
+					printf( wp_kses( __( 'Registramos tu pedido <strong>%s</strong>. Te enviaremos la confirmación y el seguimiento a tu correo.', 'temaislabeya' ), array( 'strong' => array() ) ), esc_html( $islabeya_order->get_order_number() ) );
+					?>
+				</p>
+
+				<dl class="islabeya-done__summary">
+					<dt><?php esc_html_e( 'Productos', 'temaislabeya' ); ?></dt>
+					<dd><?php echo esc_html( islabeya_checkout_texto_productos( $islabeya_order->get_item_count() ) ); ?></dd>
+					<dt><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></dt>
+					<dd>
+						<?php echo esc_html( $islabeya_delivery['text'] ); ?>
+						<?php if ( $islabeya_delivery['eta'] ) : ?>
+							<span class="islabeya-done__note"><?php islabeya_icon( 'calendar' ); ?><?php echo esc_html( $islabeya_delivery['eta'] ); ?></span>
+						<?php endif; ?>
+						<?php if ( $islabeya_delivery['coverage'] ) : ?>
+							<span class="islabeya-done__note"><?php echo esc_html( $islabeya_delivery['coverage'] ); ?></span>
+						<?php endif; ?>
+					</dd>
+					<dt><?php esc_html_e( 'Pago', 'temaislabeya' ); ?></dt>
+					<dd><?php echo esc_html( wp_strip_all_tags( $islabeya_order->get_payment_method_title() ) ); ?></dd>
+					<dt class="islabeya-done__total"><?php esc_html_e( 'Total', 'temaislabeya' ); ?></dt>
+					<dd class="islabeya-done__total"><?php echo wp_kses_post( $islabeya_order->get_formatted_order_total() ); ?></dd>
+				</dl>
+
+				<?php echo $islabeya_extra ? '<div class="islabeya-done__extra">' . $islabeya_extra . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- salida de las pasarelas. ?>
+
+				<div class="islabeya-done__actions">
+					<a class="islabeya-btn islabeya-done__btn" href="<?php echo esc_url( $islabeya_shop ); ?>"><?php esc_html_e( 'Seguir comprando', 'temaislabeya' ); ?></a>
+					<a class="islabeya-btn islabeya-btn--secondary" href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><?php esc_html_e( 'Rastrear mi pedido', 'temaislabeya' ); ?></a>
+				</div>
+			</section>
+
+		<?php endif; ?>
 
 	<?php endif; ?>
 

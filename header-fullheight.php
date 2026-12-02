@@ -58,7 +58,6 @@
     <!-- PRELOAD DE RECURSOS CRÍTICOS -->
     <!-- ============================================== -->
     <link rel="preload" href="<?php echo esc_url( get_parent_theme_file_uri( '/assets/css/styles.css' ) ); ?>" as="style">
-    <link rel="preload" href="<?php echo esc_url( get_parent_theme_file_uri( '/assets/js/main.js' ) ); ?>" as="script">
     
     <!-- ============================================== -->
     <!-- CANONICAL URL (Evitar contenido duplicado) -->

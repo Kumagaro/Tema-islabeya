@@ -12,7 +12,7 @@
     <meta name="description" content="<?php echo esc_attr( get_bloginfo( 'description', 'display' ) ); ?>">
     <meta name="keywords" content="marketplace, tiendas, productos, compras, Cuba, islabeya, ecommerce">
     <meta name="author" content="<?php bloginfo( 'name' ); ?>">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <?php /* Sin meta robots fija: las pantallas de acceso salen con noindex, follow (inc/auth.php, vía wp_head). */ ?>
     
     <!-- ============================================== -->
     <!-- VERIFICACIÓN DE PROPIEDADES -->

@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.2'; // 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037).
+const ISLABEYA_DB_VERSION = '2.0.3'; // 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos
@@ -27,7 +27,19 @@ function islabeya_migration_steps() {
 		'loader_settings' => 'islabeya_migrate_loader_settings',
 		'discount_pct'    => 'islabeya_migrate_discount_pct',
 		'vendor_featured' => 'islabeya_migrate_vendor_featured',
+		'rewrite_rules'   => 'islabeya_migrate_rewrite_rules',
 	);
+}
+
+/**
+ * Reglas de reescritura del *endpoint* `seguridad` de Mi cuenta (T054, DT-13): una sola vez en el despliegue, no en
+ * cada carga ni en after_switch_theme. Idempotente.
+ *
+ * @return bool true: no queda nada por migrar.
+ */
+function islabeya_migrate_rewrite_rules() {
+	flush_rewrite_rules( false );
+	return true;
 }
 
 /**

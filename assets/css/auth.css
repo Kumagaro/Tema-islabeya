@@ -1,0 +1,688 @@
+/**
+ * Pantallas de acceso a pantalla completa (T051; RF-217, RF-218, RF-219): panel de marca y formulario.
+ * Medidas de la REF (app.html: CUENTA, .ib-authform, .ib-authpanel) con los colores de DV-01; los campos, botones,
+ * alertas y casillas son los de base.css. «Continuar con Apple» no existe (DV-10).
+ *
+ * @see DV-01 (G1), DV-10
+ */
+.islabeya-auth {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	box-sizing: border-box;
+	min-height: 100vh;
+	background: var(--islabeya-color-surface);
+}
+
+/* ---------- Panel de marca ---------- */
+.islabeya-auth__panel {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex: 1 1 380px;
+	flex-direction: column;
+	justify-content: center;
+	gap: 36px;
+	box-sizing: border-box;
+	padding: 44px 40px;
+	overflow: hidden;
+	background: radial-gradient(ellipse at 35% 40%, var(--islabeya-color-brand-strong) 0%, var(--islabeya-color-brand-mid) 40%, var(--islabeya-color-brand-dark) 85%);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-auth__logo {
+	align-self: flex-start;
+	color: var(--islabeya-color-on-brand);
+	line-height: 0;
+}
+
+.islabeya-auth__logo .islabeya-logo {
+	display: block;
+	fill: currentColor; /* header.css (que lo define) no se carga aquí */
+	width: auto;
+	height: 54px;
+	aspect-ratio: 882 / 494;
+}
+
+.islabeya-auth__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.islabeya-auth__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.islabeya-auth__text {
+	max-width: 360px;
+	color: inherit; /* styles.css antiguo da color a todos los <p> */
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.islabeya-auth__perks {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-auth__perks li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 14px;
+}
+
+.islabeya-auth__perk-icon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	color: var(--islabeya-color-brand-pale);
+	font-size: 17px;
+}
+
+.islabeya-auth__perk-icon .islabeya-icon {
+	width: 17px;
+}
+
+@media (min-width: 900px) {
+	.islabeya-auth__panel {
+		position: sticky;
+		top: 0;
+		align-self: flex-start;
+		gap: 44px;
+		height: 100vh;
+		max-height: 100vh;
+		padding: 56px clamp(56px, 7vw, 128px);
+		overflow-y: auto;
+	}
+
+	.islabeya-auth__logo .islabeya-logo {
+		height: 72px;
+	}
+
+	.islabeya-auth__intro {
+		gap: 18px;
+	}
+
+	.islabeya-auth__title {
+		font-size: clamp(34px, 3vw, 44px);
+		line-height: 1.15;
+	}
+
+	.islabeya-auth__text {
+		max-width: 540px;
+		font-size: clamp(17px, 1.35vw, 20px);
+		line-height: 1.6;
+	}
+
+	.islabeya-auth__perks {
+		gap: 18px;
+	}
+
+	.islabeya-auth__perks li {
+		gap: 14px;
+		font-size: clamp(16px, 1.2vw, 18px);
+	}
+
+	.islabeya-auth__perk-icon {
+		width: 38px;
+		height: 38px;
+		font-size: 22px;
+	}
+
+	.islabeya-auth__perk-icon .islabeya-icon {
+		width: 24px;
+	}
+}
+
+/* ---------- Formulario ---------- */
+.islabeya-auth__form {
+	display: flex;
+	flex: 1 1 440px;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 22px;
+	box-sizing: border-box;
+	padding: 48px 24px 80px;
+}
+
+.islabeya-auth__form > * {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	max-width: 440px;
+}
+
+.islabeya-auth__card {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 0;
+}
+
+.islabeya-auth__card--inner {
+	gap: 16px;
+}
+
+.islabeya-auth__h1 {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 26px;
+	font-weight: 800;
+}
+
+.islabeya-auth__heading {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.islabeya-auth__lead {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-auth__lead strong {
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-auth__status {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+}
+
+/* Campo: etiqueta, control de 42 px (REF: .ib-authform .ib-in) y mensaje junto al campo. */
+.islabeya-auth__field {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.islabeya-auth__field--gap {
+	margin-top: 24px;
+}
+
+.islabeya-auth__optional {
+	color: var(--islabeya-color-text-secondary);
+	font-weight: 400;
+}
+
+.islabeya-auth__control {
+	position: relative;
+}
+
+.islabeya-auth .islabeya-field {
+	height: 42px;
+	min-height: 42px;
+}
+
+.islabeya-auth .islabeya-field-error .islabeya-icon {
+	width: 14px;
+	font-size: 11px;
+}
+
+.islabeya-auth .islabeya-field[data-auth-password] {
+	padding-right: 52px;
+}
+
+/* El ojo propio sustituye al de Edge. */
+.islabeya-auth .islabeya-field[data-auth-password]::-ms-reveal {
+	display: none;
+}
+
+/* Ojo de mostrar la contraseña: aparece con JS (auth.js); sin JS la contraseña queda oculta. */
+.islabeya-auth__eye {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 42px;
+	padding: 0;
+	border: 0;
+	border-radius: 0 var(--islabeya-radius-md) var(--islabeya-radius-md) 0;
+	background: none;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.islabeya-auth__eye[hidden] {
+	display: none;
+}
+
+.islabeya-auth__eye::after {
+	content: "";
+	position: absolute;
+	inset: -1px;
+}
+
+.islabeya-auth__eye .islabeya-icon {
+	width: 20px;
+}
+
+.islabeya-auth__eye .islabeya-auth__eye-off,
+.islabeya-auth__eye[aria-pressed="true"] .islabeya-auth__eye-on {
+	display: none;
+}
+
+.islabeya-auth__eye[aria-pressed="true"] .islabeya-auth__eye-off {
+	display: inline-block;
+}
+
+/* Contraseña y enlace «¿Olvidaste…?» pegados, como un solo bloque de la REF. */
+.islabeya-auth__stack {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+/* Enlaces (REF: .ib-txt). */
+.islabeya-auth__link {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.islabeya-auth__link:hover {
+	color: var(--islabeya-color-brand-strong);
+	text-decoration: underline;
+}
+
+.islabeya-auth__link--end,
+.islabeya-auth__back {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-end;
+	min-height: 44px;
+}
+
+.islabeya-auth__back {
+	align-self: flex-start;
+	gap: 6px;
+}
+
+.islabeya-auth__back .islabeya-icon {
+	width: 16px;
+	font-size: 13px;
+}
+
+.islabeya-auth__switch .islabeya-auth__link {
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 3px;
+}
+
+.islabeya-auth__switch {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	text-align: center;
+}
+
+.islabeya-auth__linkbtn {
+	min-height: 44px;
+	padding: 0 6px;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+/* Casillas «Recordarme» y términos. */
+.islabeya-auth__check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 32px;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.islabeya-auth__terms {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 14px;
+}
+
+.islabeya-auth__check--terms {
+	align-items: flex-start;
+	gap: 12px;
+	padding: 4px 0;
+	font-size: 13px;
+	line-height: 1.8;
+}
+
+.islabeya-auth__check--terms input {
+	margin-top: 2px;
+}
+
+/* Botones: oscuro como .ib-btn-dark (hover verde) y el de invitado como .ib-btn-out. */
+.islabeya-auth .islabeya-auth__submit {
+	height: auto;
+	min-height: 44px;
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+}
+
+.islabeya-auth .islabeya-auth__submit:hover {
+	border-color: var(--islabeya-color-brand-strong);
+	background: var(--islabeya-color-brand-strong);
+}
+
+.islabeya-auth .islabeya-auth__submit:disabled {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-auth__submit--cta {
+	margin-top: 12px;
+}
+
+.islabeya-auth .islabeya-auth__guest {
+	height: auto;
+	min-height: 44px;
+	font-size: 14px;
+}
+
+.islabeya-auth .islabeya-auth__guest:hover {
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-auth__guest .islabeya-icon {
+	width: 20px;
+	font-size: 16px;
+}
+
+.islabeya-auth__or {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--islabeya-color-text-muted);
+	font-size: 13px;
+}
+
+.islabeya-auth__or span {
+	flex: 1;
+	height: 1px;
+	background: var(--islabeya-color-border);
+}
+
+.islabeya-auth__social {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: 44px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-auth__social:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-text);
+}
+
+/* Alerta agrupada de errores (REF: loginAlert y regAlert). Recibe el foco por JS para el lector, sin aro: no es interactiva. */
+.islabeya-auth__alert:focus {
+	outline: 0;
+}
+.islabeya-auth__alert-icon {
+	width: 20px;
+	margin-top: 1px;
+	color: var(--islabeya-color-error);
+	font-size: 16px;
+}
+
+.islabeya-auth__alert-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.islabeya-auth__alert-title {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.islabeya-auth__alert-body {
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+/* Selector de crear cuenta: comprar o vender (REF: radiogroup). */
+.islabeya-auth__seg {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px;
+	padding: 4px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-bg);
+}
+
+.islabeya-auth__seg a {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	border-radius: 9px;
+	color: var(--islabeya-color-text-secondary);
+	font-family: var(--islabeya-font-heading);
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.islabeya-auth__seg a[aria-current="page"] {
+	background: var(--islabeya-color-surface);
+	box-shadow: var(--islabeya-shadow-tab);
+	color: var(--islabeya-color-brand-dark);
+}
+
+/* Teléfono con prefijo (DV-16). */
+.islabeya-auth__phone {
+	display: flex;
+	gap: 8px;
+}
+
+.islabeya-auth__phone .islabeya-field-icon {
+	flex: 1;
+}
+
+.islabeya-auth .islabeya-prefix__btn,
+.islabeya-auth .islabeya-prefix__select {
+	min-height: 42px;
+}
+
+/* Sin JS el prefijo es un select nativo: que no empuje el teléfono fuera del formulario. */
+.islabeya-auth .islabeya-prefix__select {
+	width: 132px;
+	max-width: 100%;
+}
+
+/* Requisitos de la contraseña: la lista de la REF; el aviso para lectores va aparte (sr-only). */
+.islabeya-auth__rules {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 2px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-auth__rules li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-text-muted);
+	font-size: 12px;
+}
+
+.islabeya-auth__rules .islabeya-icon {
+	width: 14px;
+	font-size: 11px;
+}
+
+.islabeya-auth__rules .islabeya-auth__rule-on,
+.islabeya-auth__rules .is-met .islabeya-auth__rule-off {
+	display: none;
+}
+
+.islabeya-auth__rules .is-met {
+	color: var(--islabeya-color-brand-mid);
+	font-weight: 600;
+}
+
+.islabeya-auth__rules .is-met .islabeya-auth__rule-on {
+	display: inline-block;
+}
+
+.islabeya-auth__rules[hidden] {
+	display: none;
+}
+
+/* «Revisa tu correo». */
+.islabeya-auth__sent {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.islabeya-auth__sent-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 60px;
+	height: 60px;
+	color: var(--islabeya-color-brand-accent);
+	font-size: 31px;
+}
+
+.islabeya-auth__sent .islabeya-btn {
+	align-self: stretch;
+}
+
+.islabeya-auth__resend {
+	align-self: center;
+}
+
+/* ---------- Móvil: el panel pasa arriba, solo con logo y titular (REF: @media max-width 699px) ---------- */
+@media (max-width: 699px) {
+	.islabeya-auth__panel {
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		width: 100%;
+		padding: 44px 20px 40px;
+		text-align: center;
+	}
+
+	.islabeya-auth__logo {
+		align-self: center;
+	}
+
+	.islabeya-auth__logo .islabeya-logo {
+		height: 60px;
+	}
+
+	.islabeya-auth__text,
+	.islabeya-auth__perks {
+		display: none;
+	}
+
+	.islabeya-auth__title {
+		font-size: 21px;
+	}
+
+	.islabeya-auth__form {
+		flex: 1 1 100%;
+		justify-content: flex-start;
+		width: 100%;
+		min-width: 0;
+		padding: 24px 20px calc(80px + env(safe-area-inset-bottom));
+	}
+}
+
+.islabeya-auth__logo-pick {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.islabeya-auth__logo-preview {
+	flex-shrink: 0;
+	width: 56px;
+	height: 56px;
+	overflow: hidden;
+	border-radius: 50%;
+}
+
+.islabeya-auth__logo-preview img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.islabeya-auth__logo-preview[hidden] {
+	display: none;
+}
+
+.islabeya-auth__file {
+	max-width: 100%;
+	min-height: 44px;
+	font-size: 14px;
+}
+
+.islabeya-auth__file::file-selector-button {
+	min-height: 44px;
+	margin-right: 12px;
+	padding: 0 16px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.islabeya-auth__hint {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}

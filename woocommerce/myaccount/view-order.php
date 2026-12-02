@@ -1,80 +1,106 @@
 <?php
 /**
- * Detalle de pedido - IslaBeya
- * 
+ * Detalle de un pedido propio (RF-220.CA2, DV-17): estado con la cronología del seguimiento (T048), productos con
+ * variaciones, cantidad y entrega por línea, y el resumen de la confirmación (RF-224): entrega y plazo, pago y total.
+ * La propiedad del pedido ya se comprobó en islabeya_account_guard_order() (404 si no es del usuario). Solo datos del
+ * propio cliente; nunca el carnet (AU-17).
+ *
  * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$order_id = absint( get_query_var( 'view-order' ) );
-$order = wc_get_order( $order_id );
-
-if ( ! $order || $order->get_customer_id() !== get_current_user_id() ) {
-    wc_print_notice( esc_html__( 'Pedido no encontrado.', 'islabeya' ), 'error' );
-    return;
+global $wp;
+$islabeya_order = wc_get_order( absint( $wp->query_vars['view-order'] ?? 0 ) );
+if ( ! islabeya_account_can_view_order( $islabeya_order, get_current_user_id() ) ) {
+	return; // Defensa en profundidad: la guarda ya respondió 404.
 }
+
+$islabeya_status   = islabeya_track_status( $islabeya_order->get_status() );
+$islabeya_place    = islabeya_track_place( $islabeya_order );
+$islabeya_delivery = islabeya_done_delivery( $islabeya_order );
+$islabeya_lines    = array();
+foreach ( $islabeya_order->get_items() as $islabeya_item ) {
+	$islabeya_lines[] = array( $islabeya_item, islabeya_track_line_delivery( $islabeya_item, $islabeya_place['province_id'] ) );
+}
+$islabeya_pickup = $islabeya_lines && ! array_filter( array_column( array_column( $islabeya_lines, 1 ), 'pickup' ), static fn( $p ) => ! $p );
+$islabeya_ship   = $islabeya_order->get_shipping_address_1() ? $islabeya_order->get_formatted_shipping_address() : '';
 ?>
+<section class="islabeya-acct__card" aria-labelledby="islabeya-account-title">
+	<a class="islabeya-auth__link islabeya-auth__back" href="<?php echo esc_url( islabeya_account_url( 'orders' ) ); ?>"><?php islabeya_icon( 'chevron-left' ); ?><?php esc_html_e( 'Volver a mis compras', 'temaislabeya' ); ?></a>
+	<div class="islabeya-acct__head">
+		<?php /* translators: %s: número de pedido. */ ?>
+		<h2 id="islabeya-account-title"><?php echo esc_html( sprintf( __( 'Pedido %s', 'temaislabeya' ), '#' . $islabeya_order->get_order_number() ) ); ?></h2>
+		<p><?php echo esc_html( wc_format_datetime( $islabeya_order->get_date_created() ) ); ?></p>
+	</div>
+	<p class="islabeya-acct__statusline">
+		<span class="islabeya-track__status<?php echo $islabeya_status['problem'] ? ' is-problem' : ''; ?>"><?php islabeya_icon( $islabeya_status['problem'] ? 'circle-exclamation' : 'circle-check' ); ?><?php echo esc_html( $islabeya_status['label'] ); ?></span>
+	</p>
+	<?php
+	get_template_part(
+		'template-parts/order/timeline',
+		null,
+		array(
+			'step'   => $islabeya_status['step'],
+			'pickup' => $islabeya_pickup,
+		)
+	);
+	?>
 
-<div class="islabeya-view-order-container">
-    <div class="order-header">
-        <h2 class="section-title"><?php printf( esc_html__( 'Pedido #%s', 'islabeya' ), esc_html( $order->get_order_number() ) ); ?></h2>
-        <p class="order-date"><?php printf( esc_html__( 'Fecha: %s', 'islabeya' ), wc_format_datetime( $order->get_date_created() ) ); ?></p>
-    </div>
+	<h3 class="islabeya-track__subtitle"><?php esc_html_e( 'Productos', 'temaislabeya' ); ?></h3>
+	<ul class="islabeya-track__items islabeya-acct__lines">
+		<?php foreach ( $islabeya_lines as list( $islabeya_item, $islabeya_line ) ) : ?>
+			<?php
+			$islabeya_product = $islabeya_item->get_product();
+			$islabeya_meta    = array();
+			foreach ( $islabeya_item->get_formatted_meta_data( '_', true ) as $islabeya_m ) {
+				$islabeya_meta[] = wp_strip_all_tags( $islabeya_m->display_key ) . ': ' . wp_strip_all_tags( $islabeya_m->display_value );
+			}
+			?>
+			<li class="islabeya-track__item">
+				<span class="islabeya-acct__line-top">
+					<span class="islabeya-track__name"><?php echo esc_html( $islabeya_item->get_name() ); ?></span>
+					<span class="islabeya-acct__line-price"><?php echo wp_kses_post( $islabeya_order->get_formatted_line_subtotal( $islabeya_item ) ); ?></span>
+				</span>
+				<?php if ( $islabeya_meta ) : ?>
+					<span class="islabeya-track__meta"><?php echo esc_html( implode( ' · ', $islabeya_meta ) ); ?></span>
+				<?php elseif ( $islabeya_product && $islabeya_product->is_type( 'variation' ) ) : ?>
+					<span class="islabeya-track__meta"><?php echo esc_html( wc_get_formatted_variation( $islabeya_product, true ) ); ?></span>
+				<?php endif; ?>
+				<?php /* translators: %d: unidades. */ ?>
+				<span class="islabeya-track__meta"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $islabeya_item->get_quantity() ) ); ?></span>
+				<span class="islabeya-track__delivery"><?php islabeya_icon( $islabeya_line['icon'] ); ?><?php echo esc_html( $islabeya_line['text'] ); ?></span>
+			</li>
+		<?php endforeach; ?>
+	</ul>
 
-    <div class="order-status-info">
-        <div class="status-badge status-<?php echo esc_attr( $order->get_status() ); ?>">
-            <?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?>
-        </div>
-    </div>
+	<dl class="islabeya-done__summary">
+		<dt><?php esc_html_e( 'Productos', 'temaislabeya' ); ?></dt>
+		<dd><?php echo esc_html( islabeya_checkout_texto_productos( $islabeya_order->get_item_count() ) ); ?></dd>
+		<dt><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></dt>
+		<dd>
+			<?php echo esc_html( $islabeya_delivery['text'] ); ?>
+			<?php if ( $islabeya_delivery['eta'] ) : ?>
+				<span class="islabeya-done__note"><?php islabeya_icon( 'calendar' ); ?><?php echo esc_html( $islabeya_delivery['eta'] ); ?></span>
+			<?php endif; ?>
+			<?php if ( $islabeya_delivery['coverage'] ) : ?>
+				<span class="islabeya-done__note"><?php echo esc_html( $islabeya_delivery['coverage'] ); ?></span>
+			<?php endif; ?>
+		</dd>
+		<?php if ( $islabeya_ship ) : ?>
+			<dt><?php esc_html_e( 'Dirección', 'temaislabeya' ); ?></dt>
+			<dd><?php echo wp_kses( $islabeya_ship, array( 'br' => array() ) ); ?></dd>
+		<?php endif; ?>
+		<dt><?php esc_html_e( 'Pago', 'temaislabeya' ); ?></dt>
+		<dd><?php echo esc_html( wp_strip_all_tags( $islabeya_order->get_payment_method_title() ) ); ?></dd>
+		<dt class="islabeya-done__total"><?php esc_html_e( 'Total', 'temaislabeya' ); ?></dt>
+		<dd class="islabeya-done__total"><?php echo wp_kses_post( $islabeya_order->get_formatted_order_total() ); ?></dd>
+	</dl>
 
-    <div class="order-details-grid">
-        <div class="order-items-section">
-            <h3><?php esc_html_e( 'Productos', 'islabeya' ); ?></h3>
-            <div class="order-items-table-contain">
-                <table class="order-items-table">
-                    <thead>
-                        <tr>
-                            <th><?php esc_html_e( 'Producto', 'islabeya' ); ?></th>
-                            <th><?php esc_html_e( 'Cantidad', 'islabeya' ); ?></th>
-                            <th><?php esc_html_e( 'Total', 'islabeya' ); ?></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ( $order->get_items() as $item_id => $item ) : ?>
-                            <tr>
-                                <td><?php echo esc_html( $item->get_name() ); ?></td>
-                                <td><?php echo esc_html( $item->get_quantity() ); ?></td>
-                                <td><?php echo wp_kses_post( $order->get_formatted_line_subtotal( $item ) ); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                    <tfoot>
-                        <tr class="order-total">
-                            <th colspan="2"><?php esc_html_e( 'Total', 'islabeya' ); ?></th>
-                            <td><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-
-        <div class="order-address-section">
-            <h3><?php esc_html_e( 'Dirección de envío', 'islabeya' ); ?></h3>
-            <div class="address-card">
-                <?php echo wp_kses_post( $order->get_formatted_shipping_address() ?: esc_html__( 'No disponible', 'islabeya' ) ); ?>
-            </div>
-            
-            <h3><?php esc_html_e( 'Dirección de facturación', 'islabeya' ); ?></h3>
-            <div class="address-card">
-                <?php echo wp_kses_post( $order->get_formatted_billing_address() ?: esc_html__( 'No disponible', 'islabeya' ) ); ?>
-            </div>
-        </div>
-    </div>
-    
-    <div class="order-actions">
-        <a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>" class="btn-back-to-orders">
-            ← <?php esc_html_e( 'Volver a mis pedidos', 'islabeya' ); ?>
-        </a>
-    </div>
-</div>
+	<div class="islabeya-done__actions">
+		<?php if ( $islabeya_order->needs_payment() ) : ?>
+			<a class="islabeya-btn islabeya-done__btn" href="<?php echo esc_url( $islabeya_order->get_checkout_payment_url() ); ?>"><?php esc_html_e( 'Pagar pedido', 'temaislabeya' ); ?></a>
+		<?php endif; ?>
+		<a class="islabeya-btn islabeya-btn--secondary" href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><?php esc_html_e( 'Rastrear mi pedido', 'temaislabeya' ); ?></a>
+	</div>
+</section>

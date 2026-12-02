@@ -188,49 +188,6 @@ function forzar_plantilla_my_account( $template ) {
     return $template;
 }
 
-/**
- * Return password policy violations for authentication forms.
- *
- * @param string $password Password to validate.
- * @return string[]
- */
-function islabeya_password_policy_errors( $password ) {
-    if ( '' === $password ) {
-        return array( __( 'Escribe una contraseña.', 'woocommerce' ) );
-    }
-
-    $rules = array(
-        'length'    => array( preg_match( '/^.{8,}$/us', $password ), __( 'La contraseña debe tener al menos 8 caracteres.', 'woocommerce' ) ),
-        'uppercase' => array( preg_match( '/\p{Lu}/u', $password ), __( 'La contraseña debe incluir una letra mayúscula.', 'woocommerce' ) ),
-        'lowercase' => array( preg_match( '/\p{Ll}/u', $password ), __( 'La contraseña debe incluir una letra minúscula.', 'woocommerce' ) ),
-        'number'    => array( preg_match( '/\p{N}/u', $password ), __( 'La contraseña debe incluir un número.', 'woocommerce' ) ),
-        'symbol'    => array( preg_match( '/[^\p{L}\p{N}\s]/u', $password ), __( 'La contraseña debe incluir un símbolo, por ejemplo ! o #.', 'woocommerce' ) ),
-    );
-
-    $errors = array();
-    foreach ( $rules as $rule ) {
-        if ( 1 !== $rule[0] ) {
-            $errors[] = $rule[1];
-        }
-    }
-
-    return $errors;
-}
-
-/** Enforce the same password policy when WooCommerce resets a password. */
-add_action( 'validate_password_reset', 'islabeya_validate_password_reset_policy', 10, 2 );
-function islabeya_validate_password_reset_policy( $errors, $user ) {
-    if ( ! ( $errors instanceof WP_Error ) || ! isset( $_POST['password_1'] ) || ! is_string( $_POST['password_1'] ) ) {
-        return;
-    }
-
-    foreach ( islabeya_password_policy_errors( $_POST['password_1'] ) as $index => $message ) {
-        $errors->add( 'islabeya_password_policy_' . $index, $message );
-    }
-}
-
-
-
 // ============================================
 // CHECKOUT: SIMPLIFICAR CAMPOS Y DEFINIR VALORES POR DEFECTO
 // ============================================
@@ -821,12 +778,8 @@ function add_assets() {
     // SISTEMA DE VALIDACIÓN GLOBAL (CSS + JS)
     // Se carga en páginas con formularios .isla-form
     // ============================================
-    // El checkout por pasos valida en el servidor (checkout-pasos.js): validaciones.js no se carga ahí.
-    if ( ( is_checkout() && ! islabeya_is_checkout_form() ) || is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) || is_page( 'login' ) ) {
-        wp_enqueue_style( 'islabeya-validaciones', get_template_directory_uri() . '/assets/css/validaciones.css', array(), '1.0' );
-        wp_enqueue_script( 'islabeya-validaciones', get_template_directory_uri() . '/assets/js/validaciones.js', array( 'jquery' ), '1.0', true );
-    }
-    
+    // Sin validaciones.js: el checkout, el acceso y Mi cuenta validan en el servidor (T054).
+
     // ============================================
     // CSS CONDICIONALES (solo en páginas específicas)
     // ============================================
@@ -841,15 +794,7 @@ function add_assets() {
 
 
     
-    // Páginas de mi cuenta (solo si el usuario está logeado)
-    if ( is_account_page() && is_user_logged_in() ) {
-        wp_enqueue_style( 'temaislabeya_mi-cuenta', get_template_directory_uri() . '/assets/css/mi-cuenta.css' );
-    }
-
-    // Registro / lost password (no condicionado por login)
-    if ( is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) ) {
-        wp_enqueue_style( 'temaislabeya_registro', get_template_directory_uri() . '/assets/css/registro.css' );
-    }
+    // Mi cuenta con sesión: account.css y account.js (inc/account.php, T054).
 
     
     // Panel del vendedor de Dokan (la tienda pública es un listado del rediseño, T037).
@@ -876,22 +821,13 @@ function add_assets() {
         if ( islabeya_is_checkout_form() && ! ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
             wp_enqueue_style( 'islabeya-checkout', get_template_directory_uri() . '/assets/css/checkout.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/checkout.css' ) );
             wp_enqueue_script( 'islabeya-checkout-nuevo-js', get_template_directory_uri() . '/assets/js/checkout-pasos.js', array( 'jquery', 'wc-checkout' ), islabeya_asset_version( 'assets/js/checkout-pasos.js' ), true );
-        } elseif ( is_checkout() ) {
-            // Pago y gracias: siguen con su hoja hasta T047 (usan las clases de resumen de envío).
-            wp_enqueue_style( 'islabeya-checkout-nuevo', get_template_directory_uri() . '/assets/css/checkout-nuevo.css', array(), '1.0' );
         }
     }
 
-    // Páginas de PAGO / RECIBO / GRACIAS (2 columnas, mismas clases que el checkout)
-    if ( is_checkout() || is_order_received_page() || is_checkout_pay_page() ) {
-        wp_enqueue_style( 'islabeya-checkout-gracias', get_template_directory_uri() . '/assets/css/checkout-gracias.css', array(), '1.0' );
-    }
-    
-    // ============================================
-    // INTEL TEL INPUT (solo en mi cuenta y registro; el checkout usa el selector de T053)
-    // ============================================
-    if ( is_account_page() || is_page( 'registro' ) ) {
-        wp_enqueue_style( 'intl-tel-input', 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css', array(), '17.0.8' );
+    // Pago pendiente, recibo y pedido confirmado (T047): tarjeta de 640 px; el selector de método es el del checkout (T046).
+    if ( is_order_received_page() || is_checkout_pay_page() ) {
+        wp_enqueue_style( 'islabeya-checkout', get_template_directory_uri() . '/assets/css/checkout.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/checkout.css' ) );
+        wp_enqueue_style( 'islabeya-order-done', get_template_directory_uri() . '/assets/css/order-done.css', array( 'islabeya-checkout' ), islabeya_asset_version( 'assets/css/order-done.css' ) );
     }
     
     // ============================================
@@ -905,21 +841,8 @@ function add_assets() {
 // Portada: la del rediseño (inc/home.php, T034).
     
     
-    // Scripts de mi cuenta, registro, lost password
-    if ( is_account_page() || is_page( 'registro' ) || is_page( 'lost-password' ) ) {
-        wp_enqueue_script( 'temaislabeya-script-formulario-registro-sesion', get_template_directory_uri() . '/assets/js/formulario-registro-sesion.js', array(), false, true );
-        wp_enqueue_script( 'temaislabeya-script-mi-cuenta', get_template_directory_uri() . '/assets/js/mi-cuenta.js', array(), false, true );
-    }
 
     
-    // ============================================
-    // INTEL TEL INPUT (solo en mi cuenta y registro; el checkout usa el selector de T053)
-    // ============================================
-    if ( is_account_page() || is_page( 'registro' ) ) {
-        wp_enqueue_script( 'intl-tel-input', 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js', array(), '17.0.8', true );
-        wp_enqueue_script( 'intl-tel-input-utils', 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js', array('intl-tel-input'), '17.0.8', true );
-        wp_enqueue_script( 'islabeya-registro', get_template_directory_uri() . '/assets/js/registro.js', array('intl-tel-input'), '1.0.0', true );
-    }
 }
 add_action('wp_enqueue_scripts', 'add_assets');
 
@@ -931,8 +854,6 @@ function islabeya_add_defer_to_scripts( $tag, $handle ) {
     // Scripts que pueden tener defer (no críticos para el renderizado inicial)
     $defer_scripts = array(
         'temaislabeya-script-card-productos',
-        'temaislabeya-script-formulario-registro-sesion',
-        'temaislabeya-script-mi-cuenta',
     );
 
     if ( in_array( $handle, $defer_scripts ) ) {

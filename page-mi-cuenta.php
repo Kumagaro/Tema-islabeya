@@ -1,21 +1,22 @@
 <?php
 /**
- * My Account page - Solo Login
+ * Mi cuenta: con sesión, el contenido de la cuenta con la cabecera y el pie del sitio; sin ella, la pantalla de
+ * acceso (RF-217, RF-219, RF-220).
  *
  * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
 
-get_header('fullheight');
+if ( ! is_user_logged_in() ) {
+	islabeya_auth_render( islabeya_auth_account_screen() );
+	return;
+}
+
+get_header();
 ?>
-
-
-<!-- Plantilla para pagina de mi cuenta con el usuario ya logeado -->
-<?php if ( is_user_logged_in() ) : ?>
-    <?php wc_get_template( 'myaccount/content-mi-cuenta.php' ); ?>
-<?php else : ?>
-    <?php wc_get_template( 'myaccount/page-sesion.php' ); ?>
-<?php endif; ?>
-
-<?php get_footer('fullheight'); ?>
+<main id="primary" class="islabeya-acct">
+	<?php wc_get_template( 'myaccount/content-mi-cuenta.php' ); ?>
+</main>
+<?php
+get_footer();

@@ -73,7 +73,7 @@ function islabeya_url( $key ) {
 		case 'orders':
 			return function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'orders' ) : islabeya_url( 'account' );
 		case 'register':
-			return home_url( '/registro/' );
+			return islabeya_page_url( 'registro' );
 		case 'privacy':
 			return get_privacy_policy_url() ? get_privacy_policy_url() : islabeya_page_url( 'privacy-policy' );
 		case 'tracking':
@@ -230,9 +230,18 @@ function islabeya_store_count_text( $count ) {
  */
 function islabeya_user_avatar( $user ) {
 	$photo_id = (int) get_user_meta( $user->ID, 'islabeya_avatar_id', true );
-	$photo    = $photo_id ? wp_get_attachment_image_url( $photo_id, 'thumbnail' ) : '';
+	$photo    = $photo_id ? wp_get_attachment_image(
+		$photo_id,
+		'full',
+		false,
+		array(
+			'alt'      => '',
+			'loading'  => 'lazy',
+			'decoding' => 'async',
+		)
+	) : '';
 	if ( $photo ) {
-		printf( '<img src="%s" alt="">', esc_url( $photo ) );
+		echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- etiqueta img de WordPress.
 		return;
 	}
 	printf( '<span class="islabeya-avatar__initial">%s</span>', esc_html( mb_strtoupper( mb_substr( islabeya_user_first_name( $user ), 0, 1 ) ) ) );
@@ -337,9 +346,9 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'islabeya_header_cart_fragments
  * @return bool
  */
 function islabeya_uses_site_chrome() {
-	// "Mi cuenta" es una plantilla de WooCommerce (no de página) y usa la cabecera a pantalla completa hasta F4.
+	// Mi cuenta con sesión lleva la cabecera y el pie del sitio (T054); el acceso (sin sesión) va a pantalla completa.
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
-		return false;
+		return is_user_logged_in();
 	}
 	foreach ( array( 'page-lost-password.php', 'page-mi-cuenta.php', 'page-registro.php', 'my-account.php' ) as $template ) {
 		if ( is_page_template( $template ) ) {

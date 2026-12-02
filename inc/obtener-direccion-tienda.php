@@ -88,7 +88,7 @@ function obtener_direccion_dokan_checkout($vendor_id) {
     // País (si existe)
     if (!empty($country_name)) {
         $html_direccion .= '<div style="margin-bottom: 5px; font-size: 13px; display: flex; align-items: center;">';
-        $html_direccion .= '<img src="https://islabeya.com/wp-content/uploads/2025/12/Globus.svg" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="País">';
+        $html_direccion .= '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/icons/Globus.svg' ) . '" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="País">';
         $html_direccion .= '<span style="font-weight: 600; color: #333; min-width: 45px;">País:</span>';
         $html_direccion .= '<span style="margin-left: 5px;">' . esc_html($country_name) . '</span>';
         $html_direccion .= '</div>';
@@ -97,7 +97,7 @@ function obtener_direccion_dokan_checkout($vendor_id) {
     // Estado (si existe)
     if (!empty($address['state'])) {
         $html_direccion .= '<div style="margin-bottom: 5px; font-size: 13px; display: flex; align-items: center;">';
-        $html_direccion .= '<img src="https://islabeya.com/wp-content/uploads/2025/12/Buildings-4.svg" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="Estado">';
+        $html_direccion .= '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/icons/Buildings-4.svg' ) . '" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="Estado">';
         $html_direccion .= '<span style="font-weight: 600; color: #333; min-width: 55px;">Estado:</span>';
         $html_direccion .= '<span style="margin-left: 5px;">' . esc_html($address['state']) . '</span>';
         $html_direccion .= '</div>';
@@ -106,7 +106,7 @@ function obtener_direccion_dokan_checkout($vendor_id) {
     // Ciudad y Código Postal (en línea)
     if (!empty($address['city'])) {
         $html_direccion .= '<div style="margin-bottom: 5px; font-size: 13px; display: flex; align-items: center;">';
-        $html_direccion .= '<img src="https://islabeya.com/wp-content/uploads/2025/12/City.svg" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="Ciudad">';
+        $html_direccion .= '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/icons/City.svg' ) . '" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="Ciudad">';
         $html_direccion .= '<span style="font-weight: 600; color: #333; min-width: 55px;">Ciudad:</span>';
         
         $city_display = esc_html($address['city']);
@@ -119,7 +119,7 @@ function obtener_direccion_dokan_checkout($vendor_id) {
     } elseif (!empty($address['zip'])) {
         // Si solo hay C.P.
         $html_direccion .= '<div style="margin-bottom: 5px; font-size: 13px; display: flex; align-items: center;">';
-        $html_direccion .= '<img src="https://islabeya.com/wp-content/uploads/2025/12/Box-Minimalistic.svg" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="CP">';
+        $html_direccion .= '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/icons/Box-Minimalistic.svg' ) . '" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="CP">';
         $html_direccion .= '<span style="font-weight: 600; color: #333; min-width: 30px;">C.P.:</span>';
         $html_direccion .= '<span style="margin-left: 5px;">' . esc_html($address['zip']) . '</span>';
         $html_direccion .= '</div>';
@@ -128,7 +128,7 @@ function obtener_direccion_dokan_checkout($vendor_id) {
     // Calle principal (si existe)
     if (!empty($address['street_1'])) {
         $html_direccion .= '<div style="margin-bottom: 5px; font-size: 13px; display: flex; align-items: center;">';
-        $html_direccion .= '<img src="https://islabeya.com/wp-content/uploads/2025/12/Point-On-Map.svg" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="Calle">';
+        $html_direccion .= '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/icons/Point-On-Map.svg' ) . '" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="Calle">';
         $html_direccion .= '<span style="font-weight: 600; color: #333; min-width: 45px;">Calle:</span>';
         $html_direccion .= '<span style="margin-left: 5px;">' . esc_html($address['street_1']) . '</span>';
         $html_direccion .= '</div>';
@@ -137,7 +137,7 @@ function obtener_direccion_dokan_checkout($vendor_id) {
     // No.Casa (antes Calle 2) - si existe
     if (!empty($address['street_2'])) {
         $html_direccion .= '<div style="margin-bottom: 5px; font-size: 13px; display: flex; align-items: center;">';
-        $html_direccion .= '<img src="https://islabeya.com/wp-content/uploads/2025/12/Point-On-Map.svg" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="No.Casa">';
+        $html_direccion .= '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/icons/Point-On-Map.svg' ) . '" style="width: 16px; height: 16px; margin-right: 8px; flex-shrink: 0;" alt="No.Casa">';
         $html_direccion .= '<span style="font-weight: 600; color: #333; min-width: 70px;">No.Casa:</span>';
         $html_direccion .= '<span style="margin-left: 5px;">' . esc_html($address['street_2']) . '</span>';
         $html_direccion .= '</div>';

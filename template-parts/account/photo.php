@@ -34,8 +34,11 @@ $islabeya_nonce  = wp_create_nonce( 'islabeya_upload_image' );
 	<div class="islabeya-photo__body">
 		<h3 class="islabeya-photo__title"><?php echo esc_html( $islabeya_label ); ?></h3>
 		<form class="islabeya-photo__form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( $islabeya_url ); ?>" data-photo-form>
-			<label class="islabeya-label" for="islabeya-photo-file"><?php esc_html_e( 'Elige una imagen', 'temaislabeya' ); ?></label>
-			<input class="islabeya-photo__file" id="islabeya-photo-file" type="file" name="file" accept="image/jpeg,image/png,image/webp" aria-describedby="islabeya-photo-hint islabeya-photo-error"<?php echo $islabeya_error ? ' aria-invalid="true"' : ''; ?> data-photo-file>
+			<label class="islabeya-upl" for="islabeya-photo-file">
+				<span class="islabeya-upl__thumb"><?php islabeya_icon( 'camera' ); ?></span>
+				<span class="islabeya-upl__text"><span class="islabeya-upl__title" data-upl-name><?php esc_html_e( 'Elige una imagen', 'temaislabeya' ); ?></span><span class="islabeya-upl__sub">JPG, PNG o WebP</span></span>
+				<input class="islabeya-upl__input" id="islabeya-photo-file" type="file" name="file" accept="image/jpeg,image/png,image/webp" aria-describedby="islabeya-photo-hint islabeya-photo-error"<?php echo $islabeya_error ? ' aria-invalid="true"' : ''; ?> data-photo-file>
+			</label>
 			<span class="islabeya-photo__hint" id="islabeya-photo-hint"><?php esc_html_e( 'JPG, PNG o WebP, de hasta 5 MB. La recortamos en cuadrado.', 'temaislabeya' ); ?></span>
 			<span class="islabeya-field-error islabeya-photo__error" id="islabeya-photo-error" role="alert" data-photo-error<?php echo $islabeya_error ? '' : ' hidden'; ?>><?php echo esc_html( $islabeya_error ); ?></span>
 			<input type="hidden" name="nonce" value="<?php echo esc_attr( $islabeya_nonce ); ?>">

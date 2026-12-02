@@ -178,6 +178,86 @@ a:hover {
 	padding-left: 56px;
 }
 
+/* Tarjeta punteada «Subir foto» (REF: .ib-upl). El input real cubre la tarjeta: sigue enfocable y operable. */
+.islabeya-upl {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border: 1.5px dashed var(--islabeya-color-border-hover);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	cursor: pointer;
+}
+
+.islabeya-upl:focus-within {
+	border-color: var(--islabeya-color-brand-accent);
+	box-shadow: 0 0 0 3px var(--islabeya-color-focus-halo);
+}
+
+.islabeya-upl__thumb {
+	position: relative;
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-text-muted);
+	font-size: 18px;
+}
+
+.islabeya-upl__img {
+	position: absolute;
+	inset: 0;
+}
+
+.islabeya-upl__img[hidden] {
+	display: none;
+}
+
+.islabeya-upl__img img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.islabeya-upl__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	font-size: 13px;
+}
+
+.islabeya-upl__title {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-upl__sub {
+	color: var(--islabeya-color-text-muted);
+	font-size: 12px;
+}
+
+.islabeya-upl__input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+
 .islabeya-field-error {
 	display: flex;
 	align-items: center;

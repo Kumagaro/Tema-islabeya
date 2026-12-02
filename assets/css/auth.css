@@ -638,50 +638,6 @@
 	}
 }
 
-.islabeya-auth__logo-pick {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-.islabeya-auth__logo-preview {
-	flex-shrink: 0;
-	width: 56px;
-	height: 56px;
-	overflow: hidden;
-	border-radius: 50%;
-}
-
-.islabeya-auth__logo-preview img {
-	display: block;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.islabeya-auth__logo-preview[hidden] {
-	display: none;
-}
-
-.islabeya-auth__file {
-	max-width: 100%;
-	min-height: 44px;
-	font-size: 14px;
-}
-
-.islabeya-auth__file::file-selector-button {
-	min-height: 44px;
-	margin-right: 12px;
-	padding: 0 16px;
-	border: 1px solid var(--islabeya-color-border);
-	border-radius: var(--islabeya-radius-md);
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-text);
-	font: inherit;
-	font-weight: 600;
-	cursor: pointer;
-}
-
 .islabeya-auth__hint {
 	color: var(--islabeya-color-text-secondary);
 	font-size: 13px;

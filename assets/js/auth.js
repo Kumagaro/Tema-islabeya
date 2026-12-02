@@ -70,6 +70,10 @@
 		}
 		input.addEventListener('change', function () {
 			const file = input.files && input.files[0];
+			const name = document.querySelector('[data-upl-name]');
+			if (name && file) {
+				name.textContent = file.name;
+			}
 			if (img.src.indexOf('blob:') === 0) {
 				URL.revokeObjectURL(img.src);
 			}

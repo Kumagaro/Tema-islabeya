@@ -530,6 +530,7 @@
 @media (max-width: 699px) {
 	.islabeya-acct {
 		padding-top: 0;
+		padding-bottom: calc(86px + env(safe-area-inset-bottom)); /* botón de WhatsApp (54 px + 2 x 16 px) */
 	}
 
 	.islabeya-acct__bar {
@@ -557,14 +558,8 @@
 
 	.islabeya-acct__nav ul {
 		flex-direction: row;
+		flex-wrap: wrap;
 		gap: 6px;
-		overflow-x: auto;
-		scrollbar-width: thin;
-	}
-
-	.islabeya-acct__nav a {
-		flex-shrink: 0;
-		white-space: nowrap;
 	}
 
 	.islabeya-acct__card {
@@ -631,25 +626,6 @@
 	align-items: flex-start;
 	gap: 6px;
 	max-width: 100%;
-}
-
-.islabeya-photo__file {
-	max-width: 100%;
-	min-height: 44px;
-	font-size: 14px;
-}
-
-.islabeya-photo__file::file-selector-button {
-	min-height: 44px;
-	margin-right: 12px;
-	padding: 0 16px;
-	border: 1px solid var(--islabeya-color-border);
-	border-radius: var(--islabeya-radius-md);
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-text);
-	font: inherit;
-	font-weight: 600;
-	cursor: pointer;
 }
 
 .islabeya-photo__hint {

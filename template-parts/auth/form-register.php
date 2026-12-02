@@ -103,10 +103,11 @@ $islabeya_phone  = isset( $islabeya_errors['phone'] );
 		?>
 		<div class="islabeya-auth__field">
 			<label class="islabeya-label" for="reg_logo">Logo de la tienda <span class="islabeya-auth__optional">(opcional)</span></label>
-			<div class="islabeya-auth__logo-pick">
-				<span class="islabeya-auth__logo-preview" hidden data-logo-preview><img alt=""></span>
-				<input class="islabeya-auth__file" id="reg_logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="reg_logo_hint" data-logo-file>
-			</div>
+			<label class="islabeya-upl" for="reg_logo">
+				<span class="islabeya-upl__thumb"><?php islabeya_icon( 'camera' ); ?><span class="islabeya-upl__img" hidden data-logo-preview><img alt=""></span></span>
+				<span class="islabeya-upl__text"><span class="islabeya-upl__title" data-upl-name>Subir foto</span><span class="islabeya-upl__sub">JPG, PNG o WebP</span></span>
+				<input class="islabeya-upl__input" id="reg_logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="reg_logo_hint" data-logo-file>
+			</label>
 			<span class="islabeya-auth__hint" id="reg_logo_hint">JPG, PNG o WebP, de hasta 5 MB. La recortamos en cuadrado. También puedes subirlo después.</span>
 		</div>
 		<?php

@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 $islabeya_cart     = WC()->cart;
 $islabeya_shipping = (float) $islabeya_cart->get_shipping_total() + (float) $islabeya_cart->get_shipping_tax();
 ?>
-<div class="islabeya-review-table">
+<div class="islabeya-review-table woocommerce-checkout-review-order-table">
 	<div class="islabeya-review-table__fila">
 		<?php /* translators: %d: número de productos. */ ?>
 		<span class="islabeya-review-table__label"><?php echo esc_html( sprintf( __( 'Productos (%d)', 'temaislabeya' ), $islabeya_cart->get_cart_contents_count() ) ); ?></span>

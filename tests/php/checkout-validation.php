@@ -77,6 +77,16 @@ try {
 	$islabeya_chk( 'full: provincia fuera del catálogo', array( 'islabeya_shipping_geo' ) === $islabeya_codes( array_merge( $islabeya_ok, array( 'shipping_state' => 'Ciudad de La Habana X' ) ) ) );
 	$islabeya_chk( 'full: municipio fuera del catálogo', array( 'islabeya_shipping_geo' ) === $islabeya_codes( array_merge( $islabeya_ok, array( 'shipping_city' => 'Municipio inventado' ) ) ) );
 
+	// Facturación: el municipio ha de ser de la provincia solo con país Cuba; con otro país el municipio es texto libre.
+	$islabeya_cu = array(
+		'billing_country' => 'CU',
+		'billing_state'   => $islabeya_prov,
+		'billing_city'    => $islabeya_city,
+	);
+	$islabeya_chk( 'facturación CU: municipio de su provincia', array() === $islabeya_codes( array_merge( $islabeya_ok, $islabeya_cu ) ) );
+	$islabeya_chk( 'facturación CU: municipio fuera del catálogo', array( 'islabeya_billing_geo' ) === $islabeya_codes( array_merge( $islabeya_ok, $islabeya_cu, array( 'billing_city' => 'Municipio inventado' ) ) ) );
+	$islabeya_chk( 'facturación ES: ciudad libre', array() === $islabeya_codes( array_merge( $islabeya_ok, array( 'billing_country' => 'ES', 'billing_state' => 'M', 'billing_city' => 'Madrid' ) ) ) );
+
 	// Normalización: E.164 y CP sin valores inventados.
 	$_POST['billing_phone_country'] = 'ES';
 	$islabeya_norm                  = islabeya_checkout_normalizar_datos(

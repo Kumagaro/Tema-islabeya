@@ -17,6 +17,11 @@
 	padding: 24px var(--islabeya-gutter) 64px;
 }
 
+/* styles.css pone overflow-x: hidden en #primary: eso crea un contenedor de scroll y rompe el sticky de «Tu pedido». */
+#primary.woocommerce-checkout-container {
+	overflow: visible;
+}
+
 /* ---------- Barra de título (como la del listado) ---------- */
 .islabeya-checkout-head {
 	display: flex;
@@ -711,11 +716,25 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	padding: 0;
 }
 
+/* El clearfix de WooCommerce (::before/::after) era un elemento flex más y bajaba la etiqueta 10 px (el gap) respecto al radio. */
+.woocommerce-checkout #payment.islabeya-checkout-payment ul.payment_methods li::before,
+.woocommerce-checkout #payment.islabeya-checkout-payment ul.payment_methods li::after {
+	display: none;
+}
+
+/* El radio se centra en la primera línea de la etiqueta (14 px de relleno + 12 de media línea). */
 .islabeya-checkout-payment .wc_payment_method > .input-radio {
 	position: absolute;
-	top: 16px;
+	top: 26px;
 	left: 14px;
 	z-index: 1;
+	margin: 0;
+	transform: translateY(-50%);
+}
+
+.islabeya-checkout-payment .wc_payment_method > .input-radio:focus-visible {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
 }
 
 .islabeya-checkout-payment .wc_payment_method > label {
@@ -934,9 +953,19 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	margin-top: 10px;
 }
 
+.islabeya-checkout-coupon__row .islabeya-field-icon {
+	flex: 1 1 auto;
+	width: auto;
+}
+
 .islabeya-checkout-coupon__row .islabeya-field {
 	flex: 1 1 auto;
 	min-width: 0;
+}
+
+/* Municipio: el control inactivo (select o texto según el país) no se ve ni se envía. */
+.islabeya-checkout-card .islabeya-field[hidden] {
+	display: none !important;
 }
 
 .islabeya-checkout-coupon__row .islabeya-btn {
@@ -993,8 +1022,36 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	text-decoration: underline;
 }
 
+/* Casillas (cuenta, términos): casilla y texto alineados en la primera línea, con foco visible. */
+.islabeya-checkout-card .woocommerce-form__label-for-checkbox {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	line-height: 20px;
+}
+
+.islabeya-checkout-card input[type="checkbox"]:focus-visible,
+.islabeya-checkout-card input[type="radio"]:focus-visible {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
+}
+
 .islabeya-checkout-payment .woocommerce-terms-and-conditions-wrapper {
 	font-size: 13px;
+}
+
+/* Con las columnas apiladas (menos de 1024 px) «Tu pedido» no se pega: taparía el formulario al bajar. */
+@media (max-width: 1023px) {
+	.islabeya-checkout-products {
+		position: static;
+		flex-basis: 100%;
+		max-height: none;
+		overflow: visible;
+	}
+
+	.islabeya-checkout-card {
+		flex-basis: 100%;
+	}
 }
 
 /* ---------- Móvil ---------- */

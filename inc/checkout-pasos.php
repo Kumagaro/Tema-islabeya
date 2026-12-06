@@ -80,7 +80,7 @@ function islabeya_checkout_cupon_columna_derecha() {
 			<summary class="islabeya-checkout-coupon__toggle"><?php esc_html_e( '¿Tienes un cupón?', 'temaislabeya' ); ?></summary>
 			<div class="islabeya-checkout-coupon__row">
 				<label class="islabeya-sr-only" for="islabeya-coupon-code"><?php esc_html_e( 'Código de cupón', 'temaislabeya' ); ?></label>
-				<input type="text" form="islabeya-coupon-form" name="coupon_code" id="islabeya-coupon-code" class="islabeya-field islabeya-coupon-input" placeholder="<?php esc_attr_e( 'Código de cupón', 'temaislabeya' ); ?>" autocomplete="off" />
+				<span class="islabeya-field-icon"><span class="islabeya-field-icon__icon"><?php islabeya_icon( 'tags' ); ?></span><input type="text" form="islabeya-coupon-form" name="coupon_code" id="islabeya-coupon-code" class="islabeya-field islabeya-coupon-input" placeholder="<?php esc_attr_e( 'Código de cupón', 'temaislabeya' ); ?>" autocomplete="off" /></span>
 				<button type="submit" form="islabeya-coupon-form" class="islabeya-btn islabeya-btn--secondary islabeya-coupon-btn" name="apply_coupon" value="Aplicar"><?php esc_html_e( 'Aplicar', 'temaislabeya' ); ?></button>
 			</div>
 			<div class="islabeya-checkout-coupon__mensaje" id="islabeya-coupon-message" role="alert"></div>
@@ -501,10 +501,12 @@ add_filter(
 	'woocommerce_form_field',
 	static function ( $field, $key, $args, $value ) {
 		// Municipio: desplegable con todos los municipios agrupados por provincia (sin JS); con JS se filtra por la provincia.
+		// En facturación, con otro país que no sea Cuba el municipio es texto libre (ver islabeya_checkout_select_municipio).
 		if ( in_array( $key, array( 'billing_city', 'shipping_city' ), true ) && islabeya_is_checkout_form() ) {
-			return preg_replace_callback(
+			$cuba  = 'shipping_city' === $key || in_array( (string) WC()->checkout()->get_value( 'billing_country' ), array( '', 'CU' ), true );
+			$field = preg_replace_callback(
 				'#<input[^>]*>#',
-				static fn( $m ) => islabeya_checkout_select_municipio( $m[0], $key, $args, (string) $value ),
+				static fn( $m ) => islabeya_checkout_select_municipio( $m[0], $key, $args, (string) $value, $cuba ),
 				$field,
 				1
 			);
@@ -526,6 +528,11 @@ add_filter(
 			'shipping_last_name'     => 'user',
 			'shipping_phone'         => 'phone',
 			'shipping_identity_card' => 'shield-halved',
+			'billing_country'        => 'location-dot',
+			'billing_state'          => 'location-dot',
+			'billing_city'           => 'location-dot',
+			'shipping_state'         => 'location-dot',
+			'shipping_city'          => 'location-dot',
 		);
 		if ( ! isset( $icons[ $key ] ) || ! islabeya_is_checkout_form() ) {
 			return $field;
@@ -648,11 +655,13 @@ add_action( 'woocommerce_init', 'islabeya_checkout_refresh_states', 99 );
  * @param string $key   Clave del campo.
  * @param array  $args  Argumentos del campo.
  * @param string $value Municipio elegido.
+ * @param bool   $cuba  Si el país es Cuba (select de municipios activo) o no (texto).
  * @return string
  */
-function islabeya_checkout_select_municipio( $input, $key, $args, $value ) {
+function islabeya_checkout_select_municipio( $input, $key, $args, $value, $cuba = true ) {
 	preg_match_all( '/\s((?:data|aria)-[\w-]+="[^"]*")/', $input, $attrs );
-	$html  = '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] ) . '" class="' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" data-islabeya-municipios ' . implode( ' ', $attrs[1] ) . '>';
+	$off  = ' hidden disabled';
+	$html  = '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] . ( $cuba ? '' : '_alt' ) ) . '" class="' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" data-islabeya-municipios ' . implode( ' ', $attrs[1] ) . ( $cuba ? '' : $off ) . '>';
 	$html .= '<option value="">' . esc_html__( 'Selecciona un municipio', 'temaislabeya' ) . '</option>';
 	foreach ( islabeya_checkout_provincias() as $province => $cities ) {
 		if ( ! $cities ) {
@@ -664,7 +673,12 @@ function islabeya_checkout_select_municipio( $input, $key, $args, $value ) {
 		}
 		$html .= '</optgroup>';
 	}
-	return $html . '</select>';
+	$html .= '</select>';
+	if ( 'billing_city' === $key ) {
+		// Otro país: el municipio/ciudad es un <input> de texto. Los dos comparten nombre; solo uno está activo (JS los alterna con el país).
+		$html .= $cuba ? preg_replace( '#\s*/?>$#', $off . ' />', str_replace( ' id="' . $args['id'] . '"', ' id="' . $args['id'] . '_alt"', $input ) ) : $input;
+	}
+	return $html;
 }
 
 /**

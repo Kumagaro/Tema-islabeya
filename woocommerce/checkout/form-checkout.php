@@ -45,6 +45,10 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 				</summary>
 				<h2 class="islabeya-checkout-products__title" id="islabeya-pedido-titulo"><?php esc_html_e( 'Tu pedido', 'temaislabeya' ); ?></h2>
 				<?php islabeya_checkout_lista_productos(); ?>
+				<?php // Importes y cupón (D-xxx de pasos-checkout-v2): WooCommerce refresca .woocommerce-checkout-review-order-table con cada recálculo. ?>
+				<div id="order_review" class="woocommerce-checkout-review-order">
+					<?php wc_get_template( 'checkout/review-order.php' ); ?>
+				</div>
 				<a class="islabeya-checkout-products__more" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php islabeya_icon( 'chevron-left' ); ?><?php esc_html_e( 'Seguir comprando', 'temaislabeya' ); ?></a>
 			</details>
 		</section>

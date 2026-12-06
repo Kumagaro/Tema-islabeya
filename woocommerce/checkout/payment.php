@@ -61,10 +61,6 @@ $islabeya_step = 'none' === islabeya_checkout_modo() ? 2 : 3;
 		</div>
 	</fieldset>
 
-	<div id="order_review" class="woocommerce-checkout-review-order">
-		<?php wc_get_template( 'checkout/review-order.php' ); ?>
-	</div>
-
 	<div class="form-row place-order">
 		<noscript>
 			<?php

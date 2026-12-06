@@ -423,14 +423,58 @@
 	};
 
 	/**
-	 * Municipio según la provincia elegida (facturación y envío): el desplegable llega con todos los municipios
-	 * agrupados por provincia (así funciona sin JS) y aquí se deja solo el de la provincia elegida.
+	 * País → provincia → municipio (facturación y envío). Con Cuba: provincia de la lista (la pone WooCommerce) y municipio
+	 * en un desplegable que llega con todos los municipios agrupados por provincia (así funciona sin JS) y aquí se deja solo
+	 * el de la provincia elegida. Con otro país: el municipio es un campo de texto y el servidor no limita la provincia.
+	 * Los dos controles del municipio comparten nombre; solo el activo se envía y lleva el id (el otro, `_alt`).
+	 *
+	 * @param {HTMLElement} activo   Control que se usa.
+	 * @param {HTMLElement} inactivo Control que se oculta y se deshabilita.
+	 * @param {string}      id       Id que pasa al activo.
 	 */
+	function activarControl(activo, inactivo, id) {
+		inactivo.id = `${id}_alt`;
+		inactivo.hidden = true;
+		inactivo.disabled = true;
+		activo.id = id;
+		activo.hidden = false;
+		activo.disabled = false;
+		activo
+			.closest('.form-row')
+			?.querySelector('label')
+			?.setAttribute('for', id);
+	}
+
 	function filtrarMunicipios() {
 		['billing', 'shipping'].forEach((prefijo) => {
 			const provincia = document.getElementById(prefijo + '_state');
-			const ciudad = document.getElementById(prefijo + '_city');
-			if (!provincia || !ciudad || ciudad.tagName !== 'SELECT') {
+			const base = prefijo + '_city';
+			const ciudad = document.querySelector(
+				`select[data-islabeya-municipios][name="${base}"]`
+			);
+			if (!provincia || !ciudad) {
+				return;
+			}
+			const pais = document.getElementById(prefijo + '_country');
+			const texto = document.querySelector(
+				`input[name="${base}"]:not([type="hidden"])`
+			);
+			const cuba = !pais?.value || pais.value === 'CU';
+			if (texto) {
+				activarControl(
+					cuba ? ciudad : texto,
+					cuba ? texto : ciudad,
+					base
+				);
+			}
+			// El chevron solo acompaña a los desplegables (la provincia de otro país puede ser texto).
+			[provincia, ciudad.hidden ? texto : ciudad].forEach((c) => {
+				c?.closest('.form-row')?.classList.toggle(
+					'islabeya-select-row',
+					c.tagName === 'SELECT'
+				);
+			});
+			if (!cuba || ciudad.dataset.provincia === provincia.value) {
 				return;
 			}
 			if (!ciudad.islabeyaGrupos) {
@@ -441,6 +485,7 @@
 					valores: Array.from(g.children).map((o) => o.value),
 				}));
 			}
+			ciudad.dataset.provincia = provincia.value;
 			const elegido = ciudad.value;
 			const grupos = provincia.value
 				? ciudad.islabeyaGrupos.filter(
@@ -466,7 +511,6 @@
 			});
 		});
 	}
-
 	/** «Ver tu pedido»: en móvil la lista empieza plegada; en escritorio siempre abierta (sin JS, abierta). */
 	function iniciarPedido() {
 		const $details = $('.islabeya-checkout-products__details');
@@ -510,7 +554,7 @@
 		const v = {};
 		form()
 			?.querySelectorAll(
-				'input[name]:not([type="hidden"]):not([type="checkbox"]), select[name]'
+				'input[name]:not([type="hidden"]):not([type="checkbox"]):not(:disabled), select[name]:not(:disabled)'
 			)
 			.forEach((c) => (v[c.name] = c.value));
 		try {
@@ -527,7 +571,7 @@
 			Object.entries(v || {}).forEach(([nombre, texto]) => {
 				// El carnet pasa del paso 2 al 1 (o al revés) con el modo.
 				const c =
-					form().elements[nombre] ||
+					form().querySelector(`[name="${nombre}"]:not(:disabled)`) ||
 					(/identity_card$/.test(nombre)
 						? form().elements.billing_identity_card
 						: null);
@@ -803,7 +847,7 @@
 		$(document.body)
 			.on(
 				'change country_to_state_changed',
-				'#billing_state, #shipping_state',
+				'#billing_state, #shipping_state, #billing_country',
 				filtrarMunicipios
 			)
 			.on('country_to_state_changed', filtrarMunicipios)

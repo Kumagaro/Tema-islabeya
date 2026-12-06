@@ -61,6 +61,19 @@ add_filter(
 	9999
 );
 
+// La provincia/estado de facturación solo es obligatoria si el país elegido tiene lista de estados (Cuba y otros): sin ella es texto opcional.
+add_filter(
+	'woocommerce_checkout_fields',
+	function ( $fields ) {
+		$country = isset( $_POST['billing_country'] ) ? wc_clean( wp_unslash( $_POST['billing_country'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wc_clean sanea; WooCommerce verifica el nonce del envío.
+		if ( is_string( $country ) && '' !== $country && isset( $fields['billing']['billing_state'] ) && ! WC()->countries->get_states( $country ) ) {
+			$fields['billing']['billing_state']['required'] = false;
+		}
+		return $fields;
+	},
+	10000
+);
+
 /**
  * Teléfonos en E.164 y CP del municipio, antes de que WooCommerce valide.
  *
@@ -142,6 +155,11 @@ function islabeya_checkout_errores( $data, $step = 0 ) {
 	}
 	if ( $full && ! preg_match( '/^\+53[0-9]{8}$/', (string) ( $data['shipping_phone'] ?? '' ) ) ) {
 		$add( 2, 'islabeya_shipping_phone', 'shipping_phone', __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ) );
+	}
+
+	// Facturación: el municipio debe ser de la provincia solo si el país es Cuba; otros países, sin esa restricción.
+	if ( 'CU' === ( $data['billing_country'] ?? '' ) && ! empty( $data['billing_state'] ) && ! empty( $data['billing_city'] ) && ! islabeya_checkout_municipio_term( $data['billing_state'], $data['billing_city'] ) ) {
+		$add( 1, 'islabeya_billing_geo', 'billing_city', __( 'Elige un municipio de la provincia seleccionada.', 'temaislabeya' ) );
 	}
 
 	if ( $full && ! islabeya_checkout_municipio_term( $data['shipping_state'] ?? '', $data['shipping_city'] ?? '' ) ) {

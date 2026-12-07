@@ -231,6 +231,7 @@ a.islabeya-checkout-products__name:hover {
 }
 
 .islabeya-checkout-products__note,
+.islabeya-checkout-products__id,
 .islabeya-checkout-products__pickup,
 .islabeya-checkout-products__stores {
 	color: var(--islabeya-color-text-secondary);
@@ -1138,10 +1139,6 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	display: flex;
 }
 
-.islabeya-checkout-card .islabeya-prefix__select[hidden] {
-	display: none;
-}
-
 .woocommerce-checkout #payment.islabeya-checkout-payment {
 	border-radius: 0;
 	background: none;
@@ -1151,30 +1148,14 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	padding: 0;
 }
 
-/* ---------- Desplegables nativos (provincia, municipio) con chevron ---------- */
-.islabeya-checkout-card .islabeya-select-row .woocommerce-input-wrapper {
-	position: relative;
-}
-
-.islabeya-checkout-card .islabeya-select-row .woocommerce-input-wrapper::after {
-	content: "";
-	position: absolute;
-	top: calc(50% - 6px);
-	right: 18px;
-	width: 7px;
-	height: 7px;
-	border-right: 2px solid var(--islabeya-color-brand-dark);
-	border-bottom: 2px solid var(--islabeya-color-brand-dark);
-	transform: rotate(45deg);
-	pointer-events: none;
-}
-
-.islabeya-checkout-card.checkout .form-row.form-row select.islabeya-field {
+/* ---------- Selector único (isla-select.css): sin JS, el select nativo deja sitio al chevron ---------- */
+.islabeya-checkout-card.checkout .form-row.form-row .islabeya-select > select.islabeya-field {
 	padding-right: 40px;
-	appearance: none;
-	text-overflow: ellipsis;
 }
 
+.islabeya-checkout-card .form-row[hidden] {
+	display: none !important;
+}
 /* ---------- Que nada se salga de la tarjeta en pantallas estrechas ---------- */
 .islabeya-checkout-card input,
 .islabeya-checkout-card select {
@@ -1225,4 +1206,151 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	.islabeya-checkout .blockUI.blockOverlay::before {
 		animation: none;
 	}
+}
+
+/* ---------- Barra de pasos (clicable para volver a pasos completados) ---------- */
+.islabeya-checkout-stepper {
+	margin: 0 0 20px;
+}
+
+.islabeya-checkout-stepper__list {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-checkout-stepper__item {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.islabeya-checkout-stepper__link {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	gap: 8px;
+	min-height: var(--islabeya-touch-target);
+	padding: 0 10px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text-muted);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-checkout-stepper__link:focus-visible {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 2px;
+}
+
+.islabeya-checkout-stepper__num {
+	display: flex;
+	flex: 0 0 24px;
+	align-items: center;
+	justify-content: center;
+	height: 24px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-checkout-stepper__text {
+	min-width: 0;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-checkout-stepper__item.is-current .islabeya-checkout-stepper__link {
+	border-color: var(--islabeya-color-brand-accent);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-checkout-stepper__item.is-current .islabeya-checkout-stepper__num {
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-checkout-stepper__item.is-done .islabeya-checkout-stepper__link {
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	cursor: pointer;
+}
+
+.islabeya-checkout-stepper__item.is-done .islabeya-checkout-stepper__link:hover {
+	border-color: var(--islabeya-color-brand-accent);
+}
+
+.islabeya-checkout-stepper__link[aria-disabled="true"] {
+	cursor: default;
+}
+
+@media (max-width: 559px) {
+	/* En móvil solo el paso actual muestra su nombre; los demás lo conservan para lectores de pantalla. */
+	.islabeya-js .islabeya-checkout-stepper__item:not(.is-current) .islabeya-checkout-stepper__text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.islabeya-js .islabeya-checkout-stepper__item:not(.is-current) {
+		flex: 0 0 auto;
+	}
+
+	.islabeya-checkout-stepper__link {
+		position: relative;
+	}
+}
+
+/* ---------- Cupones aplicados: chip con × para quitarlos ---------- */
+.islabeya-checkout-coupon__applied {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-checkout-coupon__item {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	gap: 2px;
+	min-height: var(--islabeya-touch-target);
+	padding: 0 4px 0 14px;
+	border: 1px solid var(--islabeya-color-brand-pale);
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.islabeya-checkout-coupon__remove {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var(--islabeya-radius-pill);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 20px;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.islabeya-checkout-coupon__remove:hover {
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-checkout-coupon__remove:focus-visible {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 1px;
 }

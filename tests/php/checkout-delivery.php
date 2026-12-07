@@ -61,7 +61,7 @@ try {
 	update_post_meta( $islabeya_pid, '_shipping_type', 'gratuito' );
 
 	// Provincia de envío: del formulario (post_data), convertida a término raíz.
-	$_POST['post_data'] = 'shipping_state_select=' . rawurlencode( $islabeya_root[0]->name );
+	$_POST['post_data'] = 'shipping_state=' . rawurlencode( $islabeya_root[0]->name );
 	$islabeya_chk( 'provincia desde post_data', islabeya_checkout_provincia_envio() === $islabeya_root[0]->term_id );
 	unset( $_POST['post_data'] );
 	$islabeya_chk( 'sin formulario, 0', 0 === islabeya_checkout_provincia_envio() );

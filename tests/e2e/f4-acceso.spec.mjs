@@ -523,7 +523,7 @@ test.describe('f4 acceso: teclado, prefijo y adaptación', () => {
 
 	test('selector de prefijo en el registro', async ({ page }) => {
 		await page.goto(PANTALLAS.comprador);
-		const boton = page.locator('.islabeya-prefix__btn');
+		const boton = page.locator('.islabeya-select--prefix .islabeya-select__btn');
 		await expect(boton).toBeVisible();
 		await expect(
 			page.locator('script[src*="intl-tel"], link[href*="intlTel"]')

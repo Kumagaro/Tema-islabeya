@@ -1,7 +1,6 @@
 /**
  * Mi cuenta (T054): mejoras sobre formularios que ya funcionan sin JS.
  * - El aviso «guardado» pasa a ser el diálogo de la REF (islabeyaCore.openDialog).
- * - Los municipios se filtran por la provincia elegida (el servidor valida la pertenencia igualmente).
  * - «Guardar» se desactiva mientras no haya cambios (datos y dirección) o falten campos (contraseña), como la REF.
  */
 (function () {
@@ -14,28 +13,6 @@
 			note.hidden = true;
 			window.islabeyaCore.openDialog(dialog, null);
 		}
-	}
-
-	function cities(province) {
-		const city = document.querySelector('[data-account-city]');
-		if (!city) {
-			return;
-		}
-		function sync() {
-			city.querySelectorAll('optgroup').forEach(function (group) {
-				const match =
-					province.value === '' ||
-					group.getAttribute('data-province') === province.value;
-				group.hidden = !match;
-				group.disabled = !match;
-			});
-			const current = city.options[city.selectedIndex];
-			if (current && current.parentElement.disabled) {
-				city.value = '';
-			}
-		}
-		province.addEventListener('change', sync);
-		sync();
 	}
 
 	function snapshot(form) {
@@ -202,7 +179,6 @@
 	function init() {
 		saved();
 		document.querySelectorAll('[data-photo]').forEach(photo);
-		document.querySelectorAll('[data-account-province]').forEach(cities);
 		document.querySelectorAll('[data-account-guard]').forEach(guard);
 	}
 

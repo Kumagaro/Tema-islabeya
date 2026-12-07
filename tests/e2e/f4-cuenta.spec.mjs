@@ -173,10 +173,8 @@ test.describe('Dirección de entrega', () => {
 		await page.goto('/mi-cuenta/edit-address/');
 		await page.locator('#acct_shipping_address_1').fill('Calle 1 entre A y B');
 		await page.locator('#acct_shipping_state').selectOption('La Habana');
-		// Forzamos un municipio ajeno por POST directo (el JS lo filtra).
-		const prov = await page.evaluate(() => Array.from(document.querySelectorAll('#acct_shipping_city optgroup')).map((g) => g.getAttribute('data-province')));
-		const ajena = prov.find((p) => p !== 'La Habana');
-		const muni = await page.evaluate((p) => document.querySelector(`#acct_shipping_city optgroup[data-province="${p}"] option`).value, ajena);
+		// Forzamos un municipio ajeno por POST directo (el selector solo lista los de la provincia elegida).
+		const muni = await page.evaluate(() => document.querySelector('#acct_shipping_city').islaAll.find((g) => g.label !== 'La Habana').options[0][0]);
 		await page.evaluate((m) => {
 			const s = document.querySelector('#acct_shipping_city');
 			const o = document.createElement('option');

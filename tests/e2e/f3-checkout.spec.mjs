@@ -28,14 +28,15 @@ test( 'estructura: un h1, pasos 1, 2 y 3 en orden y campos del paso 1', async ( 
 	const pasos = page.locator( '.islabeya-checkout-step__header' );
 	await expect( pasos ).toHaveText( [ /^\s*1\s+Datos de contacto\s*$/, /^\s*2\s+Entrega\s*$/, /^\s*3\s+Método de pago\s*$/ ] );
 
-	const ids = await page.locator( '[data-step="1"] .islabeya-checkout-fields input:not([type="hidden"]), [data-step="1"] .islabeya-checkout-fields select' ).evaluateAll( ( els ) => els.map( ( e ) => e.name ) );
+	const nombres = ( paso ) => page.locator( `[data-step="${ paso }"] .islabeya-checkout-fields input[name]:not([type="hidden"]), [data-step="${ paso }"] .islabeya-checkout-fields select[name]` ).evaluateAll( ( els ) => [ ...new Set( els.map( ( e ) => e.name ) ) ] ); // el municipio son dos controles con un mismo nombre
+	const ids = await nombres( 1 );
 	expect( ids ).toEqual( [ 'billing_first_name', 'billing_last_name', 'billing_email', 'billing_phone_country', 'billing_phone', 'billing_country', 'billing_state', 'billing_city', 'billing_address_1' ] );
 	await expect( page.locator( '[data-step="1"] .islabeya-checkout-subtitle' ) ).toHaveText( 'Dirección de facturación' );
-	await expect( page.locator( '.islabeya-prefix__btn' ) ).toBeVisible();
+	await expect( page.locator( '.islabeya-select--prefix .islabeya-select__btn' ) ).toBeVisible();
 
 	// Paso 2: la provincia de envío va primero.
-	const envio = await page.locator( '[data-step="2"] .islabeya-checkout-fields input:not([type="hidden"]), [data-step="2"] .islabeya-checkout-fields select' ).evaluateAll( ( els ) => els.map( ( e ) => e.name ) );
-	expect( envio ).toEqual( [ 'shipping_state', 'shipping_city', 'shipping_address_1', 'shipping_house_number', 'shipping_first_name', 'shipping_last_name', 'shipping_phone', 'shipping_identity_card' ] );
+	const envio = await nombres( 2 );
+	expect( envio ).toEqual( [ 'shipping_country', 'shipping_state', 'shipping_city', 'shipping_address_1', 'shipping_house_number', 'shipping_first_name', 'shipping_last_name', 'shipping_phone', 'shipping_identity_card' ] );
 	await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 3 );
 } );
 
@@ -112,7 +113,10 @@ test( 'provincia y municipio: desplegables que se filtran y el servidor valida',
 	const municipio = page.locator( '#shipping_city' );
 	await expect( provincia ).toHaveJSProperty( 'tagName', 'SELECT' );
 	await expect( municipio ).toHaveJSProperty( 'tagName', 'SELECT' );
-	const todos = await municipio.locator( 'option' ).count();
+	// El municipio está bloqueado hasta elegir la provincia y no lista municipios sueltos.
+	await expect( municipio ).toBeDisabled();
+	await expect( page.locator( '#shipping_city-button' ) ).toContainText( 'Primero selecciona provincia' );
+	expect( await municipio.locator( 'option' ).count() ).toBe( 1 );
 
 	// Elegir la provincia deja solo sus municipios y recalcula la entrega (update_checkout con shipping_state).
 	const recalculo = page.waitForRequest( ( r ) => r.url().includes( 'update_order_review' ) && /shipping_state(=|%3D)Villa(\+|%20|%2520|%2B)Clara/.test( r.postData() || '' ), { timeout: 120000 } );
@@ -121,7 +125,7 @@ test( 'provincia y municipio: desplegables que se filtran y el servidor valida',
 	await recalculo;
 	const propios = await municipio.locator( 'option' ).evaluateAll( ( os ) => os.map( ( o ) => o.value ).filter( Boolean ) );
 	expect( propios.length ).toBeGreaterThan( 0 );
-	expect( propios.length + 1 ).toBeLessThan( todos );
+	await expect( municipio ).toBeEnabled();
 	expect( propios ).not.toContain( 'Arroyo Naranjo' ); // municipio de La Habana
 	await municipio.selectOption( propios[ 0 ], { force: true } );
 

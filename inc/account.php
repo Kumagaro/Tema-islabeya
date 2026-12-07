@@ -167,6 +167,9 @@ function islabeya_enqueue_account() {
 	if ( 'edit-account' === $view ) {
 		islabeya_enqueue_phone_prefix();
 	}
+	if ( 'edit-address' === $view ) {
+		islabeya_enqueue_select(); // Provincia y municipio de la dirección de entrega.
+	}
 	if ( 'view-order' === $view ) {
 		wp_enqueue_style( 'islabeya-checkout', $uri . '/assets/css/checkout.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/checkout.css' ) );
 		wp_enqueue_style( 'islabeya-order-done', $uri . '/assets/css/order-done.css', array( 'islabeya-checkout' ), islabeya_asset_version( 'assets/css/order-done.css' ) );
@@ -367,8 +370,8 @@ function islabeya_account_address_errors( $values ) {
 		$errors['shipping_address_1'] = 'Ingresa la dirección.';
 	}
 	if ( '' !== $values['shipping_state'] && '' !== $values['shipping_city'] && ! islabeya_checkout_municipio_term( $values['shipping_state'], $values['shipping_city'] ) ) {
-		$root = get_term_by( 'name', $values['shipping_state'], 'provincia' );
-		$errors[ $root && ! $root->parent ? 'shipping_city' : 'shipping_state' ] = 'Elige una provincia y un municipio de la lista.';
+		$root = islabeya_checkout_provincia_term( $values['shipping_state'] );
+		$errors[ $root ? 'shipping_city' : 'shipping_state' ] = 'Elige una provincia y un municipio de la lista.';
 	}
 	foreach ( array( 'shipping_address_1', 'shipping_address_2' ) as $key ) {
 		if ( mb_strlen( $values[ $key ] ) > 200 && ! isset( $errors[ $key ] ) ) {

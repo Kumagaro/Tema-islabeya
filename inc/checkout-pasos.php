@@ -85,13 +85,24 @@ function islabeya_checkout_cupon_columna_derecha() {
 			</div>
 			<div class="islabeya-checkout-coupon__mensaje" id="islabeya-coupon-message" role="alert"></div>
 		</details>
+		<?php if ( WC()->cart->get_applied_coupons() ) : ?>
+			<ul class="islabeya-checkout-coupon__applied" aria-label="<?php esc_attr_e( 'Cupones aplicados', 'temaislabeya' ); ?>">
+				<?php foreach ( WC()->cart->get_applied_coupons() as $islabeya_code ) : ?>
+					<li class="islabeya-checkout-coupon__item">
+						<span class="islabeya-checkout-coupon__code"><?php echo esc_html( $islabeya_code ); ?></span>
+						<?php /* translators: %s: código del cupón. */ ?>
+						<a class="islabeya-checkout-coupon__remove" href="<?php echo esc_url( add_query_arg( 'remove_coupon', rawurlencode( $islabeya_code ), wc_get_checkout_url() ) ); ?>" data-coupon="<?php echo esc_attr( $islabeya_code ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Quitar el cupón %s', 'temaislabeya' ), $islabeya_code ) ); ?>"><span aria-hidden="true">&times;</span></a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 	</div>
 	<?php
 }
 
 /**
  * 5c) Provincia de envío (término raíz de `provincia`) elegida en el formulario del checkout; 0 si no hay.
- *     Sale de `shipping_state_select` / `shipping_state` del POST o de `post_data` (AJAX de revisión), nunca de la sesión.
+ *     Sale de `shipping_state` del POST o de `post_data` (AJAX de revisión), nunca de la sesión.
  *
  * @return int term_id.
  */
@@ -101,18 +112,8 @@ function islabeya_checkout_provincia_envio() {
 		parse_str( wp_unslash( $_POST['post_data'] ), $post ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
 	$post = array_merge( $post, wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	$name = '';
-	foreach ( array( 'shipping_state_select', 'shipping_state' ) as $key ) {
-		if ( ! empty( $post[ $key ] ) && is_string( $post[ $key ] ) ) {
-			$name = sanitize_text_field( $post[ $key ] );
-			break;
-		}
-	}
-	$term = $name ? get_term_by( 'name', $name, 'provincia' ) : false;
-	while ( $term && $term->parent ) {
-		$term = get_term( $term->parent, 'provincia' );
-	}
-	return $term && ! is_wp_error( $term ) ? (int) $term->term_id : 0;
+	$term = ! empty( $post['shipping_state'] ) && is_string( $post['shipping_state'] ) ? islabeya_checkout_provincia_term( sanitize_text_field( $post['shipping_state'] ) ) : null;
+	return $term ? (int) $term->term_id : 0;
 }
 
 /**
@@ -253,6 +254,7 @@ function islabeya_checkout_lista_productos() {
 						<span class="islabeya-checkout-products__note"><?php echo esc_html( $ship['nota'] ); ?></span>
 					<?php endif; ?>
 				<?php endif; ?>
+				<span class="islabeya-checkout-products__id"><?php esc_html_e( 'Importante: Presentar identificación y comprobante de compra.', 'temaislabeya' ); ?></span>
 				<div class="islabeya-cart__row">
 					<div class="islabeya-cart__qty">
 						<?php /* translators: %s: producto. */ ?>
@@ -357,6 +359,21 @@ wp_localize_script(
 				'fillRequired' => __( 'Completa los campos obligatorios antes de continuar.', 'islabeya' ),
 				'couponApplied'=> __( 'Cupón aplicado correctamente.', 'islabeya' ),
 				'couponError'  => __( 'No se pudo aplicar el cupón.', 'islabeya' ),
+				'couponRemoved' => __( 'Cupón quitado.', 'temaislabeya' ),
+				'couponRemoveError' => __( 'No se pudo quitar el cupón.', 'temaislabeya' ),
+				'invalidEmail' => __( 'Escribe un correo electrónico válido.', 'temaislabeya' ),
+				'identity'     => __( 'El carnet de identidad debe tener 11 dígitos.', 'temaislabeya' ),
+				'goStep'       => __( 'Volver al paso %s', 'temaislabeya' ),
+				'municipality' => __( 'Municipio', 'temaislabeya' ),
+				'town'         => __( 'Ciudad', 'temaislabeya' ),
+				'req'          => array(
+					'generic'  => islabeya_checkout_mensaje_obligatorio( 'x', '%s' ),
+					'select'   => islabeya_checkout_mensaje_obligatorio( 'x', '%s', true ),
+					'country'  => islabeya_checkout_mensaje_obligatorio( 'billing_country', '' ),
+					'state'    => islabeya_checkout_mensaje_obligatorio( 'billing_state', '' ),
+					'city'     => islabeya_checkout_mensaje_obligatorio( 'billing_city', '' ),
+					'cityText' => islabeya_checkout_mensaje_obligatorio( 'billing_city', '', false, true ),
+				),
 			),
 		)
 	);
@@ -482,37 +499,49 @@ add_action(
 /**
  * 14) Campos con el estilo de la REF: clase de campo, icono (.ib-icw) y teléfono con prefijo.
  *     Teléfono de facturación: selector de T053 (billing_phone_country); el de envío lleva +53 fijo (RF-041).
+ *     País, provincia y municipio los pinta el tema (inc/checkout-geo.php) con el selector único.
  */
 add_filter(
 	'woocommerce_form_field_args',
 	static function ( $args ) {
 		if ( islabeya_is_checkout_form() && ! in_array( $args['type'], array( 'hidden', 'checkbox' ), true ) ) {
 			$args['input_class'][] = 'islabeya-field';
-			// Desplegables (provincia, municipio): la fila lleva el chevron.
-			if ( in_array( $args['type'], array( 'state', 'select', 'country' ), true ) || in_array( $args['id'], array( 'billing_city', 'shipping_city' ), true ) ) {
-				$args['class'][] = 'islabeya-select-row';
-			}
 		}
 		return $args;
 	}
 );
 
+/**
+ * HTML de un icono del tema.
+ *
+ * @param string $name Nombre del icono.
+ * @return string
+ */
+function islabeya_icon_html( $name ) {
+	ob_start();
+	islabeya_icon( $name );
+	return ob_get_clean();
+}
+
 add_filter(
 	'woocommerce_form_field',
 	static function ( $field, $key, $args, $value ) {
-		// Municipio: desplegable con todos los municipios agrupados por provincia (sin JS); con JS se filtra por la provincia.
-		// En facturación, con otro país que no sea Cuba el municipio es texto libre (ver islabeya_checkout_select_municipio).
-		if ( in_array( $key, array( 'billing_city', 'shipping_city' ), true ) && islabeya_is_checkout_form() ) {
-			$cuba  = 'shipping_city' === $key || in_array( (string) WC()->checkout()->get_value( 'billing_country' ), array( '', 'CU' ), true );
-			$field = preg_replace_callback(
-				'#<input[^>]*>#',
-				static fn( $m ) => islabeya_checkout_select_municipio( $m[0], $key, $args, (string) $value, $cuba ),
-				$field,
-				1
-			);
+		if ( ! islabeya_is_checkout_form() ) {
+			return $field;
 		}
-		// Campos ocultos (CP y país de envío): solo el <input>, sin etiqueta ni contenedor.
-		if ( 'hidden' === $args['type'] && islabeya_is_checkout_form() ) {
+		// País, provincia y municipio: el control lo pinta el tema; WooCommerce solo aporta la etiqueta y la fila.
+		if ( preg_match( '/^(billing|shipping)_(country|state|city)$/', $key ) ) {
+			$geo   = islabeya_checkout_geo_control( $key, $args, (string) $value );
+			$icon  = '<span class="islabeya-field-icon__icon">' . islabeya_icon_html( 'location-dot' ) . '</span>';
+			$inner = '<span class="woocommerce-input-wrapper"><span class="islabeya-field-icon">' . $icon . $geo['html'] . '</span></span>';
+			$field = preg_replace_callback( '#<span class="woocommerce-input-wrapper">.*</span>(?=\s*</p>)#s', static fn() => $inner, trim( $field ), 1 );
+			if ( $geo['label'] ) {
+				$field = str_replace( esc_html( $args['label'] ), esc_html( $geo['label'] ), $field );
+			}
+			return $geo['hidden'] ? preg_replace( '#^<p #', '<p hidden ', $field ) : $field;
+		}
+		// Campos ocultos (CP): solo el <input>, sin etiqueta ni contenedor.
+		if ( 'hidden' === $args['type'] ) {
 			return preg_match( '#<input[^>]*>#', $field, $m ) ? $m[0] : $field;
 		}
 		$icons = array(
@@ -528,20 +557,11 @@ add_filter(
 			'shipping_last_name'     => 'user',
 			'shipping_phone'         => 'phone',
 			'shipping_identity_card' => 'shield-halved',
-			'billing_country'        => 'location-dot',
-			'billing_state'          => 'location-dot',
-			'billing_city'           => 'location-dot',
-			'shipping_state'         => 'location-dot',
-			'shipping_city'          => 'location-dot',
 		);
-		if ( ! isset( $icons[ $key ] ) || ! islabeya_is_checkout_form() ) {
+		if ( ! isset( $icons[ $key ] ) ) {
 			return $field;
 		}
-		ob_start();
-		echo '<span class="islabeya-field-icon__icon">';
-		islabeya_icon( $icons[ $key ] );
-		echo '</span>';
-		$icon = ob_get_clean();
+		$icon = '<span class="islabeya-field-icon__icon">' . islabeya_icon_html( $icons[ $key ] ) . '</span>';
 
 		$before = '';
 		$extra  = '';
@@ -576,127 +596,6 @@ add_filter(
 	10,
 	4
 );
-
-/**
- * Provincias (términos raíz de `provincia`) con sus municipios (hijos), por nombre.
- *
- * @return array<string,string[]>
- */
-function islabeya_checkout_provincias() {
-	static $tree = null;
-	if ( null === $tree ) {
-		// Se lee de la base de datos y no con get_terms(): la taxonomía `provincia` la registra un plugin y en producción
-		// WooCommerce pide los estados (filtro woocommerce_states) ANTES de que esté registrada; con get_terms() el árbol
-		// salía vacío, Cuba no tenía provincias (campo de texto a mano) y WooCommerce se queda con esa lista toda la petición.
-		global $wpdb;
-		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- consulta fija y sin entrada del usuario, memorizada por petición.
-			"SELECT t.term_id, t.name, tt.parent FROM {$wpdb->term_taxonomy} tt INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tt.taxonomy = 'provincia' ORDER BY t.name ASC"
-		);
-		$tree  = array();
-		$names = array();
-		foreach ( (array) $rows as $row ) {
-			$names[ (int) $row->term_id ] = $row->name;
-		}
-		foreach ( (array) $rows as $row ) {
-			if ( ! (int) $row->parent ) {
-				$tree[ $row->name ] = $tree[ $row->name ] ?? array();
-			} elseif ( isset( $names[ (int) $row->parent ] ) ) {
-				$tree[ $names[ (int) $row->parent ] ][] = $row->name;
-			}
-		}
-	}
-	return $tree;
-}
-
-/**
- * Cuba tiene como «estados» sus provincias (el valor es el nombre, que es lo que valida islabeya_checkout_municipio_term).
- * Así WooCommerce pinta un desplegable nativo y su JS de países lo respeta.
- *
- * @param array $states Estados por país.
- * @return array
- */
-function islabeya_checkout_estados_cuba( $states ) {
-	$names = array_keys( islabeya_checkout_provincias() );
-	if ( $names ) {
-		$states['CU'] = array_combine( $names, $names );
-	}
-	return $states;
-}
-// Prioridad 1000: la última palabra sobre otros plugins que también filtran los estados (p. ej. «Cities Shipping Zones», 999).
-add_filter( 'woocommerce_states', 'islabeya_checkout_estados_cuba', 1000 );
-
-/**
- * WooCommerce guarda la lista de estados la primera vez que alguien la pide y no la recalcula. Si un plugin la pidió
- * antes de que este filtro se aplicara, Cuba se queda sin provincias (campo de texto) en toda la petición. Aquí se
- * detecta y se reinicia la caché interna para que se recalcule con el filtro (se ve en la lista de estados que WooCommerce
- * entrega al navegador: `wc_country_select_params.countries`).
- */
-function islabeya_checkout_refresh_states() {
-	if ( ! function_exists( 'WC' ) || ! WC()->countries || WC()->countries->get_states( 'CU' ) || ! islabeya_checkout_provincias() ) {
-		return;
-	}
-	try {
-		$cache = new ReflectionProperty( WC_Countries::class, 'geo_cache' );
-		$cache->setAccessible( true ); // Necesario hasta PHP 8.1.
-		$data = $cache->getValue( WC()->countries );
-		unset( $data['states'] );
-		$cache->setValue( WC()->countries, $data );
-	} catch ( ReflectionException $e ) {
-		return; // WooCommerce cambió su clase: no se hace nada.
-	}
-}
-add_action( 'init', 'islabeya_checkout_refresh_states', 99 );
-add_action( 'woocommerce_init', 'islabeya_checkout_refresh_states', 99 );
-
-/**
- * Desplegable de municipios con optgroup por provincia, conservando los atributos data-* y aria-* del campo.
- *
- * @param string $input Etiqueta <input> original de WooCommerce.
- * @param string $key   Clave del campo.
- * @param array  $args  Argumentos del campo.
- * @param string $value Municipio elegido.
- * @param bool   $cuba  Si el país es Cuba (select de municipios activo) o no (texto).
- * @return string
- */
-function islabeya_checkout_select_municipio( $input, $key, $args, $value, $cuba = true ) {
-	preg_match_all( '/\s((?:data|aria)-[\w-]+="[^"]*")/', $input, $attrs );
-	$off  = ' hidden disabled';
-	$html  = '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] . ( $cuba ? '' : '_alt' ) ) . '" class="' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" data-islabeya-municipios ' . implode( ' ', $attrs[1] ) . ( $cuba ? '' : $off ) . '>';
-	$html .= '<option value="">' . esc_html__( 'Selecciona un municipio', 'temaislabeya' ) . '</option>';
-	foreach ( islabeya_checkout_provincias() as $province => $cities ) {
-		if ( ! $cities ) {
-			continue;
-		}
-		$html .= '<optgroup label="' . esc_attr( $province ) . '">';
-		foreach ( $cities as $city ) {
-			$html .= '<option value="' . esc_attr( $city ) . '"' . selected( $value, $city, false ) . '>' . esc_html( $city ) . '</option>';
-		}
-		$html .= '</optgroup>';
-	}
-	$html .= '</select>';
-	if ( 'billing_city' === $key ) {
-		// Otro país: el municipio/ciudad es un <input> de texto. Los dos comparten nombre; solo uno está activo (JS los alterna con el país).
-		$html .= $cuba ? preg_replace( '#\s*/?>$#', $off . ' />', str_replace( ' id="' . $args['id'] . '"', ' id="' . $args['id'] . '_alt"', $input ) ) : $input;
-	}
-	return $html;
-}
-
-/**
- * WooCommerce compara la provincia sin distinguir mayúsculas y la guarda en mayúsculas: se devuelve el nombre del
- * catálogo al pedido.
- *
- * @param WC_Order $order Pedido.
- * @param array    $data  Datos validados.
- */
-function islabeya_checkout_restaurar_provincia( $order, $data ) {
-	foreach ( array( 'billing', 'shipping' ) as $section ) {
-		$term = ! empty( $data[ $section . '_state' ] ) ? get_term_by( 'name', $data[ $section . '_state' ], 'provincia' ) : false;
-		if ( $term && ! $term->parent ) {
-			$order->{'set_' . $section . '_state'}( $term->name );
-		}
-	}
-}
-add_action( 'woocommerce_checkout_create_order', 'islabeya_checkout_restaurar_provincia', 5, 2 );
 
 /**
  * Aviso de privacidad del checkout en español y corto.

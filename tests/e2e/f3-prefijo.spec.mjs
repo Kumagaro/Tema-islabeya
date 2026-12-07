@@ -34,9 +34,9 @@ ob_start();
 get_template_part( 'template-parts/components/phone-prefix', null, array( 'id' => 'prueba-prefijo', 'name' => 'prueba_pais' ) );
 $html = ob_get_clean();
 $uri = get_template_directory_uri();
-$scripts = wp_scripts()->registered['islabeya-phone-prefix'];
+$scripts = wp_scripts()->registered['islabeya-select'];
 $cfg = $scripts->extra['data'];
-echo "@@" . wp_json_encode( array( 'html' => $html, 'cfg' => $cfg, 'js' => $scripts->src . '?v=' . $scripts->ver, 'css' => $uri . '/assets/css/phone-prefix.css?v=' . wp_styles()->registered['islabeya-phone-prefix']->ver ) );
+echo "@@" . wp_json_encode( array( 'html' => $html, 'cfg' => $cfg, 'js' => $scripts->src . '?v=' . $scripts->ver, 'css' => $uri . '/assets/css/isla-select.css?v=' . wp_styles()->registered['islabeya-select']->ver ) );
 `
 	);
 	const salida = execFileSync(
@@ -61,15 +61,15 @@ async function montar(page) {
 		link.href = m.css;
 		document.head.append(link);
 	}, montaje);
-	// La configuración que WordPress inyecta con wp_localize_script ("var islabeyaPhone = {...};").
+	// La configuración que WordPress inyecta con wp_localize_script ("var islabeyaSelect = {...};").
 	await page.addScriptTag({
 		content: montaje.cfg.replace(
-			'var islabeyaPhone',
-			'window.islabeyaPhone'
+			'var islabeyaSelect',
+			'window.islabeyaSelect'
 		),
 	});
 	await page.addScriptTag({ url: montaje.js });
-	await expect(page.locator('.islabeya-prefix__btn')).toBeVisible();
+	await expect(page.locator('.islabeya-select__btn')).toBeVisible();
 }
 
 const axe = async (page) =>
@@ -84,13 +84,14 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 	page,
 }) => {
 	await montar(page);
-	const boton = page.getByRole('button', { name: /Prefijo del país/ });
+	const boton = page.getByRole('combobox', { name: /^Prefijo del país/ });
+	const busqueda = page.locator('#prueba-prefijo-pop .islabeya-select__input');
 	const lista = page.getByRole('listbox', { name: 'Prefijo del país' });
 
 	await page.locator('#antes').focus();
 	await page.keyboard.press('Tab');
 	await expect(boton).toBeFocused();
-	await expect(boton).toHaveAccessibleName(/Prefijo del país: Cuba \+53/);
+	await expect(boton).toHaveAccessibleName(/Prefijo del país.*\+53/);
 	await expect(
 		page.locator('label[for="prueba-prefijo-button"]')
 	).toHaveCount(1);
@@ -98,10 +99,11 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 
 	await page.keyboard.press('ArrowDown');
 	await expect(boton).toHaveAttribute('aria-expanded', 'true');
-	await expect(lista).toBeFocused();
+	await expect(busqueda).toBeFocused();
+	await expect(busqueda).toHaveAttribute('placeholder', 'Buscar…');
 	expect(await axe(page)).toEqual([]);
 
-	const activo = () => lista.getAttribute('aria-activedescendant');
+	const activo = () => busqueda.getAttribute('aria-activedescendant');
 	const antes = await activo();
 	await page.keyboard.press('ArrowDown');
 	const despues = await activo();
@@ -109,6 +111,7 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 	await expect(page.locator(`#${despues}`)).toHaveClass(/is-active/);
 	await page.keyboard.press('ArrowUp');
 	expect(await activo()).toBe(antes);
+	await expect(lista).toBeVisible();
 
 	// Escape cierra sin cambiar el valor y devuelve el foco al botón.
 	await page.keyboard.press('Escape');
@@ -116,16 +119,16 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 	await expect(boton).toBeFocused();
 	await expect(page.locator('#prueba-prefijo')).toHaveValue('CU');
 
-	// Escribir "pe" lleva a Perú; Intro lo elige.
+	// Escribir "peru" filtra y deja Perú activo; Intro lo elige.
 	await page.keyboard.press('ArrowDown');
-	await page.keyboard.type('pe');
-	await expect(page.locator('.islabeya-prefix__opt.is-active')).toContainText(
+	await page.keyboard.type('peru');
+	await expect(page.locator('.islabeya-select__opt.is-active')).toContainText(
 		'Perú'
 	);
 	await page.keyboard.press('Enter');
 	await expect(boton).toBeFocused();
 	await expect(boton).toHaveAttribute('aria-expanded', 'false');
-	await expect(boton).toHaveAccessibleName(/Perú \+51/);
+	await expect(boton).toHaveAccessibleName(/\+51/);
 	await expect(page.locator('#prueba-prefijo')).toHaveValue('PE');
 	expect(await axe(page)).toEqual([]);
 
@@ -135,11 +138,10 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 	await page.locator('#antes').click();
 	await expect(boton).toHaveAttribute('aria-expanded', 'false');
 });
-
 test('La lista no se sale de la pantalla', async ({ page }) => {
 	await montar(page);
-	await page.getByRole('button', { name: /Prefijo del país/ }).click();
-	const caja = await page.getByRole('listbox').boundingBox();
+	await page.getByRole('combobox', { name: /^Prefijo del país/ }).click();
+	const caja = await page.locator('.islabeya-select__pop').boundingBox();
 	const ancho = page.viewportSize().width;
 	expect(caja.x).toBeGreaterThanOrEqual(0);
 	expect(caja.x + caja.width).toBeLessThanOrEqual(ancho);

@@ -114,38 +114,8 @@ function islabeya_phone_flag( $country ) {
 }
 
 /**
- * JS del selector (lo encola quien pinta el campo).
+ * Recursos del selector de prefijo: el componente único de desplegable (inc/isla-select.php).
  */
 function islabeya_enqueue_phone_prefix() {
-	wp_enqueue_script(
-		'islabeya-phone-prefix',
-		get_template_directory_uri() . '/assets/js/phone-prefix.js',
-		array(),
-		islabeya_asset_version( 'assets/js/phone-prefix.js' ),
-		array(
-			'in_footer' => true,
-			'strategy'  => 'defer',
-		)
-	);
-	wp_enqueue_style(
-		'islabeya-phone-prefix',
-		get_template_directory_uri() . '/assets/css/phone-prefix.css',
-		array( 'islabeya-tokens' ),
-		islabeya_asset_version( 'assets/css/phone-prefix.css' )
-	);
-	ob_start();
-	islabeya_icon( 'chevron-down' );
-	$chevron = ob_get_clean();
-	ob_start();
-	islabeya_icon( 'check' );
-	$check = ob_get_clean();
-	wp_localize_script(
-		'islabeya-phone-prefix',
-		'islabeyaPhone',
-		array(
-			'label'   => __( 'Prefijo del país', 'temaislabeya' ),
-			'chevron' => $chevron,
-			'check'   => $check,
-		)
-	);
+	islabeya_enqueue_select();
 }

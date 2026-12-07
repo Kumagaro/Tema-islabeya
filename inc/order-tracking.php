@@ -297,14 +297,11 @@ function islabeya_track_place( $order ) {
 	$state  = $order->get_shipping_state();
 	$states = $order->get_shipping_country() ? WC()->countries->get_states( $order->get_shipping_country() ) : array();
 	$name   = is_array( $states ) && isset( $states[ $state ] ) ? $states[ $state ] : $state;
-	$term   = $name ? get_term_by( 'name', $name, 'provincia' ) : false;
-	while ( $term && $term->parent ) {
-		$term = get_term( $term->parent, 'provincia' );
-	}
+	$term   = islabeya_checkout_provincia_term( $name );
 	return array(
 		'province'     => $name,
 		'municipality' => $order->get_shipping_city(),
-		'province_id'  => $term && ! is_wp_error( $term ) ? (int) $term->term_id : 0,
+		'province_id'  => $term ? (int) $term->term_id : 0,
 	);
 }
 

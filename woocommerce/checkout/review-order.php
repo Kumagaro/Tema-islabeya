@@ -13,8 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
 
-$islabeya_cart     = WC()->cart;
-$islabeya_shipping = (float) $islabeya_cart->get_shipping_total() + (float) $islabeya_cart->get_shipping_tax();
+$islabeya_cart = WC()->cart;
 ?>
 <div class="islabeya-review-table woocommerce-checkout-review-order-table">
 	<div class="islabeya-review-table__fila">
@@ -28,7 +27,10 @@ $islabeya_shipping = (float) $islabeya_cart->get_shipping_total() + (float) $isl
 	<?php foreach ( $islabeya_cart->get_coupons() as $islabeya_code => $islabeya_coupon ) : ?>
 		<div class="islabeya-review-table__fila cart-discount coupon-<?php echo esc_attr( sanitize_title( $islabeya_code ) ); ?>">
 			<span class="islabeya-review-table__label"><?php wc_cart_totals_coupon_label( $islabeya_coupon ); ?></span>
-			<span class="islabeya-review-table__valor"><?php wc_cart_totals_coupon_html( $islabeya_coupon ); ?></span>
+			<?php // Solo el importe: el cupón se quita con la × de la lista de cupones aplicados (islabeya_checkout_cupon_columna_derecha). ?>
+			<?php ob_start(); ?>
+			<?php wc_cart_totals_coupon_html( $islabeya_coupon ); ?>
+			<span class="islabeya-review-table__valor"><?php echo wp_kses_post( preg_replace( '#\s*<a [^>]*woocommerce-remove-coupon[^>]*>.*?</a>#s', '', ob_get_clean() ) ); ?></span>
 		</div>
 	<?php endforeach; ?>
 
@@ -56,11 +58,6 @@ $islabeya_shipping = (float) $islabeya_cart->get_shipping_total() + (float) $isl
 	<?php endif; ?>
 
 	<?php do_action( 'woocommerce_review_order_after_cart_contents' ); ?>
-
-	<div class="islabeya-review-table__fila">
-		<span class="islabeya-review-table__label"><?php esc_html_e( 'Envío', 'temaislabeya' ); ?></span>
-		<span class="islabeya-review-table__valor<?php echo $islabeya_shipping > 0 ? '' : ' islabeya-review-table__valor--free'; ?>"><?php echo $islabeya_shipping > 0 ? wp_kses_post( wc_price( $islabeya_shipping ) ) : esc_html__( 'Gratis', 'temaislabeya' ); ?></span>
-	</div>
 
 	<?php
 	if ( function_exists( 'islabeya_checkout_cupon_columna_derecha' ) ) {

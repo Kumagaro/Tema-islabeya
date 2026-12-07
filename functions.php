@@ -428,8 +428,9 @@ function custom_override_checkout_fields( $fields ) {
     
     // País: select, por defecto CU
     if ( isset( $fields['shipping']['shipping_country'] ) ) {
-        // Siempre Cuba (la tienda solo envía allí): oculto; el valor lo fija default_values_for_required_fields().
-        $fields['shipping']['shipping_country']['type']     = 'hidden';
+        // Siempre Cuba (la tienda solo envía allí): select ya elegido y bloqueado (inc/checkout-geo.php); el servidor la fija.
+        $fields['shipping']['shipping_country']['type']     = 'country';
+        $fields['shipping']['shipping_country']['class']    = [ 'form-row-wide' ];
         $fields['shipping']['shipping_country']['required'] = false;
         $fields['shipping']['shipping_country']['default']  = 'CU';
     }
@@ -819,8 +820,9 @@ function add_assets() {
     if ( is_checkout() || ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
         // Nuevo checkout 3 pasos (solo en checkout nativo, no FunnelKit)
         if ( islabeya_is_checkout_form() && ! ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
+            islabeya_enqueue_select();
             wp_enqueue_style( 'islabeya-checkout', get_template_directory_uri() . '/assets/css/checkout.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/checkout.css' ) );
-            wp_enqueue_script( 'islabeya-checkout-nuevo-js', get_template_directory_uri() . '/assets/js/checkout-pasos.js', array( 'jquery', 'wc-checkout' ), islabeya_asset_version( 'assets/js/checkout-pasos.js' ), true );
+            wp_enqueue_script( 'islabeya-checkout-nuevo-js', get_template_directory_uri() . '/assets/js/checkout-pasos.js', array( 'jquery', 'wc-checkout', 'islabeya-select' ), islabeya_asset_version( 'assets/js/checkout-pasos.js' ), true );
         }
     }
 

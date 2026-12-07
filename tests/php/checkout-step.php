@@ -71,7 +71,7 @@ try {
 		'billing_email'          => 'ana@example.com',
 		'billing_phone'          => '+34612345678',
 		'billing_country'        => 'ES',
-		'billing_state'          => 'Madrid',
+		'billing_state'          => 'M',
 		'billing_city'           => 'Madrid',
 		'billing_address_1'      => 'Calle 1',
 		'billing_identity_card'  => '12345678901',
@@ -91,7 +91,7 @@ try {
 
 	// Modo full.
 	update_post_meta( $islabeya_pid, '_shipping_type', 'gratuito' );
-	$_POST = array( 'shipping_state_select' => $islabeya_prov );
+	$_POST = array( 'shipping_state' => $islabeya_prov );
 	$islabeya_chk( 'full: modo', 'full' === islabeya_checkout_modo() );
 	$islabeya_chk( 'full: paso 1 válido', array() === $islabeya_fields( $islabeya_ok, 1 ) );
 	$islabeya_chk( 'full: paso 2 válido', array() === $islabeya_fields( $islabeya_ok, 2 ) );
@@ -146,7 +146,7 @@ try {
 			2
 		)
 	);
-	$islabeya_chk( 'paso 2: geo inválida', in_array( 'shipping_state_select', $islabeya_fields( $islabeya_with( array( 'shipping_city' => 'Inventado' ) ), 2 ), true ) );
+	$islabeya_chk( 'paso 2: geo inválida', in_array( 'shipping_city', $islabeya_fields( $islabeya_with( array( 'shipping_city' => 'Inventado' ) ), 2 ), true ) );
 
 	// Mismo validador en el envío final y en los pasos (errores propios).
 	$islabeya_bad = $islabeya_with(
@@ -177,7 +177,7 @@ try {
 	if ( $islabeya_reduced ) {
 		update_post_meta( $islabeya_pid, '_shipping_type', 'gratuito' );
 		wp_set_object_terms( $islabeya_pid, array( $islabeya_root[0]->term_id ), 'provincia' );
-		$_POST = array( 'shipping_state_select' => $islabeya_root[1]->name );
+		$_POST = array( 'shipping_state' => $islabeya_root[1]->name );
 		$islabeya_chk( 'reduced: modo', 'reduced' === islabeya_checkout_modo() );
 		$islabeya_chk( 'reduced: carnet de comprador en paso 2', array( 'billing_identity_card' ) === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 2 ) );
 		$islabeya_chk( 'reduced: paso 1 no pide carnet', array() === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 1 ) );

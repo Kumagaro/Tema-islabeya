@@ -6,30 +6,6 @@
  */
 
 /**
- * Municipio (término hijo de `provincia`) cuyo padre es la provincia `$state` y se llama `$city`; null si no existe.
- *
- * @param string $state Nombre de la provincia (término raíz).
- * @param string $city  Nombre del municipio.
- * @return WP_Term|null
- */
-function islabeya_checkout_municipio_term( $state, $city ) {
-	$root = $state ? get_term_by( 'name', $state, 'provincia' ) : false;
-	if ( ! $root || $root->parent || ! $city ) {
-		return null;
-	}
-	$terms = get_terms(
-		array(
-			'taxonomy'   => 'provincia',
-			'parent'     => $root->term_id,
-			'name'       => $city,
-			'hide_empty' => false,
-			'number'     => 1,
-		)
-	);
-	return $terms && ! is_wp_error( $terms ) ? $terms[0] : null;
-}
-
-/**
  * Código postal de un municipio: meta `postcode` o, si no, 5 cifras en su descripción; '' si no tiene.
  *
  * @param WP_Term|null $term Municipio.
@@ -61,12 +37,12 @@ add_filter(
 	9999
 );
 
-// La provincia/estado de facturación solo es obligatoria si el país elegido tiene lista de estados (Cuba y otros): sin ella es texto opcional.
+// La provincia/estado de facturación solo es obligatoria si el país elegido tiene lista de estados (Cuba: la del tema, sin depender de la caché de WooCommerce; otros: la de WooCommerce): si no, el campo no aplica.
 add_filter(
 	'woocommerce_checkout_fields',
 	function ( $fields ) {
 		$country = isset( $_POST['billing_country'] ) ? wc_clean( wp_unslash( $_POST['billing_country'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wc_clean sanea; WooCommerce verifica el nonce del envío.
-		if ( is_string( $country ) && '' !== $country && isset( $fields['billing']['billing_state'] ) && ! WC()->countries->get_states( $country ) ) {
+		if ( is_string( $country ) && '' !== $country && isset( $fields['billing']['billing_state'] ) && ! ( 'CU' === $country ? islabeya_checkout_provincias() : WC()->countries->get_states( $country ) ) ) {
 			$fields['billing']['billing_state']['required'] = false;
 		}
 		return $fields;
@@ -124,6 +100,33 @@ function islabeya_checkout_modo() {
 }
 
 /**
+ * Mensaje de un campo obligatorio vacío: específico para país, provincia y municipio; genérico para el resto.
+ * Lo usan el servidor (por paso) y checkout-pasos.js (al salir del campo), con los mismos textos.
+ *
+ * @param string $key       Nombre del campo (billing_state…).
+ * @param string $label     Etiqueta del campo.
+ * @param bool   $select    Si es un desplegable.
+ * @param bool   $text_city Si la ciudad es de texto (facturación fuera de Cuba).
+ * @return string
+ */
+function islabeya_checkout_mensaje_obligatorio( $key, $label, $select = false, $text_city = false ) {
+	$part = preg_replace( '/^(billing|shipping)_/', '', $key );
+	if ( 'city' === $part && $text_city ) {
+		return __( 'Escribe la ciudad', 'temaislabeya' );
+	}
+	$specific = array(
+		'country' => __( 'Selecciona el país', 'temaislabeya' ),
+		'state'   => __( 'Selecciona la provincia', 'temaislabeya' ),
+		'city'    => __( 'Selecciona el municipio', 'temaislabeya' ),
+	);
+	if ( isset( $specific[ $part ] ) ) {
+		return $specific[ $part ];
+	}
+	/* translators: %s: nombre del campo. */
+	return sprintf( $select ? __( 'Elige una opción en «%s».', 'temaislabeya' ) : __( 'Completa el campo «%s».', 'temaislabeya' ), $label );
+}
+
+/**
  * Errores propios (carnet, teléfonos, provincia/municipio del catálogo) de un paso; 0 = todos.
  * Fuente única: la usan el envío final y el endpoint por paso.
  *
@@ -157,13 +160,31 @@ function islabeya_checkout_errores( $data, $step = 0 ) {
 		$add( 2, 'islabeya_shipping_phone', 'shipping_phone', __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ) );
 	}
 
-	// Facturación: el municipio debe ser de la provincia solo si el país es Cuba; otros países, sin esa restricción.
-	if ( 'CU' === ( $data['billing_country'] ?? '' ) && ! empty( $data['billing_state'] ) && ! empty( $data['billing_city'] ) && ! islabeya_checkout_municipio_term( $data['billing_state'], $data['billing_city'] ) ) {
-		$add( 1, 'islabeya_billing_geo', 'billing_city', __( 'Elige un municipio de la provincia seleccionada.', 'temaislabeya' ) );
+	// Facturación: Cuba, provincia de la taxonomía y municipio hijo de ella; otro país con estados en WooCommerce,
+	// provincia de esa lista. Sin lista de estados el campo no aplica y la ciudad es texto libre.
+	$country = (string) ( $data['billing_country'] ?? '' );
+	$state   = (string) ( $data['billing_state'] ?? '' );
+	if ( 'CU' === $country ) {
+		if ( '' !== $state && ! islabeya_checkout_provincia_term( $state ) ) {
+			$add( 1, 'islabeya_billing_geo', 'billing_state', __( 'Elige una provincia de la lista.', 'temaislabeya' ) );
+		} elseif ( '' !== $state && ! empty( $data['billing_city'] ) && ! islabeya_checkout_municipio_term( $state, $data['billing_city'] ) ) {
+			$add( 1, 'islabeya_billing_geo', 'billing_city', __( 'Elige un municipio de la provincia seleccionada.', 'temaislabeya' ) );
+		}
+	} elseif ( '' !== $country && '' !== $state ) {
+		$states = WC()->countries->get_states( $country );
+		if ( $states && ! isset( $states[ $state ] ) ) {
+			$add( 1, 'islabeya_billing_geo', 'billing_state', __( 'Elige una provincia de la lista.', 'temaislabeya' ) );
+		}
 	}
 
-	if ( $full && ! islabeya_checkout_municipio_term( $data['shipping_state'] ?? '', $data['shipping_city'] ?? '' ) ) {
-		$add( 2, 'islabeya_shipping_geo', 'shipping_state_select', __( 'Elige una provincia y un municipio de la lista.', 'temaislabeya' ) );
+	// Entrega: siempre Cuba, con provincia y municipio de la taxonomía.
+	if ( $full ) {
+		$shipping_state = (string) ( $data['shipping_state'] ?? '' );
+		if ( ! islabeya_checkout_provincia_term( $shipping_state ) ) {
+			$add( 2, 'islabeya_shipping_geo', 'shipping_state', __( 'Elige una provincia de la lista.', 'temaislabeya' ) );
+		} elseif ( ! islabeya_checkout_municipio_term( $shipping_state, $data['shipping_city'] ?? '' ) ) {
+			$add( 2, 'islabeya_shipping_geo', 'shipping_city', __( 'Elige un municipio de la provincia seleccionada.', 'temaislabeya' ) );
+		}
 	}
 	return $errors;
 }
@@ -207,8 +228,7 @@ function islabeya_checkout_errores_wc( $data, $step ) {
 				$errors[] = array(
 					'field'   => $key,
 					'code'    => 'required',
-					/* translators: %s: nombre del campo. */
-					'message' => sprintf( $select ? __( 'Elige una opción en «%s».', 'temaislabeya' ) : __( 'Completa el campo «%s».', 'temaislabeya' ), $label ),
+					'message' => islabeya_checkout_mensaje_obligatorio( $key, $label, $select, 'billing_city' === $key && 'CU' !== ( $data['billing_country'] ?? '' ) ),
 				);
 			} elseif ( '' !== $value && in_array( 'email', (array) ( $field['validate'] ?? array() ), true ) && ! is_email( $value ) ) {
 				$errors[] = array(
@@ -227,11 +247,11 @@ function islabeya_checkout_errores_wc( $data, $step ) {
  *
  * POST admin-ajax.php?action=islabeya_checkout_validate_step (logueados y no logueados)
  *   nonce (islabeya_checkout_step; islabeyaCheckoutPasos.stepNonce), step (1|2) y los campos del formulario
- *   tal cual los envía form.checkout (incl. billing_phone_country y shipping_state_select).
+ *   tal cual los envía form.checkout (incl. billing_phone_country).
  * Respuesta 200: { ok: bool, errors: [ { field, code, message } ], mode: 'none'|'reduced'|'full' }
  *   `field` es el id del input: billing_first_name, billing_last_name, billing_email, billing_phone, billing_country,
  *   billing_state, billing_city, billing_address_1, billing_identity_card (paso 1 si mode 'none', si no paso 2),
- *   shipping_state_select (provincia o municipio no válidos), shipping_city, shipping_address_1,
+ *   shipping_state, shipping_city (provincia o municipio fuera de la lista), shipping_address_1,
  *   shipping_house_number, shipping_first_name, shipping_last_name, shipping_phone, shipping_identity_card.
  *   `code`: required, invalid_email, islabeya_identity_card, islabeya_billing_phone, islabeya_shipping_phone,
  *   islabeya_shipping_geo.

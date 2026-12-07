@@ -114,6 +114,37 @@
 					`islabeya-step-${n}-body`;
 				pintarResumen(paso, hecho);
 			});
+			// Barra de pasos: el actual con aria-current; los completados son enlaces; los pendientes, no.
+			document
+				.querySelectorAll('.islabeya-checkout-stepper__link')
+				.forEach((enlace) => {
+					const n = Number(enlace.dataset.step);
+					const item = enlace.closest('li');
+					item.classList.toggle('is-current', n === this.actual);
+					item.classList.toggle('is-done', n < this.actual);
+					if (n === this.actual) {
+						enlace.setAttribute('aria-current', 'step');
+					} else {
+						enlace.removeAttribute('aria-current');
+					}
+					if (n < this.actual) {
+						enlace.removeAttribute('aria-disabled');
+						enlace.setAttribute(
+							'aria-label',
+							T.goStep.replace(
+								'%s',
+								enlace
+									.querySelector(
+										'.islabeya-checkout-stepper__text'
+									)
+									.textContent.trim()
+							)
+						);
+					} else {
+						enlace.setAttribute('aria-disabled', 'true');
+						enlace.removeAttribute('aria-label');
+					}
+				});
 			Envio.pintarBoton();
 		},
 
@@ -159,20 +190,13 @@
 		alerta: () => document.getElementById('islabeya-checkout-alert'),
 
 		/**
-		 * Campo del error; la provincia/municipio no válidos llegan como shipping_state_select.
+		 * Campo del error por su id (el que da el servidor).
 		 *
-		 * @param {string} id Id del campo que da el servidor.
+		 * @param {string} id Id del campo.
 		 * @return {Element|null} Campo.
 		 */
 		campo(id) {
-			return (
-				(id &&
-					(document.getElementById(id) ||
-						(id === 'shipping_state_select' &&
-							(document.getElementById('shipping_city') ||
-								document.getElementById('shipping_state'))))) ||
-				null
-			);
+			return (id && document.getElementById(id)) || null;
 		},
 
 		limpiar() {
@@ -285,6 +309,69 @@
 			});
 		},
 	};
+
+	/* ---------- Validación en vivo al salir de un campo ---------- */
+	/**
+	 * Obligatorio, correo y carnet al salir del campo (el servidor sigue siendo la fuente al «Continuar»).
+	 * Mensajes específicos para país, provincia y municipio; el error queda asociado con aria-describedby.
+	 *
+	 * @param {Element} campo Campo que pierde el foco.
+	 */
+	function validarCampo(campo) {
+		const fila = campo.closest?.('.form-row');
+		if (
+			!fila ||
+			!campo.name ||
+			campo.disabled ||
+			campo.hidden ||
+			fila.hidden ||
+			!fila.closest(STEP) ||
+			!fila.offsetParent ||
+			campo.matches('[type="hidden"], [type="checkbox"], [type="radio"]')
+		) {
+			return;
+		}
+		const texto = campo.value.trim();
+		const parte = campo.name.replace(/^(billing|shipping)_/, '');
+		const etiqueta = fila.querySelector('label');
+		const nombre = etiqueta
+			? Array.from(etiqueta.childNodes)
+					.filter((n) => n.nodeType === 3)
+					.map((n) => n.textContent)
+					.join('')
+					.replace(/\u00a0/g, ' ')
+					.trim()
+			: campo.name;
+		let mensaje = '';
+		if (!texto && fila.classList.contains('validate-required')) {
+			if (parte === 'city' && campo.tagName === 'INPUT') {
+				mensaje = T.req.cityText;
+			} else if (['country', 'state', 'city'].includes(parte)) {
+				mensaje = T.req[parte];
+			} else {
+				mensaje = (
+					campo.tagName === 'SELECT' ? T.req.select : T.req.generic
+				).replace('%s', nombre);
+			}
+		} else if (
+			texto &&
+			fila.classList.contains('validate-email') &&
+			!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto)
+		) {
+			mensaje = T.invalidEmail;
+		} else if (
+			texto &&
+			/identity_card$/.test(campo.name) &&
+			!/^\d{11}$/.test(texto)
+		) {
+			mensaje = T.identity;
+		}
+		if (mensaje) {
+			Errores.marcar(campo, mensaje);
+		} else if (document.getElementById(`${campo.id}-error`)) {
+			Errores.corregir(campo);
+		}
+	}
 
 	/* ---------- Validación del paso en el servidor ---------- */
 	async function validarEnServidor(paso) {
@@ -423,93 +510,89 @@
 	};
 
 	/**
-	 * País → provincia → municipio (facturación y envío). Con Cuba: provincia de la lista (la pone WooCommerce) y municipio
-	 * en un desplegable que llega con todos los municipios agrupados por provincia (así funciona sin JS) y aquí se deja solo
-	 * el de la provincia elegida. Con otro país: el municipio es un campo de texto y el servidor no limita la provincia.
-	 * Los dos controles del municipio comparten nombre; solo el activo se envía y lleva el id (el otro, `_alt`).
-	 *
-	 * @param {HTMLElement} activo   Control que se usa.
-	 * @param {HTMLElement} inactivo Control que se oculta y se deshabilita.
-	 * @param {string}      id       Id que pasa al activo.
+	 * País → provincia → municipio (facturación y entrega), con los datos del tema (JSON #islabeya-geo) y el
+	 * selector único (isla-select.js): no depende de WooCommerce ni de su caché.
+	 * - Cuba: provincias de la taxonomía; el municipio es un select hijo de la provincia (bloqueado hasta elegirla).
+	 * - Otro país (solo facturación): provincias = estados de WooCommerce; sin estados el campo no aplica y se oculta.
+	 *   La ciudad pasa a ser texto (no hay municipios fuera de Cuba). Los dos controles de la ciudad comparten
+	 *   nombre; solo el activo se envía y lleva el id (el otro, `_alt`).
 	 */
-	function activarControl(activo, inactivo, id) {
-		inactivo.id = `${id}_alt`;
-		inactivo.hidden = true;
-		inactivo.disabled = true;
-		activo.id = id;
-		activo.hidden = false;
-		activo.disabled = false;
-		activo
-			.closest('.form-row')
-			?.querySelector('label')
-			?.setAttribute('for', id);
+	const geo = JSON.parse(
+		document.getElementById('islabeya-geo')?.textContent ||
+			'{"cuba":[],"states":{}}'
+	);
+
+	function cambiarOpciones(select, pares) {
+		const elegido = select.value;
+		const vacio = select.options[0]?.textContent || '';
+		select.replaceChildren(
+			new Option(vacio, ''),
+			...pares.map(([v, texto]) => new Option(texto, v))
+		);
+		select.value = pares.some(([v]) => v === elegido) ? elegido : '';
 	}
 
-	function filtrarMunicipios() {
-		['billing', 'shipping'].forEach((prefijo) => {
-			const provincia = document.getElementById(prefijo + '_state');
-			const base = prefijo + '_city';
-			const ciudad = document.querySelector(
-				`select[data-islabeya-municipios][name="${base}"]`
+	function activarControl(activo, inactivo, id) {
+		inactivo.id = `${id}_alt`;
+		activo.id = id;
+		activo.disabled = false;
+		inactivo.disabled = true;
+	}
+
+	function aplicarPais(prefijo) {
+		const pais = document.getElementById(`${prefijo}_country`);
+		const estado = document.getElementById(`${prefijo}_state`);
+		if (!pais || !estado) {
+			return;
+		}
+		const codigo = pais.value || 'CU';
+		const cuba = codigo === 'CU';
+		const lista = cuba
+			? geo.cuba.map((n) => [n, n])
+			: geo.states[codigo] || [];
+		if (estado.dataset.pais !== codigo) {
+			estado.dataset.pais = codigo;
+			cambiarOpciones(estado, lista);
+		}
+		estado.disabled = !lista.length;
+		estado.closest('.form-row').hidden = !lista.length;
+
+		const base = `${prefijo}_city`;
+		const select = document.querySelector(
+			`select[data-isla-geo="city"][name="${base}"]`
+		);
+		const texto = document.querySelector(
+			`input[data-isla-geo="city-text"][name="${base}"]`
+		);
+		if (!select || !texto) {
+			return;
+		}
+		const caja = select.closest('.islabeya-select');
+		activarControl(cuba ? select : texto, cuba ? texto : select, base);
+		caja.hidden = !cuba;
+		texto.hidden = cuba;
+		if (cuba) {
+			select.islaSelect?.sync();
+		}
+		const fila = select.closest('.form-row');
+		const etiqueta = fila.querySelector('label');
+		etiqueta.htmlFor = cuba
+			? select.islaSelect?.button.id || select.id
+			: texto.id;
+		const nodo = Array.from(etiqueta.childNodes).find(
+			(n) => n.nodeType === 3
+		);
+		if (nodo) {
+			nodo.textContent = nodo.textContent.replace(
+				/Municipio|Ciudad/,
+				cuba ? T.municipality : T.town
 			);
-			if (!provincia || !ciudad) {
-				return;
-			}
-			const pais = document.getElementById(prefijo + '_country');
-			const texto = document.querySelector(
-				`input[name="${base}"]:not([type="hidden"])`
-			);
-			const cuba = !pais?.value || pais.value === 'CU';
-			if (texto) {
-				activarControl(
-					cuba ? ciudad : texto,
-					cuba ? texto : ciudad,
-					base
-				);
-			}
-			// El chevron solo acompaña a los desplegables (la provincia de otro país puede ser texto).
-			[provincia, ciudad.hidden ? texto : ciudad].forEach((c) => {
-				c?.closest('.form-row')?.classList.toggle(
-					'islabeya-select-row',
-					c.tagName === 'SELECT'
-				);
-			});
-			if (!cuba || ciudad.dataset.provincia === provincia.value) {
-				return;
-			}
-			if (!ciudad.islabeyaGrupos) {
-				ciudad.islabeyaGrupos = Array.from(
-					ciudad.querySelectorAll('optgroup')
-				).map((g) => ({
-					label: g.label,
-					valores: Array.from(g.children).map((o) => o.value),
-				}));
-			}
-			ciudad.dataset.provincia = provincia.value;
-			const elegido = ciudad.value;
-			const grupos = provincia.value
-				? ciudad.islabeyaGrupos.filter(
-						(g) => g.label === provincia.value
-					)
-				: ciudad.islabeyaGrupos;
-			ciudad.replaceChildren(ciudad.options[0]);
-			grupos.forEach((g) => {
-				let padre = ciudad;
-				if (!provincia.value) {
-					padre = ciudad.appendChild(
-						document.createElement('optgroup')
-					);
-					padre.label = g.label;
-				}
-				g.valores.forEach((v) => {
-					const o = document.createElement('option');
-					o.value = v;
-					o.textContent = v;
-					o.selected = v === elegido;
-					padre.appendChild(o);
-				});
-			});
-		});
+		}
+	}
+
+	function aplicarGeo() {
+		window.islaSelect.init();
+		['billing', 'shipping'].forEach(aplicarPais);
 	}
 	/** «Ver tu pedido»: en móvil la lista empieza plegada; en escritorio siempre abierta (sin JS, abierta). */
 	function iniciarPedido() {
@@ -568,6 +651,16 @@
 		try {
 			const v = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
 			sessionStorage.removeItem(BORRADOR);
+			// El país va primero: cambia las provincias y la ciudad antes de devolver el resto.
+			Object.entries(v || {}).forEach(([nombre, texto]) => {
+				const pais = /_country$/.test(nombre)
+					? form().querySelector(`[name="${nombre}"]:not(:disabled)`)
+					: null;
+				if (pais) {
+					pais.value = texto;
+					aplicarGeo();
+				}
+			});
 			Object.entries(v || {}).forEach(([nombre, texto]) => {
 				// El carnet pasa del paso 2 al 1 (o al revés) con el modo.
 				const c =
@@ -655,6 +748,40 @@
 				},
 			});
 		});
+
+		// Cupones aplicados: la × lo quita por AJAX con el nonce de WooCommerce y se recalcula el pedido.
+		$(document).on(
+			'click',
+			'.islabeya-checkout-coupon__remove',
+			function (e) {
+				e.preventDefault();
+				const $enlace = $(this);
+				const anuncio = document.getElementById(
+					'islabeya-checkout-anuncio'
+				);
+				window.islabeyaCore.busy($enlace[0], true);
+				$.ajax({
+					type: 'POST',
+					url: window.wc_checkout_params.wc_ajax_url
+						.toString()
+						.replace('%%endpoint%%', 'remove_coupon'),
+					data: {
+						coupon: $enlace.data('coupon'),
+						security: cfg.removeCouponNonce,
+					},
+					success() {
+						$(document.body).trigger('update_checkout');
+						$(document.body).one('updated_checkout', () => {
+							anuncio.textContent = T.couponRemoved;
+						});
+					},
+					error() {
+						window.islabeyaCore.busy($enlace[0], false);
+						anuncio.textContent = T.couponRemoveError;
+					},
+				});
+			}
+		);
 
 		$(document).on('keydown', '.islabeya-coupon-input', function (e) {
 			if (e.key === 'Enter') {
@@ -778,6 +905,17 @@
 		ocuparAlConfirmar();
 
 		formulario.addEventListener('click', (e) => {
+			// Barra de pasos: solo se vuelve a pasos ya completados (nunca se salta hacia delante).
+			const enlace = e.target.closest('.islabeya-checkout-stepper__link');
+			if (enlace) {
+				e.preventDefault();
+				const n = Number(enlace.dataset.step);
+				if (n < Pasos.actual) {
+					Errores.limpiar();
+					Pasos.ir(n, true);
+				}
+				return;
+			}
 			const boton = e.target.closest('button');
 			if (!boton) {
 				return;
@@ -832,6 +970,26 @@
 		formulario.addEventListener('input', corregir);
 		formulario.addEventListener('change', corregir);
 
+		// País → provincia → municipio: se escucha el cambio del propio selector, no eventos de WooCommerce.
+		formulario.addEventListener('change', (e) => {
+			if (e.target.matches('select[data-isla-geo="country"]')) {
+				aplicarGeo();
+			}
+		});
+
+		// Validación en vivo al salir del campo, con el mensaje asociado al campo.
+		formulario.addEventListener('focusout', (e) => {
+			const caja = e.target.closest('.islabeya-select');
+			if (
+				caja &&
+				(caja.classList.contains('is-open') ||
+					(e.relatedTarget && caja.contains(e.relatedTarget)))
+			) {
+				return; // el foco sigue dentro del selector (disparador, cuadro de búsqueda o lista)
+			}
+			validarCampo(caja ? caja.querySelector('select') : e.target);
+		});
+
 		Errores.alerta().addEventListener('click', (e) => {
 			const enlace = e.target.closest('a[href^="#"]');
 			if (!enlace) {
@@ -845,12 +1003,6 @@
 		});
 
 		$(document.body)
-			.on(
-				'change country_to_state_changed',
-				'#billing_state, #shipping_state, #billing_country',
-				filtrarMunicipios
-			)
-			.on('country_to_state_changed', filtrarMunicipios)
 			.on('checkout_place_order', () => Errores.limpiar())
 			.on('checkout_error', () => Envio.errorDelServidor())
 			.on('update_checkout', () => {
@@ -874,16 +1026,17 @@
 					window.location.reload();
 					return;
 				}
+				window.islaSelect.init();
 				Entrega.restaurar();
 				pintarPlazos();
-				filtrarMunicipios();
+				aplicarGeo();
 				Pasos.ir(Math.min(Pasos.actual, total()), false);
 				setTimeout(forzarEnvioACuba, 200);
 			});
 
-		filtrarMunicipios();
+		aplicarGeo();
 		restaurarBorrador();
-		filtrarMunicipios();
+		aplicarGeo();
 		pintarPlazos();
 		iniciarPedido();
 		iniciarCupon();

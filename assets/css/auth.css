@@ -522,13 +522,13 @@
 	flex: 1;
 }
 
-.islabeya-auth .islabeya-prefix__btn,
-.islabeya-auth .islabeya-prefix__select {
+.islabeya-auth .islabeya-select__btn,
+.islabeya-auth .islabeya-select--prefix > select {
 	min-height: 42px;
 }
 
 /* Sin JS el prefijo es un select nativo: que no empuje el teléfono fuera del formulario. */
-.islabeya-auth .islabeya-prefix__select {
+.islabeya-auth .islabeya-select--prefix > select {
 	width: 132px;
 	max-width: 100%;
 }

@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 $islabeya_uid    = get_current_user_id();
 $islabeya_state  = islabeya_account_value( 'shipping_state', (string) get_user_meta( $islabeya_uid, 'shipping_state', true ) );
+$islabeya_term   = islabeya_checkout_provincia_term( $islabeya_state ); // WooCommerce la guarda en mayúsculas.
+$islabeya_state  = $islabeya_term ? $islabeya_term->name : $islabeya_state;
 $islabeya_city   = islabeya_account_value( 'shipping_city', (string) get_user_meta( $islabeya_uid, 'shipping_city', true ) );
 $islabeya_addr   = islabeya_account_value( 'shipping_address_1', (string) get_user_meta( $islabeya_uid, 'shipping_address_1', true ) );
 $islabeya_ref    = islabeya_account_value( 'shipping_address_2', (string) get_user_meta( $islabeya_uid, 'shipping_address_2', true ) );
@@ -41,38 +43,54 @@ $islabeya_err = static function ( $key ) use ( $islabeya_errors ) {
 		<div class="islabeya-acct__grid">
 			<div class="islabeya-auth__field">
 				<label class="islabeya-label" for="acct_shipping_state">Provincia <span class="islabeya-label__required" aria-hidden="true">*</span></label>
-				<div class="islabeya-acct__select">
-					<select class="islabeya-field" id="acct_shipping_state" name="shipping_state" autocomplete="address-level1" aria-required="true"<?php echo isset( $islabeya_errors['shipping_state'] ) ? ' aria-invalid="true" aria-describedby="err-acct_shipping_state"' : ''; ?> data-account-province>
-						<option value="">Selecciona una provincia</option>
-						<?php foreach ( array_keys( $islabeya_tree ) as $islabeya_prov ) : ?>
-							<option value="<?php echo esc_attr( $islabeya_prov ); ?>"<?php selected( $islabeya_state, $islabeya_prov ); ?>><?php echo esc_html( $islabeya_prov ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<?php islabeya_icon( 'chevron-down' ); ?>
-				</div>
+				<?php
+				echo islabeya_select_html( // phpcs:ignore WordPress.Security.EscapeOutput -- HTML escapado en el helper.
+					array(
+						'id'          => 'acct_shipping_state',
+						'name'        => 'shipping_state',
+						'options'     => array_combine( array_keys( $islabeya_tree ), array_keys( $islabeya_tree ) ),
+						'value'       => $islabeya_state,
+						'placeholder' => 'Selecciona una provincia',
+						'attrs'       => array(
+							'autocomplete'     => 'address-level1',
+							'aria-required'    => 'true',
+							'aria-invalid'     => isset( $islabeya_errors['shipping_state'] ) ? 'true' : null,
+							'aria-describedby' => isset( $islabeya_errors['shipping_state'] ) ? 'err-acct_shipping_state' : null,
+						),
+					)
+				);
+				?>
 				<?php $islabeya_err( 'shipping_state' ); ?>
 			</div>
 			<div class="islabeya-auth__field">
 				<label class="islabeya-label" for="acct_shipping_city">Municipio <span class="islabeya-label__required" aria-hidden="true">*</span></label>
-				<div class="islabeya-acct__select">
-					<select class="islabeya-field" id="acct_shipping_city" name="shipping_city" autocomplete="address-level2" aria-required="true"<?php echo isset( $islabeya_errors['shipping_city'] ) ? ' aria-invalid="true" aria-describedby="err-acct_shipping_city"' : ''; ?> data-account-city>
-						<option value="">Selecciona un municipio</option>
-						<?php foreach ( $islabeya_tree as $islabeya_prov => $islabeya_cities ) : ?>
-							<?php if ( $islabeya_cities ) : ?>
-								<optgroup label="<?php echo esc_attr( $islabeya_prov ); ?>" data-province="<?php echo esc_attr( $islabeya_prov ); ?>">
-									<?php foreach ( $islabeya_cities as $islabeya_c ) : ?>
-										<option value="<?php echo esc_attr( $islabeya_c ); ?>"<?php selected( $islabeya_city, $islabeya_c ); ?>><?php echo esc_html( $islabeya_c ); ?></option>
-									<?php endforeach; ?>
-								</optgroup>
-							<?php endif; ?>
-						<?php endforeach; ?>
-					</select>
-					<?php islabeya_icon( 'chevron-down' ); ?>
-				</div>
+				<?php
+				echo islabeya_select_html( // phpcs:ignore WordPress.Security.EscapeOutput -- HTML escapado en el helper.
+					array(
+						'id'          => 'acct_shipping_city',
+						'name'        => 'shipping_city',
+						'options'     => array_filter(
+							array_map(
+								static fn( $cities ) => array_combine( $cities, $cities ),
+								$islabeya_tree
+							)
+						),
+						'value'       => $islabeya_city,
+						'placeholder' => 'Selecciona un municipio',
+						'attrs'       => array(
+							'autocomplete'            => 'address-level2',
+							'aria-required'           => 'true',
+							'aria-invalid'            => isset( $islabeya_errors['shipping_city'] ) ? 'true' : null,
+							'aria-describedby'        => isset( $islabeya_errors['shipping_city'] ) ? 'err-acct_shipping_city' : null,
+							'data-isla-parent'        => 'acct_shipping_state',
+							'data-isla-disabled-text' => 'Primero selecciona provincia',
+						),
+					)
+				);
+				?>
 				<?php $islabeya_err( 'shipping_city' ); ?>
 			</div>
-		</div>
-		<div class="islabeya-acct__grid">
+		</div>		<div class="islabeya-acct__grid">
 			<?php
 			islabeya_auth_field(
 				array(

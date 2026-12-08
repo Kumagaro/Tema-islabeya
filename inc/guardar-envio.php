@@ -144,16 +144,116 @@ function islabeya_order_line_shipping_lines( $s ) {
 }
 
 /**
- * Datos del destinatario que no salen en la dirección estándar: nº de casa, teléfono de entrega y carnet.
+ * Carnet enmascarado: solo los 3 últimos dígitos («••••••••123»). Para los correos al cliente.
+ *
+ * @param string $card Carnet.
+ * @return string
+ */
+function islabeya_carnet_mask( $card ) {
+	$card = preg_replace( '/\D/', '', (string) $card );
+	if ( '' === $card ) {
+		return '';
+	}
+	return strlen( $card ) < 8 ? str_repeat( '•', strlen( $card ) ) : str_repeat( '•', strlen( $card ) - 3 ) . substr( $card, -3 );
+}
+
+/**
+ * Destinatario del correo que se está generando: 'admin', 'customer' o '' (no es un correo).
+ *
+ * @param string|null $set Para fijarlo.
+ * @return string
+ */
+function islabeya_email_audience( $set = null ) {
+	static $audience = '';
+	if ( null !== $set ) {
+		$audience = $set;
+	}
+	return $audience;
+}
+add_action(
+	'woocommerce_email_before_order_table',
+	static function ( $order, $sent_to_admin ) {
+		islabeya_email_audience( $sent_to_admin ? 'admin' : 'customer' );
+	},
+	1,
+	2
+);
+add_action(
+	'woocommerce_email_footer',
+	static function () {
+		islabeya_email_audience( '' );
+	},
+	99
+);
+
+/**
+ * Cómo se muestra el carnet a quien genera la salida: 'full' (gestión de pedidos en el admin, correo al administrador,
+ * vendedor Dokan del pedido), 'mask' (correo al cliente) o 'none' (web pública y Mi cuenta: nunca, AU-17).
  *
  * @param WC_Order $order Pedido.
+ * @return string
+ */
+function islabeya_carnet_view( $order ) {
+	$audience = islabeya_email_audience();
+	if ( 'admin' === $audience ) {
+		return 'full';
+	}
+	if ( 'customer' === $audience ) {
+		return 'mask';
+	}
+	if ( is_admin() && current_user_can( 'edit_shop_orders' ) ) {
+		return 'full';
+	}
+	$uid = get_current_user_id();
+	if ( $uid && function_exists( 'dokan_get_seller_id_by_order' ) && $order instanceof WC_Order && (int) dokan_get_seller_id_by_order( $order->get_id() ) === $uid && (int) $order->get_customer_id() !== $uid ) {
+		return 'full';
+	}
+	return 'none';
+}
+
+/**
+ * Datos del destinatario que no salen en la dirección estándar: nº de casa, teléfono de entrega y carnet.
+ * Por defecto el carnet sale enmascarado (correos al cliente); `$mask = false` solo para administración y Telegram.
+ *
+ * @param WC_Order $order Pedido.
+ * @param bool     $mask  Enmascarar el carnet.
  * @return string[] Etiqueta => valor, sin vacíos.
  */
-function islabeya_order_shipping_extra( $order ) {
+function islabeya_order_shipping_extra( $order, $mask = true ) {
+	$card = islabeya_order_carnet( $order );
 	$rows = array(
 		__( 'Nº casa/Edificio', 'temaislabeya' )   => $order->get_meta( '_shipping_house_number' ),
 		__( 'Teléfono de entrega', 'temaislabeya' ) => $order->get_shipping_phone() ? $order->get_shipping_phone() : $order->get_meta( '_shipping_phone' ),
-		__( 'Carnet de identidad', 'temaislabeya' ) => $order->get_meta( '_shipping_identity_card' ),
+		__( 'Carnet de identidad', 'temaislabeya' ) => $mask ? islabeya_carnet_mask( $card ) : $card,
 	);
 	return array_filter( array_map( 'trim', array_map( 'strval', $rows ) ) );
 }
+
+/**
+ * Exportador y borrado de datos personales de WordPress: el carnet y demás datos de envío del pedido se exportan y se
+ * anonimizan al borrar (los exporta/borra WooCommerce con estas listas).
+ */
+add_filter(
+	'woocommerce_privacy_export_order_personal_data_meta',
+	static function ( $meta ) {
+		return $meta + array(
+			'_shipping_identity_card' => __( 'Carnet de identidad del destinatario', 'temaislabeya' ),
+			'_billing_identity_card'  => __( 'Carnet de identidad del comprador', 'temaislabeya' ),
+			'_shipping_house_number'  => __( 'Nº casa/Edificio de entrega', 'temaislabeya' ),
+		);
+	}
+);
+add_filter(
+	'woocommerce_privacy_remove_order_personal_data_meta',
+	static function ( $meta ) {
+		return $meta + array(
+			'_shipping_identity_card' => 'text',
+			'_shipping_carnet'        => 'text',
+			'_billing_identity_card'  => 'text',
+			'_billing_carnet'         => 'text',
+			'_shipping_house_number'  => 'text',
+			'_shipping_phone'         => 'phone',
+			'_shipping_email'         => 'email',
+		);
+	}
+);

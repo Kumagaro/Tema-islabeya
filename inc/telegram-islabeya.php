@@ -11,33 +11,105 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 // CONSTANTES Y HELPERS
 // ============================================================
 
-define( 'ISLABEYA_TG_LOG_FILE', WP_CONTENT_DIR . '/uploads/telegram-islabeya.log' );
 define( 'ISLABEYA_TG_OPTION_KEY', 'islabeya_telegram_settings' );
 
+/**
+ * Valor de una constante de wp-config.php o, si no, de una variable de entorno. Nunca del repo ni de la BD.
+ *
+ * @param string $name Nombre.
+ * @return string
+ */
+function islabeya_tg_secret( $name ) {
+    if ( defined( $name ) ) {
+        return trim( (string) constant( $name ) );
+    }
+    $env = getenv( $name );
+    return false === $env ? '' : trim( (string) $env );
+}
+
+/**
+ * Ajustes. El token SOLO sale de ISLABEYA_TELEGRAM_TOKEN (wp-config.php o entorno); los chat ids, de
+ * ISLABEYA_TELEGRAM_CHAT_ID (grupo) e ISLABEYA_TELEGRAM_CHAT_ID_PERSONAL, o de la opción si no hay constante.
+ */
 function islabeya_tg_get_settings() {
-    $defaults = array(
-        'bot_token'        => '8948930849:AAHReo2SLGG1j2C893QR31e0LHT4Gn2vzSY',
-        'chat_id_group'    => '-1003969122003',
-        'chat_id_personal' => '833392516',
-        'enabled'          => 1,
-    );
     $saved = get_option( ISLABEYA_TG_OPTION_KEY, array() );
+    $saved = is_array( $saved ) ? $saved : array();
 
     if ( isset( $saved['chat_id'] ) && ! isset( $saved['chat_id_group'] ) ) {
         $saved['chat_id_group'] = $saved['chat_id'];
     }
+    $group    = islabeya_tg_secret( 'ISLABEYA_TELEGRAM_CHAT_ID' );
+    $personal = islabeya_tg_secret( 'ISLABEYA_TELEGRAM_CHAT_ID_PERSONAL' );
 
-    return wp_parse_args( $saved, $defaults );
+    return array(
+        'bot_token'        => islabeya_tg_secret( 'ISLABEYA_TELEGRAM_TOKEN' ),
+        'chat_id_group'    => '' !== $group ? $group : ( isset( $saved['chat_id_group'] ) ? (string) $saved['chat_id_group'] : '' ),
+        'chat_id_personal' => '' !== $personal ? $personal : ( isset( $saved['chat_id_personal'] ) ? (string) $saved['chat_id_personal'] : '' ),
+        'enabled'          => isset( $saved['enabled'] ) ? (int) $saved['enabled'] : 1,
+    );
+}
+
+// Un token guardado en la BD por versiones anteriores se borra: ya solo se lee de wp-config.php.
+add_action(
+    'admin_init',
+    static function () {
+        $saved = get_option( ISLABEYA_TG_OPTION_KEY, array() );
+        if ( is_array( $saved ) && isset( $saved['bot_token'] ) ) {
+            unset( $saved['bot_token'] );
+            update_option( ISLABEYA_TG_OPTION_KEY, $saved, false );
+        }
+    }
+);
+
+/**
+ * Quita el token (y cualquier cosa con forma de token) de un texto antes de registrarlo o mostrarlo.
+ *
+ * @param string $text Texto.
+ * @return string
+ */
+function islabeya_tg_redact( $text ) {
+    $text  = (string) $text;
+    $token = islabeya_tg_secret( 'ISLABEYA_TELEGRAM_TOKEN' );
+    if ( '' !== $token ) {
+        $text = str_replace( $token, '[token]', $text );
+    }
+    return preg_replace( '/(bot)?\d{6,}:[A-Za-z0-9_-]{20,}/', '[token]', $text );
+}
+
+/**
+ * Ruta del log: carpeta privada de uploads (con .htaccess que lo deniega) y nombre no adivinable.
+ * Borra el log antiguo, que estaba en una ruta pública fija.
+ */
+function islabeya_tg_log_file() {
+    static $file = null;
+    if ( null !== $file ) {
+        return $file;
+    }
+    $uploads = wp_upload_dir( null, false );
+    $dir     = $uploads['basedir'] . '/islabeya-private';
+    if ( ! is_dir( $dir ) ) {
+        wp_mkdir_p( $dir );
+        file_put_contents( $dir . '/.htaccess', "Require all denied\nDeny from all\n" );
+        file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
+    }
+    foreach ( array( '', '.old' ) as $suffix ) {
+        if ( file_exists( $uploads['basedir'] . '/telegram-islabeya.log' . $suffix ) ) {
+            @unlink( $uploads['basedir'] . '/telegram-islabeya.log' . $suffix ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+        }
+    }
+    $file = $dir . '/telegram-' . substr( hash_hmac( 'sha256', 'islabeya-tg-log', wp_salt() ), 0, 16 ) . '.log';
+    return $file;
 }
 
 function islabeya_tg_log( $message ) {
     $timestamp = wp_date( 'Y-m-d H:i:s' );
-    $line = "[{$timestamp}] {$message}" . PHP_EOL;
+    $line      = "[{$timestamp}] " . mb_substr( islabeya_tg_redact( $message ), 0, 600 ) . PHP_EOL;
+    $file      = islabeya_tg_log_file();
 
-    if ( file_exists( ISLABEYA_TG_LOG_FILE ) && filesize( ISLABEYA_TG_LOG_FILE ) > 1048576 ) {
-        rename( ISLABEYA_TG_LOG_FILE, ISLABEYA_TG_LOG_FILE . '.old' );
+    if ( file_exists( $file ) && filesize( $file ) > 1048576 ) {
+        rename( $file, $file . '.old' );
     }
-    error_log( $line, 3, ISLABEYA_TG_LOG_FILE );
+    error_log( $line, 3, $file );
 }
 
 function islabeya_tg_get_admin_email() {
@@ -214,10 +286,18 @@ function islabeya_tg_schedule_notification( $order_id, $source = 'unknown' ) {
     $ya_programados[ $order_id ] = true;
 
     add_action( 'shutdown', function() use ( $order_id, $source ) {
-        islabeya_tg_process_notification( array(
-            'order_id' => $order_id,
-            'source'   => $source,
-        ) );
+        // La respuesta al cliente ya está cerrada: el envío a Telegram no retrasa ni rompe el checkout.
+        if ( function_exists( 'fastcgi_finish_request' ) ) {
+            fastcgi_finish_request();
+        }
+        try {
+            islabeya_tg_process_notification( array(
+                'order_id' => $order_id,
+                'source'   => $source,
+            ) );
+        } catch ( \Throwable $e ) {
+            islabeya_tg_log( 'Excepción al notificar el pedido #' . (int) $order_id . ': ' . get_class( $e ) );
+        }
     }, 9999 );
 
     islabeya_tg_log( "Programado en shutdown: pedido #{$order_id} (origen: {$source})" );
@@ -234,12 +314,43 @@ function islabeya_tg_process_notification( $args ) {
         islabeya_tg_log( "!!! Notificaciones desactivadas" );
         return;
     }
-
-    $order = wc_get_order( $args['order_id'] );
-    if ( ! $order ) {
-        islabeya_tg_log( "!!! Pedido no encontrado" );
+    if ( '' === $settings['bot_token'] ) {
+        islabeya_tg_log( "!!! Sin token: define ISLABEYA_TELEGRAM_TOKEN en wp-config.php" );
         return;
     }
+
+    $order = wc_get_order( $args['order_id'] );
+    if ( ! $order instanceof WC_Order || in_array( $order->get_status(), array( 'auto-draft', 'checkout-draft', 'trash' ), true ) || ! $order->get_items() ) {
+        islabeya_tg_log( "!!! Pedido no válido para notificar (no existe, borrador o sin productos)" );
+        return;
+    }
+
+    // Cerrojo por pedido (add_option es atómico): dos peticiones a la vez no envían el mensaje dos veces.
+    $lock_key = 'islabeya_tg_lock_' . (int) $order->get_id();
+    $lock_at  = (int) get_option( $lock_key, 0 );
+    if ( $lock_at && time() - $lock_at < 60 ) {
+        islabeya_tg_log( "!!! Pedido #{$args['order_id']} ya se está notificando" );
+        return;
+    }
+    delete_option( $lock_key );
+    if ( ! add_option( $lock_key, time(), '', 'no' ) ) {
+        return;
+    }
+    try {
+        islabeya_tg_deliver( $order, $settings );
+    } finally {
+        delete_option( $lock_key );
+    }
+    islabeya_tg_log( ">>> FIN process_notification pedido #{$args['order_id']}" );
+}
+
+/**
+ * Envía el mensaje del pedido a cada chat, o lo edita si ya se envió (una sola vez por chat: meta de «ya enviado»).
+ *
+ * @param WC_Order $order    Pedido.
+ * @param array    $settings Ajustes.
+ */
+function islabeya_tg_deliver( $order, $settings ) {
 
     $mensaje = islabeya_tg_build_message( $order );
     islabeya_tg_log( ">>> Mensaje construido (" . strlen( $mensaje ) . " bytes)" );
@@ -278,9 +389,7 @@ function islabeya_tg_process_notification( $args ) {
     }
 
     $order->update_meta_data( '_islabeya_telegram_messages', $messages );
-    $order->save();
-
-    islabeya_tg_log( ">>> FIN process_notification pedido #{$args['order_id']}" );
+    $order->save_meta_data();
 }
 
 // ============================================================
@@ -391,7 +500,8 @@ function islabeya_tg_format_order_address( $order, $type ) {
 
     if ( 'shipping' === $prefix ) {
         // Nº casa y carnet (el teléfono de entrega ya sale arriba).
-        $fields += array_diff_key( islabeya_order_shipping_extra( $order ), array( __( 'Teléfono de entrega', 'temaislabeya' ) => 1 ) );
+        // Telegram es de administración: carnet completo (sin enmascarar).
+        $fields += array_diff_key( islabeya_order_shipping_extra( $order, false ), array( __( 'Teléfono de entrega', 'temaislabeya' ) => 1 ) );
     }
 
     $lines = array();
@@ -433,8 +543,7 @@ function islabeya_tg_build_message( $order ) {
     $fecha = $order->get_date_created();
     $fecha_str = $fecha ? wp_date( 'd/m/Y H:i', $fecha->getTimestamp() ) : '—';
 
-    $enlace_admin   = admin_url( "post.php?post={$order_id}&action=edit" );
-    $enlace_cliente = $order->get_checkout_order_received_url();
+    $enlace_admin = $order->get_edit_order_url();
 
     $price = function( $amount ) use ( $moneda ) {
         return islabeya_tg_escape( html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $moneda ) ) ), ENT_QUOTES, 'UTF-8' ) );
@@ -512,150 +621,137 @@ function islabeya_tg_build_message( $order ) {
         $msg .= "\n📝 *Notas:* " . islabeya_tg_escape( $notas ) . "\n";
     }
 
-    $url_admin_safe   = str_replace( array( '\\', ')' ), array( '\\\\', '\\)' ), $enlace_admin );
-    $url_cliente_safe = str_replace( array( '\\', ')' ), array( '\\\\', '\\)' ), $enlace_cliente );
+    // Sin el enlace «Ver pedido» del cliente: lleva la clave del pedido y daría acceso a quien reciba el mensaje.
+    $url_admin_safe = str_replace( array( '\\', ')' ), array( '\\\\', '\\)' ), $enlace_admin );
 
     $msg .= "\n🔗 [Ver en Admin](" . $url_admin_safe . ")\n";
-    if ( $enlace_cliente ) {
-        $msg .= "🔗 [Ver pedido](" . $url_cliente_safe . ")\n";
-    }
 
-    return $msg;
+    return islabeya_tg_truncate( $msg );
+}
+
+/**
+ * Recorta el mensaje por líneas completas (así no se parte ningún escape de MarkdownV2) para no pasar el límite de
+ * 4096 caracteres de Telegram, que rechazaría el mensaje entero.
+ *
+ * @param string $msg Mensaje ya escapado.
+ * @param int    $max Máximo de caracteres (margen bajo el límite).
+ * @return string
+ */
+function islabeya_tg_truncate( $msg, $max = 3900 ) {
+    if ( mb_strlen( $msg, 'UTF-8' ) <= $max ) {
+        return $msg;
+    }
+    $cut = mb_substr( $msg, 0, $max, 'UTF-8' );
+    $pos = strrpos( $cut, "\n" );
+    if ( false !== $pos ) {
+        $cut = substr( $cut, 0, $pos );
+    }
+    return $cut . "\n\n" . islabeya_tg_escape( '(mensaje recortado, ver el pedido en el admin)' );
 }
 
 // ============================================================
 // 5. API DE TELEGRAM
 // ============================================================
 
-function islabeya_tg_send_message( $token, $chat_id, $texto ) {
+/**
+ * Llama a la API de Telegram (solo HTTPS, verificando el certificado, con tiempo límite corto).
+ * La URL lleva el token: ningún error ni log lo repite (islabeya_tg_redact).
+ *
+ * @param string $token   Token del bot.
+ * @param string $method  sendMessage | editMessageText.
+ * @param array   $payload Cuerpo.
+ * @return array{code: int, body: array}|false False si falla la red.
+ */
+function islabeya_tg_api( $token, $method, $payload ) {
 
-    $url = "https://api.telegram.org/bot{$token}/sendMessage";
-
-    $response = wp_remote_post( $url, array(
-        'timeout' => 10,
-        'headers' => array( 'Content-Type' => 'application/json' ),
-        'body'    => wp_json_encode( array(
-            'chat_id'                  => $chat_id,
-            'text'                     => $texto,
-            'parse_mode'               => 'MarkdownV2',
-            'disable_web_page_preview' => true,
-        ) ),
-    ) );
-
-    if ( is_wp_error( $response ) ) {
-        islabeya_tg_log( "Error WP send: " . $response->get_error_message() );
+    if ( '' === $token ) {
         return false;
     }
 
-    $code = wp_remote_retrieve_response_code( $response );
+    $response = wp_remote_post( "https://api.telegram.org/bot{$token}/{$method}", array(
+        'timeout'     => 5,
+        'redirection' => 0,
+        'sslverify'   => true,
+        'headers'     => array( 'Content-Type' => 'application/json' ),
+        'body'        => wp_json_encode( $payload ),
+    ) );
+
+    if ( is_wp_error( $response ) ) {
+        islabeya_tg_log( "Error de red en {$method} ({$response->get_error_code()}): " . $response->get_error_message() );
+        return false;
+    }
+
     $body = json_decode( wp_remote_retrieve_body( $response ), true );
+    return array(
+        'code' => (int) wp_remote_retrieve_response_code( $response ),
+        'body' => is_array( $body ) ? $body : array(),
+    );
+}
 
-    if ( $code === 200 && ! empty( $body['ok'] ) ) {
-        return array( 'message_id' => $body['result']['message_id'] );
+/**
+ * Envía con MarkdownV2 y, si Telegram rechaza el formato, una vez más en texto plano.
+ *
+ * @param string $token   Token.
+ * @param string $method  Método de la API.
+ * @param array  $payload Cuerpo con `text`.
+ * @return array|false Respuesta correcta (`result`) o false.
+ */
+function islabeya_tg_call( $token, $method, $payload ) {
+
+    $payload += array(
+        'parse_mode'               => 'MarkdownV2',
+        'disable_web_page_preview' => true,
+    );
+    $r = islabeya_tg_api( $token, $method, $payload );
+    if ( ! $r ) {
+        return false;
+    }
+    if ( 200 === $r['code'] && ! empty( $r['body']['ok'] ) ) {
+        return isset( $r['body']['result'] ) && is_array( $r['body']['result'] ) ? $r['body']['result'] : array();
     }
 
-    $desc = isset( $body['description'] ) ? $body['description'] : '';
-    if ( strpos( $desc, 'parse entities' ) !== false ) {
-
-        islabeya_tg_log( "MarkdownV2 falló, reintentando sin formato. Error: {$desc}" );
-        $texto_plano = preg_replace( '/\\\\(.)/', '$1', $texto );
-
-        $response2 = wp_remote_post( $url, array(
-            'timeout' => 10,
-            'headers' => array( 'Content-Type' => 'application/json' ),
-            'body'    => wp_json_encode( array(
-                'chat_id'                  => $chat_id,
-                'text'                     => $texto_plano,
-                'disable_web_page_preview' => true,
-            ) ),
-        ) );
-
-        $code2 = wp_remote_retrieve_response_code( $response2 );
-        $body2 = json_decode( wp_remote_retrieve_body( $response2 ), true );
-
-        if ( $code2 === 200 && ! empty( $body2['ok'] ) ) {
-            islabeya_tg_log( "Fallback sin formato: OK (message_id {$body2['result']['message_id']})" );
-            return array( 'message_id' => $body2['result']['message_id'] );
-        }
-        islabeya_tg_log( "Fallback sin formato también falló: " . print_r( $body2, true ) );
-    } else {
-        islabeya_tg_log( "Error API send (HTTP {$code}): " . print_r( $body, true ) );
+    $desc = isset( $r['body']['description'] ) ? (string) $r['body']['description'] : '';
+    if ( false !== strpos( $desc, 'message is not modified' ) ) {
+        islabeya_tg_log( 'Edit ignorado: contenido idéntico. OK.' );
+        return array();
+    }
+    if ( false === strpos( $desc, 'parse entities' ) ) {
+        islabeya_tg_log( "Error API {$method} (HTTP {$r['code']}): {$desc}" );
+        return false;
     }
 
+    islabeya_tg_log( "MarkdownV2 falló en {$method}, reintentando sin formato: {$desc}" );
+    unset( $payload['parse_mode'] );
+    $payload['text'] = preg_replace( '/\\\\(.)/', '$1', $payload['text'] );
+    $r               = islabeya_tg_api( $token, $method, $payload );
+    if ( $r && 200 === $r['code'] && ! empty( $r['body']['ok'] ) ) {
+        return isset( $r['body']['result'] ) && is_array( $r['body']['result'] ) ? $r['body']['result'] : array();
+    }
+    $desc2 = $r && isset( $r['body']['description'] ) ? (string) $r['body']['description'] : '';
+    if ( false !== strpos( $desc2, 'message is not modified' ) ) {
+        return array();
+    }
+    islabeya_tg_log( "Fallback sin formato también falló en {$method}: {$desc2}" );
     return false;
+}
+
+function islabeya_tg_send_message( $token, $chat_id, $texto ) {
+
+    $result = islabeya_tg_call( $token, 'sendMessage', array(
+        'chat_id' => $chat_id,
+        'text'    => $texto,
+    ) );
+
+    return is_array( $result ) && isset( $result['message_id'] ) ? array( 'message_id' => $result['message_id'] ) : false;
 }
 
 function islabeya_tg_edit_message( $token, $chat_id, $message_id, $texto ) {
 
-    $url = "https://api.telegram.org/bot{$token}/editMessageText";
-
-    $response = wp_remote_post( $url, array(
-        'timeout' => 10,
-        'headers' => array( 'Content-Type' => 'application/json' ),
-        'body'    => wp_json_encode( array(
-            'chat_id'                  => $chat_id,
-            'message_id'               => $message_id,
-            'text'                     => $texto,
-            'parse_mode'               => 'MarkdownV2',
-            'disable_web_page_preview' => true,
-        ) ),
+    return false !== islabeya_tg_call( $token, 'editMessageText', array(
+        'chat_id'    => $chat_id,
+        'message_id' => $message_id,
+        'text'       => $texto,
     ) );
-
-    if ( is_wp_error( $response ) ) {
-        islabeya_tg_log( "Error WP edit: " . $response->get_error_message() );
-        return false;
-    }
-
-    $code = wp_remote_retrieve_response_code( $response );
-    $body = json_decode( wp_remote_retrieve_body( $response ), true );
-
-    if ( $code === 200 && ! empty( $body['ok'] ) ) {
-        return true;
-    }
-
-    $desc = isset( $body['description'] ) ? $body['description'] : '';
-
-    if ( strpos( $desc, 'message is not modified' ) !== false ) {
-        islabeya_tg_log( "Edit ignorado: contenido idéntico. OK." );
-        return true;
-    }
-
-    if ( strpos( $desc, 'parse entities' ) !== false ) {
-
-        islabeya_tg_log( "MarkdownV2 edit falló, reintentando sin formato. Error: {$desc}" );
-        $texto_plano = preg_replace( '/\\\\(.)/', '$1', $texto );
-
-        $response2 = wp_remote_post( $url, array(
-            'timeout' => 10,
-            'headers' => array( 'Content-Type' => 'application/json' ),
-            'body'    => wp_json_encode( array(
-                'chat_id'                  => $chat_id,
-                'message_id'               => $message_id,
-                'text'                     => $texto_plano,
-                'disable_web_page_preview' => true,
-            ) ),
-        ) );
-
-        $code2 = wp_remote_retrieve_response_code( $response2 );
-        $body2 = json_decode( wp_remote_retrieve_body( $response2 ), true );
-
-        if ( $code2 === 200 && ! empty( $body2['ok'] ) ) {
-            islabeya_tg_log( "Fallback sin formato edit: OK" );
-            return true;
-        }
-
-        $desc2 = isset( $body2['description'] ) ? $body2['description'] : '';
-        if ( strpos( $desc2, 'message is not modified' ) !== false ) {
-            islabeya_tg_log( "Fallback edit ignorado: contenido idéntico. OK." );
-            return true;
-        }
-
-        islabeya_tg_log( "Fallback sin formato edit también falló: " . print_r( $body2, true ) );
-    } else {
-        islabeya_tg_log( "Error API edit (HTTP {$code}): " . print_r( $body, true ) );
-    }
-
-    return false;
 }
 
 // ============================================================
@@ -673,10 +769,10 @@ function islabeya_tg_admin_menu() {
 function islabeya_tg_admin_page() {
 
     if ( isset( $_POST['islabeya_tg_save'] ) && check_admin_referer( 'islabeya_tg_settings' ) ) {
+        // El token NO se guarda en la BD: solo ISLABEYA_TELEGRAM_TOKEN de wp-config.php.
         $settings = array(
-            'bot_token'        => sanitize_text_field( $_POST['bot_token'] ),
-            'chat_id_group'    => sanitize_text_field( $_POST['chat_id_group'] ),
-            'chat_id_personal' => sanitize_text_field( $_POST['chat_id_personal'] ),
+            'chat_id_group'    => sanitize_text_field( wp_unslash( $_POST['chat_id_group'] ?? '' ) ),
+            'chat_id_personal' => sanitize_text_field( wp_unslash( $_POST['chat_id_personal'] ?? '' ) ),
             'enabled'          => isset( $_POST['enabled'] ) ? 1 : 0,
         );
         update_option( ISLABEYA_TG_OPTION_KEY, $settings );
@@ -684,7 +780,7 @@ function islabeya_tg_admin_page() {
     }
 
     if ( isset( $_POST['islabeya_tg_clear_log'] ) && check_admin_referer( 'islabeya_tg_clear_log' ) ) {
-        if ( file_exists( ISLABEYA_TG_LOG_FILE ) ) unlink( ISLABEYA_TG_LOG_FILE );
+        if ( file_exists( islabeya_tg_log_file() ) ) unlink( islabeya_tg_log_file() );
         echo '<div class="notice notice-success"><p>Log limpiado.</p></div>';
     }
 
@@ -710,7 +806,7 @@ function islabeya_tg_admin_page() {
     }
 
     $settings = islabeya_tg_get_settings();
-    $log_content = file_exists( ISLABEYA_TG_LOG_FILE ) ? file_get_contents( ISLABEYA_TG_LOG_FILE ) : 'Sin registros.';
+    $log_content = file_exists( islabeya_tg_log_file() ) ? islabeya_tg_redact( file_get_contents( islabeya_tg_log_file() ) ) : 'Sin registros.';
     ?>
     <div class="wrap">
         <h1>📬 Telegram Islabeya</h1>
@@ -723,21 +819,24 @@ function islabeya_tg_admin_page() {
                     <?php wp_nonce_field( 'islabeya_tg_settings' ); ?>
                     <table class="form-table">
                         <tr>
-                            <th><label for="bot_token">Bot Token</label></th>
-                            <td><input type="text" name="bot_token" id="bot_token" value="<?php echo esc_attr( $settings['bot_token'] ); ?>" class="regular-text" /></td>
+                            <th>Bot Token</th>
+                            <td>
+                                <?php echo '' !== $settings['bot_token'] ? '✅ Configurado' : '❌ Falta'; ?>
+                                <p class="description">Se define en <code>wp-config.php</code> con <code>ISLABEYA_TELEGRAM_TOKEN</code> (no se guarda en la base de datos). Opcional: <code>ISLABEYA_TELEGRAM_CHAT_ID</code> e <code>ISLABEYA_TELEGRAM_CHAT_ID_PERSONAL</code>.</p>
+                            </td>
                         </tr>
                         <tr>
                             <th><label for="chat_id_group">Chat ID del grupo</label></th>
                             <td>
                                 <input type="text" name="chat_id_group" id="chat_id_group" value="<?php echo esc_attr( $settings['chat_id_group'] ); ?>" class="regular-text" />
-                                <p class="description">Ej. <code>-1003969122003</code></p>
+                                <p class="description">Mejor en <code>wp-config.php</code> (<code>ISLABEYA_TELEGRAM_CHAT_ID</code>).</p>
                             </td>
                         </tr>
                         <tr>
                             <th><label for="chat_id_personal">Chat ID personal</label></th>
                             <td>
                                 <input type="text" name="chat_id_personal" id="chat_id_personal" value="<?php echo esc_attr( $settings['chat_id_personal'] ); ?>" class="regular-text" />
-                                <p class="description">Ej. <code>833392516</code>. Deja vacío para no enviar.</p>
+                                <p class="description">Deja vacío para no enviar.</p>
                             </td>
                         </tr>
                         <tr>

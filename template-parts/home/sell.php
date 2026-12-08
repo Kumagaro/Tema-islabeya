@@ -27,8 +27,7 @@ $islabeya_steps = array(
 				<li><?php islabeya_icon( 'circle-check' ); ?><?php esc_html_e( 'Los cobros los gestiona IslaBeya', 'temaislabeya' ); ?></li>
 				<li><?php islabeya_icon( 'circle-check' ); ?><?php esc_html_e( 'Tu tienda con logo y página propia', 'temaislabeya' ); ?></li>
 			</ul>
-			<?php // shortcut: el registro actual solo lee el rol por POST; F4 (RF-218) lo preselecciona con ?role=seller. ?>
-			<a class="islabeya-btn islabeya-sell__cta" href="<?php echo esc_url( add_query_arg( 'role', 'seller', islabeya_url( 'register' ) ) ); ?>"><?php esc_html_e( 'Empezar a vender', 'temaislabeya' ); ?><?php islabeya_icon( 'arrow-right' ); ?></a>
+			<a class="islabeya-btn islabeya-sell__cta" href="<?php echo esc_url( add_query_arg( 'tipo', 'vendedor', islabeya_url( 'register' ) ) ); ?>"><?php esc_html_e( 'Empezar a vender', 'temaislabeya' ); ?><?php islabeya_icon( 'arrow-right' ); ?></a>
 		</div>
 		<div class="islabeya-sell__art" aria-hidden="true">
 			<div class="islabeya-sell__card">

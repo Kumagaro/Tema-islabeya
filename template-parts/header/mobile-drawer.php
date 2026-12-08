@@ -56,6 +56,10 @@ $islabeya_stores     = islabeya_header_stores();
 				</a>
 				<div class="islabeya-drawer__sep" role="presentation"></div>
 				<a class="islabeya-drawer__row" href="<?php echo esc_url( islabeya_url( 'orders' ) ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'bag-shopping' ); ?><?php esc_html_e( 'Mis compras', 'temaislabeya' ); ?></span></a>
+				<?php $islabeya_panel = islabeya_seller_panel_url(); ?>
+				<?php if ( $islabeya_panel ) : ?>
+					<a class="islabeya-drawer__row" href="<?php echo esc_url( $islabeya_panel ); ?>" aria-label="<?php esc_attr_e( 'Mi tienda: panel de vendedor', 'temaislabeya' ); ?>"><span class="islabeya-drawer__label"><?php islabeya_icon( 'store' ); ?><?php esc_html_e( 'Mi tienda', 'temaislabeya' ); ?></span></a>
+				<?php endif; ?>
 			<?php else : ?>
 				<?php // DV-03: sin sesión también se compra, así que el carrito está en el menú. ?>
 				<div class="islabeya-drawer__sep" role="presentation"></div>

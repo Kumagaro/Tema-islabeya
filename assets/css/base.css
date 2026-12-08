@@ -6,18 +6,23 @@
  */
 
 /* ---------- Página ---------- */
+/* El panel de Dokan (body.dokan-dashboard) conserva el estilo de Dokan hasta su rediseño: se excluye de las reglas
+   globales de página, enlaces y casillas. :where() deja la especificidad como estaba. */
 body {
 	margin: 0;
-	background: var(--islabeya-color-bg);
-	color: var(--islabeya-color-text);
 	font-family: var(--islabeya-font-body);
 }
 
-a {
+:where( body:not( .dokan-dashboard ) ) {
+	background: var(--islabeya-color-bg);
+	color: var(--islabeya-color-text);
+}
+
+:where( body:not( .dokan-dashboard ) ) a {
 	color: var(--islabeya-color-brand-dark);
 }
 
-a:hover {
+:where( body:not( .dokan-dashboard ) ) a:hover {
 	color: var(--islabeya-color-brand-strong);
 }
 
@@ -277,9 +282,9 @@ a:hover {
 	color: var(--islabeya-color-error-text);
 }
 
-/* ---------- Casillas y radios ---------- */
-input[type="checkbox"],
-input[type="radio"] {
+/* ---------- Casillas y radios (fuera del panel de Dokan) ---------- */
+:where( body:not( .dokan-dashboard ) ) input[type="checkbox"],
+:where( body:not( .dokan-dashboard ) ) input[type="radio"] {
 	appearance: none;
 	display: inline-grid;
 	flex-shrink: 0;
@@ -294,26 +299,26 @@ input[type="radio"] {
 	transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-input[type="checkbox"] {
+:where( body:not( .dokan-dashboard ) ) input[type="checkbox"] {
 	border-radius: var(--islabeya-radius-xs);
 }
 
-input[type="radio"] {
+:where( body:not( .dokan-dashboard ) ) input[type="radio"] {
 	border-radius: 50%;
 }
 
-input[type="checkbox"]:hover,
-input[type="radio"]:hover {
+:where( body:not( .dokan-dashboard ) ) input[type="checkbox"]:hover,
+:where( body:not( .dokan-dashboard ) ) input[type="radio"]:hover {
 	border-color: var(--islabeya-color-brand-dark);
 	box-shadow: 0 0 0 4px var(--islabeya-color-hover-halo);
 }
 
-input[type="checkbox"]:checked {
+:where( body:not( .dokan-dashboard ) ) input[type="checkbox"]:checked {
 	background: var(--islabeya-color-brand-dark);
 	border-color: var(--islabeya-color-brand-dark);
 }
 
-input[type="checkbox"]:checked::before {
+:where( body:not( .dokan-dashboard ) ) input[type="checkbox"]:checked::before {
 	content: "";
 	width: 10px;
 	height: 5px;
@@ -322,12 +327,12 @@ input[type="checkbox"]:checked::before {
 	transform: translateY(-1px) rotate(-45deg);
 }
 
-input[type="radio"]:checked {
+:where( body:not( .dokan-dashboard ) ) input[type="radio"]:checked {
 	border-width: 2px;
 	border-color: var(--islabeya-color-brand-dark);
 }
 
-input[type="radio"]:checked::before {
+:where( body:not( .dokan-dashboard ) ) input[type="radio"]:checked::before {
 	content: "";
 	width: 10px;
 	height: 10px;
@@ -335,7 +340,7 @@ input[type="radio"]:checked::before {
 	background: var(--islabeya-color-brand-dark);
 }
 
-input[type="checkbox"][aria-invalid="true"] {
+:where( body:not( .dokan-dashboard ) ) input[type="checkbox"][aria-invalid="true"] {
 	border-color: var(--islabeya-color-error);
 }
 

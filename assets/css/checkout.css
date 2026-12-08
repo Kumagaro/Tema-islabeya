@@ -1171,6 +1171,16 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	min-width: 0;
 }
 
+/* Provincia y municipio a todo el ancho en móvil: el desplegable de media columna (150 px) parte «Guantánamo». */
+@media (max-width: 479px) {
+	.islabeya-checkout-card.checkout #billing_state_field,
+	.islabeya-checkout-card.checkout #billing_city_field,
+	.islabeya-checkout-card.checkout #shipping_state_field,
+	.islabeya-checkout-card.checkout #shipping_city_field {
+		grid-column: 1 / -1;
+	}
+}
+
 @media (max-width: 359px) {
 	.islabeya-checkout-card.checkout .form-row.form-row-first,
 	.islabeya-checkout-card.checkout .form-row.form-row-last {

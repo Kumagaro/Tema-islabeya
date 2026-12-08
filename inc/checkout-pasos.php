@@ -535,6 +535,9 @@ add_filter(
 			$icon  = '<span class="islabeya-field-icon__icon">' . islabeya_icon_html( 'location-dot' ) . '</span>';
 			$inner = '<span class="woocommerce-input-wrapper"><span class="islabeya-field-icon">' . $icon . $geo['html'] . '</span></span>';
 			$field = preg_replace_callback( '#<span class="woocommerce-input-wrapper">.*</span>(?=\s*</p>)#s', static fn() => $inner, trim( $field ), 1 );
+			if ( false !== strpos( $geo['html'], 'data-isla-locked' ) ) { // País fijo: no es opcional, solo no se elige.
+				$field = preg_replace( '#\s*<span class="optional">.*?</span>#s', '', $field );
+			}
 			if ( $geo['label'] ) {
 				$field = str_replace( esc_html( $args['label'] ), esc_html( $geo['label'] ), $field );
 			}

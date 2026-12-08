@@ -131,13 +131,14 @@
 						enlace.removeAttribute('aria-disabled');
 						enlace.setAttribute(
 							'aria-label',
+							// El nombre incluye el número visible (WCAG 2.5.3, axe label-content-name-mismatch).
 							T.goStep.replace(
 								'%s',
-								enlace
+								`${n} ${enlace
 									.querySelector(
 										'.islabeya-checkout-stepper__text'
 									)
-									.textContent.trim()
+									.textContent.trim()}`
 							)
 						);
 					} else {

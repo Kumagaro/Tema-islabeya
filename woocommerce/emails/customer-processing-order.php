@@ -216,6 +216,13 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
                 ?>
               </div>
 
+              <?php if ( islabeya_order_shipping_extra( $order ) ) : ?>
+                <div style="margin-top:14px;padding-top:14px;border-top:1px solid <?php echo esc_attr( $color_border ); ?>;font-size:13px;line-height:1.7;color:<?php echo esc_attr( $color_muted ); ?>;font-family:Arial,Helvetica,sans-serif;">
+                  <?php foreach ( islabeya_order_shipping_extra( $order ) as $islabeya_label => $islabeya_value ) : ?>
+                    <?php echo esc_html( $islabeya_label . ': ' . $islabeya_value ); ?><br>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
               <?php if ( $order->get_billing_phone() || $order->get_billing_email() ) : ?>
                 <div style="margin-top:14px;padding-top:14px;border-top:1px solid <?php echo esc_attr( $color_border ); ?>;font-size:13px;line-height:1.7;color:<?php echo esc_attr( $color_muted ); ?>;font-family:Arial,Helvetica,sans-serif;">
                   <?php if ( $order->get_billing_phone() ) : ?>

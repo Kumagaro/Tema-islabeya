@@ -153,6 +153,12 @@
 	font-size: 15px;
 }
 
+/* AA: el predeterminado del navegador queda muy claro; #5e6461 sobre blanco = 6:1. */
+.islabeya-select__input::placeholder {
+	color: var(--islabeya-color-placeholder);
+	opacity: 1;
+}
+
 .islabeya-select__input:focus-visible {
 	border-color: var(--islabeya-color-brand-accent);
 	box-shadow: 0 0 0 3px var(--islabeya-color-focus-halo);
@@ -200,7 +206,8 @@
 }
 
 .islabeya-select__opt.is-active {
-	outline: 2px solid var(--islabeya-color-brand-accent);
+	background: var(--islabeya-color-surface-alt);
+	outline: 2px solid var(--islabeya-color-brand-dark);
 	outline-offset: -2px;
 }
 

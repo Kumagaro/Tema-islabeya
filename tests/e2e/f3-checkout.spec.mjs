@@ -334,6 +334,9 @@ test.describe( 'pasos con JS', () => {
 		await activo( page, 2 );
 		await rellenarEnvio( page, '123' );
 		await sinCarga( page );
+		// La validación en vivo sale al salir del campo y desplaza el botón: se sale antes (con el ratón el primer clic se perdería).
+		await page.locator( '#shipping_identity_card' ).blur();
+		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
 		await clickContinuar( page, 2 );
 		await activo( page, 3 );
 		await page.locator( '#place_order' ).click();

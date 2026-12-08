@@ -389,6 +389,11 @@ function islabeya_tg_format_order_address( $order, $type ) {
         $fields['Correo'] = $shipping_email;
     }
 
+    if ( 'shipping' === $prefix ) {
+        // Nº casa y carnet (el teléfono de entrega ya sale arriba).
+        $fields += array_diff_key( islabeya_order_shipping_extra( $order ), array( __( 'Teléfono de entrega', 'temaislabeya' ) => 1 ) );
+    }
+
     $lines = array();
     foreach ( $fields as $label => $value ) {
         if ( ! is_scalar( $value ) ) {
@@ -432,7 +437,7 @@ function islabeya_tg_build_message( $order ) {
     $enlace_cliente = $order->get_checkout_order_received_url();
 
     $price = function( $amount ) use ( $moneda ) {
-        return islabeya_tg_escape( strip_tags( wc_price( $amount, array( 'currency' => $moneda ) ) ) );
+        return islabeya_tg_escape( html_entity_decode( wp_strip_all_tags( wc_price( $amount, array( 'currency' => $moneda ) ) ), ENT_QUOTES, 'UTF-8' ) );
     };
 
     $msg  = "🛒 *PEDIDO \\#" . islabeya_tg_escape( $order_num ) . "* — " . islabeya_tg_escape( $status ) . "\n";
@@ -456,6 +461,11 @@ function islabeya_tg_build_message( $order ) {
         $prod = $item->get_name();
         $sub  = $item->get_subtotal();
         $msg .= "• {$cant}x " . islabeya_tg_escape( $prod ) . " — " . $price( $sub ) . "\n";
+        if ( $item instanceof WC_Order_Item_Product ) {
+            foreach ( islabeya_order_line_shipping_lines( islabeya_order_line_shipping( $item, $order ) ) as $i => $line ) {
+                $msg .= "    " . ( 0 === $i ? '🚚 ' : '' ) . islabeya_tg_escape( $line ) . "\n";
+            }
+        }
 
         if ( method_exists( $item, 'get_variation_id' ) && $item->get_variation_id() && method_exists( $item, 'get_formatted_meta_data' ) ) {
             foreach ( $item->get_formatted_meta_data() as $meta ) {
@@ -495,7 +505,7 @@ function islabeya_tg_build_message( $order ) {
     $msg .= "💵 *TOTAL: " . $price( $order->get_total() ) . "*\n\n";
 
     if ( $metodo_pago )  $msg .= "💳 *Pago:* " . islabeya_tg_escape( $metodo_pago ) . "\n";
-    if ( $metodo_envio ) $msg .= "📦 *Envío:* " . islabeya_tg_escape( $metodo_envio ) . "\n";
+    if ( $metodo_envio && $order->get_shipping_total() > 0 ) $msg .= "📦 *Envío:* " . islabeya_tg_escape( $metodo_envio ) . "\n";
     if ( ! empty( $cupones ) ) $msg .= "🎟️ *Cupón:* " . islabeya_tg_escape( implode( ', ', $cupones ) ) . "\n";
 
     if ( $notas ) {

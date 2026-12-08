@@ -74,7 +74,7 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 				<ol class="islabeya-checkout-stepper__list">
 					<?php foreach ( $islabeya_steps as $islabeya_i => $islabeya_title ) : ?>
 						<li class="islabeya-checkout-stepper__item">
-							<a class="islabeya-checkout-stepper__link" href="#islabeya-step-<?php echo esc_attr( $islabeya_i + 1 ); ?>" data-step="<?php echo esc_attr( $islabeya_i + 1 ); ?>"><span class="islabeya-checkout-stepper__num" aria-hidden="true"><?php echo esc_html( $islabeya_i + 1 ); ?></span><span class="islabeya-checkout-stepper__text"><?php echo esc_html( $islabeya_title ); ?></span></a>
+							<a class="islabeya-checkout-stepper__link" href="#islabeya-step-<?php echo esc_attr( $islabeya_i + 1 ); ?>" data-step="<?php echo esc_attr( $islabeya_i + 1 ); ?>"><span class="islabeya-checkout-stepper__num" aria-hidden="true"><?php echo esc_html( $islabeya_i + 1 ); ?></span> <span class="islabeya-checkout-stepper__text"><?php echo esc_html( $islabeya_title ); ?></span></a>
 						</li>
 					<?php endforeach; ?>
 				</ol>

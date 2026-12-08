@@ -87,8 +87,10 @@ function islabeya_email_get_product_info( $item, $order ) {
         $shipping_type = 'gratis'; // Default
     }
 
-    // Texto del tipo de entrega
-    $shipping_text = ( $shipping_type === 'recogida' ) ? 'Recogida en local' : 'Envío gratuito';
+    // Entrega real de la línea (tipo, plazo, cobertura, tienda de recogida y nota de identificación)
+    $ship          = islabeya_order_line_shipping( $item, $order );
+    $shipping_type = $ship['pickup'] ? 'recogida' : 'gratis';
+    $shipping_text = $ship['text'];
 
     // Cantidad
     $quantity = $item->get_quantity();
@@ -103,6 +105,9 @@ function islabeya_email_get_product_info( $item, $order ) {
     $variations = array();
     $item_data  = $item->get_formatted_meta_data();
     foreach ( $item_data as $meta ) {
+        if ( 'Tipo de entrega' === $meta->key ) {
+            continue; // Texto antiguo: la entrega real sale debajo.
+        }
         $variations[] = array(
             'key'   => $meta->display_key,
             'value' => $meta->display_value,
@@ -117,6 +122,7 @@ function islabeya_email_get_product_info( $item, $order ) {
         'vendor_id'      => $vendor_id,
         'shipping_type'  => $shipping_type,
         'shipping_text'  => $shipping_text,
+        'shipping_lines' => array_slice( islabeya_order_line_shipping_lines( $ship ), 1 ),
         'quantity'       => $quantity,
         'unit_price'     => $unit_price,
         'total_price'    => $total_price,
@@ -244,6 +250,9 @@ function islabeya_email_render_product_item( $product_info ) {
                 <span style="color:#DCE8DF;">&middot;</span>
                 <span style="color:#15AD3C;font-weight:600;"><?php echo esc_html( $product_info['shipping_text'] ); ?></span>
               </div>
+              <?php foreach ( $product_info['shipping_lines'] as $ship_line ) : ?>
+                <div style="font-size:13px;color:#56635A;line-height:1.5;margin-top:2px;"><?php echo esc_html( $ship_line ); ?></div>
+              <?php endforeach; ?>
             </td>
           </tr>
         </table>

@@ -457,7 +457,7 @@ test.describe( 'checkout como invitado', () => {
 		const barra = page.locator( '.islabeya-checkout-stepper__link' );
 		await expect( barra.nth( 1 ) ).toHaveAttribute( 'aria-current', 'step' );
 		await expect( barra.nth( 0 ) ).not.toHaveAttribute( 'aria-disabled', 'true' );
-		await expect( barra.nth( 0 ) ).toHaveAccessibleName( /Volver al paso Datos de contacto/ );
+		await expect( barra.nth( 0 ) ).toHaveAccessibleName( /Volver al paso 1 Datos de contacto/ );
 		await expect( barra.nth( 2 ) ).toHaveAttribute( 'aria-disabled', 'true' );
 		// No salta hacia delante.
 		await barra.nth( 2 ).evaluate( ( e ) => e.click() ); // clic directo: una cabecera fija podría tapar el punto del ratón

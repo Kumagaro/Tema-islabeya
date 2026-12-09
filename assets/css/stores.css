@@ -1,0 +1,392 @@
+/**
+ * Tarjetas de tienda (sección "Tiendas" de la portada y listado /store-listing/) y página del listado (WP-C).
+ * Las tarjetas son las de la REF (section#tiendas); el listado no existe en la REF y reutiliza sus piezas
+ * (migas, campo y botones del tema). Sin :has() (RNF-203).
+ *
+ * @see RF-208, docs/pasos-wpc-tiendas.md
+ */
+/* ---------- Tiendas (RF-208) ---------- */
+.islabeya-stores {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 24px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-stores__head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.islabeya-stores__sub {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-stores__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 16px;
+}
+
+.islabeya-stores__card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 0 0 18px;
+	overflow: hidden;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	text-align: center;
+}
+
+.islabeya-stores__band {
+	align-self: stretch;
+	height: 80px;
+	background: radial-gradient(ellipse at 50% 30%, var(--islabeya-color-brand) 0%, var(--islabeya-color-brand-dark) 100%);
+}
+
+.islabeya-stores__logo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 82px;
+	height: 82px;
+	margin-top: -38px;
+	overflow: hidden;
+	border: 3px solid var(--islabeya-color-surface);
+	border-radius: 50%;
+	background: var(--islabeya-color-bg);
+	box-shadow: 0 2px 8px rgba(var(--islabeya-rgb-black), 0.1);
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 28px;
+	font-weight: 800;
+}
+
+.islabeya-stores__logo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.islabeya-stores__name {
+	line-height: normal;
+	margin: 10px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-stores__type {
+	margin-top: 2px;
+	padding: 0 12px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-stores__cta.islabeya-btn {
+	margin-top: 12px;
+}
+
+.islabeya-stores__card:hover {
+	box-shadow: var(--islabeya-shadow-card-hover);
+	transform: translateY(-2px);
+}
+
+.islabeya-stores__count {
+	margin-top: 4px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* ---------- Listado /store-listing/ ---------- */
+.islabeya-stl {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	box-sizing: border-box;
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: 24px 24px 64px;
+}
+
+.islabeya-stl .islabeya-crumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-stl .islabeya-crumbs a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-stl .islabeya-crumbs a:hover {
+	text-decoration: underline;
+}
+
+.islabeya-stl .islabeya-crumbs__current {
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-stl__head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.islabeya-stl__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 30px;
+	font-weight: 300;
+	line-height: normal;
+}
+
+.islabeya-stl__title strong {
+	font-weight: 800;
+}
+
+.islabeya-stl__sub {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-stl__tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 32px;
+	padding: 16px 20px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-stl__search {
+	display: flex;
+	flex: 1 1 320px;
+	flex-direction: column;
+	gap: 6px;
+	max-width: 560px;
+	min-width: 0;
+}
+
+.islabeya-stl__searchrow {
+	display: flex;
+	gap: 10px;
+}
+
+.islabeya-stl__searchrow .islabeya-field {
+	flex: 1;
+	min-width: 0;
+}
+
+.islabeya-stl__sort {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.islabeya-stl__sortlist {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-stl__sortopt {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.islabeya-stl__sortopt:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-stl__sortopt[aria-current="true"] {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	font-weight: 600;
+}
+
+.islabeya-stl__results {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.islabeya-stl__count {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-family: var(--islabeya-font-body);
+	font-size: 14px;
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-stl .islabeya-stores__grid {
+	grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+}
+
+/* Los botones quedan alineados al pie aunque el tipo ocupe una o dos líneas. */
+.islabeya-stl .islabeya-stores__count {
+	margin-bottom: 12px;
+}
+
+.islabeya-stl .islabeya-stores__cta.islabeya-btn {
+	margin-top: auto;
+}
+
+.islabeya-stl .islabeya-stores__name,
+.islabeya-stl .islabeya-stores__type {
+	max-width: 100%;
+	box-sizing: border-box;
+	padding-right: 12px;
+	padding-left: 12px;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- Paginación ---------- */
+.islabeya-stl__pages ul {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-stl__pages .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 44px;
+	height: 44px;
+	padding: 0 12px;
+	border: 1.5px solid var(--islabeya-color-border-hover);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.islabeya-stl__pages a.page-numbers:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-stl__pages .page-numbers.current {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-stl__pages .page-numbers.dots {
+	border-color: transparent;
+	background: none;
+}
+
+/* ---------- Sin tiendas / sin resultados ---------- */
+.islabeya-stl__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	padding: 56px 24px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+	text-align: center;
+}
+
+.islabeya-stl__empty-logo {
+	width: 56px;
+	height: 56px;
+}
+
+.islabeya-stl__empty-title {
+	margin: 0;
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-heading);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: normal;
+}
+
+.islabeya-stl__empty-text {
+	max-width: 380px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+@media (max-width: 699px) {
+	.islabeya-stl {
+		padding: 16px 16px 48px;
+	}
+
+	.islabeya-stl__title {
+		font-size: 24px;
+	}
+
+	.islabeya-stl__tools {
+		padding: 16px;
+	}
+
+	.islabeya-stl__search {
+		flex-basis: 100%;
+		max-width: none;
+	}
+
+	.islabeya-stl__searchrow .islabeya-btn {
+		padding: 0 16px;
+	}
+
+	.islabeya-stl .islabeya-stores__grid {
+		grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+		gap: 12px;
+	}
+
+	.islabeya-stl__empty {
+		padding: 40px 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-stores__card:hover {
+		transform: none;
+	}
+}

@@ -57,8 +57,7 @@
 }
 
 a.islabeya-card:hover,
-.islabeya-feat__card:hover,
-.islabeya-stores__card:hover {
+.islabeya-feat__card:hover {
 	box-shadow: var(--islabeya-shadow-card-hover);
 	transform: translateY(-2px);
 }
@@ -977,95 +976,6 @@ a.islabeya-card:hover,
 	font-weight: 600;
 }
 
-/* ---------- Tiendas (RF-208) ---------- */
-.islabeya-stores {
-	display: flex;
-	flex-direction: column;
-	gap: 18px;
-	padding: 24px;
-	border-radius: var(--islabeya-radius-xl);
-	background: var(--islabeya-color-surface);
-}
-
-.islabeya-stores__head {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.islabeya-stores__sub {
-	color: var(--islabeya-color-text-secondary);
-	font-size: 13px;
-}
-
-.islabeya-stores__grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-	gap: 16px;
-}
-
-.islabeya-stores__card {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	padding: 0 0 18px;
-	overflow: hidden;
-	border: 1px solid var(--islabeya-color-border);
-	border-radius: var(--islabeya-radius-lg);
-	background: var(--islabeya-color-surface);
-	text-align: center;
-}
-
-.islabeya-stores__band {
-	align-self: stretch;
-	height: 80px;
-	background: radial-gradient(ellipse at 50% 30%, var(--islabeya-color-brand) 0%, var(--islabeya-color-brand-dark) 100%);
-}
-
-.islabeya-stores__logo {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	box-sizing: border-box;
-	width: 82px;
-	height: 82px;
-	margin-top: -38px;
-	overflow: hidden;
-	border: 3px solid var(--islabeya-color-surface);
-	border-radius: 50%;
-	background: var(--islabeya-color-bg);
-	box-shadow: 0 2px 8px rgba(var(--islabeya-rgb-black), 0.1);
-	color: var(--islabeya-color-brand-dark);
-	font-family: var(--islabeya-font-heading);
-	font-size: 28px;
-	font-weight: 800;
-}
-
-.islabeya-stores__logo img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.islabeya-stores__name {
-	line-height: normal;
-	margin: 10px 0 0;
-	font-family: var(--islabeya-font-heading);
-	font-size: 15px;
-	font-weight: 700;
-}
-
-.islabeya-stores__type {
-	margin-top: 2px;
-	padding: 0 12px;
-	color: var(--islabeya-color-text-secondary);
-	font-size: 12px;
-}
-
-.islabeya-stores__cta.islabeya-btn {
-	margin-top: 12px;
-}
-
 /* ---------- Marcas (RF-209) ---------- */
 .islabeya-brands {
 	display: flex;
@@ -1837,8 +1747,7 @@ a.islabeya-card:hover,
 	}
 
 	a.islabeya-card:hover,
-	.islabeya-feat__card:hover,
-	.islabeya-stores__card:hover {
+	.islabeya-feat__card:hover {
 		transform: none;
 	}
 }

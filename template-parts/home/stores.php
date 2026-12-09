@@ -22,19 +22,7 @@ if ( ! $islabeya_stores ) {
 	</div>
 	<div class="islabeya-stores__grid">
 		<?php foreach ( $islabeya_stores as $islabeya_store ) : ?>
-			<div class="islabeya-card islabeya-stores__card">
-				<span class="islabeya-stores__band" aria-hidden="true"></span>
-				<span class="islabeya-stores__logo" aria-hidden="true">
-					<?php if ( ! empty( $islabeya_store['logo'] ) ) : ?>
-						<img src="<?php echo esc_url( $islabeya_store['logo'] ); ?>" alt="" width="82" height="82" loading="lazy" decoding="async">
-					<?php else : ?>
-						<?php echo esc_html( $islabeya_store['initial'] ); ?>
-					<?php endif; ?>
-				</span>
-				<h3 class="islabeya-stores__name"><?php echo esc_html( $islabeya_store['name'] ); ?></h3>
-				<span class="islabeya-stores__type"><?php echo esc_html( $islabeya_store['sub'] ); ?></span>
-				<a class="islabeya-btn islabeya-btn--secondary islabeya-stores__cta" href="<?php echo esc_url( $islabeya_store['url'] ); ?>"><?php esc_html_e( 'Visitar tienda', 'temaislabeya' ); ?><span class="islabeya-sr-only">: <?php echo esc_html( $islabeya_store['name'] ); ?></span></a>
-			</div>
+			<?php get_template_part( 'template-parts/components/store-card', null, array( 'store' => $islabeya_store ) ); ?>
 		<?php endforeach; ?>
 	</div>
 </section>

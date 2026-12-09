@@ -201,6 +201,8 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
               $extra = array();
               if ( islabeya_order_carnet( $order ) ) {
                   $extra[] = 'Carnet: ' . islabeya_order_carnet( $order );
+              } elseif ( islabeya_order_carnet_unreadable( $order ) ) {
+                  $extra[] = 'Carnet: (cifrado, no se puede descifrar)';
               }
               if ( $order->get_meta( '_shipping_house_number' ) ) {
                   $extra[] = 'Nº Casa: ' . $order->get_meta( '_shipping_house_number' );

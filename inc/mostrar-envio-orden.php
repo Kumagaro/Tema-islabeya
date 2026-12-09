@@ -49,10 +49,7 @@ function islabeya_agregar_carnet_a_direccion_envio( $address, $order ) {
     }
 
     // Carnet de Identidad
-    $carnet = $order->get_meta( '_shipping_identity_card' );
-    if ( empty( $carnet ) ) {
-        $carnet = $order->get_meta( '_shipping_carnet' );
-    }
+    $carnet = islabeya_order_carnet( $order );
     $view = islabeya_carnet_view( $order );
     if ( ! empty( $carnet ) && 'none' !== $view ) {
         $address['identity_card'] = __( 'Carnet de Identidad: ', 'islabeya' ) . ( 'mask' === $view ? islabeya_carnet_mask( $carnet ) : $carnet );
@@ -76,10 +73,7 @@ function islabeya_agregar_carnet_a_lineas_envio( $lines, $order ) {
     if ( ! $order ) {
         return $lines;
     }
-    $carnet = $order->get_meta( '_shipping_identity_card' );
-    if ( empty( $carnet ) ) {
-        $carnet = $order->get_meta( '_shipping_carnet' );
-    }
+    $carnet = islabeya_order_carnet( $order );
     $view = islabeya_carnet_view( $order );
     if ( ! empty( $carnet ) && 'none' !== $view ) {
         $lines['identity_card'] = __( 'Carnet de Identidad: ', 'islabeya' ) . ( 'mask' === $view ? islabeya_carnet_mask( $carnet ) : $carnet );

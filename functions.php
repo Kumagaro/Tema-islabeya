@@ -659,23 +659,8 @@ function islabeya_guardar_campos_envio( $order_id ) {
         error_log( '[IslaBeya checkout] billing_city=' . ( isset( $_POST['billing_city'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_city'] ) ) : '' ) . ' shipping_city=' . ( isset( $_POST['shipping_city'] ) ? sanitize_text_field( wp_unslash( $_POST['shipping_city'] ) ) : '' ) );
     }
 
-// --- Carnet de Identidad (envío) ---
-    if ( ! empty( $_POST['shipping_identity_card'] ) || $order->get_meta( '_shipping_identity_card' ) ) {
-        $carnet = isset( $_POST['shipping_identity_card'] ) ? sanitize_text_field( wp_unslash( $_POST['shipping_identity_card'] ) ) : $order->get_meta( '_shipping_identity_card' );
-        $carnet = preg_replace( '/[^0-9]/', '', $carnet );
-        $order->update_meta_data( '_shipping_identity_card', $carnet );
-        $order->update_meta_data( '_shipping_carnet', $carnet ); // alias interno
-    }
-
-    // --- Carnet de Identidad (facturación) ---
-    // Se usa cuando NO hay paso de envío (pedido solo de recogida local): el carnet
-    // se pide en el bloque de facturación (billing_identity_card).
-    if ( ! empty( $_POST['billing_identity_card'] ) || $order->get_meta( '_billing_identity_card' ) ) {
-        $carnet_billing = isset( $_POST['billing_identity_card'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_identity_card'] ) ) : $order->get_meta( '_billing_identity_card' );
-        $carnet_billing = preg_replace( '/[^0-9]/', '', $carnet_billing );
-        $order->update_meta_data( '_billing_identity_card', $carnet_billing );
-        $order->update_meta_data( '_billing_carnet', $carnet_billing ); // alias interno
-    }
+    // Carnet de identidad (envío o, en recogida local, facturación): se guarda CIFRADO desde
+    // woocommerce_checkout_create_order (inc/carnet-crypto.php); aquí no se toca.
 
     // --- Número de casa / Edificio y apartamento ---
     if ( ! empty( $_POST['shipping_house_number'] ) || $order->get_meta( '_shipping_house_number' ) ) {
@@ -736,8 +721,10 @@ add_filter('woocommerce_available_variation', function ($data, $product, $variat
  */
 add_action( 'woocommerce_admin_order_data_after_billing_address', 'mostrar_carnet_en_pedido_admin', 10, 1 );
 function mostrar_carnet_en_pedido_admin( $order ) {
-    // Reemplaza 'carnet_identidad' con el nombre de tu campo (meta key)
     $carnet = islabeya_order_carnet( $order );
+    if ( empty( $carnet ) && islabeya_order_carnet_unreadable( $order ) ) {
+        $carnet = __( '(cifrado: no se puede descifrar, revisa ISLABEYA_DATA_KEY)', 'temaislabeya' );
+    }
     if ( ! empty( $carnet ) ) {
         echo '<p><strong>' . esc_html__( 'Carnet de identidad', 'textdomain' ) . ':</strong> ' . esc_html( $carnet ) . '</p>';
     }
@@ -752,9 +739,10 @@ function mostrar_carnet_en_email( $order, $sent_to_admin, $plain_text, $email ) 
     if ( ! $sent_to_admin ) {
         return;
     }
+    // sent_to_admin también lo es el correo de Dokan al vendedor del pedido (HTML y texto plano): ve el carnet de SU pedido.
     $carnet = islabeya_order_carnet( $order );
     if ( ! empty( $carnet ) ) {
-        echo '<p><strong>' . esc_html__( 'Carnet de identidad', 'textdomain' ) . ':</strong> ' . esc_html( $carnet ) . '</p>';
+        echo $plain_text ? "\n" . esc_html__( 'Carnet de identidad', 'textdomain' ) . ': ' . esc_html( $carnet ) . "\n" : '<p><strong>' . esc_html__( 'Carnet de identidad', 'textdomain' ) . ':</strong> ' . esc_html( $carnet ) . '</p>';
     }
 }
 
@@ -770,11 +758,6 @@ function add_assets() {
     wp_enqueue_style( 'temaislabeya_style_main', get_template_directory_uri() . '/assets/css/styles.css' );
 
 
-    // lista-tiendas: cargar solo en páginas de vendedores (optimización LCP)
-    if ( is_page( 'vendedores' ) || is_page( 'store-listing' ) ) {
-        wp_enqueue_style( 'temaislabeya_lista-tiendas', get_template_directory_uri() . '/assets/css/lista-tiendas.css' );
-    }
-    
     // ============================================
     // SISTEMA DE VALIDACIÓN GLOBAL (CSS + JS)
     // Se carga en páginas con formularios .isla-form
@@ -805,17 +788,10 @@ function add_assets() {
         wp_enqueue_style( 'temaislabeya_card-productos', get_template_directory_uri() . '/assets/css/card-productos.css' );
     }
     
-    // Página de lista de vendedores (shortcode dokan-stores)
-    if ( is_page( 'vendedores' ) || is_page( 'store-listing' ) ) {
-        
-    }
-    
-    // Página de wishlist (YITH)
-    if ( is_page( 'wishlist' ) || ( function_exists( 'is_wishlist' ) && is_wishlist() ) ) {
-        wp_enqueue_style( 'temaislabeya_favoritos', get_template_directory_uri() . '/assets/css/favoritos.css' );
-        wp_enqueue_style( 'temaislabeya_card-productos', get_template_directory_uri() . '/assets/css/card-productos.css' );
-    }
-    
+    // Listado de tiendas (/store-listing/): inc/store-listing.php (WP-C).
+
+    // Favoritos (YITH): la página del rediseño, inc/wishlist.php.
+
 // Checkout y páginas de FunnelKit
     if ( is_checkout() || ( function_exists( 'is_wffn_funnel_page' ) && is_wffn_funnel_page() ) ) {
         // Nuevo checkout 3 pasos (solo en checkout nativo, no FunnelKit)

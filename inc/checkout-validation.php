@@ -306,13 +306,4 @@ function islabeya_checkout_validate_step_ajax() {
 add_action( 'wp_ajax_islabeya_checkout_validate_step', 'islabeya_checkout_validate_step_ajax' );
 add_action( 'wp_ajax_nopriv_islabeya_checkout_validate_step', 'islabeya_checkout_validate_step_ajax' );
 
-/**
- * Carnet del pedido: el de envío si existe y, si no, el de facturación.
- *
- * @param WC_Order $order Pedido.
- * @return string
- */
-function islabeya_order_carnet( $order ) {
-	$card = (string) $order->get_meta( '_shipping_identity_card' );
-	return '' !== $card ? $card : (string) $order->get_meta( '_billing_identity_card' );
-}
+// islabeya_order_carnet() (carnet descifrado del pedido) vive en inc/carnet-crypto.php.

@@ -149,12 +149,16 @@ try {
 	// ---- Meta privada y reposo ----------------------------------------------------------------------------------
 	$islabeya_order = wc_get_order( $islabeya_oid );
 	$islabeya_keys  = array();
+	$islabeya_enc   = array();
 	foreach ( $islabeya_order->get_meta_data() as $islabeya_m ) {
 		if ( $islabeya_has( is_scalar( $islabeya_m->value ) ? $islabeya_m->value : '', ISLABEYA_T_CARD ) ) {
 			$islabeya_keys[] = $islabeya_m->key;
 		}
+		if ( in_array( $islabeya_m->key, islabeya_carnet_meta_keys(), true ) ) {
+			$islabeya_enc[] = islabeya_is_encrypted( $islabeya_m->value );
+		}
 	}
-	$islabeya_chk( 'meta: el carnet está solo en claves con prefijo _', $islabeya_keys && ! array_filter( $islabeya_keys, static fn( $k ) => 0 !== strpos( $k, '_' ) ) );
+	$islabeya_chk( 'meta: el carnet no está en claro en ninguna meta, solo cifrado en claves con prefijo _', ! $islabeya_keys && $islabeya_enc && ! in_array( false, $islabeya_enc, true ) );
 	$islabeya_like = '%' . $wpdb->esc_like( ISLABEYA_T_CARD ) . '%';
 	$islabeya_rows = array_merge(
 		(array) $wpdb->get_col( $wpdb->prepare( "SELECT meta_key FROM {$wpdb->prefix}wc_orders_meta WHERE meta_value LIKE %s", $islabeya_like ) ),
@@ -280,12 +284,14 @@ try {
 	$islabeya_chk( 'Store API con la clave del pedido: sin carnet', ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) );
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/wc/v3/orders/{$islabeya_oid}", 1 );
 	$islabeya_admin_rest_card = $islabeya_has( $islabeya_js, ISLABEYA_T_CARD );
+	$islabeya_chk( 'REST WC como administrador: ni carnet ni su cifrado en meta_data', ! $islabeya_admin_rest_card && ! $islabeya_has( $islabeya_js, '"v1:' ) && ! $islabeya_has( $islabeya_js, '"v1g:' ) );
 	foreach ( array( 'vendor2' => $islabeya_vendor2, 'customer' => $islabeya_customer, 'anon' => 0 ) as $islabeya_who => $islabeya_uid ) {
 		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/dokan/v1/orders/{$islabeya_oid}", $islabeya_uid );
 		$islabeya_chk( "REST Dokan como {$islabeya_who}: sin carnet", ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) );
 	}
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/dokan/v1/orders/{$islabeya_oid}", $islabeya_vendor1 );
 	$islabeya_dokan_owner = array( $islabeya_st, $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ), $islabeya_seller );
+	$islabeya_chk( 'REST Dokan como vendedor propietario: carnet descifrado y sin su cifrado', 200 === $islabeya_st && $islabeya_dokan_owner[1] && ! $islabeya_has( $islabeya_js, '"v1:' ) && ! $islabeya_has( $islabeya_js, '"v1g:' ) );
 
 	// ---- Vistas del cliente -------------------------------------------------------------------------------------
 	$islabeya_html = wc_get_template_html( 'order/tracking.php', array( 'order' => $islabeya_order ) );

@@ -221,6 +221,9 @@ function islabeya_carnet_view( $order ) {
  */
 function islabeya_order_shipping_extra( $order, $mask = true ) {
 	$card = islabeya_order_carnet( $order );
+	if ( '' === $card && ! $mask && islabeya_order_carnet_unreadable( $order ) ) {
+		$card = __( '(cifrado: no se puede descifrar)', 'temaislabeya' );
+	}
 	$rows = array(
 		__( 'Nº casa/Edificio', 'temaislabeya' )   => $order->get_meta( '_shipping_house_number' ),
 		__( 'Teléfono de entrega', 'temaislabeya' ) => $order->get_shipping_phone() ? $order->get_shipping_phone() : $order->get_meta( '_shipping_phone' ),

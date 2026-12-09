@@ -407,6 +407,10 @@
 	text-align: center;
 }
 
+.islabeya-empty[hidden] {
+	display: none;
+}
+
 .islabeya-empty__logo {
 	width: 56px;
 	height: 56px;
@@ -448,6 +452,14 @@
 		grid-template-columns: minmax(0, 1fr) auto auto;
 		align-items: center;
 		gap: 4px 8px;
+	}
+
+	/* Favoritos: sin el botón de filtros (REF: "t s" / "c c"). */
+	.islabeya-listing--favs .islabeya-listbar__row {
+		grid-template-areas:
+			"t s"
+			"c c";
+		grid-template-columns: minmax(0, 1fr) auto;
 	}
 
 	.islabeya-listbar__head,

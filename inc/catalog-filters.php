@@ -655,10 +655,10 @@ function islabeya_listing_term_url( $taxonomy, $term ) {
 }
 
 /**
- * Estilos y JS de los listados (la tarjeta la encola inc/product-card.php).
+ * Estilos y JS de los listados y de la página de favoritos (la tarjeta la encola inc/product-card.php).
  */
 function islabeya_enqueue_listing() {
-	if ( ! islabeya_is_listing() ) {
+	if ( ! islabeya_is_listing() && ! islabeya_is_wishlist_page() ) {
 		return;
 	}
 	$uri = get_template_directory_uri();

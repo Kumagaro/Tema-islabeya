@@ -110,6 +110,40 @@
 			});
 	}
 
+	// Página de favoritos (REF, variante `favs`): al quitar un producto desaparece su tarjeta, el número se
+	// actualiza y el foco pasa a la tarjeta vecina o, si era la última, al estado vacío.
+	function dropFavorite(button) {
+		const main = document.querySelector('[data-islabeya-favs-total]');
+		const item = main && button.closest('[data-islabeya-favs] > li');
+		if (!item) {
+			return;
+		}
+		const next = item.nextElementSibling || item.previousElementSibling;
+		const grid = item.parentElement;
+		item.remove();
+		const total = Math.max(
+			0,
+			(parseInt(main.dataset.islabeyaFavsTotal, 10) || 0) - 1
+		);
+		main.dataset.islabeyaFavsTotal = String(total);
+		const count = main.querySelector('[data-islabeya-favs-count]');
+		if (count) {
+			count.textContent = (
+				total === 1 ? count.dataset.one : count.dataset.many
+			).replace('%s', total.toLocaleString('es'));
+		}
+		if (next) {
+			next.querySelector('.islabeya-pcard__fav').focus();
+		} else if (total) {
+			window.location.reload(); // Era la última de su página y quedan más: se recarga la página.
+		} else {
+			grid.remove();
+			const empty = main.querySelector('[data-islabeya-favs-empty]');
+			empty.hidden = false;
+			empty.querySelector('h2').focus();
+		}
+	}
+
 	document.addEventListener('submit', async (event) => {
 		const form = event.target.closest('.islabeya-pcard__fav-form');
 		if (!form) {
@@ -159,6 +193,9 @@
 			// Si ya estaba, el contador no cambia.
 			if (on || data.result !== 'exists') {
 				updateCounters(on ? -1 : 1);
+			}
+			if (on) {
+				dropFavorite(button);
 			}
 		} catch {
 			window.islabeyaCore.toast(cfg.error);

@@ -51,6 +51,10 @@ $islabeya_sorts = array(
 	'price-desc' => __( 'Mayor precio', 'temaislabeya' ),
 	'discount'   => __( 'Mayor descuento', 'temaislabeya' ),
 );
+$islabeya_sort_options = array();
+foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) {
+	$islabeya_sort_options[ $islabeya_key ] = array( $islabeya_label, islabeya_listing_url( array( 'orderby' => $islabeya_key ) ) );
+}
 ?>
 <div class="islabeya-listbar" data-islabeya-listbar>
 	<nav class="islabeya-crumbs" aria-label="<?php esc_attr_e( 'Ruta', 'temaislabeya' ); ?>">
@@ -79,24 +83,16 @@ $islabeya_sorts = array(
 				<?php islabeya_icon( 'filter', 'islabeya-fbtn__icon' ); ?>
 				<span class="islabeya-sr-only"><?php esc_html_e( 'Filtros', 'temaislabeya' ); ?></span>
 			</button>
-			<span class="islabeya-sort__label" aria-hidden="true"><?php esc_html_e( 'Ordenar por', 'temaislabeya' ); ?></span>
-			<details class="islabeya-sort" data-islabeya-sort>
-				<summary class="islabeya-sort__btn">
-					<span class="islabeya-sr-only"><?php esc_html_e( 'Ordenar por:', 'temaislabeya' ); ?> </span>
-					<span class="islabeya-sort__value"><?php echo esc_html( $islabeya_sorts[ $islabeya_f['orderby'] ] ); ?></span>
-					<?php islabeya_icon( 'chevron-down', 'islabeya-sort__chev' ); ?>
-				</summary>
-				<ul class="islabeya-sort__menu">
-					<?php foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) : ?>
-						<li>
-							<a class="islabeya-sort__opt" href="<?php echo esc_url( islabeya_listing_url( array( 'orderby' => $islabeya_key ) ) ); ?>"<?php echo $islabeya_key === $islabeya_f['orderby'] ? ' aria-current="true"' : ''; ?>>
-								<span><?php echo esc_html( $islabeya_label ); ?></span>
-								<?php islabeya_icon( 'check', 'islabeya-sort__check' ); ?>
-							</a>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</details>
+			<?php
+			get_template_part(
+				'template-parts/listing/sort',
+				null,
+				array(
+					'options' => $islabeya_sort_options,
+					'current' => $islabeya_f['orderby'],
+				)
+			);
+			?>
 		</div>
 	</div>
 </div>

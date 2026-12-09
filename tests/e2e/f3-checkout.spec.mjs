@@ -334,9 +334,7 @@ test.describe( 'pasos con JS', () => {
 		await activo( page, 2 );
 		await rellenarEnvio( page, '123' );
 		await sinCarga( page );
-		// La validación en vivo sale al salir del campo y desplaza el botón: se sale antes (con el ratón el primer clic se perdería).
-		await page.locator( '#shipping_identity_card' ).blur();
-		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
+		// Clic directo en Continuar con el carnet recién escrito (sin salir antes del campo): el clic no se pierde.
 		await clickContinuar( page, 2 );
 		await activo( page, 3 );
 		await page.locator( '#place_order' ).click();
@@ -344,6 +342,43 @@ test.describe( 'pasos con JS', () => {
 		await expect( alerta.locator( 'a[href="#shipping_identity_card"]' ) ).toBeVisible( { timeout: 120000 } );
 		await expect( page.locator( '#shipping_identity_card' ) ).toBeFocused();
 		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
+	} );
+
+	// El error en vivo (blur) no puede desplazar el botón a mitad de un clic: el clic directo tras escribir un valor
+	// inválido llega a «Continuar», se muestra el error y no se avanza.
+	async function carnetInvalidoYContinuar( page, pulsar ) {
+		await abrirConCarrito( page, SOLO_RECOGIDA );
+		await sinCarga( page );
+		await rellenarContacto( page, '123' );
+		await sinCarga( page );
+		await expect( page.locator( '#billing_identity_card' ) ).toBeFocused();
+		await pulsar( page.locator( `${ PASO( 1 ) } .islabeya-checkout-btn--next` ) );
+		const alerta = page.locator( '#islabeya-checkout-alert' );
+		await expect( alerta.locator( 'a[href="#billing_identity_card"]' ) ).toBeVisible( { timeout: 120000 } );
+		await activo( page, 1 );
+		await expect( page.locator( PASO( 2 ) ) ).not.toHaveClass( /is-active/ );
+		const error = page.locator( '#billing_identity_card-error' );
+		await expect( error ).toBeVisible();
+		await expect( page.locator( '#billing_identity_card' ) ).toHaveAttribute( 'aria-invalid', 'true' );
+		await expect( page.locator( '#billing_identity_card' ) ).toHaveAttribute( 'aria-describedby', /billing_identity_card-error/ );
+		await expect( error ).toHaveCount( 1 );
+	}
+
+	test( 'clic directo con ratón en Continuar tras un carnet inválido: error visible y no avanza', async ( { page } ) => {
+		await carnetInvalidoYContinuar( page, ( boton ) => boton.click() );
+	} );
+
+	test( 'toque directo en Continuar tras un carnet inválido (móvil 375): error visible y no avanza', async ( { page } ) => {
+		test.skip( ( page.viewportSize()?.width ?? 1440 ) > 699, 'solo móvil táctil' );
+		await carnetInvalidoYContinuar( page, ( boton ) => boton.tap() );
+	} );
+
+	test( 'el error en vivo sigue saliendo al tabular fuera del campo', async ( { page } ) => {
+		await abrirConCarrito( page, SOLO_RECOGIDA );
+		await sinCarga( page );
+		await page.fill( '#billing_identity_card', '123' );
+		await page.keyboard.press( 'Tab' );
+		await expect( page.locator( '#billing_identity_card-error' ) ).toBeVisible();
 	} );
 
 	test( 'móvil: Continuar a todo el ancho y Volver centrado debajo', async ( { page } ) => {
@@ -488,6 +523,33 @@ test.describe( 'Tu pedido editable (con JS)', () => {
 		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 0, { timeout: 120000 } );
 		await sinCarga( page );
 		await expect( page.locator( '#billing_first_name' ) ).toHaveValue( 'María' );
+	} );
+
+	test( 'el borrador del navegador no guarda el carnet (ni de entrega ni de facturación)', async ( { page } ) => {
+		const CARNET = '90010112345';
+		// Registra todo lo que se escribe en el almacenamiento (en window.name, que sobrevive a la recarga).
+		await page.addInitScript( () => {
+			const original = Storage.prototype.setItem;
+			Storage.prototype.setItem = function ( clave, valor ) {
+				window.name += `|${ clave }=${ valor }`;
+				return original.call( this, clave, valor );
+			};
+		} );
+		await abrirPedido( page, CON_ENVIO );
+		await page.fill( '#billing_first_name', 'María' );
+		await page.evaluate( ( carnet ) => {
+			document.querySelectorAll( 'input[name$="identity_card"]' ).forEach( ( c ) => { c.value = carnet; } );
+		}, CARNET );
+		await LINEA( page, 0 ).getByRole( 'link', { name: /^Eliminar/ } ).click();
+		await CONFIRMAR( page ).click();
+		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 0, { timeout: 120000 } );
+		await sinCarga( page );
+		await expect( page.locator( '#billing_first_name' ) ).toHaveValue( 'María' );
+		const { registro, volcado } = await page.evaluate( () => ( { registro: window.name, volcado: JSON.stringify( [ { ...sessionStorage }, { ...localStorage } ] ) } ) );
+		expect( registro ).toContain( 'islabeyaCheckoutBorrador=' ); // el borrador sí se guardó
+		expect( registro ).toContain( 'María' );
+		expect( registro ).not.toContain( CARNET );
+		expect( volcado ).not.toContain( CARNET );
 	} );
 
 	test( 'axe con la lista abierta', async ( { page } ) => {

@@ -108,6 +108,15 @@
 	border-color: var(--islabeya-color-border-strong);
 }
 
+/* Bloqueado: el aviso («Primero selecciona provincia») se lee entero, en dos líneas si la columna es estrecha. */
+.islabeya-select__btn:disabled .islabeya-select__value,
+.islabeya-select.is-locked .islabeya-select__value {
+	overflow: visible;
+	font-size: 14px;
+	line-height: 1.25;
+	white-space: normal;
+}
+
 .islabeya-select__btn:disabled .islabeya-select__value {
 	color: var(--islabeya-color-text-muted);
 }

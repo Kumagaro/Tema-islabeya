@@ -640,7 +640,12 @@
 			?.querySelectorAll(
 				'input[name]:not([type="hidden"]):not([type="checkbox"]):not(:disabled), select[name]:not(:disabled)'
 			)
-			.forEach((c) => (v[c.name] = c.value));
+			.forEach((c) => {
+					// El carnet es un dato personal sensible: nunca se guarda en el navegador (se vuelve a escribir).
+					if (!/identity_card$/.test(c.name)) {
+						v[c.name] = c.value;
+					}
+				});
 		try {
 			sessionStorage.setItem(BORRADOR, JSON.stringify(v));
 		} catch {
@@ -978,6 +983,23 @@
 			}
 		});
 
+		// Con el puntero pulsado el mensaje de error no se inserta hasta soltarlo: si el blur lo pintara en mitad de
+		// un clic, el diseño se desplazaría y el botón pulsado (p. ej. «Continuar») dejaría de estar bajo el puntero.
+		let pulsando = false;
+		const pendientes = new Set();
+		document.addEventListener('mousedown', () => (pulsando = true), true);
+		document.addEventListener(
+			'mouseup',
+			() =>
+				// El clic se despacha justo tras mouseup: el temporizador corre ya con el clic atendido.
+				setTimeout(() => {
+					pulsando = false;
+					pendientes.forEach(validarCampo);
+					pendientes.clear();
+				}),
+			true
+		);
+
 		// Validación en vivo al salir del campo, con el mensaje asociado al campo.
 		formulario.addEventListener('focusout', (e) => {
 			const caja = e.target.closest('.islabeya-select');
@@ -988,7 +1010,12 @@
 			) {
 				return; // el foco sigue dentro del selector (disparador, cuadro de búsqueda o lista)
 			}
-			validarCampo(caja ? caja.querySelector('select') : e.target);
+			const campo = caja ? caja.querySelector('select') : e.target;
+			if (pulsando) {
+				pendientes.add(campo);
+			} else {
+				validarCampo(campo);
+			}
 		});
 
 		Errores.alerta().addEventListener('click', (e) => {
@@ -1004,7 +1031,14 @@
 		});
 
 		$(document.body)
-			.on('checkout_place_order', () => Errores.limpiar())
+			.on('checkout_place_order', () => {
+				Errores.limpiar();
+				try {
+					sessionStorage.removeItem(BORRADOR);
+				} catch {
+					/* sin almacenamiento */
+				}
+			})
 			.on('checkout_error', () => Envio.errorDelServidor())
 			.on('update_checkout', () => {
 				Entrega.guardar();

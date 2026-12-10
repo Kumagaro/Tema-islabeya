@@ -11,6 +11,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Panel del vendedor (WP-H1): lleva su propia estructura (template-dokan-panel.php), sin la cabecera del sitio.
+if ( islabeya_dokan_shell_enabled() ) {
+	return;
+}
+
 $islabeya_user = is_user_logged_in() ? wp_get_current_user() : null;
 ?>
 <!DOCTYPE html>

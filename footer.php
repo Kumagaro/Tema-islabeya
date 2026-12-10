@@ -9,6 +9,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Panel del vendedor (WP-H1): sin el pie del sitio; el panel cierra su propio documento.
+if ( islabeya_dokan_shell_enabled() ) {
+	return;
+}
+
 $islabeya_phone    = islabeya_contact( 'phone' );
 $islabeya_email    = islabeya_contact( 'email' );
 $islabeya_whatsapp = islabeya_contact( 'whatsapp' );
@@ -48,8 +53,8 @@ $islabeya_whatsapp = islabeya_contact( 'whatsapp' );
 				<a href="<?php echo esc_url( islabeya_url( 'returns' ) ); ?>"><?php esc_html_e( 'Política de devoluciones', 'temaislabeya' ); ?></a>
 				<a href="<?php echo esc_url( islabeya_url( 'privacy' ) ); ?>"><?php esc_html_e( 'Política de privacidad', 'temaislabeya' ); ?></a>
 				<a href="<?php echo esc_url( islabeya_url( 'terms' ) ); ?>"><?php esc_html_e( 'Términos y condiciones', 'temaislabeya' ); ?></a>
-				<?php $islabeya_panel = islabeya_seller_panel_url(); ?>
-				<a class="islabeya-footer__sell" href="<?php echo esc_url( $islabeya_panel ? $islabeya_panel : islabeya_sell_url() ); ?>"><?php echo $islabeya_panel ? esc_html__( 'Mi tienda', 'temaislabeya' ) : esc_html__( 'Vender en IslaBeya', 'temaislabeya' ); ?></a>
+				<?php $islabeya_panel = islabeya_seller_link(); ?>
+				<a class="islabeya-footer__sell" href="<?php echo esc_url( $islabeya_panel ? $islabeya_panel['url'] : islabeya_seller_sell_url() ); ?>"><?php echo $islabeya_panel ? esc_html( $islabeya_panel['label'] ) : esc_html__( 'Vender en IslaBeya', 'temaislabeya' ); ?></a>
 			</nav>
 
 			<div class="islabeya-footer__col islabeya-footer__col--contact">

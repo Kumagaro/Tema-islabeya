@@ -21,6 +21,9 @@ defined( 'ABSPATH' ) || exit;
  * @return bool
  */
 function islabeya_loader_enabled() {
+	if ( islabeya_dokan_shell_enabled() ) { // El panel del vendedor (WP-H1) no lleva la pantalla de carga del sitio.
+		return false;
+	}
 	return (bool) get_theme_mod( 'islabeya_loader_enable', true );
 }
 

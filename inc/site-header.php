@@ -264,7 +264,8 @@ function islabeya_user_first_name( $user ) {
  * @return bool
  */
 function islabeya_is_seller( $user_id ) {
-	return function_exists( 'dokan_is_user_seller' ) && dokan_is_user_seller( $user_id );
+	// Quien dejó de vender vuelve a ser comprador a todos los efectos (WP-V); su rol seller y sus datos se conservan.
+	return function_exists( 'dokan_is_user_seller' ) && dokan_is_user_seller( $user_id ) && 'stopped' !== islabeya_seller_status( $user_id );
 }
 
 /**
@@ -346,6 +347,10 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'islabeya_header_cart_fragments
  * @return bool
  */
 function islabeya_uses_site_chrome() {
+	// El panel del vendedor (WP-H1) lleva su propia estructura, sin cabecera, pie, buscador ni carrito lateral.
+	if ( islabeya_dokan_shell_enabled() ) {
+		return false;
+	}
 	// Mi cuenta con sesión lleva la cabecera y el pie del sitio (T054); el acceso (sin sesión) va a pantalla completa.
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 		return is_user_logged_in();
@@ -393,7 +398,7 @@ add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_site_chrome', 6 );
  * @see RF-222
  */
 function islabeya_print_logout_dialog() {
-	if ( ! is_user_logged_in() || ! islabeya_uses_site_chrome() ) {
+	if ( ! is_user_logged_in() || ! ( islabeya_uses_site_chrome() || islabeya_dokan_shell_enabled() ) ) {
 		return;
 	}
 	get_template_part(

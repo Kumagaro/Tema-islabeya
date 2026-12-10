@@ -44,7 +44,7 @@ function islabeya_is_account_area() {
  * @return array<string,array{label:string,icon:string}> Por *endpoint*.
  */
 function islabeya_account_tabs() {
-	return array(
+	$tabs = array(
 		'edit-account' => array(
 			'label' => __( 'Datos personales', 'temaislabeya' ),
 			'icon'  => 'user',
@@ -62,6 +62,11 @@ function islabeya_account_tabs() {
 			'icon'  => 'bag-shopping',
 		),
 	);
+	$sell = islabeya_seller_tab(); // «Vender en IslaBeya» / estado de la tienda (inc/seller-conversion.php, WP-V).
+	if ( $sell ) {
+		$tabs[ ISLABEYA_SELLER_ENDPOINT ] = $sell;
+	}
+	return $tabs;
 }
 
 /**
@@ -72,7 +77,7 @@ function islabeya_account_tabs() {
  */
 function islabeya_account_view() {
 	global $wp;
-	foreach ( array( 'view-order', 'orders', 'edit-address', ISLABEYA_ACCOUNT_ENDPOINT ) as $var ) {
+	foreach ( array( 'view-order', 'orders', 'edit-address', ISLABEYA_ACCOUNT_ENDPOINT, ISLABEYA_SELLER_ENDPOINT ) as $var ) {
 		if ( isset( $wp->query_vars[ $var ] ) ) {
 			return $var;
 		}
@@ -102,7 +107,7 @@ function islabeya_account_document_title( $title ) {
 	}
 	$view = islabeya_account_view();
 	$tabs = islabeya_account_tabs();
-	$name = 'view-order' === $view ? $tabs['orders']['label'] : $tabs[ $view ]['label'];
+	$name = 'view-order' === $view ? $tabs['orders']['label'] : ( $tabs[ $view ]['label'] ?? $tabs['edit-account']['label'] );
 	return $name . ' | ' . __( 'Mi cuenta', 'temaislabeya' ) . ' | ' . get_bloginfo( 'name' );
 }
 add_filter( 'pre_get_document_title', 'islabeya_account_document_title', 99 );
@@ -518,14 +523,19 @@ add_action( 'wp_loaded', 'islabeya_account_handle_post', 10 );
  */
 function islabeya_account_saved() {
 	$texts = array(
-		'datos'     => array( '¡Datos guardados!', 'Tus datos personales se actualizaron correctamente.' ),
-		'direccion' => array( '¡Dirección guardada!', 'La usaremos para rellenar tus compras automáticamente.' ),
-		'seguridad' => array( '¡Contraseña actualizada!', 'Usa tu nueva contraseña la próxima vez que inicies sesión.' ),
-		'foto'      => array( 'Tu nueva foto de perfil', 'Ya se ve en tu cuenta y en la cabecera.' ),
-		'logo'      => array( 'Tu nuevo logo', 'Ya se ve en tu tienda.' ),
-		'quitada'   => array( 'Imagen quitada', 'La borramos de tu cuenta.' ),
+		'datos'      => array( '¡Datos guardados!', 'Tus datos personales se actualizaron correctamente.' ),
+		'direccion'  => array( '¡Dirección guardada!', 'La usaremos para rellenar tus compras automáticamente.' ),
+		'seguridad'  => array( '¡Contraseña actualizada!', 'Usa tu nueva contraseña la próxima vez que inicies sesión.' ),
+		'foto'       => array( 'Tu nueva foto de perfil', 'Ya se ve en tu cuenta y en la cabecera.' ),
+		'logo'       => array( 'Tu nuevo logo', 'Ya se ve en tu tienda.' ),
+		'quitada'    => array( 'Imagen quitada', 'La borramos de tu cuenta.' ),
+		// Tienda (WP-V, inc/seller-conversion.php).
+		'tienda'     => array( '¡Tu tienda está abierta!', 'Ya puedes publicar tus productos desde tu panel de vendedor.' ),
+		'solicitud'  => array( 'Recibimos tu solicitud', 'Revisaremos tu tienda y te avisaremos por correo cuando puedas vender.' ),
+		'reactivada' => array( '¡Tu tienda volvió!', 'Tus productos se publicaron de nuevo.' ),
+		'baja'       => array( 'Dejaste de vender', 'Tu tienda ya no se ve en IslaBeya y no borramos nada. Puedes reactivarla cuando quieras.' ),
 	);
-	$key   = isset( $_GET['guardado'] ) && is_string( $_GET['guardado'] ) ? sanitize_key( wp_unslash( $_GET['guardado'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo elige un texto.
+	$key = isset( $_GET['guardado'] ) && is_string( $_GET['guardado'] ) ? sanitize_key( wp_unslash( $_GET['guardado'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo elige un texto.
 	if ( ! isset( $texts[ $key ] ) ) {
 		return null;
 	}

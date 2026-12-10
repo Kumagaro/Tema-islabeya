@@ -265,16 +265,17 @@ function islabeya_reserved_store_slugs() {
  * Dirección web de la tienda a partir de su nombre: minúsculas, sin tildes ni símbolos, y única (-2, -3…) frente a
  * otros usuarios (Dokan usa `user_nicename`) y a los nombres reservados (RF-218.CA3, P-054).
  *
- * @param string $name Nombre de la tienda.
+ * @param string $name    Nombre de la tienda.
+ * @param int    $user_id Persona que la pide (su propia dirección actual no cuenta como ocupada).
  * @return string
  */
-function islabeya_unique_store_slug( $name ) {
+function islabeya_unique_store_slug( $name, $user_id = 0 ) {
 	$base = trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( remove_accents( $name ) ) ), '-' ); // Sin emoji ni símbolos.
 	$base = rtrim( substr( $base, 0, ISLABEYA_STORE_SLUG_MAX ), '-' );
 	$base = '' === $base ? 'tienda' : $base;
 	$slug = $base;
 	$n    = 2;
-	while ( in_array( $slug, islabeya_reserved_store_slugs(), true ) || get_user_by( 'slug', $slug ) ) {
+	while ( in_array( $slug, islabeya_reserved_store_slugs(), true ) || ( get_user_by( 'slug', $slug ) && (int) get_user_by( 'slug', $slug )->ID !== (int) $user_id ) ) {
 		$slug = $base . '-' . $n;
 		++$n;
 	}
@@ -390,10 +391,8 @@ function islabeya_auth_register() {
 	if ( '' === $values['lname'] ) {
 		$errors['lname'] = 'Ingresa tus apellidos.';
 	}
-	if ( $seller && '' === $values['shopname'] ) {
-		$errors['shopname'] = 'Ingresa el nombre de tu tienda.';
-	} elseif ( $seller && mb_strlen( $values['shopname'] ) > ISLABEYA_STORE_NAME_MAX ) {
-		$errors['shopname'] = 'El nombre de la tienda puede tener hasta ' . ISLABEYA_STORE_NAME_MAX . ' caracteres.';
+	if ( $seller && '' !== islabeya_store_name_error( $values['shopname'] ) ) {
+		$errors['shopname'] = islabeya_store_name_error( $values['shopname'] ); // Mismo texto en el alta de vendedor y al abrir tienda desde Mi cuenta.
 	}
 	$mail = islabeya_auth_email_error( $values['email'] );
 	if ( '' !== $mail ) {

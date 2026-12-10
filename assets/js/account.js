@@ -11,7 +11,24 @@
 		const dialog = document.getElementById('islabeya-saved-dialog');
 		if (note && dialog && window.islabeyaCore) {
 			note.hidden = true;
-			window.islabeyaCore.openDialog(dialog, null);
+			// Con la pantalla de carga a la vista (también inactiva la página) se espera a que se vaya: si no,
+			// al cerrar el diálogo la página se quedaba inactiva (el diálogo restauraba el estado «inactivo» del loader).
+			const root = document.documentElement;
+			const open = () => window.islabeyaCore.openDialog(dialog, null);
+			if (root.classList.contains('islabeya-loading')) {
+				const watcher = new MutationObserver(() => {
+					if (!root.classList.contains('islabeya-loading')) {
+						watcher.disconnect();
+						open();
+					}
+				});
+				watcher.observe(root, {
+					attributes: true,
+					attributeFilter: ['class'],
+				});
+			} else {
+				open();
+			}
 		}
 	}
 

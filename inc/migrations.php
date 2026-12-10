@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.3'; // 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054).
+const ISLABEYA_DB_VERSION = '2.0.4'; // 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos

@@ -9,7 +9,9 @@
 
 $islabeya_created = islabeya_auth_state()['created']; // Vendedor recién registrado: se le muestra su tienda.
 if ( is_user_logged_in() && ! $islabeya_created ) {
-	wp_safe_redirect( islabeya_url( 'account' ) );
+	// Un comprador que sigue «Vender en IslaBeya» (?tipo=vendedor) llega al formulario de su cuenta (WP-V).
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo elige a dónde ir.
+	wp_safe_redirect( isset( $_GET['tipo'] ) && 'vendedor' === $_GET['tipo'] ? islabeya_seller_account_url() : islabeya_url( 'account' ) );
 	exit;
 }
 

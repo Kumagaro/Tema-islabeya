@@ -27,7 +27,12 @@ $islabeya_view = islabeya_account_view();
 		} elseif ( 'view-order' === $islabeya_view ) {
 			wc_get_template( 'myaccount/view-order.php' );
 		} else {
-			get_template_part( 'template-parts/account/' . ( 'edit-address' === $islabeya_view ? 'direccion' : ( 'seguridad' === $islabeya_view ? 'seguridad' : 'datos' ) ) );
+			$islabeya_parts = array(
+				'edit-address'            => 'direccion',
+				ISLABEYA_ACCOUNT_ENDPOINT => 'seguridad',
+				ISLABEYA_SELLER_ENDPOINT  => 'seller-page',
+			);
+			get_template_part( 'template-parts/account/' . ( $islabeya_parts[ $islabeya_view ] ?? 'datos' ) );
 		}
 		?>
 	</div>

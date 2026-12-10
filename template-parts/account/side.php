@@ -38,10 +38,10 @@ $islabeya_current = 'view-order' === islabeya_account_view() ? 'orders' : islabe
 					</a>
 				</li>
 			<?php endforeach; ?>
-			<?php $islabeya_panel = islabeya_seller_panel_url(); ?>
-			<?php if ( $islabeya_panel ) : // Entrada al panel de Dokan: no es un endpoint de la cuenta. ?>
+			<?php $islabeya_panel = islabeya_seller_link(); ?>
+			<?php if ( $islabeya_panel && 'active' === $islabeya_panel['status'] ) : // Entrada al panel de Dokan: no es un endpoint de la cuenta (en revisión o desactivada lo dice la pestaña de la tienda). ?>
 				<li>
-					<a href="<?php echo esc_url( $islabeya_panel ); ?>" aria-label="<?php esc_attr_e( 'Mi tienda: panel de vendedor', 'temaislabeya' ); ?>">
+					<a href="<?php echo esc_url( $islabeya_panel['url'] ); ?>" aria-label="<?php echo esc_attr( $islabeya_panel['aria'] ); ?>">
 						<?php islabeya_icon( 'store' ); ?>
 						<?php esc_html_e( 'Mi tienda', 'temaislabeya' ); ?>
 					</a>

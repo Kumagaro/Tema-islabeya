@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 $islabeya_user  = $args['user'];
 $islabeya_name  = islabeya_user_first_name( $islabeya_user );
-$islabeya_panel = islabeya_seller_panel_url();
+$islabeya_panel = islabeya_seller_link(); // Mi tienda, o «(en revisión)» / «(desactivada)» (WP-V).
 ?>
 <div class="islabeya-account islabeya-desk-only">
 	<a class="islabeya-account__toggle" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>" aria-expanded="false" aria-controls="islabeya-account-menu">
@@ -32,7 +32,7 @@ $islabeya_panel = islabeya_seller_panel_url();
 		<a class="islabeya-account__item" href="<?php echo esc_url( islabeya_url( 'account' ) ); ?>"><?php islabeya_icon( 'user' ); ?><?php esc_html_e( 'Mi cuenta', 'temaislabeya' ); ?></a>
 		<a class="islabeya-account__item" href="<?php echo esc_url( islabeya_url( 'orders' ) ); ?>"><?php islabeya_icon( 'bag-shopping' ); ?><?php esc_html_e( 'Mis compras', 'temaislabeya' ); ?></a>
 		<?php if ( $islabeya_panel ) : ?>
-			<a class="islabeya-account__item islabeya-account__item--panel" href="<?php echo esc_url( $islabeya_panel ); ?>" aria-label="<?php esc_attr_e( 'Mi tienda: panel de vendedor', 'temaislabeya' ); ?>"><?php islabeya_icon( 'store' ); ?><?php esc_html_e( 'Mi tienda', 'temaislabeya' ); ?></a>
+			<a class="islabeya-account__item islabeya-account__item--panel" href="<?php echo esc_url( $islabeya_panel['url'] ); ?>" aria-label="<?php echo esc_attr( $islabeya_panel['aria'] ); ?>"><?php islabeya_icon( 'store' ); ?><?php echo esc_html( $islabeya_panel['label'] ); ?></a>
 		<?php endif; ?>
 		<a class="islabeya-account__item islabeya-account__item--logout islabeya-logout" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php islabeya_icon( 'right-from-bracket' ); ?><?php esc_html_e( 'Cerrar sesión', 'temaislabeya' ); ?></a>
 	</div>

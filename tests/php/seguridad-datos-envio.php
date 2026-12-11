@@ -284,11 +284,15 @@ try {
 	$islabeya_chk( 'Store API con la clave del pedido: sin carnet', ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) );
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/wc/v3/orders/{$islabeya_oid}", 1 );
 	$islabeya_admin_rest_card = $islabeya_has( $islabeya_js, ISLABEYA_T_CARD );
-	$islabeya_chk( 'REST WC como administrador: ni carnet ni su cifrado en meta_data', ! $islabeya_admin_rest_card && ! $islabeya_has( $islabeya_js, '"v1:' ) && ! $islabeya_has( $islabeya_js, '"v1g:' ) );
+	$islabeya_chk( 'REST WC como administrador: carnet descifrado y sin su cifrado en meta_data', 200 === $islabeya_st && $islabeya_admin_rest_card && ! $islabeya_has( $islabeya_js, '"v1:' ) && ! $islabeya_has( $islabeya_js, '"v1g:' ) );
 	foreach ( array( 'vendor2' => $islabeya_vendor2, 'customer' => $islabeya_customer, 'anon' => 0 ) as $islabeya_who => $islabeya_uid ) {
 		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/dokan/v1/orders/{$islabeya_oid}", $islabeya_uid );
 		$islabeya_chk( "REST Dokan como {$islabeya_who}: sin carnet", ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) );
+		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/wc/v3/orders/{$islabeya_oid}", $islabeya_uid );
+		$islabeya_chk( "REST WC como {$islabeya_who}: sin carnet", ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) );
 	}
+	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/dokan/v1/orders/{$islabeya_oid}", 1 );
+	$islabeya_chk( 'REST Dokan como administrador (pedido de otra tienda): carnet descifrado y sin su cifrado', 200 === $islabeya_st && $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_has( $islabeya_js, '"v1:' ) );
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( 'GET', "/dokan/v1/orders/{$islabeya_oid}", $islabeya_vendor1 );
 	$islabeya_dokan_owner = array( $islabeya_st, $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ), $islabeya_seller );
 	$islabeya_chk( 'REST Dokan como vendedor propietario: carnet descifrado y sin su cifrado', 200 === $islabeya_st && $islabeya_dokan_owner[1] && ! $islabeya_has( $islabeya_js, '"v1:' ) && ! $islabeya_has( $islabeya_js, '"v1g:' ) );

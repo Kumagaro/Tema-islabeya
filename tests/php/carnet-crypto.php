@@ -328,11 +328,11 @@ try {
 	$islabeya_par->delete_meta_data( 'has_sub_order' );
 	$islabeya_par->save();
 
-	// Panel del vendedor (salida por defecto).
+	// Panel del vendedor (salida por defecto; el tema H3 quita el gancho y muestra el carnet en su propia plantilla).
 	$islabeya_panel = static function ( $user ) use ( $islabeya_oid ) {
 		wp_set_current_user( $user );
 		ob_start();
-		do_action( 'dokan_order_detail_after_order_items', wc_get_order( $islabeya_oid ) );
+		islabeya_dokan_mostrar_carnet( wc_get_order( $islabeya_oid ) );
 		$h = ob_get_clean();
 		wp_set_current_user( 0 );
 		return $h;
@@ -346,6 +346,28 @@ try {
 		return $a['identity_card'] ?? '';
 	};
 	$islabeya_chk( 'dirección formateada: vendedor propietario sí, otro vendedor y cliente no', $islabeya_has( $islabeya_fmt( $islabeya_vendor1 ), ISLABEYA_T_CARD ) && '' === $islabeya_fmt( $islabeya_vendor2 ) && '' === $islabeya_fmt( $islabeya_customer ) );
+
+	// Pantalla de edición del pedido y listado de pedidos del admin (HPOS o no: ambos disparan estos ganchos).
+	$islabeya_admin_html = static function ( $user ) use ( $islabeya_oid ) {
+		wp_set_current_user( $user );
+		set_current_screen( 'dashboard' );
+		ob_start();
+		do_action( 'woocommerce_admin_order_data_after_billing_address', wc_get_order( $islabeya_oid ) );
+		$edit = ob_get_clean();
+		$list = (string) ( apply_filters( 'woocommerce_order_formatted_shipping_address', array(), wc_get_order( $islabeya_oid ) )['identity_card'] ?? '' ); // Datos de dirección que lee el código del admin (la plantilla de WooCommerce no imprime esta clave: el listado no lo muestra).
+		$GLOBALS['current_screen'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+		wp_set_current_user( 0 );
+		return $edit . '|' . $list;
+	};
+	foreach ( array( 'administrador' => 1, 'gestor' => $islabeya_manager ) as $islabeya_who => $islabeya_uid ) {
+		$islabeya_h = $islabeya_admin_html( $islabeya_uid );
+		$islabeya_chk( "admin de pedidos, {$islabeya_who}: edición y listado muestran el carnet completo y sin cifrado", 2 === substr_count( $islabeya_h, ISLABEYA_T_CARD ) && ! $islabeya_has( $islabeya_h, 'v1:' ) );
+	}
+	$islabeya_h = $islabeya_admin_html( $islabeya_vendor2 ) . $islabeya_admin_html( $islabeya_customer ) . $islabeya_admin_html( 0 );
+	$islabeya_chk( 'admin: otro vendedor, cliente y visitante no ven el carnet', ! $islabeya_has( $islabeya_h, ISLABEYA_T_CARD ) );
+	$islabeya_chk( 'admin: la ficha del pedido (HPOS o posts) usa ese mismo gancho', false !== has_action( 'woocommerce_admin_order_data_after_billing_address', 'mostrar_carnet_en_pedido_admin' ) );
+	// Detalle del panel Dokan: lo ve quien llega a la plantilla con permiso (vendedor propietario o administrador dueño/suplantando).
+	$islabeya_chk( 'panel Dokan: administrador/gestor que llega al detalle lo ve (cualquier pedido); otro vendedor, cliente y visitante no', ISLABEYA_T_CARD === islabeya_order_carnet_for_viewer( $islabeya_oid, 1 ) && ISLABEYA_T_CARD === islabeya_order_carnet_for_viewer( $islabeya_oid, $islabeya_manager ) && '' === islabeya_order_carnet_for_viewer( $islabeya_oid, $islabeya_vendor2 ) && '' === islabeya_order_carnet_for_viewer( $islabeya_oid, $islabeya_customer ) && '' === islabeya_order_carnet_for_viewer( $islabeya_oid, 0 ) );
 
 	// ---- REST con cada actor ------------------------------------------------------------------------------------
 	$islabeya_cipher_in = static function ( $json ) use ( $islabeya_has ) {
@@ -361,14 +383,41 @@ try {
 	$islabeya_chk( 'REST Dokan listado, vendedor: sin cifrado', ! $islabeya_cipher_in( $islabeya_js ) );
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/dokan/v1/orders/{$islabeya_sub->get_id()}", $islabeya_vendor1 );
 	$islabeya_chk( 'REST Dokan, subpedido: el vendedor recibe el carnet del padre', 200 === $islabeya_st && $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
-	foreach ( array( 'administrador' => 1, 'gestor' => $islabeya_manager, 'cliente dueño' => $islabeya_customer, 'visitante' => 0, 'vendedor' => $islabeya_vendor1 ) as $islabeya_who => $islabeya_uid ) {
+	foreach ( array( 'administrador' => 1, 'gestor' => $islabeya_manager ) as $islabeya_who => $islabeya_uid ) {
 		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/wc/v3/orders/{$islabeya_oid}", $islabeya_uid );
-		$islabeya_chk( "REST WC, {$islabeya_who}: ni carnet ni cifrado en meta_data", ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+		$islabeya_chk( "REST WC, {$islabeya_who}: 200, carnet descifrado, sin cifrado y con el resto del pedido", 200 === $islabeya_st && $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) && $islabeya_has( $islabeya_js, '"line_items"' ) );
+		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( '/wc/v3/orders', $islabeya_uid, array( 'per_page' => 50 ) );
+		$islabeya_chk( "REST WC listado, {$islabeya_who}: carnet descifrado y sin cifrado", 200 === $islabeya_st && $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/dokan/v1/orders/{$islabeya_oid}", $islabeya_uid );
+		$islabeya_chk( "REST Dokan, {$islabeya_who}: carnet descifrado de un pedido de otra tienda, sin cifrado", 200 === $islabeya_st && $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
 	}
+	foreach ( array( 'cliente dueño' => $islabeya_customer, 'visitante' => 0, 'otro vendedor' => $islabeya_vendor2 ) as $islabeya_who => $islabeya_uid ) {
+		list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/wc/v3/orders/{$islabeya_oid}", $islabeya_uid );
+		$islabeya_chk( "REST WC, {$islabeya_who}: ni carnet ni cifrado", ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+	}
+	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/wc/v3/orders/{$islabeya_oid}", $islabeya_vendor1 );
+	$islabeya_chk( 'REST WC, vendedor propietario: ni carnet ni cifrado (no tiene acceso a wc/v3)', ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+	// El filtro manda: se puede quitar al administrador y dar a otro usuario autenticado con acceso.
+	$islabeya_deny = static fn() => false;
+	add_filter( 'islabeya_rest_expose_carnet', $islabeya_deny );
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/wc/v3/orders/{$islabeya_oid}", 1 );
-	$islabeya_chk( 'REST WC, administrador: la petición funciona (200) y sigue trayendo el resto del pedido', 200 === $islabeya_st && $islabeya_has( $islabeya_js, '"meta_data"' ) && $islabeya_has( $islabeya_js, '"line_items"' ) );
-	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( '/wc/v3/orders', 1, array( 'per_page' => 50 ) );
-	$islabeya_chk( 'REST WC listado, administrador: sin carnet ni cifrado', ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+	remove_filter( 'islabeya_rest_expose_carnet', $islabeya_deny );
+	$islabeya_chk( 'REST WC: el filtro islabeya_rest_expose_carnet puede quitarlo al administrador', 200 === $islabeya_st && ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+	// Webhooks (van a terceros): WooCommerce construye la carga con el usuario que creó el webhook, aquí el administrador.
+	$islabeya_hook = new WC_Webhook();
+	$islabeya_hook->set_topic( 'order.created' );
+	$islabeya_hook->set_api_version( 'wp_api_v3' );
+	$islabeya_hook->set_user_id( 1 );
+	$islabeya_payload = static function () use ( $islabeya_hook, $islabeya_oid ) {
+		return wp_json_encode( $islabeya_hook->build_payload( $islabeya_oid ) );
+	};
+	$islabeya_js = $islabeya_payload();
+	$islabeya_chk( 'webhook (creado por un administrador): carga válida, sin carnet ni cifrado', $islabeya_has( $islabeya_js, '"line_items"' ) && ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+	add_filter( 'islabeya_rest_expose_carnet', '__return_true' );
+	$islabeya_js = $islabeya_payload();
+	remove_filter( 'islabeya_rest_expose_carnet', '__return_true' );
+	$islabeya_chk( 'webhook: con el filtro activado sí lleva el carnet descifrado (y nunca el cifrado)', $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
+	$islabeya_chk( 'webhook: el usuario actual se restaura tras construir la carga', 0 === get_current_user_id() );
 	list( $islabeya_st, $islabeya_js ) = $islabeya_rest( "/wc/store/v1/order/{$islabeya_oid}", 0, array( 'key' => $islabeya_order->get_order_key(), 'billing_email' => $islabeya_order->get_billing_email() ) );
 	$islabeya_chk( 'Store API con la clave del pedido: sin carnet ni cifrado', ! $islabeya_has( $islabeya_js, ISLABEYA_T_CARD ) && ! $islabeya_cipher_in( $islabeya_js ) );
 

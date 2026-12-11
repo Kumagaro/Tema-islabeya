@@ -721,8 +721,8 @@ add_filter('woocommerce_available_variation', function ($data, $product, $variat
  */
 add_action( 'woocommerce_admin_order_data_after_billing_address', 'mostrar_carnet_en_pedido_admin', 10, 1 );
 function mostrar_carnet_en_pedido_admin( $order ) {
-    $carnet = islabeya_order_carnet( $order );
-    if ( empty( $carnet ) && islabeya_order_carnet_unreadable( $order ) ) {
+    $carnet = islabeya_order_carnet_for_viewer( $order ); // Administrador/gestor (manage_woocommerce): descifrado; nadie más.
+    if ( empty( $carnet ) && current_user_can( 'manage_woocommerce' ) && islabeya_order_carnet_unreadable( $order ) ) {
         $carnet = __( '(cifrado: no se puede descifrar, revisa ISLABEYA_DATA_KEY)', 'temaislabeya' );
     }
     if ( ! empty( $carnet ) ) {

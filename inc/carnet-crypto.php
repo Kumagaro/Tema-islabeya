@@ -310,9 +310,24 @@ add_action(
 );
 
 /**
- * REST (WooCommerce y Dokan): ni el valor cifrado ni el claro salen en `meta_data` salvo para el vendedor dueño del pedido
- * (carnet descifrado, también en subpedidos). El administrador no lo recibe por REST (ni por webhooks); filtro
- * `islabeya_rest_expose_carnet` para cambiarlo.
+ * ¿Se está construyendo la carga de un webhook de WooCommerce? Va a terceros, y WooCommerce la construye con el usuario
+ * que creó el webhook (normalmente un administrador), así que no basta con mirar el usuario.
+ *
+ * @return bool
+ */
+function islabeya_is_webhook_payload() {
+	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace
+		if ( 'build_payload' === ( $frame['function'] ?? '' ) && 'WC_Webhook' === ( $frame['class'] ?? '' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * REST (WooCommerce y Dokan): ni el valor cifrado ni el claro salen en `meta_data` salvo para el administrador o gestor
+ * (`manage_woocommerce`) y para el vendedor dueño del pedido (carnet descifrado, también en subpedidos). Los webhooks no lo
+ * llevan por defecto (van a terceros). El filtro `islabeya_rest_expose_carnet( $expose, $order, $user )` decide en ambos casos.
  *
  * @param WP_REST_Response $response Respuesta.
  * @param WC_Order         $order    Pedido.
@@ -331,8 +346,9 @@ function islabeya_rest_filtrar_carnet( $response, $order ) {
 			$meta[] = $m;
 		}
 	}
-	$user = wp_get_current_user();
-	if ( apply_filters( 'islabeya_rest_expose_carnet', islabeya_user_is_order_vendor( $order, $user ), $order, $user ) ) {
+	$user   = wp_get_current_user();
+	$expose = ! islabeya_is_webhook_payload() && ( user_can( $user, 'manage_woocommerce' ) || islabeya_user_is_order_vendor( $order, $user ) );
+	if ( apply_filters( 'islabeya_rest_expose_carnet', $expose, $order, $user ) ) {
 		$card = islabeya_order_carnet( $order );
 		if ( '' !== $card ) {
 			$meta[] = new WC_Meta_Data( array( 'id' => 0, 'key' => '_shipping_identity_card', 'value' => $card ) );

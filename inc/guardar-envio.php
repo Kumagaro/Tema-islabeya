@@ -201,7 +201,7 @@ function islabeya_carnet_view( $order ) {
 	if ( 'customer' === $audience ) {
 		return 'mask';
 	}
-	if ( is_admin() && current_user_can( 'edit_shop_orders' ) ) {
+	if ( is_admin() && current_user_can( 'manage_woocommerce' ) ) { // No edit_shop_orders: los vendedores de Dokan la tienen.
 		return 'full';
 	}
 	$uid = get_current_user_id();

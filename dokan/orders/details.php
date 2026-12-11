@@ -3,7 +3,8 @@
  * Detalle de un pedido del vendedor (WP-H3; sobrescribe dokan-lite/templates/orders/details.php).
  *
  * Resumen y cambio de estado, productos con su envío real por línea, datos del destinatario para la entrega (con el
- * carnet solo si islabeya_order_carnet_for_viewer() lo devuelve: vendedor propietario), cliente, notas y seguimiento.
+ * carnet solo si islabeya_order_carnet_for_viewer() lo devuelve: vendedor propietario o administrador/gestor que llegue
+ * aquí, p. ej. al ser dueño del pedido o suplantando al vendedor; Dokan no deja abrir pedidos ajenos), cliente, notas y seguimiento.
  * Conserva los ganchos de Dokan (`dokan_order_detail_after_order_items`, `…_after_order_general_details`,
  * `…_after_order_notes`, `dokan_order_details_after_customer_info`, `woocommerce_admin_order_item_*`) y los
  * identificadores y campos que usa el JavaScript y el backend de Dokan (`ul.order-status`, `#dokan-order-status-form`,

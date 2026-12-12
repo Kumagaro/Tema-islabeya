@@ -1,0 +1,786 @@
+/**
+ * Ajustes de la tienda y métodos de cobro del panel del vendedor de Dokan (WP-H4): tarjetas por sección, campos con
+ * etiqueta, ayuda y error, subida de logo y banner, horario, métodos de cobro y «Zona de riesgo». Solo se carga en esas
+ * pantallas (inc/dokan-panel-settings.php), después de dokan-dashboard.css, y solo usa los tokens del tema
+ * (tokens.css). Sin :has() (RNF-203).
+ *
+ * @see docs/pasos-wph4-ajustes.md
+ */
+
+/* ---------- Estructura ---------- */
+body.islabeya-dsh-body .islabeya-set,
+body.islabeya-dsh-body .islabeya-set .islabeya-set-form,
+body.islabeya-dsh-body .islabeya-set .islabeya-set-card,
+body.islabeya-dsh-body .islabeya-set .islabeya-set-field,
+body.islabeya-dsh-body .islabeya-set-head {
+	text-align: left;
+}
+
+body.islabeya-dsh-body .islabeya-set {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+body.islabeya-dsh-body .islabeya-set .dokan-ajax-response:empty {
+	display: none;
+}
+
+body.islabeya-dsh-body .islabeya-set .dokan-ajax-response .dokan-alert {
+	margin: 0;
+}
+
+body.islabeya-dsh-body .islabeya-set .dokan-ajax-response ul {
+	margin: 6px 0 0;
+	padding-left: 20px;
+}
+
+body.islabeya-dsh-body .islabeya-set-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	margin: 0 0 16px;
+}
+
+body.islabeya-dsh-body .islabeya-set-head__title {
+	flex: 1 0 100%;
+	margin: 0;
+}
+
+body.islabeya-dsh-body .islabeya-set-head__lead {
+	flex: 1 1 260px;
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+body.islabeya-dsh-body .islabeya-set-head .dokan-update-setting-top {
+	margin-left: auto;
+}
+
+body.islabeya-dsh-body .islabeya-set-head .islabeya-btn {
+	position: relative;
+}
+
+.islabeya-set-form {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.islabeya-set-card {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 20px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-set-card__head {
+	margin-bottom: 16px;
+}
+
+.islabeya-set-card__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.islabeya-set-card__lead {
+	margin: 4px 0 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-set-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+	gap: 16px;
+	min-width: 0;
+}
+
+.islabeya-set-grid > .islabeya-set-field--wide,
+.islabeya-set-grid > .islabeya-set-flash {
+	grid-column: 1 / -1;
+}
+
+/* ---------- Campos ---------- */
+.islabeya-set-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+body.islabeya-dsh-body .islabeya-set label {
+	margin-bottom: 0;
+}
+
+.islabeya-set .islabeya-label {
+	color: var(--islabeya-color-text);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.islabeya-set-optional {
+	color: var(--islabeya-color-text-muted);
+	font-weight: 400;
+}
+
+.islabeya-set-hint {
+	margin: 0;
+	color: var(--islabeya-color-text-muted);
+	font-size: 13px;
+}
+
+body.islabeya-dsh-body .islabeya-set .islabeya-field,
+body.islabeya-dsh-body .islabeya-set .dokan-form-control {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--islabeya-control-height);
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	box-shadow: none;
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-body);
+	font-size: 15px;
+}
+
+body.islabeya-dsh-body .islabeya-set .islabeya-field:focus,
+body.islabeya-dsh-body .islabeya-set .islabeya-field:focus-visible,
+body.islabeya-dsh-body .islabeya-set .dokan-form-control:focus {
+	border-color: var(--islabeya-color-brand-accent);
+	box-shadow: 0 0 0 3px var(--islabeya-color-focus-halo);
+	outline: 0;
+}
+
+body.islabeya-dsh-body .islabeya-set .islabeya-field[aria-invalid="true"],
+body.islabeya-dsh-body .islabeya-set .has-error .dokan-form-control {
+	border-color: var(--islabeya-color-error);
+}
+
+body.islabeya-dsh-body .islabeya-set .islabeya-set-textarea,
+body.islabeya-dsh-body .islabeya-set textarea.islabeya-field {
+	padding: 12px 14px;
+	resize: vertical;
+}
+
+.islabeya-set .islabeya-field-error {
+	margin: 0;
+}
+
+.islabeya-set .islabeya-field-error[hidden] {
+	display: none;
+}
+
+.islabeya-set .islabeya-field-error:empty {
+	display: none;
+}
+
+/* Mensajes de jQuery Validate (campos de Dokan Pro o de otros plugins que traen su propia regla). */
+.islabeya-set span.error {
+	color: var(--islabeya-color-error-text);
+	font-size: 13px;
+}
+
+.islabeya-set .dokan-hide {
+	display: none !important;
+}
+
+/* Casillas (fuera del panel las pinta base.css). */
+.islabeya-set-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	min-height: var(--islabeya-touch-target);
+	padding: 8px 0;
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+body.islabeya-dsh-body .islabeya-set input[type="checkbox"] {
+	appearance: none;
+	display: inline-grid;
+	flex-shrink: 0;
+	place-content: center;
+	box-sizing: border-box;
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	border: 1.5px solid var(--islabeya-color-check-border);
+	border-radius: var(--islabeya-radius-xs);
+	background: var(--islabeya-color-surface);
+	cursor: pointer;
+}
+
+body.islabeya-dsh-body .islabeya-set input[type="checkbox"]:hover {
+	border-color: var(--islabeya-color-brand-dark);
+	box-shadow: 0 0 0 4px var(--islabeya-color-hover-halo);
+}
+
+body.islabeya-dsh-body .islabeya-set input[type="checkbox"]:checked {
+	border-color: var(--islabeya-color-brand-dark);
+	background: var(--islabeya-color-brand-dark);
+}
+
+body.islabeya-dsh-body .islabeya-set input[type="checkbox"]:checked::before {
+	content: "";
+	width: 10px;
+	height: 5px;
+	border-bottom: 2.5px solid var(--islabeya-color-on-brand);
+	border-left: 2.5px solid var(--islabeya-color-on-brand);
+	transform: translateY(-1px) rotate(-45deg);
+}
+
+body.islabeya-dsh-body .islabeya-set input[type="checkbox"]:focus-visible {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 2px;
+}
+
+.islabeya-set-check > span {
+	min-width: 0;
+	padding-top: 1px;
+}
+
+/* ---------- Botones ---------- */
+.islabeya-set .islabeya-btn {
+	height: auto;
+	min-height: var(--islabeya-touch-target);
+	padding: 10px 20px;
+	font-size: 14px;
+}
+
+body.islabeya-dsh-body .islabeya-set input.islabeya-btn,
+body.islabeya-dsh-body .islabeya-set button.islabeya-btn {
+	appearance: none;
+	cursor: pointer;
+}
+
+body.islabeya-dsh-body .islabeya-set input.islabeya-btn:not(.islabeya-btn--secondary):not(.islabeya-btn--danger) {
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-set-actions {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+/* Indicador de carga que Dokan añade al guardar (su imagen no se ve sobre estos botones). */
+body.islabeya-dsh-body .islabeya-set .dokan-loading,
+body.islabeya-dsh-body .islabeya-set-head .dokan-loading {
+	display: inline-block;
+	box-sizing: border-box;
+	width: 16px;
+	height: 16px;
+	margin-left: 8px;
+	border: 2px solid var(--islabeya-color-border-strong);
+	border-top-color: var(--islabeya-color-brand-dark);
+	border-radius: 50%;
+	background: none;
+	vertical-align: middle;
+	animation: islabeya-set-spin 0.8s linear infinite;
+}
+
+@keyframes islabeya-set-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ---------- Logo y banner ---------- */
+.islabeya-set-images {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.islabeya-set-img {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 16px 20px;
+	min-width: 0;
+}
+
+.islabeya-set-img + .islabeya-set-img {
+	padding-top: 20px;
+	border-top: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-set-img__preview {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 112px;
+	height: 112px;
+	overflow: hidden;
+	border: 1.5px dashed var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-set-img--banner .islabeya-set-img__preview {
+	width: min(100%, 320px);
+	height: auto;
+	aspect-ratio: var(--islabeya-banner-ratio, 625 / 300);
+}
+
+.islabeya-set-img__preview img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.islabeya-set-img__preview img[hidden],
+.islabeya-set-img__empty[hidden] {
+	display: none;
+}
+
+.islabeya-set-img__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	color: var(--islabeya-color-text-muted);
+	font-size: 13px;
+}
+
+.islabeya-set-img__empty .islabeya-icon {
+	font-size: 22px;
+}
+
+.islabeya-set-img__body {
+	display: flex;
+	flex: 1 1 240px;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.islabeya-set-img__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-set-img__actions {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+}
+
+/* El campo de archivo real queda en la página (accesible por teclado y lector); el botón es su etiqueta. */
+.islabeya-set-img__file {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+	overflow: hidden;
+}
+
+.islabeya-set-img__file:focus-visible + .islabeya-set-img__pick {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 2px;
+}
+
+.islabeya-set-img__file:disabled + .islabeya-set-img__pick {
+	opacity: 0.6;
+}
+
+.islabeya-set-img__pick {
+	cursor: pointer;
+}
+
+body.islabeya-dsh-body .islabeya-set button.islabeya-set-img__remove {
+	min-height: var(--islabeya-touch-target);
+	padding: 0 4px;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-error-text);
+	font-family: var(--islabeya-font-body);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+body.islabeya-dsh-body .islabeya-set button.islabeya-set-img__remove[hidden] {
+	display: none;
+}
+
+body.islabeya-dsh-body .islabeya-set button.islabeya-set-img__remove:focus-visible {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 2px;
+}
+
+/* ---------- Teléfono con prefijo ---------- */
+.islabeya-set-phone {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+
+.islabeya-set-phone .islabeya-prefix {
+	flex: none;
+}
+
+.islabeya-set-phone .islabeya-field-icon {
+	flex: 1;
+	min-width: 0;
+}
+
+body.islabeya-dsh-body .islabeya-set .islabeya-field-icon .islabeya-field {
+	padding-left: 56px;
+}
+
+/* ---------- Dirección de la tienda ---------- */
+.islabeya-set-url {
+	margin: 0;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+body.islabeya-dsh-body .islabeya-set-url a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+/* ---------- Horario ---------- */
+.islabeya-set-schedule {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 8px;
+}
+
+.islabeya-set-schedule[hidden] {
+	display: none;
+}
+
+.islabeya-set-days {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-set-day {
+	display: grid;
+	grid-template-columns: 110px 130px minmax(0, 1fr);
+	align-items: center;
+	gap: 4px 16px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-set-day__name {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-set-day__open {
+	display: flex;
+	align-items: center;
+	align-self: center;
+	gap: 10px;
+	line-height: 1.2;
+	min-height: var(--islabeya-touch-target);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.islabeya-set-day__times {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+body.islabeya-dsh-body .islabeya-set .islabeya-set-day__times .islabeya-field {
+	flex: none;
+	width: 150px;
+	min-width: 0;
+}
+
+.islabeya-set-day[data-closed] .islabeya-set-day__times {
+	opacity: 0.55;
+}
+
+.islabeya-set-day__sep {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-set-day__err {
+	grid-column: 1 / -1;
+}
+
+/* ---------- Avisos ---------- */
+.islabeya-set-flash {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	box-sizing: border-box;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--islabeya-color-brand-accent);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+}
+
+.islabeya-set-flash .islabeya-icon {
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.islabeya-set-flash--error {
+	border-color: var(--islabeya-color-error-border);
+	background: var(--islabeya-color-error-bg);
+	color: var(--islabeya-color-error-text);
+}
+
+.islabeya-set-flash--warn {
+	margin: 0;
+	border-color: var(--islabeya-color-mark-text);
+	background: var(--islabeya-color-mark-bg);
+	color: var(--islabeya-color-mark-text);
+}
+
+/* ---------- Zona de riesgo ---------- */
+.islabeya-set-risk {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	border: 1px solid var(--islabeya-color-error-border);
+}
+
+.islabeya-set-risk .islabeya-set-card__head,
+.islabeya-set-risk .islabeya-set-flash {
+	margin-bottom: 0;
+}
+
+.islabeya-set-risk .islabeya-set-card__title {
+	color: var(--islabeya-color-error-text);
+}
+
+.islabeya-set-risk__title {
+	margin: 4px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-set-risk__text {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-set-risk .islabeya-seller__list {
+	margin: 0;
+	padding-left: 20px;
+	list-style: disc;
+}
+
+.islabeya-set-risk .islabeya-seller__stop {
+	max-width: 560px;
+}
+
+.islabeya-set-risk .islabeya-auth__check {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	font-size: 14px;
+}
+
+body.islabeya-dsh-body .islabeya-set-risk a.islabeya-auth__link {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+/* ---------- Métodos de cobro ---------- */
+.islabeya-set-pay {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.islabeya-set-pay__intro {
+	margin: 0;
+}
+
+.islabeya-set-methods {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-set-method {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 14px;
+	padding: 12px 14px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-set-method__icon {
+	flex: none;
+	width: 40px;
+	height: 40px;
+	object-fit: contain;
+}
+
+.islabeya-set-method__text {
+	display: flex;
+	flex: 1 1 180px;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	font-size: 15px;
+}
+
+.islabeya-set-method__text small {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-set-empty {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-set-back {
+	margin: 0 0 4px;
+}
+
+.islabeya-set-fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* Lo que pintan los métodos de Dokan por su cuenta (PayPal, Skrill…). */
+.islabeya-set-fieldset .dokan-form-group,
+.islabeya-set-fieldset [class*="dokan-w"] {
+	float: none;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+.islabeya-set-fieldset .dokan-input-group {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+
+.islabeya-set-fieldset .dokan-input-group-addon {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 12px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface-alt);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+body.islabeya-dsh-body .islabeya-set-fieldset .dokan-btn-danger {
+	margin-top: 12px;
+	padding: 10px 20px;
+	border: 0;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-error);
+	color: var(--islabeya-color-on-brand);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+body.islabeya-dsh-body .islabeya-set .dokan-bank-settings-template {
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	background: none;
+}
+
+/* Dokan da a label otro display en el panel: las etiquetas con casilla se fuerzan a fila. */
+body.islabeya-dsh-body .islabeya-set label.islabeya-set-check,
+body.islabeya-dsh-body .islabeya-set label.islabeya-set-day__open {
+	display: flex;
+	align-items: center;
+}
+
+body.islabeya-dsh-body .islabeya-set label.islabeya-set-check {
+	min-height: var(--islabeya-touch-target);
+	padding: 0;
+}
+
+/* ---------- Pantallas estrechas ---------- */
+@media (max-width: 760px) {
+	.islabeya-set-card {
+		padding: 16px;
+	}
+
+	.islabeya-set-day {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.islabeya-set-day__times {
+		flex-wrap: nowrap;
+		grid-column: 1 / -1;
+	}
+
+	body.islabeya-dsh-body .islabeya-set .islabeya-set-day__times .islabeya-field {
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+	}
+
+	.islabeya-set-phone {
+		flex-direction: column;
+	}
+
+	.islabeya-set-phone .islabeya-prefix {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.islabeya-dsh-body .islabeya-set .dokan-loading,
+	body.islabeya-dsh-body .islabeya-set-head .dokan-loading {
+		animation: none;
+	}
+}

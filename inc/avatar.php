@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 const ISLABEYA_IMG_SIZE       = 192;
 const ISLABEYA_IMG_MAX_BYTES  = 5 * MB_IN_BYTES;
 const ISLABEYA_IMG_MAX_PIXELS = 24000000; // shortcut: GD decodifica en memoria; 48 MP de algunos móviles se rechazan, subir si hay Imagick.
-const ISLABEYA_IMG_TARGETS    = array( 'avatar', 'store_logo' );
+const ISLABEYA_IMG_TARGETS    = array( 'avatar', 'store_logo', 'store_banner' );
 
 /**
  * Textos de los 4 errores del contrato y su HTTP.
@@ -62,7 +62,7 @@ function islabeya_image_can( $user_id, $target ) {
 	if ( $user_id < 1 || get_current_user_id() !== $user_id || ! in_array( $target, ISLABEYA_IMG_TARGETS, true ) ) {
 		return false;
 	}
-	return 'store_logo' === $target ? islabeya_is_seller( $user_id ) : ! islabeya_is_seller( $user_id );
+	return 'avatar' === $target ? ! islabeya_is_seller( $user_id ) : islabeya_is_seller( $user_id ); // Logo y banner, solo de un vendedor.
 }
 
 /**
@@ -114,7 +114,7 @@ function islabeya_image_delete_attachment( $attachment_id, $user_id ) {
  * Adjunto actual de un destino.
  *
  * @param int    $user_id Usuario.
- * @param string $target  avatar|store_logo.
+ * @param string $target  avatar|store_logo|store_banner.
  * @return int 0 si no hay.
  */
 function islabeya_image_current( $user_id, $target ) {
@@ -122,7 +122,8 @@ function islabeya_image_current( $user_id, $target ) {
 		return (int) get_user_meta( $user_id, 'islabeya_avatar_id', true );
 	}
 	$info = get_user_meta( $user_id, 'dokan_profile_settings', true );
-	return is_array( $info ) ? (int) ( $info['gravatar'] ?? 0 ) : 0;
+	$key  = 'store_banner' === $target ? 'banner' : 'gravatar'; // Dokan guarda el logo como gravatar.
+	return is_array( $info ) ? (int) ( $info[ $key ] ?? 0 ) : 0;
 }
 
 /**
@@ -139,10 +140,11 @@ function islabeya_image_assign( $user_id, $target, $id ) {
 	}
 	$info = get_user_meta( $user_id, 'dokan_profile_settings', true );
 	$info = is_array( $info ) ? $info : array();
+	$key  = 'store_banner' === $target ? 'banner' : 'gravatar';
 	if ( $id ) {
-		$info['gravatar'] = $id;
+		$info[ $key ] = $id;
 	} else {
-		unset( $info['gravatar'] );
+		unset( $info[ $key ] );
 	}
 	update_user_meta( $user_id, 'dokan_profile_settings', $info );
 }
@@ -173,12 +175,21 @@ function islabeya_image_store( $user_id, $target, $path ) {
 	}
 	$editor = wp_get_image_editor( $tmp );
 	$upload = wp_upload_dir();
-	$dest   = trailingslashit( $upload['path'] ) . 'islabeya-' . ( 'avatar' === $target ? 'foto' : 'logo' ) . '-' . wp_generate_password( 16, false, false ) . '.webp';
+	$names  = array(
+		'avatar'       => 'foto',
+		'store_logo'   => 'logo',
+		'store_banner' => 'banner',
+	);
+	$dest   = trailingslashit( $upload['path'] ) . 'islabeya-' . $names[ $target ] . '-' . wp_generate_password( 16, false, false ) . '.webp';
 	$saved  = false;
 	if ( ! is_wp_error( $editor ) ) {
 		$editor->maybe_exif_rotate();
 		$editor->set_quality( 85 );
-		$done  = $editor->resize( ISLABEYA_IMG_SIZE, ISLABEYA_IMG_SIZE, true ); // Cuadrado centrado.
+		$banner = 'store_banner' === $target;
+		$done   = $editor->resize( $banner ? dokan_get_vendor_store_banner_width() : ISLABEYA_IMG_SIZE, $banner ? dokan_get_vendor_store_banner_height() : ISLABEYA_IMG_SIZE, true ); // Logo: cuadrado centrado; banner: las medidas de Dokan.
+		if ( $banner && is_wp_error( $done ) ) {
+			$done = true; // shortcut: un banner más pequeño que las medidas de Dokan se guarda sin recortar (no se amplía).
+		}
 		$saved = ! is_wp_error( $done ) ? $editor->save( $dest, 'image/webp' ) : $done; // Al volver a codificar se pierden EXIF y GPS.
 	}
 	wp_delete_file( $tmp );
@@ -204,8 +215,8 @@ function islabeya_image_store( $user_id, $target, $path ) {
 	wp_update_attachment_metadata(
 		$id,
 		array(
-			'width'  => ISLABEYA_IMG_SIZE,
-			'height' => ISLABEYA_IMG_SIZE,
+			'width'  => (int) $saved['width'],
+			'height' => (int) $saved['height'],
 			'file'   => _wp_relative_upload_path( $saved['path'] ),
 		)
 	);
@@ -337,7 +348,12 @@ function islabeya_image_ajax_upload() {
 	if ( is_wp_error( $stored ) ) {
 		islabeya_image_ajax_fail( $stored );
 	}
-	wp_send_json_success( array( 'url' => $stored['url'] ) );
+	wp_send_json_success(
+		array(
+			'url' => $stored['url'],
+			'id'  => $stored['id'],
+		)
+	);
 }
 add_action( 'wp_ajax_islabeya_upload_image', 'islabeya_image_ajax_upload' );
 add_action( 'wp_ajax_nopriv_islabeya_upload_image', 'islabeya_image_ajax_upload' ); // Sin sesión: el mismo error en JSON.

@@ -153,8 +153,8 @@ function islabeya_dsh_icons() {
 			'dashboard' => 'house',
 			'products'  => 'box',
 			'orders'    => 'bag-shopping',
-			'withdraw'  => 'credit-card',
-			'settings'  => 'pen',
+			'withdraw'  => 'wallet',
+			'settings'  => 'settings',
 		)
 	);
 }

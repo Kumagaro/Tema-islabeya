@@ -1118,7 +1118,7 @@ body.islabeya-dsh-body .islabeya-prod-edit #dokan-product-images ul.product_imag
 	font-weight: 700;
 }
 
-.islabeya-prod-edit #dokan-product-images li.add-image a > span:first-child {
+.islabeya-prod-edit #dokan-product-images li.add-image a > .islabeya-icon {
 	font-size: 22px;
 	line-height: 1;
 }

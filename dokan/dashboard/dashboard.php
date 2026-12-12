@@ -49,7 +49,7 @@ $islabeya_settings_url = dokan_get_navigation_url( 'settings/store' );
 $islabeya_metrics = array();
 if ( $islabeya_can_sales ) {
 	$islabeya_metrics[] = array(
-		'icon'  => 'tags',
+		'icon'  => 'chart-bar',
 		'label' => __( 'Ventas netas', 'temaislabeya' ),
 		'value' => wc_price( dokan_author_total_sales( $islabeya_seller ) ),
 	);
@@ -82,7 +82,7 @@ if ( $islabeya_can_sales ) {
 		'value' => esc_html( number_format_i18n( (int) dokan_author_pageviews( $islabeya_seller ) ) ),
 	);
 	$islabeya_metrics[] = array(
-		'icon'  => 'credit-card',
+		'icon'  => 'wallet',
 		'label' => __( 'Saldo disponible', 'temaislabeya' ),
 		'value' => dokan_get_seller_balance( $islabeya_seller ),
 		'url'   => $islabeya_withdraw_url,

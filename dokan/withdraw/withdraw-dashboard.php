@@ -27,7 +27,7 @@ $islabeya_settings = dokan_get_navigation_url( 'settings/payment' );
 ?>
 <div class="islabeya-ord-stats">
 	<section class="islabeya-ord-card islabeya-ord-stat islabeya-ord-stat--balance" aria-labelledby="islabeya-withdraw-balance-title">
-		<h2 class="islabeya-ord-stat__label" id="islabeya-withdraw-balance-title"><?php islabeya_icon( 'credit-card' ); ?><?php esc_html_e( 'Saldo disponible', 'temaislabeya' ); ?></h2>
+		<h2 class="islabeya-ord-stat__label" id="islabeya-withdraw-balance-title"><?php islabeya_icon( 'wallet' ); ?><?php esc_html_e( 'Saldo disponible', 'temaislabeya' ); ?></h2>
 		<p class="islabeya-ord-stat__value" id="islabeya-withdraw-balance"><?php echo wp_kses_post( $balance ); ?></p>
 		<?php do_action( 'dokan_withdraw_content_after_balance' ); ?>
 		<?php if ( $islabeya_manual ) : ?>

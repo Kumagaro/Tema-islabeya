@@ -407,7 +407,8 @@ body.islabeya-dsh-body .islabeya-set-head .dokan-loading {
 	opacity: 0.6;
 }
 
-.islabeya-set-img__pick {
+body.islabeya-dsh-body .islabeya-set .islabeya-set-img__pick {
+	display: inline-flex; /* Dokan pone display: block a las etiquetas: sin esto el icono queda pegado al texto. */
 	cursor: pointer;
 }
 

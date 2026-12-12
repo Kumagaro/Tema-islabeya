@@ -111,7 +111,7 @@ do_action( 'dokan_settings_before_form', $current_user, $profile_info );
 						<p class="islabeya-set-hint" id="<?php echo esc_attr( $islabeya_pid ); ?>-hint"><?php echo esc_html( $islabeya_img['help'] ); ?></p>
 						<div class="islabeya-set-img__actions">
 							<input class="islabeya-set-img__file" type="file" id="<?php echo esc_attr( $islabeya_pid ); ?>-file" accept="image/jpeg,image/png,image/webp" aria-describedby="<?php echo esc_attr( $islabeya_pid ); ?>-hint <?php echo esc_attr( $islabeya_pid ); ?>-err" data-set-image-file>
-							<label class="islabeya-btn islabeya-btn--secondary islabeya-set-img__pick" for="<?php echo esc_attr( $islabeya_pid ); ?>-file"><?php islabeya_icon( 'camera' ); ?><span data-set-image-pick><?php echo esc_html( $islabeya_img['pick'] ); ?></span></label>
+							<label class="islabeya-btn islabeya-btn--secondary islabeya-set-img__pick" for="<?php echo esc_attr( $islabeya_pid ); ?>-file"><?php islabeya_icon( 'upload' ); ?><span data-set-image-pick><?php echo esc_html( $islabeya_img['pick'] ); ?></span></label>
 							<button type="button" class="islabeya-set-img__remove" data-set-image-remove<?php echo $islabeya_img['id'] ? '' : ' hidden'; ?>><?php echo esc_html( $islabeya_img['remove'] ); ?></button>
 						</div>
 						<p class="islabeya-field-error" id="<?php echo esc_attr( $islabeya_pid ); ?>-err" role="alert" hidden></p>

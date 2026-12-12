@@ -245,7 +245,7 @@ do_action( 'dokan_dashboard_wrap_start' );
 								<div class="dokan-feat-image-upload dokan-new-product-featured-img islabeya-prod-cover">
 									<div class="instruction-inside<?php echo $feat_id ? ' dokan-hide' : ''; ?>">
 										<input type="hidden" name="feat_image_id" class="dokan-feat-image-id" value="<?php echo esc_attr( $feat_id ); ?>">
-										<a href="#" class="dokan-feat-image-btn islabeya-btn islabeya-btn--secondary" role="button" aria-describedby="islabeya-prod-images-help"><?php islabeya_icon( 'camera' ); ?><?php esc_html_e( 'Subir imagen de portada', 'temaislabeya' ); ?></a>
+										<a href="#" class="dokan-feat-image-btn islabeya-btn islabeya-btn--secondary" role="button" aria-describedby="islabeya-prod-images-help"><?php islabeya_icon( 'upload' ); ?><?php esc_html_e( 'Subir imagen de portada', 'temaislabeya' ); ?></a>
 									</div>
 
 									<div class="image-wrap<?php echo $feat_id ? '' : ' dokan-hide'; ?>">
@@ -287,7 +287,7 @@ do_action( 'dokan_dashboard_wrap_start' );
 													</li>
 												<?php endforeach; ?>
 												<li class="add-image add-product-images">
-													<a href="#" class="add-product-images" role="button"><span aria-hidden="true">+</span><span class="islabeya-prod-add-label"><?php esc_html_e( 'Añadir a la galería', 'temaislabeya' ); ?></span></a>
+													<a href="#" class="add-product-images" role="button"><?php islabeya_icon( 'plus' ); ?><span class="islabeya-prod-add-label"><?php esc_html_e( 'Añadir a la galería', 'temaislabeya' ); ?></span></a>
 												</li>
 											</ul>
 											<input type="hidden" id="product_image_gallery" name="product_image_gallery" value="<?php echo esc_attr( $product_images ); ?>">

@@ -664,7 +664,12 @@ function islabeya_auth_render( $screen ) {
 	if ( 'login' === $screen && isset( $_GET['password-reset'] ) && 'true' === $_GET['password-reset'] ) {
 		islabeya_auth_state( array( 'status' => 'Tu contraseña se actualizó. Ya puedes iniciar sesión con la nueva contraseña.' ) );
 	}
-	islabeya_auth_state( array( 'seller' => 'register' === $screen && islabeya_auth_is_seller() ) );
+	islabeya_auth_state(
+		array(
+			'screen' => $screen,
+			'seller' => 'register' === $screen && islabeya_auth_is_seller(),
+		)
+	);
 
 	get_header( 'fullheight' );
 	get_template_part( 'template-parts/auth/screen', null, array( 'screen' => $screen ) );
@@ -829,3 +834,22 @@ function islabeya_auth_wp_robots( $robots ) {
 	return $robots;
 }
 add_filter( 'wp_robots', 'islabeya_auth_wp_robots', 99 ); // Después de WooCommerce, que añade nofollow a Mi cuenta.
+
+/**
+ * Descripción de la pantalla de acceso (sobria, en español). Con Yoast no se imprime: usa la suya.
+ */
+function islabeya_auth_meta_description() {
+	if ( defined( 'WPSEO_VERSION' ) || ! islabeya_is_auth_page() ) {
+		return;
+	}
+	$texts  = array(
+		'login'    => 'Inicia sesión en tu cuenta de IslaBeya para ver tus pedidos y tus productos favoritos.',
+		'register' => 'Crea tu cuenta de IslaBeya para comprar o vender en la tienda.',
+		'recover'  => 'Recupera el acceso a tu cuenta de IslaBeya con el correo con el que te registraste.',
+		'reset'    => 'Elige una nueva contraseña para tu cuenta de IslaBeya.',
+		'created'  => 'Tu cuenta de IslaBeya está lista.',
+	);
+	$screen = (string) ( islabeya_auth_state()['screen'] ?? 'login' );
+	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $texts[ $screen ] ?? $texts['login'] ) );
+}
+add_action( 'wp_head', 'islabeya_auth_meta_description', 1 );

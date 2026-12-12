@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 if ( empty( $withdraw_requests ) ) :
 	?>
 	<section class="islabeya-ord-card islabeya-ord-empty">
-		<span class="islabeya-ord-empty__icon" aria-hidden="true"><?php islabeya_icon( 'credit-card' ); ?></span>
+		<span class="islabeya-ord-empty__icon" aria-hidden="true"><?php islabeya_icon( 'wallet' ); ?></span>
 		<h2 class="islabeya-ord-empty__title"><?php esc_html_e( 'No tienes solicitudes pendientes', 'temaislabeya' ); ?></h2>
 		<p class="islabeya-ord-empty__text"><?php esc_html_e( 'Cuando pidas un retiro, aparecerá aquí hasta que se revise.', 'temaislabeya' ); ?></p>
 		<a class="islabeya-btn" href="<?php echo esc_url( dokan_get_navigation_url( 'withdraw' ) . '#islabeya-withdraw-form' ); ?>"><?php esc_html_e( 'Solicitar un retiro', 'temaislabeya' ); ?></a>

@@ -214,12 +214,10 @@ function islabeya_prod_delivery_card( $post_id ) {
 	$current = (string) get_post_meta( $post_id, '_shipping_type', true );
 	$current = '' === $current ? 'gratuito' : $current;
 	$options = array(
-		'gratuito' => array( __( 'Envío gratuito', 'temaislabeya' ), __( 'Envío sin coste adicional para el cliente.', 'temaislabeya' ) ),
-		'recogida' => array( __( 'Recogida en el local', 'temaislabeya' ), __( 'El cliente recoge el producto en tu tienda.', 'temaislabeya' ) ),
+		'gratuito'         => array( __( 'Envío gratuito', 'temaislabeya' ), __( 'Lo enviamos a domicilio sin coste para el cliente.', 'temaislabeya' ) ),
+		'gratis-provincia' => array( __( 'Envío gratis a provincias asignadas', 'temaislabeya' ), __( 'Envío gratis solo a las provincias que asigna el equipo de IslaBeya.', 'temaislabeya' ) ),
+		'recogida'         => array( __( 'Recogida en la tienda', 'temaislabeya' ), __( 'El cliente recoge el producto en tu tienda. Si quieres, también puedes entregar a domicilio.', 'temaislabeya' ) ),
 	);
-	if ( 'gratis-provincia' === $current ) {
-		$options['gratis-provincia'] = array( __( 'Envío gratis por provincia', 'temaislabeya' ), __( 'Las provincias las configura el equipo de IslaBeya.', 'temaislabeya' ) );
-	}
 	?>
 	<section class="islabeya-prod-card islabeya-prod-delivery" aria-labelledby="islabeya-prod-delivery-title">
 		<h2 class="islabeya-prod-card__title" id="islabeya-prod-delivery-title"><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></h2>
@@ -235,6 +233,7 @@ function islabeya_prod_delivery_card( $post_id ) {
 				</label>
 			<?php endforeach; ?>
 		</div>
+		<?php islabeya_ent_product_block( $post_id, $current ); ?>
 	</section>
 	<?php
 }

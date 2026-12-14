@@ -1,0 +1,433 @@
+/*
+ * Panel del vendedor, domicilio (Entrega v2, paquete E2): bloque «Domicilio» del formulario de producto y tarjeta de
+ * tarifas de Ajustes > Tienda. Solo tokens del tema; sin :has() (RNF-203); respeta prefers-reduced-motion.
+ * Se carga después de dokan-products.css o dokan-settings.css (inc/dokan-entrega.php).
+ */
+
+.islabeya-ent [hidden],
+.islabeya-ent-store [hidden] {
+	display: none !important;
+}
+
+.islabeya-ent {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 20px;
+	padding-top: 20px;
+	border-top: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-ent-store {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.islabeya-ent__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+/* ---------- Avisos de ayuda (recuadros, no tooltips) ---------- */
+.islabeya-ent-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface-alt);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-ent-note > .islabeya-icon,
+.islabeya-ent-note > svg {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	margin-top: 1px;
+}
+
+.islabeya-ent-note p,
+.islabeya-ent-note ol {
+	margin: 0;
+}
+
+.islabeya-ent-note p + p,
+.islabeya-ent-note ol + p,
+.islabeya-ent-note p + ol {
+	margin-top: 6px;
+}
+
+.islabeya-ent-note a {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.islabeya-ent-note--key {
+	border-color: var(--islabeya-color-brand-mid);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-ent-note--warn {
+	border-color: var(--islabeya-color-pickup-border);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+}
+
+.islabeya-ent-order {
+	padding-left: 20px;
+}
+
+/* ---------- Interruptor «También entrego a domicilio» ---------- */
+.islabeya-ent-switch {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	cursor: pointer;
+}
+
+.islabeya-ent-switch:hover {
+	border-color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-ent-switch input {
+	margin-top: 2px;
+}
+
+.islabeya-ent-switch__text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 13px;
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-ent-switch__text strong {
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+}
+
+.islabeya-ent-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* ---------- Pasos y grupos de campos ---------- */
+.islabeya-ent fieldset,
+.islabeya-ent-store fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body.islabeya-dsh-body .islabeya-ent-step__title,
+.islabeya-ent-tarifa__legend {
+	display: block;
+	margin: 0 0 8px;
+	padding: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.islabeya-ent-help {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.islabeya-ent-help a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+}
+
+.islabeya-ent-provs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 4px 12px;
+}
+
+.islabeya-ent-check,
+.islabeya-ent-radio {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: var(--islabeya-touch-target);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.islabeya-ent-check > span,
+.islabeya-ent-radio > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-ent-modo {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+}
+
+.islabeya-ent-modo > legend {
+	width: 100%;
+	margin-bottom: 4px;
+}
+
+/* ---------- Provincia marcada ---------- */
+.islabeya-ent-zones {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.islabeya-ent-zone {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 16px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-left: 5px solid var(--islabeya-color-brand-mid);
+	border-radius: var(--islabeya-radius-lg);
+}
+
+body.islabeya-dsh-body .islabeya-ent-zone__title {
+	color: var(--islabeya-color-text);
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-ent-mrows {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.islabeya-ent-mrow {
+	padding: 12px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-ent-mrow__name {
+	margin: 0 0 6px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-ent-mrow__opt {
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+/* ---------- Costo y plazo ---------- */
+.islabeya-ent-tarifa__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px 12px;
+}
+
+.islabeya-ent-f {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.islabeya-ent-f .islabeya-field {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.islabeya-ent-hint {
+	margin: 8px 0 0;
+	padding: 6px 10px;
+	border-radius: var(--islabeya-radius-sm);
+	background: var(--islabeya-color-surface-alt);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-ent-hint:empty {
+	display: none;
+}
+
+/* ---------- Vista previa ---------- */
+.islabeya-ent-preview {
+	padding: 16px;
+	border: 1.5px dashed var(--islabeya-color-brand-mid);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-ent-preview__list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-ent-preview__list li {
+	padding: 10px 12px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-ent-preview__list li.islabeya-ent-preview__warn {
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+}
+
+.islabeya-ent-preview__out {
+	min-height: 1.5em;
+	margin: 12px 0 0;
+	padding: 10px 12px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-ent-preview__out:empty {
+	display: none;
+}
+
+/* ---------- Ajustes: filas de tarifas ---------- */
+.islabeya-ent-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.islabeya-ent-empty {
+	margin: 0;
+	padding: 14px;
+	border: 1.5px dashed var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-ent-rowlist {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-ent-row {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border: 1.5px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+}
+
+.islabeya-ent-row__title {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-ent-row__place {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 12px;
+}
+
+.islabeya-ent-row__remove {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	align-self: flex-start;
+	min-height: var(--islabeya-touch-target);
+	padding: 0 12px;
+	border: 1.5px solid var(--islabeya-color-error-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-error-dark);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.islabeya-ent-row__remove:hover {
+	background: var(--islabeya-color-error-bg);
+}
+
+.islabeya-ent-row__remove .islabeya-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.islabeya-ent-add {
+	align-self: flex-start;
+}
+
+.islabeya-ent button:focus-visible,
+.islabeya-ent a:focus-visible,
+.islabeya-ent-store button:focus-visible,
+.islabeya-ent-store a:focus-visible,
+.islabeya-ent-store input:focus-visible,
+.islabeya-ent input:focus-visible {
+	outline: var(--islabeya-focus-ring);
+	outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+	.islabeya-ent-tarifa__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.islabeya-ent-tarifa__grid > .islabeya-ent-f:first-child {
+		grid-column: 1 / -1;
+	}
+
+	.islabeya-ent-row__place {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.islabeya-ent-zone,
+	.islabeya-ent-row,
+	.islabeya-ent-preview {
+		padding: 12px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-ent *,
+	.islabeya-ent-store * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

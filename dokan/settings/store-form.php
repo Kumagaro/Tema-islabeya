@@ -218,6 +218,8 @@ do_action( 'dokan_settings_before_form', $current_user, $profile_info );
 
 	<?php do_action( 'dokan_settings_before_store_map', $current_user, $profile_info ); ?>
 
+	<?php do_action( 'islabeya_set_after_address', $current_user ); ?>
+
 	<?php if ( dokan_has_map_api_key() ) : ?>
 		<section class="islabeya-set-card" aria-labelledby="islabeya-set-map-title">
 			<div class="islabeya-set-card__head">

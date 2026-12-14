@@ -1364,3 +1364,330 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	outline: var(--islabeya-focus-ring);
 	outline-offset: 1px;
 }
+/* ---------- Entrega mixta: bloques con color e icono fijos (spec-entrega-v2 §4) ----------
+   Verde + camión = a casa; naranja + caja = lo recoges tú; azul + ubicación = cabecera de provincia.
+   La información nunca va solo en color: cada bloque lleva icono y título, y cada línea su texto. */
+.islabeya-entrega {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+
+.islabeya-entrega__aviso {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0;
+	padding: 14px 16px;
+	border: 2px solid var(--islabeya-color-brand-dark);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.islabeya-entrega__aviso .islabeya-icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 18px;
+}
+
+.islabeya-entrega__ayuda {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-entrega-pago__titulo {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-entrega-bloque {
+	--bloque: var(--islabeya-color-home);
+	--bloque-soft: var(--islabeya-color-home-soft);
+	--bloque-borde: var(--islabeya-color-home-border);
+
+	min-width: 0;
+	padding: 12px 14px;
+	border: 1.5px solid var(--bloque-borde);
+	border-left-width: 6px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--bloque-soft);
+}
+
+.islabeya-entrega-bloque--recogida {
+	--bloque: var(--islabeya-color-pickup);
+	--bloque-soft: var(--islabeya-color-pickup-soft);
+	--bloque-borde: var(--islabeya-color-pickup-border);
+}
+
+.islabeya-entrega-bloque--cabecera {
+	--bloque: var(--islabeya-color-cabecera);
+	--bloque-soft: var(--islabeya-color-cabecera-soft);
+	--bloque-borde: var(--islabeya-color-cabecera-border);
+}
+
+.islabeya-entrega-bloque__titulo {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 10px;
+	color: var(--bloque);
+	font-family: var(--islabeya-font-heading);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.islabeya-entrega-bloque__icono {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--bloque);
+	color: var(--islabeya-color-on-brand);
+	font-size: 16px;
+}
+
+.islabeya-entrega-bloque__lineas {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-entrega__linea {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 10px 12px;
+	border-radius: var(--islabeya-radius-sm);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-entrega__nombre {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-entrega__cant {
+	color: var(--islabeya-color-text-secondary);
+	font-weight: 400;
+}
+
+.islabeya-entrega__eta,
+.islabeya-entrega__nota,
+.islabeya-entrega__tienda span {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-entrega__eta,
+.islabeya-entrega__tienda span {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.islabeya-entrega__tienda {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.islabeya-entrega__tienda .islabeya-entrega__tienda-titulo {
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-entrega__motivo {
+	color: var(--islabeya-color-pickup);
+	font-weight: 600;
+}
+
+.islabeya-entrega__motivo.is-error {
+	color: var(--islabeya-color-error);
+}
+
+/* Chip de «Tu pedido» (columna izquierda y resumen): mismo color e icono que su bloque. */
+.islabeya-forma {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	padding: 3px 10px;
+	border: 1px solid var(--islabeya-color-home-border);
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-home-soft);
+	color: var(--islabeya-color-home);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.islabeya-forma--recogida {
+	border-color: var(--islabeya-color-pickup-border);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+}
+
+.islabeya-forma--cabecera {
+	border-color: var(--islabeya-color-cabecera-border);
+	background: var(--islabeya-color-cabecera-soft);
+	color: var(--islabeya-color-cabecera);
+}
+
+.islabeya-entrega__detalle {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+/* Elección por producto: dos opciones grandes, con costo y plazo dentro de la propia opción. */
+.islabeya-entrega-eleccion {
+	margin-top: 6px;
+}
+
+.islabeya-entrega-eleccion fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.islabeya-entrega-eleccion__legend {
+	margin-bottom: 4px;
+	padding: 0;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+/* WooCommerce da a «.form-row label» display:block: se recupera la fila casilla + texto. */
+.islabeya-entrega-eleccion.form-row .islabeya-entrega-opcion {
+	display: flex;
+	width: 100%;
+	margin: 0;
+	align-items: flex-start;
+	gap: 10px;
+	cursor: pointer;
+}
+
+.islabeya-entrega-eleccion.form-row .islabeya-entrega-opcion input {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	margin: 12px 0 0;
+	accent-color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-entrega-opcion__texto {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-sm);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+}
+
+.islabeya-entrega-opcion__texto strong {
+	color: var(--islabeya-color-text);
+	font-size: 13px;
+}
+
+.islabeya-entrega-opcion--recogida input:checked + .islabeya-entrega-opcion__texto {
+	border-color: var(--islabeya-color-pickup);
+	background: var(--islabeya-color-pickup-soft);
+	box-shadow: inset 0 0 0 1px var(--islabeya-color-pickup);
+}
+
+.islabeya-entrega-opcion--domicilio input:checked + .islabeya-entrega-opcion__texto {
+	border-color: var(--islabeya-color-home);
+	background: var(--islabeya-color-home-soft);
+	box-shadow: inset 0 0 0 1px var(--islabeya-color-home);
+}
+
+.islabeya-entrega-opcion input:focus-visible + .islabeya-entrega-opcion__texto {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
+}
+
+/* Casilla obligatoria de recogida. */
+.islabeya-entrega-ack {
+	margin: 0;
+	padding: 12px 14px;
+	border: 2px solid var(--islabeya-color-pickup);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+	font-weight: 700;
+}
+
+/* WooCommerce da a .input-checkbox display:inline y margen negativo: aquí se recupera la casilla del tema (base.css). */
+.islabeya-checkout-card .islabeya-entrega-ack.form-row input.input-checkbox {
+	display: inline-grid;
+	flex: none;
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	border-color: var(--islabeya-color-pickup);
+}
+
+.islabeya-checkout-card .islabeya-entrega-ack.form-row input.input-checkbox:checked {
+	background: var(--islabeya-color-pickup);
+}
+
+.islabeya-entrega-ack .islabeya-field-error {
+	margin-top: 6px;
+}
+
+/* El mensaje propio (.islabeya-field-error) ya dice lo mismo: el de WooCommerce solo lo duplicaría. */
+.islabeya-entrega-ack .checkout-inline-error-message {
+	display: none;
+}
+
+.islabeya-entrega-pago {
+	margin-bottom: 16px;
+}
+
+/* Confirmación y recibo: la misma lista de bloques en la tarjeta de 640 px. */
+.islabeya-entrega-pedido {
+	margin: 0 0 16px;
+	text-align: left;
+}
+
+.islabeya-entrega-pedido .islabeya-entrega-bloque__titulo {
+	font-size: 15px;
+}
+
+@media (max-width: 479px) {
+	.islabeya-entrega-bloque {
+		padding: 10px;
+	}
+
+	.islabeya-entrega__linea {
+		padding: 8px 10px;
+	}
+}

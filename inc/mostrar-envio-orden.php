@@ -16,9 +16,14 @@ function display_shipping_in_order($item_id, $item, $order) {
     $shipping_type = $item->get_meta('_shipping_type');
     
     if ($shipping_type) {
-        $text = ($shipping_type == 'recogida') ? 'Recogida en el Local' : 'Envío Gratuito';
-        $color = ($shipping_type == 'recogida') ? '#ff6b35' : '#00b894';
-        $background = ($shipping_type == 'recogida') ? '#fff5f0' : '#f0f9f4';
+        $pickup     = 'recogida' === $shipping_type;
+        $delivery   = islabeya_order_line_delivery( $item ); // Entrega v2: lo elegido manda sobre el tipo del producto.
+        if ( $delivery ) {
+            $pickup = 'recogida' === $delivery['forma'];
+        }
+        $text = $pickup ? 'Recogida en el Local' : ( $delivery && 'R1D' === $delivery['regla'] ? $delivery['etiqueta'] : ( $delivery && 'cabecera' === $delivery['forma'] ? 'Entrega en la cabecera de provincia' : 'Envío Gratuito' ) );
+        $color = $pickup ? '#ff6b35' : '#00b894';
+        $background = $pickup ? '#fff5f0' : '#f0f9f4';
         
         echo '<br><div style="
             display: inline-block;

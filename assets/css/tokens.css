@@ -51,6 +51,12 @@
 	--islabeya-color-pickup: #8f3b00;              /* recogida en tienda: texto e icono, AA sobre el fondo suave */
 	--islabeya-color-pickup-soft: #fff1e6;
 	--islabeya-color-pickup-border: #f5c9a6;
+	--islabeya-color-home: #0a6b47;                /* domicilio: verde, AA sobre --islabeya-color-home-soft */
+	--islabeya-color-home-soft: #e3f5e8;
+	--islabeya-color-home-border: #9be7af;
+	--islabeya-color-cabecera: #0b4f9c;            /* entrega en la cabecera de provincia: azul, AA (~7:1) sobre su fondo suave */
+	--islabeya-color-cabecera-soft: #e8f1fb;
+	--islabeya-color-cabecera-border: #a9c8ec;
 
 	/* Portada: colores de los degradados de la REF (carrusel, banners, destacados y sección solar) */
 	--islabeya-color-ink: #0b0b0b;

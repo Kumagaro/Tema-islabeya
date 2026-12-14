@@ -57,6 +57,9 @@ $islabeya_order = islabeya_done_key_ok( $order ) ? $order : false;
 			<?php
 			$islabeya_name     = $islabeya_order->get_billing_first_name();
 			$islabeya_delivery = islabeya_done_delivery( $islabeya_order );
+			ob_start();
+			$islabeya_blocks      = islabeya_entrega_render_pedido( $islabeya_order ); // Bloques por forma de entrega (snapshot del pedido); sin él, el texto de siempre.
+			$islabeya_blocks_html = ob_get_clean();
 			?>
 
 			<section class="islabeya-done__card" role="status">
@@ -74,9 +77,12 @@ $islabeya_order = islabeya_done_key_ok( $order ) ? $order : false;
 					?>
 				</p>
 
+				<?php echo $islabeya_blocks_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en islabeya_entrega_render_pedido(). ?>
+
 				<dl class="islabeya-done__summary">
 					<dt><?php esc_html_e( 'Productos', 'temaislabeya' ); ?></dt>
 					<dd><?php echo esc_html( islabeya_checkout_texto_productos( $islabeya_order->get_item_count() ) ); ?></dd>
+					<?php if ( ! $islabeya_blocks ) : ?>
 					<dt><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></dt>
 					<dd>
 						<?php echo esc_html( $islabeya_delivery['text'] ); ?>
@@ -87,6 +93,7 @@ $islabeya_order = islabeya_done_key_ok( $order ) ? $order : false;
 							<span class="islabeya-done__note"><?php echo esc_html( $islabeya_delivery['coverage'] ); ?></span>
 						<?php endif; ?>
 					</dd>
+					<?php endif; ?>
 					<dt><?php esc_html_e( 'Pago', 'temaislabeya' ); ?></dt>
 					<dd><?php echo esc_html( wp_strip_all_tags( $islabeya_order->get_payment_method_title() ) ); ?></dd>
 					<dt class="islabeya-done__total"><?php esc_html_e( 'Total', 'temaislabeya' ); ?></dt>

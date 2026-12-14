@@ -66,11 +66,17 @@ try {
 	unset( $_POST['post_data'] );
 	$islabeya_chk( 'sin formulario, 0', 0 === islabeya_checkout_provincia_envio() );
 
-	// Resumen de envío: R2 -> Aerovaradero-like (moto_aerovaradero) con el transportista de la regla.
-	$islabeya_info = islabeya_checkout_obtener_info_envio_producto( $islabeya_pid, $islabeya_root[0]->term_id );
-	$islabeya_chk( 'resumen R2', 'moto_aerovaradero' === $islabeya_info['tipo'] && false !== strpos( $islabeya_info['etiqueta'], 'Transportista de prueba' ) );
+	// Estado de entrega de la línea: R2 -> cabecera de provincia con el transportista de la regla; R1 -> recogida.
+	wc_load_cart();
+	WC()->cart->empty_cart();
+	add_filter( 'woocommerce_is_purchasable', '__return_true', 99 );
+	$islabeya_p->set_status( 'publish' );
+	$islabeya_p->save();
+	$islabeya_key = WC()->cart->add_to_cart( $islabeya_pid );
+	$islabeya_est = islabeya_checkout_estado( $islabeya_root[0]->term_id, 0, array() )['lineas'][ $islabeya_key ];
+	$islabeya_chk( 'resumen R2', 'cabecera' === $islabeya_est['forma'] && false !== strpos( $islabeya_est['etiqueta'], 'Transportista de prueba' ) && 'Cobertura de prueba' === $islabeya_est['nota'] );
 	update_post_meta( $islabeya_pid, '_shipping_type', 'recogida' );
-	$islabeya_chk( 'resumen R1', 'recogida' === islabeya_checkout_obtener_info_envio_producto( $islabeya_pid, $islabeya_root[0]->term_id )['tipo'] );
+	$islabeya_chk( 'resumen R1', 'recogida' === islabeya_checkout_estado( $islabeya_root[0]->term_id, 0, array() )['lineas'][ $islabeya_key ]['forma'] );
 	update_post_meta( $islabeya_pid, '_shipping_type', 'gratuito' );
 
 	// Snapshot: el hook de línea guarda los valores de la regla.
@@ -91,6 +97,10 @@ try {
 	$islabeya_chk( 'sin snapshot en R1', '' === $islabeya_item2->get_meta( '_islabeya_carrier_snapshot' ) );
 } finally {
 	remove_filter( 'pre_option_' . ISLABEYA_OPT_RULES, $islabeya_rules );
+	remove_filter( 'woocommerce_is_purchasable', '__return_true', 99 );
+	if ( WC()->cart ) {
+		WC()->cart->empty_cart();
+	}
 	if ( $islabeya_order ) {
 		$islabeya_order->delete( true );
 	}

@@ -35,6 +35,12 @@ function save_shipping_to_order($item, $cart_item_key, $values, $order) {
             $text = 'Envío Gratuito';
         }
         
+        // Entrega v2: lo elegido (domicilio, cabecera) manda sobre el tipo del producto (recogida).
+        $delivery = islabeya_order_line_delivery( $item );
+        if ( $delivery && 'recogida' === $shipping_type && 'recogida' !== $delivery['forma'] ) {
+            $text = $delivery['etiqueta'];
+        }
+
         // Guardar metadato invisible (para uso interno)
         $item->add_meta_data('_shipping_type', $shipping_type);
         

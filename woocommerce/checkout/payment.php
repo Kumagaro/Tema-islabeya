@@ -34,6 +34,7 @@ $islabeya_step = 'none' === islabeya_checkout_modo() ? 2 : 3;
 			<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Método de pago', 'temaislabeya' ); ?></h3>
 		</legend>
 		<div class="islabeya-checkout-step__body">
+			<?php islabeya_entrega_pago(); // Cómo recibirá cada producto y, con recogida, la casilla obligatoria. ?>
 			<?php if ( WC()->cart && WC()->cart->needs_payment() ) : ?>
 				<ul class="wc_payment_methods payment_methods methods<?php echo count( (array) $available_gateways ) > 1 ? '' : ' islabeya-pay--single'; ?>">
 					<?php

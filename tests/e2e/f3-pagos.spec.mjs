@@ -135,6 +135,7 @@ test.describe( 'pedido con las pasarelas de prueba (con JS)', () => {
 		test.setTimeout( 400000 );
 		await hastaElPago( page );
 		await page.locator( 'label[for="payment_method_islabeya_test"]' ).click();
+		await page.locator( '#islabeya_ack_recogida' ).check(); // con recogida, la casilla es obligatoria (entrega v2)
 		await page.locator( '#place_order' ).click();
 		await expect( page ).toHaveURL( /order-received\/\d+/, { timeout: 150000 } );
 		const id = page.url().match( /order-received\/(\d+)/ )[ 1 ];
@@ -152,6 +153,7 @@ test.describe( 'pedido con las pasarelas de prueba (con JS)', () => {
 		await hastaElPago( page );
 		await page.locator( 'label[for="payment_method_islabeya_test_card"]' ).click();
 		await page.fill( '#tc-num', '4000 0000 0000 0000' );
+		await page.locator( '#islabeya_ack_recogida' ).check();
 		await page.locator( '#place_order' ).click();
 		const alerta = page.locator( '#islabeya-checkout-alert' );
 		await expect( alerta ).toBeVisible( { timeout: 150000 } );

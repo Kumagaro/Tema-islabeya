@@ -446,13 +446,14 @@ test.describe( 'Tu pedido editable (con JS)', () => {
 		await expect( moto.getByRole( 'link', { name: /^Eliminar Moto Torvan/ } ) ).toBeVisible();
 		await expect( moto.locator( '.islabeya-checkout-products__line' ) ).toContainText( '€' );
 		await expect( moto.locator( '.islabeya-checkout-products__unit' ) ).toHaveText( /€.+\sEUR\sc\/u$/ );
-		await expect( moto.locator( '.islabeya-checkout-products__delivery' ) ).toContainText( 'Envío gratis' );
-		await expect( moto.locator( '.islabeya-checkout-products__eta' ) ).toHaveText( /Entrega estimada: del \d+ \S+ al \d+ \S+/ );
+		await expect( moto.locator( '.islabeya-forma--domicilio' ) ).toHaveText( 'Te lo llevamos a casa' );
+		await expect( moto.locator( '.islabeya-entrega__dato' ) ).toContainText( 'Envío gratis' );
+		await expect( moto.locator( '.islabeya-entrega__eta' ) ).toHaveText( /Entrega estimada: del \d+ \S+ al \d+ \S+/ );
 		for ( const n of [ 1, 2 ] ) {
 			const linea = LINEA( page, n );
-			await expect( linea.locator( '.islabeya-checkout-products__delivery' ) ).toHaveText( 'Recogida en local' );
-			await expect( linea.locator( '.islabeya-checkout-products__eta' ) ).toHaveCount( 0 );
-			await expect( linea.locator( '.islabeya-checkout-products__stores, .islabeya-checkout-products__pickup' ) ).toHaveCount( 1 );
+			await expect( linea.locator( '.islabeya-forma--recogida' ) ).toHaveText( 'Lo recoges tú' );
+			await expect( linea.locator( '.islabeya-entrega__eta' ) ).toHaveCount( 0 );
+			await expect( linea.locator( '.islabeya-entrega__tienda' ) ).toHaveCount( 1 );
 		}
 		await expect( page.locator( '.islabeya-checkout-products__more' ) ).toHaveText( 'Seguir comprando' );
 	} );

@@ -652,7 +652,8 @@ function islabeya_delivery_info_recogida( array $info, $product, $province, $mun
 /**
  * Cargos de domicilio por tienda para un carrito, listos para `WC()->cart->add_fee()` (no los aplica). Solo cuentan las
  * líneas de recogida que el cliente eligió «domicilio» y cuya zona lo admite. Importe de la tienda = suma del costo de
- * cada línea (no se multiplica por la cantidad); plazo de la tienda = el más largo de sus líneas.
+ * cada línea (no se multiplica por la cantidad); plazo de la tienda = el más largo de sus líneas. Esa convención (por
+ * confirmar con el usuario) vive solo aquí: para cobrar por unidad o un máximo por tienda, filtro `islabeya_domicilio_cart_fees`.
  *
  * @param array[]  $items        Líneas con `product_id` (y `variation_id`) o `data` (WC_Product), como `WC()->cart->get_cart()`.
  * @param int      $provincia_id Provincia de envío.
@@ -703,5 +704,13 @@ function islabeya_domicilio_cart_fees( array $items, $provincia_id, $municipio_i
 			'ambito'     => $r['ambito'],
 		);
 	}
-	return array_values( $fees );
+	/**
+	 * Cargos por tienda ya calculados: permite cambiar la convención (por unidad, máximo por tienda…) sin tocar el checkout.
+	 *
+	 * @param array[] $fees         Cargos (ver el retorno de la función).
+	 * @param array[] $items        Líneas del carrito.
+	 * @param int     $provincia_id Provincia de envío.
+	 * @param int     $municipio_id Municipio de envío.
+	 */
+	return apply_filters( 'islabeya_domicilio_cart_fees', array_values( $fees ), $items, (int) $provincia_id, (int) $municipio_id );
 }

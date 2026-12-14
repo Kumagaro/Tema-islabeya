@@ -75,78 +75,9 @@ function islabeya_checkout_cupon_columna_derecha() {
  * @return int term_id.
  */
 function islabeya_checkout_provincia_envio() {
-	$post = array();
-	if ( ! empty( $_POST['post_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		parse_str( wp_unslash( $_POST['post_data'] ), $post ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	}
-	$post = array_merge( $post, wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$post = islabeya_checkout_post();
 	$term = ! empty( $post['shipping_state'] ) && is_string( $post['shipping_state'] ) ? islabeya_checkout_provincia_term( sanitize_text_field( $post['shipping_state'] ) ) : null;
 	return $term ? (int) $term->term_id : 0;
-}
-
-/**
- * 5d) Información de entrega REAL de un producto del carrito/pedido con la regla única de islabeya_delivery_info().
- *     Conserva las claves `tipo`/`etiqueta`/`tienda` que consume el render del checkout y de "gracias".
- *
- * @param int|WC_Product $product_id ID o producto.
- * @param int|null       $province   Provincia de envío (term_id raíz); null = la del formulario del checkout.
- * @return array{ tipo:string, etiqueta:string, tienda:array, provincia?:string }
- */
-function islabeya_checkout_obtener_info_envio_producto( $product_id, $province = null ) {
-	$product = wc_get_product( $product_id );
-	if ( ! $product ) {
-		return array(
-			'tipo'     => 'gratis',
-			'etiqueta' => __( 'Envío gratis a domicilio', 'temaislabeya' ),
-			'tienda'   => array(),
-		);
-	}
-	$info = islabeya_delivery_info( $product, null === $province ? islabeya_checkout_provincia_envio() : $province );
-	$id   = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
-	$shop = function_exists( 'obtener_info_tienda_completa' ) ? obtener_info_tienda_completa( $id ) : array();
-
-	$out = array(
-		'tipo'     => 'gratis',
-		'etiqueta' => $info['ship']['text'],
-		'tienda'   => $shop,
-		'eta'      => $info['eta'],
-		'dias'     => $info['days'],
-		'nota'     => $info['note'],
-	);
-	if ( 'recogida' === $info['mode'] ) {
-		$out['tipo']     = 'recogida';
-		$out['etiqueta'] = __( 'Recogida en local', 'temaislabeya' );
-	} elseif ( 'R2' === $info['rule'] ) {
-		$out['tipo'] = 'moto_aerovaradero';
-	} elseif ( 'R4' === $info['rule'] ) {
-		$out['tipo']      = 'gratis_provincia';
-		$names            = wp_list_pluck( array_filter( wp_get_post_terms( $id, 'provincia' ), static fn( $t ) => ! $t->parent ), 'name' );
-		$out['provincia'] = $names ? wp_sprintf( '%l', array_values( $names ) ) : 'Villa Clara'; // Comboxpress sin términos.
-		$out['etiqueta']  = $out['provincia'];
-	}
-	return $out;
-}
-
-/**
- * 6b) Tiendas donde recoger (RF-043.CA2): nombre, dirección y contacto del vendedor.
- *
- * @param array[] $stores Cada una con store_name, address, phone y email.
- */
-function islabeya_checkout_render_tiendas_recogida( $stores ) {
-	if ( ! $stores ) {
-		return;
-	}
-	echo '<ul class="islabeya-checkout-products__stores">';
-	foreach ( $stores as $store ) {
-		echo '<li><strong>' . esc_html( $store['store_name'] ) . '</strong>';
-		foreach ( array( 'address', 'phone', 'email' ) as $key ) {
-			if ( ! empty( $store[ $key ] ) ) {
-				echo '<span>' . esc_html( $store[ $key ] ) . '</span>';
-			}
-		}
-		echo '</li>';
-	}
-	echo '</ul>';
 }
 
 /**
@@ -167,8 +98,8 @@ function islabeya_checkout_texto_productos( $count ) {
  */
 function islabeya_checkout_lista_productos() {
 	// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- ganchos de WooCommerce.
-	$province = islabeya_checkout_provincia_envio();
-	printf( '<ul class="islabeya-checkout-products__list" data-mode="%s" data-nonce="%s">', esc_attr( islabeya_checkout_modo() ), esc_attr( wp_create_nonce( 'islabeya_cart' ) ) );
+	$estado = islabeya_checkout_estado();
+	printf( '<ul class="islabeya-checkout-products__list" data-mode="%s" data-nonce="%s">', esc_attr( $estado['mode'] ), esc_attr( wp_create_nonce( 'islabeya_cart' ) ) );
 	foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
 		$product = apply_filters( 'woocommerce_cart_item_product', $cart_item['data'], $cart_item, $cart_item_key );
 		if ( ! $product || ! $product->exists() || $cart_item['quantity'] < 1 || ! apply_filters( 'woocommerce_checkout_cart_item_visible', true, $cart_item, $cart_item_key ) ) {
@@ -178,7 +109,6 @@ function islabeya_checkout_lista_productos() {
 		$title  = $product->get_name();
 		$qty    = (int) $cart_item['quantity'];
 		$max    = $product->get_max_purchase_quantity();
-		$ship   = islabeya_checkout_obtener_info_envio_producto( ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'], $province );
 		$parent = wc_get_product( $cart_item['product_id'] );
 		$seller = $parent ? islabeya_product_store( $parent ) : null;
 		?>
@@ -195,33 +125,7 @@ function islabeya_checkout_lista_productos() {
 					<span class="islabeya-checkout-products__seller"><?php echo wp_kses( sprintf( __( 'Vendedor: %s', 'temaislabeya' ), '<strong>' . esc_html( $seller['name'] ) . '</strong>' ), array( 'strong' => array() ) ); ?></span>
 				<?php endif; ?>
 				<?php echo $product->is_type( 'variation' ) ? wc_get_formatted_variation( $product ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce (atributos de la variación). ?>
-				<span class="islabeya-checkout-products__delivery"><?php islabeya_icon( 'recogida' === $ship['tipo'] ? 'store' : 'truck-fast' ); ?><?php echo esc_html( $ship['etiqueta'] ); ?></span>
-				<?php if ( 'recogida' === $ship['tipo'] ) : ?>
-					<?php
-					$dokan = $parent && function_exists( 'obtener_direccion_dokan_checkout' ) ? obtener_direccion_dokan_checkout( (int) get_post_field( 'post_author', $parent->get_id() ) ) : false;
-					if ( $dokan && $dokan['has_address'] ) {
-						$address = $dokan['address_data'];
-						islabeya_checkout_render_tiendas_recogida(
-							array(
-								array(
-									'store_name' => $seller ? $seller['name'] : $dokan['store_name'],
-									'address'    => implode( ', ', array_filter( array( $address['street_1'], $address['street_2'], $address['city'] ) ) ),
-									'phone'      => $dokan['phone'],
-									'email'      => $dokan['email'],
-								),
-							)
-						);
-					} else {
-						echo '<span class="islabeya-checkout-products__pickup">' . esc_html__( 'El vendedor te contactará para acordar la recogida.', 'temaislabeya' ) . '</span>';
-					}
-					?>
-				<?php else : ?>
-					<?php // Con JS, checkout-pasos.js recalcula las fechas con el reloj del navegador (RF-021.CA3). ?>
-					<span class="islabeya-checkout-products__eta" data-min="<?php echo esc_attr( $ship['dias']['min'] ); ?>" data-max="<?php echo esc_attr( $ship['dias']['max'] ); ?>"><?php islabeya_icon( 'calendar' ); ?><span><?php echo esc_html( $ship['eta'] ); ?></span></span>
-					<?php if ( $ship['nota'] ) : ?>
-						<span class="islabeya-checkout-products__note"><?php echo esc_html( $ship['nota'] ); ?></span>
-					<?php endif; ?>
-				<?php endif; ?>
+				<?php islabeya_entrega_resumen_linea( $estado['lineas'][ $cart_item_key ] ?? null ); ?>
 				<span class="islabeya-checkout-products__id"><?php esc_html_e( 'Importante: Presentar identificación y comprobante de compra.', 'temaislabeya' ); ?></span>
 				<div class="islabeya-cart__row">
 					<div class="islabeya-cart__qty">
@@ -320,6 +224,8 @@ wp_localize_script(
 				/* translators: %s: título del paso. */
 				'edit'         => __( 'Editar %s', 'temaislabeya' ),
 				'pickup'       => __( 'Recogida en tienda', 'temaislabeya' ),
+				/* translators: %s: provincia. */
+				'cabecera'     => __( 'Entrega en la cabecera de %s', 'temaislabeya' ),
 				/* translators: 1: fecha inicial, 2: fecha final. */
 				'eta'          => __( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
 				'netError'     => __( 'No pudimos comprobar los datos. Revisa tu conexión e inténtalo de nuevo.', 'temaislabeya' ),
@@ -393,9 +299,20 @@ function islabeya_forzar_pais_envio_cuba_posted( $data ) {
  */
 add_filter( 'woocommerce_checkout_posted_data', 'islabeya_checkout_rellenar_envio_recogida', 20 );
 function islabeya_checkout_rellenar_envio_recogida( $data ) {
-	if ( islabeya_carrito_necesita_envio_domicilio() ) {
+	$mode = islabeya_checkout_modo();
+	if ( 'full' === $mode ) {
 		// Aun con envío a domicilio, el país de envío nunca puede salir de Cuba.
 		$data['shipping_country'] = 'CU';
+		return $data;
+	}
+	if ( 'cabecera' === $mode ) {
+		// Solo se pidió la provincia: el destino es su cabecera (municipio y dirección los pone el servidor).
+		$estado                     = islabeya_checkout_estado();
+		$cab                        = islabeya_provincia_cabecera( $estado['provincia_id'] );
+		$data['shipping_country']   = 'CU';
+		$data['shipping_city']      = $cab ? get_term( $cab, 'provincia' )->name : '';
+		/* translators: %s: provincia */
+		$data['shipping_address_1'] = sprintf( __( 'Cabecera de %s', 'temaislabeya' ), $estado['provincia'] );
 		return $data;
 	}
 
@@ -423,20 +340,42 @@ function islabeya_checkout_rellenar_envio_recogida( $data ) {
 
 add_action( 'woocommerce_after_checkout_validation', 'islabeya_checkout_limpiar_errores_envio_recogida', 10, 2 );
 function islabeya_checkout_limpiar_errores_envio_recogida( $data, $errors ) {
-	if ( ! $errors || ! is_wp_error( $errors ) ) {
-		return;
-	}
-	if ( islabeya_carrito_necesita_envio_domicilio() ) {
+	$mode = islabeya_checkout_modo();
+	if ( ! $errors || ! is_wp_error( $errors ) || 'full' === $mode ) {
 		return;
 	}
 
-	// Eliminar errores de envío (en pedidos solo recogida no aplican).
+	// Eliminar errores de envío que no aplican: todos si no hay entrega a domicilio; solo los de municipio, dirección y
+	// nº de casa si todo llega solo hasta la cabecera de provincia.
 	foreach ( $errors->get_error_codes() as $code ) {
-		if ( 'shipping' === $code || 0 === strpos( $code, 'shipping_' ) ) {
+		$envio = 'shipping' === $code || 0 === strpos( $code, 'shipping_' );
+		if ( $envio && ( 'cabecera' !== $mode || preg_match( '/^shipping_(city|address_1|house_number|postcode)/', $code ) ) ) {
 			$errors->remove( $code );
 		}
 	}
 }
+
+// Con todo en recogida y domicilio solo opcional, la provincia de entrega es opcional; con entrega hasta la cabecera de
+// provincia se pide el destinatario y la provincia, no municipio, dirección ni nº de casa.
+add_filter(
+	'woocommerce_checkout_fields',
+	static function ( $fields ) {
+		$mode = islabeya_checkout_modo();
+		if ( isset( $fields['shipping']['shipping_state'] ) && 'optional' === $mode ) {
+			$fields['shipping']['shipping_state']['required'] = false;
+		}
+		if ( 'cabecera' === $mode ) {
+			unset( $fields['billing']['billing_identity_card'] ); // El carnet es el del destinatario (paso Entrega).
+			foreach ( array( 'shipping_first_name', 'shipping_last_name', 'shipping_state', 'shipping_phone' ) as $key ) {
+				if ( isset( $fields['shipping'][ $key ] ) ) {
+					$fields['shipping'][ $key ]['required'] = true;
+				}
+			}
+		}
+		return $fields;
+	},
+	10001
+);
 
 
 /**

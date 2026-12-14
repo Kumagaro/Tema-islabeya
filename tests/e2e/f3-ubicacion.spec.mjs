@@ -169,8 +169,9 @@ test.describe( 'checkout como invitado', () => {
 			await expect( linea( n ).locator( '.islabeya-checkout-products__id' ) ).toContainText( 'Presentar identificación y comprobante de compra' );
 		}
 		// Cada producto conserva su propio tipo de envío bajo el vendedor (única fuente de la entrega) y el total no cambia.
-		await expect( linea( 0 ).locator( '.islabeya-checkout-products__delivery' ) ).toContainText( 'Envío gratis a domicilio' );
-		await expect( linea( 1 ).locator( '.islabeya-checkout-products__delivery' ) ).toHaveText( 'Recogida en local' );
+		await expect( linea( 0 ).locator( '.islabeya-forma--domicilio' ) ).toHaveText( 'Te lo llevamos a casa' );
+		await expect( linea( 0 ).locator( '.islabeya-entrega__dato' ) ).toContainText( 'Envío gratis a domicilio' );
+		await expect( linea( 1 ).locator( '.islabeya-forma--recogida' ) ).toHaveText( 'Lo recoges tú' );
 		const subtotal = ( await page.locator( '.islabeya-review-table__fila' ).first().locator( '.islabeya-review-table__valor' ).innerText() ).replace( /\s+/g, ' ' ).trim();
 		await expect( page.locator( '.islabeya-review-table__fila--total .islabeya-review-table__valor' ) ).toContainText( subtotal );
 	} );
@@ -509,6 +510,7 @@ test.describe( 'checkout como invitado', () => {
 
 	test( 'pedido completo como invitado (facturación en España, entrega en Cuba): carrito → checkout → confirmación', async () => {
 		await page.locator( 'label[for="payment_method_islabeya_test"]' ).click();
+		await page.locator( '#islabeya_ack_recogida' ).check(); // con recogida, la casilla es obligatoria (entrega v2)
 		await page.locator( '#place_order' ).click();
 		await expect( page ).toHaveURL( /order-received\/\d+/, { timeout: 180000 } );
 		const id = page.url().match( /order-received\/(\d+)/ )[ 1 ];
@@ -574,6 +576,7 @@ test.describe( 'checkout con sesión: autocompletado y pedido completo', () => {
 		await activo( page, 3 );
 		await sinCarga( page );
 		await page.locator( 'label[for="payment_method_islabeya_test"]' ).click();
+		await page.locator( '#islabeya_ack_recogida' ).check(); // con recogida, la casilla es obligatoria (entrega v2)
 		await page.locator( '#place_order' ).click();
 		await expect( page ).toHaveURL( /order-received\/\d+/, { timeout: 180000 } );
 		const id = page.url().match( /order-received\/(\d+)/ )[ 1 ];

@@ -51,14 +51,18 @@
 		} else if (
 			paso.classList.contains('islabeya-checkout-step--shipping')
 		) {
-			partes =
-				modoEntrega() === 'reduced'
-					? [T.pickup, valor('shipping_state')]
-					: [
-							valor('shipping_state'),
-							valor('shipping_city'),
-							valor('shipping_address_1'),
-						];
+			const modo = modoEntrega();
+			if (modo === 'reduced' || modo === 'optional') {
+				partes = [T.pickup, valor('shipping_state')];
+			} else if (modo === 'cabecera') {
+				partes = [T.cabecera.replace('%s', valor('shipping_state'))];
+			} else {
+				partes = [
+					valor('shipping_state'),
+					valor('shipping_city'),
+					valor('shipping_address_1'),
+				];
+			}
 		}
 		return partes.filter((p) => p.trim()).join(' · ');
 	}
@@ -481,7 +485,7 @@
 			this.valores = {};
 			this.cuerpo
 				?.querySelectorAll(
-					'input[name]:not([type="hidden"]), select[name]'
+					'input[name]:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), select[name]'
 				)
 				.forEach((c) => (this.valores[c.name] = c.value));
 		},
@@ -493,7 +497,7 @@
 			}
 			cuerpo
 				.querySelectorAll(
-					'input[name]:not([type="hidden"]), select[name]'
+					'input[name]:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), select[name]'
 				)
 				.forEach((c) => {
 					const carnet = /identity_card$/.test(c.name);
@@ -615,7 +619,9 @@
 			{ day: 'numeric', month: 'short' }
 		);
 		document
-			.querySelectorAll('.islabeya-checkout-products__eta')
+			.querySelectorAll(
+				'.islabeya-checkout-products__eta, .islabeya-entrega__eta[data-min]'
+			)
 			.forEach((el) => {
 				const dia = (n) => {
 					const d = new Date();
@@ -631,6 +637,45 @@
 	}
 
 	/**
+	 * Elección por producto (radios dentro del fragmento de entrega): el recálculo rehace el bloque entero, así que el
+	 * foco vuelve al mismo radio y, si cambió cómo se recibe el pedido, se anuncia a lectores de pantalla.
+	 */
+	const Formas = {
+		foco: null,
+		resumen: '',
+
+		guardar() {
+			const activo = form()?.ownerDocument.activeElement;
+			this.foco = activo?.matches?.('.islabeya-entrega-eleccion input')
+				? { nombre: activo.name, valor: activo.value }
+				: null;
+			this.resumen =
+				document.querySelector('.islabeya-entrega-paso')?.dataset
+					.resumen || '';
+		},
+
+		restaurar() {
+			if (this.foco) {
+				const radios = document.getElementsByName(this.foco.nombre);
+				Array.from(radios)
+					.find((r) => r.value === this.foco.valor)
+					?.focus({ preventScroll: true });
+				this.foco = null;
+			}
+			const ahora =
+				document.querySelector('.islabeya-entrega-paso')?.dataset
+					.resumen || '';
+			if (ahora && ahora !== this.resumen) {
+				const anuncio = document.getElementById(
+					'islabeya-checkout-anuncio'
+				);
+				anuncio.textContent = '';
+				setTimeout(() => (anuncio.textContent = ahora), 50);
+			}
+		},
+	};
+
+	/**
 	 * Si al quitar productos el paso 2 aparece o desaparece (modo none), la página se recarga conservando lo escrito.
 	 */
 	const BORRADOR = 'islabeyaCheckoutBorrador';
@@ -641,11 +686,11 @@
 				'input[name]:not([type="hidden"]):not([type="checkbox"]):not(:disabled), select[name]:not(:disabled)'
 			)
 			.forEach((c) => {
-					// El carnet es un dato personal sensible: nunca se guarda en el navegador (se vuelve a escribir).
-					if (!/identity_card$/.test(c.name)) {
-						v[c.name] = c.value;
-					}
-				});
+				// El carnet es un dato personal sensible: nunca se guarda en el navegador (se vuelve a escribir).
+				if (!/identity_card$/.test(c.name)) {
+					v[c.name] = c.value;
+				}
+			});
 		try {
 			sessionStorage.setItem(BORRADOR, JSON.stringify(v));
 		} catch {
@@ -1042,6 +1087,7 @@
 			.on('checkout_error', () => Envio.errorDelServidor())
 			.on('update_checkout', () => {
 				Entrega.guardar();
+				Formas.guardar();
 				// El cupón se vuelve a pintar con cada recálculo: se recuerda si estaba abierto y lo escrito.
 				const $c = $('.islabeya-checkout-coupon');
 				Entrega.cupon = {
@@ -1063,6 +1109,7 @@
 				}
 				window.islaSelect.init();
 				Entrega.restaurar();
+				Formas.restaurar();
 				pintarPlazos();
 				aplicarGeo();
 				Pasos.ir(Math.min(Pasos.actual, total()), false);
@@ -1077,6 +1124,7 @@
 		iniciarCupon();
 		forzarEnvioACuba();
 		Entrega.guardar();
+		Formas.guardar();
 		Pasos.ir(1, false);
 	}
 

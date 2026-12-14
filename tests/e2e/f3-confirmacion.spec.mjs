@@ -266,6 +266,7 @@ test.describe( 'pedido completo por el checkout', () => {
 		await expect( page.locator( '.islabeya-checkout-step[data-step="2"]' ) ).toHaveClass( /is-active/, { timeout: 120000 } );
 		await sinCarga();
 		await page.locator( 'label[for="payment_method_islabeya_test"]' ).click();
+		await page.locator( '#islabeya_ack_recogida' ).check(); // con recogida, la casilla es obligatoria (entrega v2)
 		await page.locator( '#place_order' ).click();
 		await expect( page ).toHaveURL( /order-received\/\d+/, { timeout: 150000 } );
 		const id = page.url().match( /order-received\/(\d+)/ )[ 1 ];

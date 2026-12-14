@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 <div class="woocommerce-shipping-fields">
 	<?php // Modo con el que se pintó el paso: si la provincia lo cambia, el servidor lo devuelve de nuevo (islabeya_checkout_fragmento_entrega). ?>
 	<input type="hidden" name="islabeya_step2_mode" value="<?php echo esc_attr( islabeya_checkout_modo() ); ?>" />
+	<?php echo islabeya_entrega_paso_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. Aviso de formas de entrega, bloques y elección por producto. ?>
 	<?php if ( true === WC()->cart->needs_shipping_address() ) : ?>
 
 		<?php
@@ -51,15 +52,20 @@ defined( 'ABSPATH' ) || exit;
 			<div class="woocommerce-shipping-fields__field-wrapper islabeya-checkout-fields">
 				<?php
 				// Campos nativos de WooCommerce en el orden de functions.php (la provincia de envío primero).
-				// 'reduced' (todo se recoge con esa provincia, RF-044.CA4): solo provincia y carnet del comprador.
-				$islabeya_reduced = 'reduced' === islabeya_checkout_modo();
+				// 'reduced' (todo se recoge con esa provincia, RF-044.CA4): solo provincia y carnet del comprador; 'optional'
+				// (todo es recogida y el domicilio es opcional): solo la provincia; 'cabecera': sin municipio, dirección ni nº de casa.
+				$islabeya_mode    = islabeya_checkout_modo();
+				$islabeya_reduced = in_array( $islabeya_mode, array( 'reduced', 'optional' ), true );
 				$islabeya_billing = $checkout->get_checkout_fields( 'billing' );
 				foreach ( $checkout->get_checkout_fields( 'shipping' ) as $key => $field ) {
 					if ( $islabeya_reduced && 'shipping_state' !== $key && 'shipping_country' !== $key ) {
 						continue;
 					}
+					if ( 'cabecera' === $islabeya_mode && in_array( $key, islabeya_checkout_campos_sin_cabecera(), true ) ) {
+						continue;
+					}
 					woocommerce_form_field( $key, $field, $checkout->get_value( $key ) );
-					if ( $islabeya_reduced && 'shipping_state' === $key ) {
+					if ( 'reduced' === $islabeya_mode && 'shipping_state' === $key ) {
 						echo '<p class="islabeya-checkout-aviso">' . esc_html__( 'Con esta provincia, recogerás tu pedido en la tienda.', 'temaislabeya' ) . '</p>';
 						if ( isset( $islabeya_billing['billing_identity_card'] ) ) {
 							woocommerce_form_field( 'billing_identity_card', $islabeya_billing['billing_identity_card'], $checkout->get_value( 'billing_identity_card' ) );

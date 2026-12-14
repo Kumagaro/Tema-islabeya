@@ -23,6 +23,7 @@ defined( 'ABSPATH' ) || exit;
 		printf( wp_kses( __( 'Pedido <strong>%1$s</strong> · Total <strong>%2$s</strong>', 'temaislabeya' ), array( 'strong' => array() ) ), esc_html( $order->get_order_number() ), wp_kses_post( $order->get_formatted_order_total() ) );
 		?>
 	</p>
+	<?php islabeya_entrega_render_pedido( $order ); // Cómo se recibirá cada producto (snapshot del pedido). ?>
 	<div class="islabeya-done__gateway">
 		<?php do_action( 'woocommerce_receipt_' . $order->get_payment_method(), $order->get_id() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- gancho de WooCommerce. ?>
 	</div>

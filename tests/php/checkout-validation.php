@@ -177,6 +177,10 @@ try {
 		'billing_identity_card' => '12345678901',
 	);
 	$islabeya_chk( 'none: modo', ! islabeya_carrito_necesita_envio_domicilio() );
+	// Con recogida el pedido exige la casilla «Entiendo que debo recoger estos productos en la tienda».
+	$_POST = array();
+	$islabeya_chk( 'none: sin la casilla de recogida se rechaza', array( 'islabeya_ack_recogida' ) === $islabeya_codes( $islabeya_none ) );
+	$_POST = array( 'islabeya_ack_recogida' => '1' );
 	$islabeya_chk( 'none: datos válidos', array() === $islabeya_codes( $islabeya_none ) );
 	$islabeya_chk( 'none: carnet inválido', array( 'islabeya_identity_card' ) === $islabeya_codes( array_merge( $islabeya_none, array( 'billing_identity_card' => '123' ) ) ) );
 

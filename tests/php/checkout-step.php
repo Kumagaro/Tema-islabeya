@@ -175,7 +175,7 @@ try {
 	// Modo reduced (R5): producto asignado a una provincia y envío a otra.
 	$islabeya_reduced = count( $islabeya_root ) > 1;
 	if ( $islabeya_reduced ) {
-		update_post_meta( $islabeya_pid, '_shipping_type', 'gratuito' );
+		update_post_meta( $islabeya_pid, '_shipping_type', 'gratis-provincia' );
 		wp_set_object_terms( $islabeya_pid, array( $islabeya_root[0]->term_id ), 'provincia' );
 		$_POST = array( 'shipping_state' => $islabeya_root[1]->name );
 		$islabeya_chk( 'reduced: modo', 'reduced' === islabeya_checkout_modo() );

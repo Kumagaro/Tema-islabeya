@@ -5,12 +5,6 @@
  * @package temaislabeya
  * @since temaislabeya 1.0
  */
-add_action('init', function() {
-    if (!session_id() && !headers_sent()) {
-        session_start();
-    }
-}, 1);
-
 if ( ! isset( $content_width ) ) {
     $content_width = 1280;
 }

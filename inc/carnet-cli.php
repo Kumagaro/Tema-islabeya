@@ -138,6 +138,35 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			}
 			WP_CLI::success( $dry ? 'Simulación terminada (sin cambios).' : 'Terminado: ya puedes quitar ISLABEYA_DATA_KEY_OLD.' );
 		}
+
+		/**
+		 * Siembra la cabecera de las 15 provincias de Cuba. Idempotente: no toca las que ya tienen. Lo dudoso (La Habana)
+		 * o lo que no coincide por nombre se deja sin marcar y se lista.
+		 *
+		 * ## OPTIONS
+		 *
+		 * [--dry-run]
+		 * : Solo muestra lo que haría.
+		 *
+		 * @subcommand seed-cabeceras
+		 *
+		 * @param array $args  Posicionales.
+		 * @param array $assoc Opciones.
+		 */
+		public function seed_cabeceras( $args, $assoc ) {
+			$dry = ! empty( $assoc['dry-run'] );
+			$res = islabeya_cabeceras_seed( $dry );
+			foreach ( array(
+				'marcadas'   => $dry ? 'Se marcarían' : 'Marcadas',
+				'ya'         => 'Ya tenían',
+				'pendientes' => 'SIN MARCAR',
+			) as $key => $label ) {
+				foreach ( $res[ $key ] as $prov => $detail ) {
+					WP_CLI::log( sprintf( '%s: %s -> %s', $label, $prov, $detail ) );
+				}
+			}
+			WP_CLI::success( $dry ? 'Simulación terminada (sin cambios).' : 'Terminado.' );
+		}
 	}
 	WP_CLI::add_command( 'islabeya', 'Islabeya_Data_CLI' );
 }

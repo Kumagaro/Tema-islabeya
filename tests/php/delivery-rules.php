@@ -71,7 +71,7 @@ try {
 	$islabeya_r1  = $islabeya_new( 'recogida', array( $islabeya_cat_id ) );
 	$islabeya_r2  = $islabeya_new( 'gratuito', array( $islabeya_cat_id ) );
 	$islabeya_r3  = $islabeya_new( 'gratuito' );
-	$islabeya_r4  = $islabeya_new( 'gratuito', array( $islabeya_cat_id ), array( $islabeya_a ) ); // Provincias mandan sobre R2.
+	$islabeya_r4  = $islabeya_new( 'gratis-provincia', array( $islabeya_cat_id ), array( $islabeya_a ) ); // Provincias mandan sobre R2.
 	$islabeya_inf = static function ( $id, $e = 0 ) {
 		return islabeya_delivery_info( $id, $e );
 	};

@@ -28,6 +28,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * @param WC_Product|int $product  Producto o variación (las provincias son las del producto padre).
  * @param int            $province Provincia de envío (term_id de `provincia`); 0 si no hay.
+ * @param int            $municipio Municipio de envío (solo R1; 0 = cabecera).
+ * @param string         $choice    `recogida` (por defecto) o `domicilio`: solo en R1 con la zona admitida da `mode` = `domicilio` (R1D, con `cost`).
+ *                                  R1 añade además badge, card, cost, pickup, delivery_zones, zone_lines y domicilio (ver docs/pasos-entrega-v2-e1.md).
  * @return array{
  *     rule: string,
  *     mode: string,
@@ -40,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
  * } `days` son los días del plazo (para recalcular las fechas en el navegador); `rule` es R1, R2, R2b, R3, R4 o R5; `mode`, `envio` o `recogida`; `ship` es la línea principal; `note`, la
  *   cobertura del transportista; `store`, la línea de tienda (vacía si no hay); `eta`, la línea de plazo de DV-08.
  */
-function islabeya_delivery_info( $product, $province = 0 ) {
+function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choice = 'recogida' ) {
 	$product  = wc_get_product( $product );
 	$province = (int) $province;
 	$id       = $product ? ( $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() ) : 0;
@@ -49,22 +52,25 @@ function islabeya_delivery_info( $product, $province = 0 ) {
 	$rule = $id ? islabeya_carrier_rule( $id ) : null;
 	$days = $rule ? $rule['days'] : islabeya_delivery_days();
 	$info = array(
-		'rule'      => 'R3',
-		'mode'      => 'envio',
-		'free_pill' => true,
-		'ship'      => array(
+		'rule'           => 'R3',
+		'mode'           => 'envio',
+		'free_pill'      => true,
+		'ship'           => array(
 			'icon' => 'truck-fast',
 			'text' => __( 'Envío gratis a domicilio', 'temaislabeya' ),
 		),
-		'note'      => '',
-		'store'     => '',
-		'days'      => $days,
-		'eta'       => sprintf(
-			/* translators: 1: fecha inicial, 2: fecha final */
-			__( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
-			wp_date( 'j M', time() + $days['min'] * DAY_IN_SECONDS ),
-			wp_date( 'j M', time() + $days['max'] * DAY_IN_SECONDS )
-		),
+		'note'           => '',
+		'store'          => '',
+		'days'           => $days,
+		'eta'            => islabeya_delivery_eta( $days ),
+		// Entrega v2 (solo R1 los rellena; en el resto quedan vacíos).
+		'badge'          => '',
+		'card'           => '',
+		'cost'           => 0.0,
+		'pickup'         => array(),
+		'delivery_zones' => array(),
+		'zone_lines'     => array(),
+		'domicilio'      => null,
 	);
 
 	$pickup = static function ( $code ) use ( $info ) {
@@ -84,11 +90,12 @@ function islabeya_delivery_info( $product, $province = 0 ) {
 	};
 
 	if ( 'recogida' === $type ) {
-		return $pickup( 'R1' );
+		return islabeya_delivery_info_recogida( $pickup( 'R1' ), $product, $province, (int) $municipio, $choice );
 	}
 
 	$assigned = array();
-	$terms    = $id ? wp_get_post_terms( $id, 'provincia' ) : array();
+	// El valor explícito del vendedor (`gratuito`) manda sobre los términos heredados de `provincia`.
+	$terms = $id && 'gratuito' !== $type ? wp_get_post_terms( $id, 'provincia' ) : array();
 	foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
 		if ( ! $term->parent ) {
 			$assigned[ $term->term_id ] = $term->name;
@@ -128,6 +135,21 @@ function islabeya_delivery_info( $product, $province = 0 ) {
 	}
 
 	return $info;
+}
+
+/**
+ * Línea de plazo de DV-08 para un rango de días.
+ *
+ * @param array{min:int,max:int} $days Días.
+ * @return string
+ */
+function islabeya_delivery_eta( array $days ) {
+	return sprintf(
+		/* translators: 1: fecha inicial, 2: fecha final */
+		__( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
+		wp_date( 'j M', time() + $days['min'] * DAY_IN_SECONDS ),
+		wp_date( 'j M', time() + $days['max'] * DAY_IN_SECONDS )
+	);
 }
 
 /**

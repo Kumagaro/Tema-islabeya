@@ -26,38 +26,6 @@ function islabeya_carrito_necesita_envio_domicilio() {
 }
 
 /**
- * 2) ¿El carrito contiene productos de tipo "recogida" (en local)?
- */
-function islabeya_carrito_tiene_recogida() {
-	if ( ! WC()->cart || WC()->cart->is_empty() ) {
-		return false;
-	}
-
-	foreach ( WC()->cart->get_cart() as $cart_item ) {
-		// Usar variation_id si existe, sino product_id
-		$product_id = ! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id'];
-		$shipping_type = get_post_meta( $product_id, '_shipping_type', true );
-		
-		// Si es variación y no tiene shipping_type, buscar en el padre
-		if ( empty( $shipping_type ) && ! empty( $cart_item['variation_id'] ) ) {
-			$product = wc_get_product( $product_id );
-			if ( $product && $product->is_type( 'variation' ) ) {
-				$parent_id = $product->get_parent_id();
-				if ( $parent_id ) {
-					$shipping_type = get_post_meta( $parent_id, '_shipping_type', true );
-				}
-			}
-		}
-		
-		if ( 'recogida' === $shipping_type ) {
-			return true;
-		}
-	}
-
-	return false;
-}
-
-/**
  * 3) Quitar el toggle de cupón que WooCommerce muestra arriba del formulario.
  *    El cupón vivirá en la columna derecha (resumen del pedido).
  */

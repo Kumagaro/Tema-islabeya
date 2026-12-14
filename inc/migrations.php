@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.4'; // 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
+const ISLABEYA_DB_VERSION = '2.0.5'; // 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos
@@ -28,6 +28,7 @@ function islabeya_migration_steps() {
 		'discount_pct'    => 'islabeya_migrate_discount_pct',
 		'vendor_featured' => 'islabeya_migrate_vendor_featured',
 		'rewrite_rules'   => 'islabeya_migrate_rewrite_rules',
+		'cabeceras'       => 'islabeya_migrate_cabeceras',
 	);
 }
 
@@ -86,6 +87,27 @@ function islabeya_migrate_loader_settings() {
 	}
 	foreach ( array( 'islabeya_preloader_enable', 'islabeya_preloader_bg', 'islabeya_preloader_image_id' ) as $mod ) {
 		remove_theme_mod( $mod );
+	}
+	return true;
+}
+
+/**
+ * Entrega v2: siembra la cabecera de cada provincia solo si todavía no hay ninguna marcada (no pisa decisiones).
+ *
+ * @return bool true: no queda nada por migrar.
+ */
+function islabeya_migrate_cabeceras() {
+	$any = get_terms(
+		array(
+			'taxonomy'   => 'provincia',
+			'hide_empty' => false,
+			'fields'     => 'ids',
+			'number'     => 1,
+			'meta_key'   => '_cabecera', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+		)
+	);
+	if ( ! $any ) {
+		islabeya_cabeceras_seed();
 	}
 	return true;
 }

@@ -1,4 +1,4 @@
-<?php 
+<?php
 // ============================================
 // GUARDAR CAMPO DE TIPO DE ENVÍO
 // ============================================
@@ -7,18 +7,19 @@
  * Guarda el tipo de envío cuando se guarda un producto desde:
  * - Dokan (nuevo producto o actualización)
  * - Admin de WooCommerce
+ *
+ * Solo se admiten gratuito, gratis-provincia y recogida; cualquier otro valor se ignora y se conserva el anterior.
+ * Precedencia (inc/delivery-info.php): el valor explícito `gratuito` manda sobre los términos de `provincia` que el
+ * producto tenga de antes; con `gratis-provincia` (o sin valor) esos términos definen las provincias de envío gratis.
  */
 add_action('dokan_new_product_added', 'save_shipping_type', 20);
 add_action('dokan_product_updated', 'save_shipping_type', 20);
 add_action('woocommerce_process_product_meta', 'save_shipping_type', 20);
 
 function save_shipping_type($product_id) {
-    if (isset($_POST['shipping_type']) && !empty($_POST['shipping_type'])) {
-        $shipping_type = sanitize_text_field($_POST['shipping_type']);
-        update_post_meta($product_id, '_shipping_type', $shipping_type);
-        
-        // Para gratis-provincia, usamos la taxonomía provincia nativa
-        // No necesitamos guardar nada adicional aquí, los checkboxes nativos de WordPress
-        // ya guardan automáticamente los términos de la taxonomía provincia
+    $allowed = array('gratuito', 'gratis-provincia', 'recogida');
+    $type    = isset($_POST['shipping_type']) && is_string($_POST['shipping_type']) ? sanitize_key(wp_unslash($_POST['shipping_type'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+    if (in_array($type, $allowed, true)) {
+        update_post_meta($product_id, '_shipping_type', $type);
     }
 }

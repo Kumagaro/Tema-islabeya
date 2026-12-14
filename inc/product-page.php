@@ -34,7 +34,7 @@ function islabeya_product_store( $product ) {
 
 /**
  * Filas de "Características" como en la REF: marca, atributos visibles, categoría, vendedor, envío y
- * disponibilidad. El envío nunca dice "A consultar" (DV-09): o "Gratis" o "Recogida gratis en tienda".
+ * disponibilidad. El envío nunca dice "A consultar" (DV-09): "Gratis" o lo mismo que la caja de entrega (islabeya_delivery_info).
  *
  * @param WC_Product $product Producto.
  * @return array<int,array{0:string,1:string}>
@@ -59,7 +59,8 @@ function islabeya_product_specs( $product ) {
 	if ( $store ) { // Todo producto lo vende una tienda; sin vendedor no se inventa uno.
 		$rows[] = array( __( 'Vendido por', 'temaislabeya' ), $store['name'] );
 	}
-	$rows[] = array( __( 'Envío', 'temaislabeya' ), islabeya_delivery_info( $product )['free_pill'] ? __( 'Gratis', 'temaislabeya' ) : __( 'Recogida gratis en tienda', 'temaislabeya' ) );
+	$info   = islabeya_delivery_info( $product );
+	$rows[] = array( __( 'Envío', 'temaislabeya' ), $info['badge'] ? $info['card'] : ( $info['free_pill'] ? __( 'Gratis', 'temaislabeya' ) : $info['ship']['text'] ) );
 	$rows[] = array( __( 'Disponibilidad', 'temaislabeya' ), $product->is_in_stock() ? __( 'Disponible', 'temaislabeya' ) : __( 'Agotado', 'temaislabeya' ) );
 	return $rows;
 }
@@ -150,3 +151,32 @@ function islabeya_find_variation_without_js() {
 	}
 }
 add_action( 'wp_loaded', 'islabeya_find_variation_without_js', 19 );
+
+/**
+ * Zona del cliente con sesión para la caja de recogida: provincia/municipio de envío o, si faltan, de facturación.
+ * Invitado o sin dirección reconocida: null (la caja solo muestra la lista).
+ *
+ * @param WC_Product $product Producto de recogida.
+ * @return array{ok:bool,place:string,costo:float,dias:array}|null
+ */
+function islabeya_pickup_customer_zone( $product ) {
+	if ( ! is_user_logged_in() || ! function_exists( 'islabeya_checkout_provincia_term' ) ) {
+		return null;
+	}
+	$customer = new WC_Customer( get_current_user_id() );
+	$state    = $customer->get_shipping_state() ? $customer->get_shipping_state() : $customer->get_billing_state();
+	$city     = $customer->get_shipping_state() ? $customer->get_shipping_city() : $customer->get_billing_city();
+	$prov     = islabeya_checkout_provincia_term( $state );
+	if ( ! $prov ) {
+		return null;
+	}
+	$muni = islabeya_checkout_municipio_term( $state, $city );
+	$res  = islabeya_domicilio_resolver( $product, $prov->term_id, $muni ? $muni->term_id : 0 );
+	return array(
+		'ok'    => (bool) $res['disponible'],
+		'place' => ( $muni && 'municipio' === $res['ambito'] ) ? $muni->name . ', ' . $prov->name : $prov->name,
+		'ambit' => $res['ambito'],
+		'costo' => (float) $res['costo'],
+		'dias'  => $res['dias'],
+	);
+}

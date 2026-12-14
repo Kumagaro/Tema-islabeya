@@ -114,7 +114,9 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 			<a class="islabeya-pcard__link" href="<?php echo esc_url( $islabeya_url ); ?>"><?php echo esc_html( $islabeya_name ); ?></a>
 		</<?php echo esc_html( $islabeya_heading ); ?>>
 
-		<?php if ( $islabeya_delivery['free_pill'] ) : ?>
+		<?php if ( $islabeya_delivery['badge'] ) : ?>
+			<span class="islabeya-pcard__free islabeya-pcard__free--pickup" title="<?php echo esc_attr( $islabeya_delivery['card'] ); ?>"><?php islabeya_icon( 'box' ); ?><span><?php echo esc_html( $islabeya_delivery['card'] ); ?></span></span>
+		<?php elseif ( $islabeya_delivery['free_pill'] ) : ?>
 			<span class="islabeya-pcard__free"><?php islabeya_icon( 'truck-fast' ); ?><?php esc_html_e( 'Envío gratis', 'temaislabeya' ); ?></span>
 		<?php endif; ?>
 

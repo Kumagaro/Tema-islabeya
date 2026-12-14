@@ -915,3 +915,77 @@
 		bottom: 12px;
 	}
 }
+
+/* Caja de recogida en tienda (Entrega v2): naranja con caja, siempre con texto además del color. */
+.islabeya-pickup {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	border: 1px solid var(--islabeya-color-pickup-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-pickup ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-pickup__title,
+.islabeya-pickup__sub {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--islabeya-color-pickup);
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.islabeya-pickup__sub {
+	font-size: 14px;
+}
+
+.islabeya-pickup .islabeya-icon {
+	flex-shrink: 0;
+	width: 18px;
+	height: 16px;
+	color: var(--islabeya-color-pickup);
+}
+
+.islabeya-pickup__list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.islabeya-pickup__list li {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.islabeya-pickup__you {
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	border: 1px solid var(--islabeya-color-pickup-border);
+	font-weight: 600;
+}
+
+.islabeya-pickup__zones {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.islabeya-pickup__zones > li > ul {
+	margin-top: 2px;
+	padding-left: 14px;
+}

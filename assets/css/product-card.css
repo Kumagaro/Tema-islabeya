@@ -240,6 +240,20 @@
 	height: 12px;
 }
 
+/* Recogida en tienda: naranja con caja; el texto ocupa las líneas que haga falta (sin cortar) en tarjetas estrechas. */
+.islabeya-pcard__free--pickup {
+	align-items: flex-start;
+	border-radius: 12px;
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-pcard__free--pickup .islabeya-icon {
+	margin-top: 1px;
+}
+
 .islabeya-pcard__before {
 	margin-top: auto;
 	color: var(--islabeya-color-text-muted);

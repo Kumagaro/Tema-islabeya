@@ -48,6 +48,9 @@
 	--islabeya-color-focus-halo: rgba(21, 173, 60, 0.22);
 	--islabeya-color-hover-halo: rgba(21, 173, 60, 0.12); /* halo de casillas y radios */
 	--islabeya-color-danger-soft: #fdecea;         /* hover de "Cerrar sesión" */
+	--islabeya-color-pickup: #8f3b00;              /* recogida en tienda: texto e icono, AA sobre el fondo suave */
+	--islabeya-color-pickup-soft: #fff1e6;
+	--islabeya-color-pickup-border: #f5c9a6;
 
 	/* Portada: colores de los degradados de la REF (carrusel, banners, destacados y sección solar) */
 	--islabeya-color-ink: #0b0b0b;

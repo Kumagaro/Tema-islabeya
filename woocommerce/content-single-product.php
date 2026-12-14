@@ -108,6 +108,18 @@ if ( $product->is_type( 'variable' ) ) {
 				</span>
 			</div>
 
+			<?php if ( $islabeya_delivery['badge'] ) : ?>
+				<?php
+				get_template_part(
+					'template-parts/product/pickup-box',
+					null,
+					array(
+						'product'  => $product,
+						'delivery' => $islabeya_delivery,
+					)
+				);
+				?>
+			<?php else : ?>
 			<div class="islabeya-pbuy__ship">
 				<span class="islabeya-pbuy__ship-main"><?php islabeya_icon( $islabeya_delivery['ship']['icon'] ); ?><?php echo esc_html( $islabeya_delivery['ship']['text'] ); ?></span>
 				<?php if ( $islabeya_delivery['note'] ) : ?>
@@ -118,6 +130,7 @@ if ( $product->is_type( 'variable' ) ) {
 				<?php endif; ?>
 				<span><?php islabeya_icon( 'calendar' ); ?><?php echo esc_html( $islabeya_delivery['eta'] ); ?></span>
 			</div>
+			<?php endif; ?>
 
 			<?php
 			woocommerce_template_single_add_to_cart();

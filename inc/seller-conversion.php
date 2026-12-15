@@ -12,7 +12,8 @@
  * - Aprobación: la que el administrador fije en Dokan (Selling Options, «New Seller Enable Selling Status»).
  * - Dejar de vender: bloqueado con pedidos sin completar; si no, la tienda se desactiva (`dokan_enable_selling` = no), los
  *   productos pasan a borrador guardando su estado anterior (`_islabeya_prev_status`) y no se borra nada. Volver a
- *   vender los restaura. Dokan Lite no manda correo al aprobar una tienda: lo manda este archivo.
+ *   vender los restaura. Al activarse una tienda manda el correo el de Dokan Pro («Your account is activated»); Dokan Lite
+ *   no trae ninguno y solo entonces lo manda este archivo (nunca los dos).
  * - La acción es la función `islabeya_stop_selling()` y el endpoint `admin-post.php?action=islabeya_stop_selling` (nonce y
  *   sesión), para el botón de Mi cuenta y para el del panel de Dokan (`islabeya_seller_stop_button()`).
  *
@@ -474,8 +475,26 @@ function islabeya_seller_restore_products( $user_id ) {
 }
 
 /**
+ * ¿Dokan manda su propio correo de «cuenta activada»? Solo Dokan Pro lo trae (`dokan_email_vendor_enable`, engancha
+ * `dokan_vendor_enabled`, activo por defecto); Dokan Lite 5.0.1 no.
+ *
+ * @return bool
+ */
+function islabeya_seller_dokan_mails_enabled() {
+	if ( ! function_exists( 'WC' ) || ! WC()->mailer() ) {
+		return false;
+	}
+	foreach ( WC()->mailer()->get_emails() as $email ) {
+		if ( 'dokan_email_vendor_enable' === $email->id ) {
+			return $email->is_enabled();
+		}
+	}
+	return false;
+}
+
+/**
  * Se activó una tienda (aprobación del administrador, reactivación o alta sin aprobación): limpia el estado, devuelve
- * los productos y, si estaba esperando, avisa a la persona (Dokan Lite no manda ese correo).
+ * los productos y, si estaba esperando, avisa a la persona solo cuando Dokan no manda su correo (sin Dokan Pro).
  *
  * @param int $user_id Vendedor.
  */
@@ -484,7 +503,7 @@ function islabeya_seller_on_enabled( $user_id ) {
 	delete_user_meta( $user_id, ISLABEYA_SELLER_STATE_META );
 	islabeya_seller_restore_products( $user_id );
 	islabeya_seller_flush();
-	if ( '' !== $state ) {
+	if ( '' !== $state && ! islabeya_seller_dokan_mails_enabled() ) {
 		islabeya_seller_mail_user( $user_id, 'approved' );
 	}
 }
@@ -539,7 +558,6 @@ function islabeya_resume_selling( $user_id ) {
 	update_user_meta( $user_id, 'islabeya_seller_resumed_at', time() );
 	if ( islabeya_seller_needs_approval() ) {
 		update_user_meta( $user_id, ISLABEYA_SELLER_STATE_META, 'pending' );
-		islabeya_seller_mail_user( $user_id, 'requested' );
 		islabeya_seller_mail_admin( $user_id, 'resumed' );
 		islabeya_seller_flush();
 		return array( 'status' => 'pending' );

@@ -30,12 +30,20 @@ $islabeya_mails  = array();
 add_filter(
 	'pre_wp_mail',
 	static function ( $null, $atts ) use ( &$islabeya_mails ) {
-		$islabeya_mails[] = $atts['subject'];
+		$islabeya_mails[] = implode( ',', (array) $atts['to'] ) . '|' . $atts['subject'];
 		return true; // No se envía nada.
 	},
 	10,
 	2
 );
+WC()->mailer(); // Registra los correos de Dokan Pro (si está) antes de activar tiendas.
+$islabeya_dokan = islabeya_seller_dokan_mails_enabled(); // Dokan Pro manda «cuenta activada»; Lite no.
+
+// Correos que recibió esta persona (a su dirección).
+$islabeya_to = static function ( $id ) use ( &$islabeya_mails ) {
+	return array_values( preg_grep( '/^' . preg_quote( get_userdata( $id )->user_email, '/' ) . '\|/', $islabeya_mails ) );
+};
+
 $islabeya_created = 0;
 add_action(
 	'dokan_new_seller_created',
@@ -102,6 +110,7 @@ $islabeya_chk( 'política automática', ! islabeya_seller_needs_approval() );
 $islabeya_chk( 'estado no cambia al fallar el nombre', is_wp_error( islabeya_become_seller( $islabeya_a, array( 'shopname' => '' ) ) ) && 'none' === islabeya_seller_status( $islabeya_a ) );
 set_transient( 'islabeya_counts_stores', array( 'viejo' ), HOUR_IN_SECONDS );
 $islabeya_before = $islabeya_created;
+$islabeya_mails  = array();
 $islabeya_r      = islabeya_become_seller(
 	$islabeya_a,
 	array(
@@ -118,6 +127,7 @@ $islabeya_chk( 'perfil de tienda como el registro', 'Café Ñandú ' . $islabeya
 $islabeya_chk( 'dokan_enable_selling yes y sin estado', 'yes' === get_user_meta( $islabeya_a, 'dokan_enable_selling', true ) && '' === get_user_meta( $islabeya_a, ISLABEYA_SELLER_STATE_META, true ) );
 $islabeya_chk( 'aviso de Dokan al administrador (dokan_new_seller_created)', $islabeya_created === $islabeya_before + 1 );
 $islabeya_chk( 'caché de tiendas invalidada', false === get_transient( 'islabeya_counts_stores' ) );
+$islabeya_chk( 'activación automática: solo el correo de Dokan (Pro), nunca el del tema', count( $islabeya_to( $islabeya_a ) ) === ( $islabeya_dokan ? 1 : 0 ) && ! preg_grep( '/Tu tienda está activa/', $islabeya_mails ) );
 wp_set_current_user( 0 );
 wp_set_current_user( $islabeya_a ); // Recarga los roles del usuario con sesión.
 $islabeya_chk( 'islabeya_is_seller y enlace Mi tienda', islabeya_is_seller( $islabeya_a ) && 'active' === ( islabeya_seller_link()['status'] ?? '' ) && 'Mi tienda' === islabeya_seller_link()['label'] );
@@ -172,7 +182,7 @@ $islabeya_r     = islabeya_resume_selling( $islabeya_a );
 $islabeya_chk( 'reactivar: activa al instante', is_array( $islabeya_r ) && 'active' === $islabeya_r['status'] && 'active' === islabeya_seller_status( $islabeya_a ) );
 $islabeya_chk( 'reactivar: productos restaurados y sin marca', 'publish' === get_post_status( $islabeya_p1 ) && 'pending' === get_post_status( $islabeya_p2 ) && 'draft' === get_post_status( $islabeya_p3 ) && '' === get_post_meta( $islabeya_p1, ISLABEYA_SELLER_PREV_STATUS, true ) );
 $islabeya_chk( 'reactivar: vuelve al listado', in_array( 'Café Ñandú ' . $islabeya_sfx, $islabeya_names( $islabeya_a ), true ) );
-$islabeya_chk( 'reactivar: correo «activa»', 1 === count( $islabeya_mails ) );
+$islabeya_chk( 'reactivar sin aprobación: un solo correo a la persona, del tema solo sin Dokan Pro', 1 === count( $islabeya_to( $islabeya_a ) ) && 1 === count( $islabeya_mails ) && ( $islabeya_dokan xor (bool) preg_grep( '/Tu tienda está activa/', $islabeya_mails ) ) );
 $islabeya_chk( 'reactivar: estado limpio', '' === get_user_meta( $islabeya_a, ISLABEYA_SELLER_STATE_META, true ) );
 
 // 5) Con aprobación del administrador.
@@ -199,7 +209,7 @@ $islabeya_chk( 'pending: la fecha de solicitud queda registrada', (int) get_user
 $islabeya_mails = array();
 islabeya_seller_set_selling( $islabeya_b, true );
 $islabeya_chk( 'aprobada: activa y sin estado', 'active' === islabeya_seller_status( $islabeya_b ) && '' === get_user_meta( $islabeya_b, ISLABEYA_SELLER_STATE_META, true ) );
-$islabeya_chk( 'aprobada: correo de Tienda activa al usuario', 1 === count( $islabeya_mails ) );
+$islabeya_chk( 'aprobación manual: un solo correo a la persona, del tema solo sin Dokan Pro', 1 === count( $islabeya_to( $islabeya_b ) ) && 1 === count( $islabeya_mails ) && ( $islabeya_dokan xor (bool) preg_grep( '/Tu tienda está activa/', $islabeya_mails ) ) );
 
 // Baja y reactivación con aprobación: los productos esperan a que se apruebe.
 $islabeya_pb2 = $islabeya_prod( $islabeya_b, 'publish' );
@@ -208,9 +218,21 @@ $islabeya_mails = array();
 $islabeya_r     = islabeya_resume_selling( $islabeya_b );
 $islabeya_chk( 'reactivar con aprobación: pending', is_array( $islabeya_r ) && 'pending' === $islabeya_r['status'] && 'pending' === islabeya_seller_status( $islabeya_b ) );
 $islabeya_chk( 'reactivar con aprobación: productos siguen en borrador', 'draft' === get_post_status( $islabeya_pb2 ) );
-$islabeya_chk( 'reactivar con aprobación: correo al usuario y al administrador', 2 === count( $islabeya_mails ) );
+$islabeya_chk( 'pedir reactivar: cero correos a la persona, uno al administrador', 0 === count( $islabeya_to( $islabeya_b ) ) && 1 === count( $islabeya_mails ) && 0 === strpos( $islabeya_mails[0], get_option( 'admin_email' ) . '|' ) );
+$islabeya_mails = array();
 islabeya_seller_set_selling( $islabeya_b, true );
 $islabeya_chk( 'aprobar la reactivación restaura los productos', 'publish' === get_post_status( $islabeya_pb2 ) && 'active' === islabeya_seller_status( $islabeya_b ) );
+$islabeya_chk( 'reactivación aprobada: un solo correo a la persona', 1 === count( $islabeya_to( $islabeya_b ) ) && 1 === count( $islabeya_mails ) );
+
+// Sin el correo de Dokan (Lite, o Pro con ese correo apagado): el del tema sale una vez.
+add_filter( 'woocommerce_email_enabled_dokan_email_vendor_enable', '__return_false' );
+$islabeya_chk( 'sin correo de Dokan: se detecta', ! islabeya_seller_dokan_mails_enabled() );
+update_user_meta( $islabeya_b, ISLABEYA_SELLER_STATE_META, 'pending' );
+update_user_meta( $islabeya_b, 'dokan_enable_selling', 'no' );
+$islabeya_mails = array();
+islabeya_seller_set_selling( $islabeya_b, true );
+$islabeya_chk( 'sin correo de Dokan: el del tema sale una vez', 1 === count( $islabeya_mails ) && 1 === count( preg_grep( '/^wpv-.*\|\[.*\] Tu tienda está activa/', $islabeya_mails ) ) );
+remove_filter( 'woocommerce_email_enabled_dokan_email_vendor_enable', '__return_false' );
 
 // Desactivada por el administrador (sin estado de la persona): rechazada.
 update_user_meta( $islabeya_b, 'dokan_enable_selling', 'no' );

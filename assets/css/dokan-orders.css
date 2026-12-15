@@ -1426,7 +1426,12 @@ body.islabeya-dsh-body .islabeya-ord .dokan-alert a {
 	text-decoration: underline;
 }
 
-/* ---------- Impresión: albarán simple (sin carnet, sin controles) ---------- */
+/* Línea del albarán: solo se ve al imprimir. */
+.islabeya-ord-carnet__print {
+	display: none;
+}
+
+/* ---------- Impresión: albarán (con el carnet si el visor puede verlo, sin controles) ---------- */
 @media print {
 	body.islabeya-dsh-body {
 		background: #fff;
@@ -1437,7 +1442,6 @@ body.islabeya-dsh-body .islabeya-ord .dokan-alert a {
 	.islabeya-dsh-crumbs,
 	.islabeya-dsh-drawer,
 	.islabeya-ord-toolbar,
-	.islabeya-ord-carnet,
 	.islabeya-ord-aside,
 	.islabeya-ord-statusform,
 	.islabeya-ord a.islabeya-ord-linkbtn,
@@ -1446,6 +1450,16 @@ body.islabeya-dsh-body .islabeya-ord .dokan-alert a {
 	}
 
 	.islabeya-dsh-layout {
+		display: block;
+	}
+
+	.islabeya-ord-carnet,
+	.islabeya-ord-carnet p {
+		color: #000;
+		background: #fff;
+	}
+
+	.islabeya-ord-carnet .islabeya-ord-carnet__print {
 		display: block;
 	}
 

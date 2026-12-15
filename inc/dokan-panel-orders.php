@@ -120,6 +120,7 @@ add_action( 'wp_footer', 'islabeya_ord_print_confirm_dialog', 6 );
 function islabeya_ord_no_cache() {
 	if ( islabeya_ord_is_detail() ) {
 		nocache_headers();
+		header( 'X-Robots-Tag: noindex, nofollow' );
 		header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- constante que leen los plugins de caché.

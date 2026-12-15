@@ -62,6 +62,13 @@ $islabeya_perks = in_array( $islabeya_screen, array( 'register', 'created' ), tr
 		} else {
 			get_template_part( 'template-parts/auth/form', $islabeya_screen );
 		}
-		?>
+		// «Nueva contraseña» no tenía salida: vuelve a iniciar sesión. El registro ya lleva sus términos en la casilla.
+		if ( 'reset' === $islabeya_screen ) :
+			?>
+			<p class="islabeya-auth__switch"><a class="islabeya-auth__link" href="<?php echo esc_url( islabeya_auth_url( 'login' ) ); ?>">Volver a iniciar sesión</a></p>
+		<?php endif; ?>
+		<?php if ( 'register' !== $islabeya_screen ) : ?>
+			<p class="islabeya-auth__switch"><a class="islabeya-auth__link" href="<?php echo esc_url( islabeya_url( 'terms' ) ); ?>" target="_blank" rel="noopener">Términos y condiciones<span class="islabeya-sr-only"> (se abre en otra pestaña)</span></a> · <a class="islabeya-auth__link" href="<?php echo esc_url( islabeya_url( 'privacy' ) ); ?>" target="_blank" rel="noopener">Política de privacidad<span class="islabeya-sr-only"> (se abre en otra pestaña)</span></a></p>
+		<?php endif; ?>
 	</div>
 </main>

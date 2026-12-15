@@ -3,7 +3,7 @@
  * Ajustes de la tienda (WP-H4; sobrescribe dokan-lite/templates/settings/store-form.php).
  *
  * El formulario conserva el id `store-form`, el nonce `dokan_store_settings_nonce`, todos los nombres de campo de Dokan
- * (`dokan_banner`, `dokan_gravatar`, `dokan_store_name`, `dokan_address[...]`, `setting_phone`, `setting_show_email`,
+ * (`dokan_gravatar`, `dokan_banner` (oculto: no hay editor de banner y se conserva el que ya tenga la tienda), `dokan_store_name`, `dokan_address[...]`, `setting_phone`, `setting_show_email`,
  * `find_address`, `location`, `dokan_store_tnc_enable`, `dokan_store_tnc`, `dokan_store_time_enabled`, horario, avisos) y
  * todas sus acciones (`dokan_settings_before_form`… `dokan_settings_after_form`). Dokan guarda por AJAX
  * (`action=dokan_settings`): no cambia nada del guardado. Lo nuevo es la forma (tarjetas por sección, etiquetas, ayudas y
@@ -23,8 +23,7 @@ defined( 'ABSPATH' ) || exit;
 
 $islabeya_logo_id    = ! empty( $profile_info['gravatar'] ) ? (int) $profile_info['gravatar'] : 0;
 $islabeya_logo_url   = $islabeya_logo_id ? (string) wp_get_attachment_url( $islabeya_logo_id ) : '';
-$islabeya_banner_id  = ! empty( $profile_info['banner'] ) ? (int) $profile_info['banner'] : 0;
-$islabeya_banner     = $islabeya_banner_id ? (string) wp_get_attachment_url( $islabeya_banner_id ) : '';
+$islabeya_banner_id  = ! empty( $profile_info['banner'] ) ? (int) $profile_info['banner'] : 0; // Ya no se edita aquí; se reenvía oculto para que Dokan no lo borre al guardar.
 $islabeya_name       = isset( $profile_info['store_name'] ) ? (string) $profile_info['store_name'] : '';
 $islabeya_phone      = islabeya_account_phone_parts( isset( $profile_info['phone'] ) ? (string) $profile_info['phone'] : '' );
 $islabeya_show_mail  = isset( $profile_info['show_email'] ) ? $profile_info['show_email'] : 'no';
@@ -36,8 +35,6 @@ $islabeya_show_time  = 'on' === dokan_get_option( 'store_open_close', 'dokan_app
 $islabeya_times_on   = isset( $profile_info['dokan_store_time_enabled'] ) && 'yes' === $profile_info['dokan_store_time_enabled'];
 $islabeya_all_times  = isset( $profile_info['dokan_store_time'] ) ? $profile_info['dokan_store_time'] : '';
 $islabeya_tnc_on     = 'on' === dokan_get_option( 'seller_enable_terms_and_conditions', 'dokan_general', 'off' );
-$islabeya_banner_w   = dokan_get_vendor_store_banner_width();
-$islabeya_banner_h   = dokan_get_vendor_store_banner_height();
 $islabeya_images     = array(
 	array(
 		'key'     => 'logo',
@@ -50,19 +47,6 @@ $islabeya_images     = array(
 		'pick'    => __( 'Elegir logo', 'temaislabeya' ),
 		'remove'  => __( 'Quitar logo', 'temaislabeya' ),
 		'preview' => __( 'Logo actual de la tienda', 'temaislabeya' ),
-	),
-	array(
-		'key'     => 'banner',
-		'target'  => 'store_banner',
-		'field'   => 'dokan_banner',
-		'id'      => $islabeya_banner_id,
-		'url'     => $islabeya_banner,
-		'title'   => __( 'Banner de la tienda', 'temaislabeya' ),
-		/* translators: 1: ancho, 2: alto. */
-		'help'    => sprintf( __( 'JPG, PNG o WebP, de hasta 5 MB. Medidas recomendadas: %1$d × %2$d px. Se guarda al subirlo.', 'temaislabeya' ), $islabeya_banner_w, $islabeya_banner_h ),
-		'pick'    => __( 'Elegir banner', 'temaislabeya' ),
-		'remove'  => __( 'Quitar banner', 'temaislabeya' ),
-		'preview' => __( 'Banner actual de la tienda', 'temaislabeya' ),
 	),
 );
 
@@ -91,16 +75,17 @@ do_action( 'dokan_settings_before_form', $current_user, $profile_info );
 <form method="post" id="store-form" action="" class="dokan-form-horizontal islabeya-set-form" novalidate>
 
 	<?php wp_nonce_field( 'dokan_store_settings_nonce' ); ?>
+	<input type="hidden" name="dokan_banner" value="<?php echo esc_attr( $islabeya_banner_id ); ?>">
 
 	<section class="islabeya-set-card" aria-labelledby="islabeya-set-images-title">
 		<div class="islabeya-set-card__head">
 			<h2 class="islabeya-set-card__title" id="islabeya-set-images-title"><?php esc_html_e( 'Imagen de la tienda', 'temaislabeya' ); ?></h2>
-			<p class="islabeya-set-card__lead"><?php esc_html_e( 'Tu logo y tu banner aparecen en tu tienda para que te reconozcan.', 'temaislabeya' ); ?></p>
+			<p class="islabeya-set-card__lead"><?php esc_html_e( 'Tu logo aparece en tu tienda para que te reconozcan.', 'temaislabeya' ); ?></p>
 		</div>
 		<div class="islabeya-set-images">
 			<?php foreach ( $islabeya_images as $islabeya_img ) : ?>
 				<?php $islabeya_pid = 'islabeya-set-' . $islabeya_img['key']; ?>
-				<div class="islabeya-set-img islabeya-set-img--<?php echo esc_attr( $islabeya_img['key'] ); ?>" data-set-image data-target="<?php echo esc_attr( $islabeya_img['target'] ); ?>" data-kind="<?php echo esc_attr( $islabeya_img['key'] ); ?>" data-preview-label="<?php echo esc_attr( $islabeya_img['preview'] ); ?>"<?php echo 'banner' === $islabeya_img['key'] ? ' style="--islabeya-banner-ratio:' . esc_attr( $islabeya_banner_w . ' / ' . $islabeya_banner_h ) . '"' : ''; ?>>
+				<div class="islabeya-set-img islabeya-set-img--<?php echo esc_attr( $islabeya_img['key'] ); ?>" data-set-image data-target="<?php echo esc_attr( $islabeya_img['target'] ); ?>" data-kind="<?php echo esc_attr( $islabeya_img['key'] ); ?>" data-preview-label="<?php echo esc_attr( $islabeya_img['preview'] ); ?>">
 					<input type="hidden" class="dokan-file-field" name="<?php echo esc_attr( $islabeya_img['field'] ); ?>" value="<?php echo esc_attr( $islabeya_img['id'] ); ?>" data-set-image-id>
 					<div class="islabeya-set-img__preview" data-set-image-preview>
 						<img src="<?php echo esc_url( $islabeya_img['url'] ); ?>" alt="<?php echo esc_attr( $islabeya_img['preview'] ); ?>"<?php echo $islabeya_img['url'] ? '' : ' hidden'; ?> data-set-image-img>

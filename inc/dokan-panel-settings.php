@@ -59,7 +59,6 @@ function islabeya_set_assets() {
 			'failed'        => __( 'No se pudo guardar. Revisa los avisos e inténtalo de nuevo.', 'temaislabeya' ),
 			'requestFailed' => __( 'No pudimos guardar los cambios. Revisa tu conexión e inténtalo de nuevo.', 'temaislabeya' ),
 			'logoDone'      => __( 'Logo actualizado', 'temaislabeya' ),
-			'bannerDone'    => __( 'Banner actualizado', 'temaislabeya' ),
 			'imageRemoved'  => __( 'Imagen quitada', 'temaislabeya' ),
 			'imageType'     => islabeya_image_error_info( 'type' )[0],
 			'imageSize'     => islabeya_image_error_info( 'size' )[0],

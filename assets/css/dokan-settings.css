@@ -334,11 +334,6 @@ body.islabeya-dsh-body .islabeya-set-head .dokan-loading {
 	background: var(--islabeya-color-surface-alt);
 }
 
-.islabeya-set-img--banner .islabeya-set-img__preview {
-	width: min(100%, 320px);
-	height: auto;
-	aspect-ratio: var(--islabeya-banner-ratio, 625 / 300);
-}
 
 .islabeya-set-img__preview img {
 	display: block;

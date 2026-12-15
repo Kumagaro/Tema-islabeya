@@ -317,6 +317,32 @@ test('detalle: el carnet no sale a otro vendedor, a un administrador ni a visita
 	await sesion.contexto.close();
 });
 
+test('albarán impreso: el propietario ve el carnet y el destinatario; otro vendedor no puede abrir el pedido; sin caché ni indexación', async ({ browser }, info) => {
+	const { page, contexto, respuesta } = await abrir(browser, info, 'a', detalle(3));
+	expect(respuesta.headers()['cache-control'] || '').toMatch(/no-store/);
+	expect(respuesta.headers()['x-robots-tag'] || '').toMatch(/noindex/);
+	await page.emulateMedia({ media: 'print' });
+	const carnet = page.locator('.islabeya-ord-carnet');
+	await expect(carnet).toBeVisible();
+	await expect(carnet).toContainText('Carnet de identidad del destinatario');
+	await expect(carnet).toContainText(CARNET(datos.orders[2] - datos.orders[0] + 1));
+	await expect(carnet.locator('.islabeya-ord-carnet__print')).toBeVisible();
+	await expect(carnet.locator('.islabeya-ord-carnet__print')).toContainText('Marta Destino 3');
+	// Lo que no hace falta en el papel no sale: menús, controles y datos del cliente.
+	await expect(page.locator('.islabeya-ord-aside')).toBeHidden();
+	await expect(page.locator('[data-islabeya-print]')).toBeHidden();
+	await page.emulateMedia({ media: 'screen' });
+	await expect(carnet.locator('.islabeya-ord-carnet__print')).toBeHidden();
+	await contexto.close();
+
+	// Otro vendedor no puede abrir el pedido, tampoco para imprimirlo.
+	const otro = await abrir(browser, info, 'b', detalle(3));
+	await otro.page.emulateMedia({ media: 'print' });
+	await expect(otro.page.locator('.islabeya-ord-carnet')).toHaveCount(0);
+	expect(await otro.page.content()).not.toContain(CARNET(datos.orders[2] - datos.orders[0] + 1));
+	await otro.contexto.close();
+});
+
 test('detalle: un visitante no ve nada y el propietario ve el carnet una sola vez (sin el duplicado de Dokan)', async ({ browser }, info) => {
 	let sesion;
 	// Visitante: el panel no se abre.

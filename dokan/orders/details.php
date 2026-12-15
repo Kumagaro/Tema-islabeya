@@ -11,7 +11,7 @@
  * `#add-order-note`, `#dokan-order-notes`, `#add-shipping-tracking-form`, nonces `dokan_change_status`, `add-order-note`,
  * `delete-order-note`, `add-shipping-tracking-info`).
  *
- * El carnet no se escribe en atributos data-*, ni en scripts, ni en registros: solo como texto de esta página, que no
+ * El carnet sale también en el albarán impreso (solo si el visor puede verlo; el papel queda fuera del cifrado). No se escribe en atributos data-*, ni en scripts, ni en registros: solo como texto de esta página, que no
  * se guarda en cachés (inc/dokan-panel-orders.php).
  *
  * Variable de la plantilla: $order_id.
@@ -50,6 +50,7 @@ $islabeya_phone_url = static function ( $phone ) {
 	$digits = preg_replace( '/[^0-9+]/', '', (string) $phone );
 	return '' !== $digits ? 'tel:' . $digits : '';
 };
+$islabeya_pickup    = in_array( 'recogida', wp_list_pluck( islabeya_entrega_pedido_vista( $islabeya_order )['lines'], 'forma' ), true ); // Albarán: «Persona que recogerá».
 $islabeya_empty     = '<span class="islabeya-ord-muted">' . esc_html__( 'No indicado', 'temaislabeya' ) . '</span>';
 ?>
 <h1 class="islabeya-ord-title">
@@ -262,6 +263,7 @@ $islabeya_empty     = '<span class="islabeya-ord-muted">' . esc_html__( 'No indi
 						<p class="islabeya-ord-carnet__label" id="islabeya-ord-carnet-label"><?php islabeya_icon( 'lock' ); ?><?php esc_html_e( 'Carnet de identidad del destinatario', 'temaislabeya' ); ?></p>
 						<p class="islabeya-ord-carnet__value"><?php echo esc_html( $islabeya_carnet ); ?></p>
 						<p class="islabeya-ord-carnet__warn"><?php esc_html_e( 'Dato sensible: úsalo solo para la entrega.', 'temaislabeya' ); ?></p>
+						<p class="islabeya-ord-carnet__print"><?php echo esc_html( $islabeya_pickup ? __( 'Persona que recogerá', 'temaislabeya' ) : __( 'Destinatario', 'temaislabeya' ) ); ?>: <?php echo '' !== $islabeya_who['name'] ? esc_html( $islabeya_who['name'] ) : esc_html__( 'No indicado', 'temaislabeya' ); ?><?php echo $islabeya_pickup && '' !== $islabeya_who['phone'] ? ' · ' . esc_html( $islabeya_who['phone'] ) : ''; ?></p>
 					</div>
 				<?php endif; ?>
 

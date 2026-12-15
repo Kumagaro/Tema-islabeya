@@ -3,7 +3,7 @@
  * (docs/pasos-wph4-ajustes.md).
  * - Tienda: estructura (un h1, etiquetas, todo en español), guardado por el AJAX de Dokan con ida y vuelta de datos
  *   (nombre, tipo, teléfono con prefijo, dirección con provincia y municipio dependientes, horario, correo),
- *   validaciones con el error asociado al campo (cliente y servidor) y subida y quitar de logo y banner.
+ *   validaciones con el error asociado al campo (cliente y servidor) y subida y quitar del logo (el banner ya no se edita aquí).
  * - Zona de riesgo: «Dejar de vender» con y sin pedidos abiertos, diálogo de confirmación y «Reactivar».
  * - Cobros: lista, alta de PayPal y de cuenta bancaria con validación, datos enmascarados y desconexión confirmada.
  * - axe, sin desbordes a 1440/1024/768/375 y capturas.
@@ -537,7 +537,7 @@ test('tienda: validaciones con el error asociado al campo (cliente) y el mismo c
 	await contexto.close();
 });
 
-test('logo y banner: subir con vista previa, validar tipo y tamaño, guardar y quitar', async ({
+test('logo: subir con vista previa, validar tipo y tamaño, guardar y quitar', async ({
 	browser,
 }, info) => {
 	const { page, contexto } = await abrir(browser, info, 'a', TIENDA);
@@ -605,61 +605,33 @@ test('logo y banner: subir con vista previa, validar tipo y tamaño, guardar y q
 	expect(Number(idLogo)).toBeGreaterThan(0);
 	await expect(logo.locator('[data-set-image-remove]')).toBeVisible();
 
-	// Banner válido (más grande que las medidas de Dokan).
-	await banner.locator('[data-set-image-file]').setInputFiles({
-		name: 'banner.png',
-		mimeType: 'image/png',
-		buffer: png(800, 400, [20, 80, 140]),
-	});
-	await expect(banner.locator('[data-set-image-img]')).toBeVisible({
-		timeout: 60000,
-	});
-	await expect(banner.locator('[data-set-image-img]')).toHaveAttribute(
-		'src',
-		/islabeya-banner-.*\.webp/
-	);
-	const idBanner = await banner.locator('[data-set-image-id]').inputValue();
-	expect(Number(idBanner)).toBeGreaterThan(0);
 	await capturar(page, 'h4-tienda-imagenes');
 
-	// Guardar y volver: las dos imágenes siguen (Dokan guarda los ids que enviamos).
+	// El formulario ya no tiene editor de banner, pero conserva el campo oculto de Dokan (no borra el que exista).
+	await expect(banner).toHaveCount(0);
+	await expect(page.locator('input[name="dokan_banner"]')).toHaveCount(1);
+	await expect(page.locator('#store-form')).not.toContainText(/banner/i);
+
+	// Guardar y volver: el logo sigue (Dokan guarda el id que enviamos).
 	await guardar(page, page.locator('#store-form input[type="submit"]'));
 	await page.reload({ waitUntil: 'load' });
-	await expect(
-		page.locator('[data-kind="logo"] [data-set-image-id]')
-	).toHaveValue(idLogo);
-	await expect(
-		page.locator('[data-kind="banner"] [data-set-image-id]')
-	).toHaveValue(idBanner);
-	await expect(
-		page.locator('[data-kind="logo"] [data-set-image-img]')
-	).toBeVisible();
+	await expect(logo.locator('[data-set-image-id]')).toHaveValue(idLogo);
+	await expect(logo.locator('[data-set-image-img]')).toBeVisible();
 
-	// Quitar el banner: se vacía el id y la vista previa; el foco no se pierde.
-	const quitar = page.locator('[data-kind="banner"] [data-set-image-remove]');
+	// Quitar el logo: se vacía el id y la vista previa; el foco no se pierde.
+	const quitar = logo.locator('[data-set-image-remove]');
 	await quitar.click();
 	await expect(page.locator('#islabeya-toast-region')).toContainText(
 		'Imagen quitada',
 		{ timeout: 60000 }
 	);
-	await expect(
-		page.locator('[data-kind="banner"] [data-set-image-id]')
-	).toHaveValue('0');
-	await expect(
-		page.locator('[data-kind="banner"] [data-set-image-empty]')
-	).toBeVisible();
+	await expect(logo.locator('[data-set-image-id]')).toHaveValue('0');
+	await expect(logo.locator('[data-set-image-empty]')).toBeVisible();
 	await expect(quitar).toBeHidden();
-	await expect(
-		page.locator('[data-kind="banner"] [data-set-image-file]')
-	).toBeFocused();
+	await expect(logo.locator('[data-set-image-file]')).toBeFocused();
 	await guardar(page, page.locator('.dokan-update-setting-top-button'));
 	await page.reload({ waitUntil: 'load' });
-	await expect(
-		page.locator('[data-kind="banner"] [data-set-image-id]')
-	).toHaveValue('0');
-	await expect(
-		page.locator('[data-kind="logo"] [data-set-image-id]')
-	).toHaveValue(idLogo);
+	await expect(logo.locator('[data-set-image-id]')).toHaveValue('0');
 	await contexto.close();
 });
 

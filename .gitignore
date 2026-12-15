@@ -9,3 +9,6 @@ node_modules/
 test-results/
 playwright-report/
 .lighthouseci/
+
+# Temporales de pruebas (sesiones y cookies de usuarios de prueba): nunca al repositorio
+tests/tmp*/

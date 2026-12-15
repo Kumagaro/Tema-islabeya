@@ -287,7 +287,6 @@
 	// ---------- Logo y banner ----------
 	function initImage(box) {
 		const target = box.dataset.target;
-		const kind = box.dataset.kind;
 		const hidden = box.querySelector('[data-set-image-id]');
 		const file = box.querySelector('[data-set-image-file]');
 		const img = box.querySelector('[data-set-image-img]');
@@ -397,7 +396,7 @@
 				hidden.value = res.id || '';
 				show(res.url);
 				if (core) {
-					core.toast('logo' === kind ? cfg.logoDone : cfg.bannerDone);
+					core.toast(cfg.logoDone);
 				}
 			});
 			file.value = '';

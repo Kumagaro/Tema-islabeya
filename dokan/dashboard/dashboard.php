@@ -30,9 +30,11 @@ $islabeya_can_products = current_user_can( 'dokan_view_product_status_report' );
 $islabeya_can_order    = current_user_can( 'dokan_view_order' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown
 $islabeya_can_chart    = current_user_can( 'dokan_view_sales_report_chart' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown
 
-// Pedidos: la suma de los estados activos, como el contador de Dokan Lite.
+// Pedidos: completados, en proceso y en espera (los mismos del gráfico del mes). Antes se sumaban los estados que
+// cuentan para retiros (completado y reembolsado), y un pedido en proceso daba 0. La insignia de «Pedidos» del menú
+// lateral (Dokan) es solo wc-processing: los pedidos por atender.
 $islabeya_order_total = 0;
-foreach ( dokan_withdraw_get_active_order_status() as $islabeya_status ) {
+foreach ( array( 'wc-completed', 'wc-processing', 'wc-on-hold' ) as $islabeya_status ) {
 	if ( isset( $islabeya_orders->$islabeya_status ) ) {
 		$islabeya_order_total += (int) $islabeya_orders->$islabeya_status;
 	}

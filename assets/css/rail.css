@@ -135,3 +135,14 @@
 		gap: 10px;
 	}
 }
+
+/* Con puntero fino y pantalla estrecha (ventana de escritorio reducida) las flechas a -20 px salían 4 px del ancho. */
+@media (max-width: 767px) {
+	.islabeya-float--prev {
+		left: -8px;
+	}
+
+	.islabeya-float--next {
+		right: -8px;
+	}
+}

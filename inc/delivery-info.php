@@ -82,7 +82,7 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 				'free_pill' => false,
 				'ship'      => array(
 					'icon' => 'store',
-					'text' => __( 'Recogida gratis en tienda', 'temaislabeya' ),
+					'text' => __( 'Recogida en tienda', 'temaislabeya' ),
 				),
 				'note'      => '',
 			)
@@ -131,7 +131,7 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 			__( 'Envío gratis a %s', 'temaislabeya' ),
 			wp_sprintf( '%l', array_values( $assigned ) )
 		);
-		$info['store'] = __( 'En el resto de provincias, recogida gratis en tienda', 'temaislabeya' );
+		$info['store'] = __( 'En el resto de provincias, recogida en tienda', 'temaislabeya' );
 	}
 
 	return $info;

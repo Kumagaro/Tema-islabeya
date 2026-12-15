@@ -236,36 +236,8 @@ function islabeya_ord_delivery_summary( $order ) {
 	if ( isset( $cache[ $key ] ) ) {
 		return $cache[ $key ];
 	}
-	$pickups = 0;
-	$others  = 0;
-	$text    = '';
-	foreach ( $order->get_items( 'line_item' ) as $item ) {
-		$ship = islabeya_order_line_shipping( $item, $order );
-		if ( $ship['pickup'] ) {
-			++$pickups;
-		} else {
-			++$others;
-			$text = '' === $text ? $ship['text'] : $text;
-		}
-	}
-	if ( $pickups && $others ) {
-		$out = array(
-			'icon'  => 'truck-fast',
-			'label' => __( 'Mixto: recogida y envío', 'temaislabeya' ),
-		);
-	} elseif ( $pickups ) {
-		$out = array(
-			'icon'  => 'store',
-			'label' => __( 'Recogida en local', 'temaislabeya' ),
-		);
-	} else {
-		$out = array(
-			'icon'  => 'truck-fast',
-			'label' => '' !== $text ? $text : __( 'Envío a domicilio', 'temaislabeya' ),
-		);
-	}
-	$cache[ $key ] = $out;
-	return $out;
+	$cache[ $key ] = islabeya_entrega_resumen( islabeya_entrega_pedido_vista( $order ) );
+	return $cache[ $key ];
 }
 
 /**

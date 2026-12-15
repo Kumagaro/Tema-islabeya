@@ -78,19 +78,8 @@ function islabeya_email_get_product_info( $item, $order ) {
         $vendor_name = 'Tienda Local';
     }
 
-    // Tipo de entrega (del metadato del ítem o del producto)
-    $shipping_type = $item->get_meta( '_shipping_type', true );
-    if ( empty( $shipping_type ) ) {
-        $shipping_type = get_post_meta( $product_id, '_shipping_type', true );
-    }
-    if ( empty( $shipping_type ) ) {
-        $shipping_type = 'gratis'; // Default
-    }
-
-    // Entrega real de la línea (tipo, plazo, cobertura, tienda de recogida y nota de identificación)
-    $ship          = islabeya_order_line_shipping( $item, $order );
-    $shipping_type = $ship['pickup'] ? 'recogida' : 'gratis';
-    $shipping_text = $ship['text'];
+    // Entrega de la línea: la misma vista que el checkout (snapshot del pedido; pedidos antiguos, por tipo).
+    $view = islabeya_entrega_linea_vista( $item, $order );
 
     // Cantidad
     $quantity = $item->get_quantity();
@@ -120,9 +109,8 @@ function islabeya_email_get_product_info( $item, $order ) {
         'vendor_name'    => $vendor_name,
         'vendor_address' => $vendor_address,
         'vendor_id'      => $vendor_id,
-        'shipping_type'  => $shipping_type,
-        'shipping_text'  => $shipping_text,
-        'shipping_lines' => array_slice( islabeya_order_line_shipping_lines( $ship ), 1 ),
+        'shipping_type'  => $view['forma'],
+        'view'           => $view,
         'quantity'       => $quantity,
         'unit_price'     => $unit_price,
         'total_price'    => $total_price,
@@ -247,12 +235,8 @@ function islabeya_email_render_product_item( $product_info ) {
 
               <div style="font-size:13px;color:#56635A;line-height:1.5;margin-top:4px;">
                 <?php echo esc_html( $product_info['vendor_name'] ); ?>
-                <span style="color:#DCE8DF;">&middot;</span>
-                <span style="color:#15AD3C;font-weight:600;"><?php echo esc_html( $product_info['shipping_text'] ); ?></span>
               </div>
-              <?php foreach ( $product_info['shipping_lines'] as $ship_line ) : ?>
-                <div style="font-size:13px;color:#56635A;line-height:1.5;margin-top:2px;"><?php echo esc_html( $ship_line ); ?></div>
-              <?php endforeach; ?>
+              <?php echo islabeya_entrega_linea_html( $product_info['view'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
             </td>
           </tr>
         </table>
@@ -283,7 +267,6 @@ function islabeya_email_render_products_list( $order ) {
 
     $has_shipping        = ! empty( $groups['shipping']['products'] );
     $has_pickup          = ! empty( $groups['pickup'] );
-    $show_shipping_label = ( $has_shipping && $has_pickup );
 
     ob_start();
     ?>
@@ -306,20 +289,6 @@ function islabeya_email_render_products_list( $order ) {
       /* ---------- ENVÍO A DOMICILIO ---------- */
       if ( $has_shipping ) {
 
-          if ( $show_shipping_label ) {
-              $ship_address = '';
-              if ( $order->get_shipping_address_1() ) {
-                  $ship_address = $order->get_shipping_address_1();
-                  if ( $order->get_shipping_city() ) {
-                      $ship_address .= ', ' . $order->get_shipping_city();
-                  }
-                  if ( $order->get_shipping_state() ) {
-                      $ship_address .= ', ' . $order->get_shipping_state();
-                  }
-              }
-              echo islabeya_email_render_group_header( 'Envío a domicilio', $ship_address );
-          }
-
           foreach ( $groups['shipping']['products'] as $product ) {
               echo islabeya_email_render_product_item( $product );
           }
@@ -328,14 +297,18 @@ function islabeya_email_render_products_list( $order ) {
       /* ---------- RECOGIDA EN LOCAL (agrupado por dirección) ---------- */
       if ( $has_pickup ) {
           foreach ( $groups['pickup'] as $pickup_group ) {
-              echo islabeya_email_render_group_header( 'Recogida en local', $pickup_group['address'] );
-
               foreach ( $pickup_group['products'] as $product ) {
                   echo islabeya_email_render_product_item( $product );
               }
           }
       }
-      ?>
+      $ack = (int) $order->get_meta( '_islabeya_ack_recogida' );
+      if ( $ack ) :
+          ?>
+      <tr>
+        <td colspan="3" style="padding:12px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#8f3b00;"><?php echo esc_html( islabeya_entrega_ack_texto( $ack ) ); ?></td>
+      </tr>
+      <?php endif; ?>
 
     </table>
     <?php

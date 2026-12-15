@@ -262,28 +262,19 @@ function islabeya_track_status( $status ) {
 }
 
 /**
- * Entrega de una línea: recogida o envío (regla de islabeya_delivery_info; con la copia del transportista de R2).
+ * Entrega de una línea (snapshot del pedido; los pedidos antiguos, por su tipo): icono, texto, si es recogida y la
+ * vista completa para pintarla igual que el checkout.
  *
  * @param WC_Order_Item_Product $item     Línea del pedido.
- * @param int                   $province Provincia de entrega (term_id raíz de `provincia`); 0 si no hay.
- * @return array{icon: string, text: string, pickup: bool}
+ * @return array{icon: string, text: string, pickup: bool, view: array}
  */
-function islabeya_track_line_delivery( $item, $province ) {
-	$snapshot = $item->get_meta( '_islabeya_carrier_snapshot' );
-	$product  = $item->get_product();
-	if ( is_array( $snapshot ) && ! empty( $snapshot['carrier'] ) ) {
-		return array(
-			'icon'   => 'truck-fast',
-			/* translators: %s: transportista. */
-			'text'   => sprintf( __( 'Envío con %s', 'temaislabeya' ), $snapshot['carrier'] ),
-			'pickup' => false,
-		);
-	}
-	$pickup = $product ? 'recogida' === islabeya_delivery_info( $product, $province )['mode'] : 'recogida' === $item->get_meta( '_shipping_type' );
+function islabeya_track_line_delivery( $item ) {
+	$view = islabeya_entrega_linea_vista( $item, $item->get_order() );
 	return array(
-		'icon'   => $pickup ? 'store' : 'truck-fast',
-		'text'   => $pickup ? __( 'Recogida en tienda', 'temaislabeya' ) : __( 'Envío a domicilio', 'temaislabeya' ),
-		'pickup' => $pickup,
+		'icon'   => islabeya_entrega_formas()[ $view['forma'] ]['icono'],
+		'text'   => $view['titulo'],
+		'pickup' => 'recogida' === $view['forma'],
+		'view'   => $view,
 	);
 }
 

@@ -18,7 +18,7 @@ $track_status = islabeya_track_status( $order->get_status() );
 $place        = islabeya_track_place( $order );
 $lines        = array();
 foreach ( $order->get_items() as $item ) {
-	$lines[] = array( $item, islabeya_track_line_delivery( $item, $place['province_id'] ) );
+	$lines[] = array( $item, islabeya_track_line_delivery( $item ) );
 }
 $all_pickup = $lines && ! array_filter( array_column( array_column( $lines, 1 ), 'pickup' ), static fn( $p ) => ! $p );
 ?>
@@ -60,7 +60,7 @@ $all_pickup = $lines && ! array_filter( array_column( array_column( $lines, 1 ),
 				<?php endif; ?>
 				<?php /* translators: %d: unidades. */ ?>
 				<span class="islabeya-track__meta"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $item->get_quantity() ) ); ?></span>
-				<span class="islabeya-track__delivery"><?php islabeya_icon( $delivery['icon'] ); ?><?php echo esc_html( $delivery['text'] ); ?></span>
+				<?php echo islabeya_entrega_linea_html( $delivery['view'], 'svg' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 			</li>
 		<?php endforeach; ?>
 	</ul>

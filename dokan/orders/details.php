@@ -148,7 +148,6 @@ $islabeya_empty     = '<span class="islabeya-ord-muted">' . esc_html__( 'No indi
 								<?php if ( 'line_item' === $islabeya_item->get_type() ) : ?>
 									<?php
 									$islabeya_product = $islabeya_item->get_product();
-									$islabeya_ship    = islabeya_order_line_shipping( $islabeya_item, $islabeya_order );
 									$islabeya_meta    = array_filter(
 										$islabeya_item->get_formatted_meta_data(),
 										static fn( $meta ) => 'Tipo de entrega' !== $meta->key // Ya lo cuenta el bloque de entrega real.
@@ -174,27 +173,7 @@ $islabeya_empty     = '<span class="islabeya-ord-muted">' . esc_html__( 'No indi
 													<?php endforeach; ?>
 												</span>
 											</div>
-											<div class="islabeya-ord-ship">
-												<p class="islabeya-ord-ship__main"><?php islabeya_icon( $islabeya_ship['pickup'] ? 'store' : 'truck-fast' ); ?><strong><?php echo esc_html( $islabeya_ship['text'] ); ?></strong></p>
-												<?php if ( $islabeya_ship['pickup'] ) : ?>
-													<?php
-													$islabeya_place = trim( implode( ' · ', array_filter( array( $islabeya_ship['store'], $islabeya_ship['address'], $islabeya_ship['phone'] ) ) ) );
-													?>
-													<p class="islabeya-ord-ship__line">
-														<?php
-														echo esc_html( '' !== $islabeya_place ? __( 'El cliente recoge en: ', 'temaislabeya' ) . $islabeya_place : __( 'El cliente recoge en tu local; acuerda con él la recogida.', 'temaislabeya' ) );
-														?>
-													</p>
-												<?php else : ?>
-													<?php if ( $islabeya_ship['eta'] ) : ?>
-														<p class="islabeya-ord-ship__line"><?php echo esc_html( $islabeya_ship['eta'] ); ?></p>
-													<?php endif; ?>
-													<?php if ( $islabeya_ship['note'] ) : ?>
-														<p class="islabeya-ord-ship__line"><?php echo esc_html( $islabeya_ship['note'] ); ?></p>
-													<?php endif; ?>
-												<?php endif; ?>
-												<p class="islabeya-ord-ship__id"><?php echo esc_html( $islabeya_ship['id'] ); ?></p>
-											</div>
+											<div><?php echo islabeya_entrega_linea_html( islabeya_entrega_linea_vista( $islabeya_item, $islabeya_order ), 'svg' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></div>
 										</th>
 										<?php do_action( 'woocommerce_admin_order_item_values', $islabeya_product, $islabeya_item, absint( $islabeya_item_id ) ); ?>
 										<td role="cell" class="islabeya-ord-num" data-label="<?php esc_attr_e( 'Cant.', 'temaislabeya' ); ?>"><?php echo esc_html( $islabeya_item->get_quantity() ); ?></td>
@@ -234,6 +213,13 @@ $islabeya_empty     = '<span class="islabeya-ord-muted">' . esc_html__( 'No indi
 							</div>
 						<?php endforeach; ?>
 					</dl>
+				<?php endif; ?>
+
+				<?php
+				$islabeya_ack = islabeya_entrega_pedido_vista( $islabeya_order )['ack'];
+				if ( $islabeya_ack && array_filter( array_column( islabeya_entrega_pedido_vista( $islabeya_order )['lines'], 'forma' ), static fn( $f ) => 'recogida' === $f ) ) :
+					?>
+					<p class="islabeya-ord-ship__id"><?php echo esc_html( islabeya_entrega_ack_texto( $islabeya_ack ) ); ?></p>
 				<?php endif; ?>
 
 				<?php

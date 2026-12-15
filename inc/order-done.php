@@ -69,15 +69,20 @@ function islabeya_done_delivery( $order ) {
 	$max      = null;
 	$defaults = islabeya_delivery_days();
 	foreach ( $order->get_items() as $item ) {
-		$line     = islabeya_track_line_delivery( $item, $place['province_id'] );
+		$line     = islabeya_track_line_delivery( $item );
 		$snapshot = $item->get_meta( '_islabeya_carrier_snapshot' );
 		$snapshot = is_array( $snapshot ) ? $snapshot : array();
-		$days     = isset( $snapshot['days']['min'], $snapshot['days']['max'] ) ? $snapshot['days'] : $defaults;
+		$d        = islabeya_order_line_delivery( $item );
+		$days     = $d && 'recogida' !== $d['forma'] ? $d['dias'] : ( isset( $snapshot['days']['min'], $snapshot['days']['max'] ) ? $snapshot['days'] : $defaults );
 		$min      = null === $min ? (int) $days['min'] : min( $min, (int) $days['min'] );
 		$max      = null === $max ? (int) $days['max'] : max( $max, (int) $days['max'] );
 		$pickup   = $pickup && $line['pickup'];
 
-		$kinds[ $line['text'] ] = true;
+		$kinds[ array(
+			'recogida'  => __( 'Recogida en tienda', 'temaislabeya' ),
+			'domicilio' => __( 'Domicilio', 'temaislabeya' ),
+			'cabecera'  => __( 'Cabecera de provincia', 'temaislabeya' ),
+		)[ $line['view']['forma'] ] ] = true; // Resumen corto: el detalle va en los bloques.
 		if ( ! empty( $snapshot['coverage'] ) ) {
 			$covers[ $snapshot['coverage'] ] = true;
 		}

@@ -571,8 +571,10 @@ function islabeya_tg_build_message( $order ) {
         $sub  = $item->get_subtotal();
         $msg .= "• {$cant}x " . islabeya_tg_escape( $prod ) . " — " . $price( $sub ) . "\n";
         if ( $item instanceof WC_Order_Item_Product ) {
-            foreach ( islabeya_order_line_shipping_lines( islabeya_order_line_shipping( $item, $order ) ) as $i => $line ) {
-                $msg .= "    " . ( 0 === $i ? '🚚 ' : '' ) . islabeya_tg_escape( $line ) . "\n";
+            $view = islabeya_entrega_linea_vista( $item, $order );
+            $icon = islabeya_entrega_estilos()[ $view['forma'] ]['emoji'];
+            foreach ( islabeya_entrega_linea_texto( $view ) as $i => $line ) {
+                $msg .= "    " . ( 0 === $i ? $icon . ' ' : '' ) . islabeya_tg_escape( $line ) . "\n";
             }
         }
 
@@ -585,6 +587,13 @@ function islabeya_tg_build_message( $order ) {
                 }
             }
         }
+    }
+    $entrega = islabeya_entrega_pedido_vista( $order );
+    foreach ( $entrega['fees'] as $f ) {
+        $msg .= "🚚 *" . islabeya_tg_escape( $f['name'] ) . ":* " . $price( $f['total'] ) . "\n";
+    }
+    if ( $entrega['ack'] ) {
+        $msg .= "✅ " . islabeya_tg_escape( islabeya_entrega_ack_texto( $entrega['ack'] ) ) . "\n";
     }
     $msg .= "\n";
 

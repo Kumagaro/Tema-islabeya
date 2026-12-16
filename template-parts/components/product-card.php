@@ -77,7 +77,19 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 		<?php
 		// Sin imagen, la REF deja el fondo gris: sin el marcador de WooCommerce.
 		if ( $islabeya_product->get_image_id() ) {
-			echo $islabeya_product->get_image( in_array( 'islabeya-pcard--combos', $islabeya_classes, true ) ? 'medium_large' : 'islabeya_card', array( 'class' => 'islabeya-pcard__img' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce.
+			// Las primeras tarjetas de un listado son candidatas a LCP: sin lazy y la primera fila con prioridad alta.
+			$islabeya_card_n   = isset( $GLOBALS['islabeya_card_n'] ) ? (int) $GLOBALS['islabeya_card_n'] : 0; // Contador por petición (un static se pierde en cada include).
+			$islabeya_img_attr = array(
+				'class'             => 'islabeya-pcard__img',
+				'decoding'          => 'async',
+				'data-islabeya-alt' => $islabeya_name,
+			);
+			if ( ( islabeya_is_listing() || islabeya_is_wishlist_page() ) && $islabeya_card_n < 4 ) {
+				$islabeya_img_attr['loading']       = 'eager';
+				$islabeya_img_attr['fetchpriority'] = $islabeya_card_n < 2 ? 'high' : 'auto';
+			}
+			$GLOBALS['islabeya_card_n'] = $islabeya_card_n + 1;
+			echo $islabeya_product->get_image( in_array( 'islabeya-pcard--combos', $islabeya_classes, true ) ? 'medium_large' : 'islabeya_card', $islabeya_img_attr ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce.
 		}
 
 		if ( $islabeya_off ) :

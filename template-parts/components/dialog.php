@@ -53,7 +53,7 @@ $islabeya_classes   = 'islabeya-dialog' . ( $islabeya_args['wide'] ? ' islabeya-
 				<?php islabeya_icon( $islabeya_args['icon'] ); ?>
 			</span>
 		<?php endif; ?>
-		<h2 class="islabeya-dialog__title" id="<?php echo esc_attr( $islabeya_dialog_id . '-title' ); ?>"><?php echo esc_html( $islabeya_args['title'] ); ?></h2>
+		<p class="islabeya-dialog__title" id="<?php echo esc_attr( $islabeya_dialog_id . '-title' ); ?>"><?php echo esc_html( $islabeya_args['title'] ); ?></p>
 		<?php echo wp_kses_post( $islabeya_args['media'] ); ?>
 		<?php if ( $islabeya_args['text'] ) : ?>
 			<p class="islabeya-dialog__text" id="<?php echo esc_attr( $islabeya_dialog_id . '-text' ); ?>"><?php echo wp_kses( $islabeya_args['text'], array( 'strong' => array( 'data-islabeya-cart-remove-name' => true ) ) ); ?></p>

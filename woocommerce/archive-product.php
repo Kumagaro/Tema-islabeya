@@ -50,7 +50,15 @@ remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 3
 				woocommerce_output_all_notices();
 				get_template_part( 'template-parts/listing/empty' );
 			}
-			?>
+			// Texto de la categoría o marca (lo escribe el editor en WordPress): «Sobre esta categoría».
+			$islabeya_about = is_tax( array( 'product_cat', 'product_brand' ) ) && ! is_paged() ? get_queried_object() : null;
+			if ( $islabeya_about instanceof WP_Term && '' !== trim( wp_strip_all_tags( $islabeya_about->description ) ) ) :
+				?>
+				<section class="islabeya-listing__about" aria-labelledby="islabeya-about-title">
+					<h2 class="islabeya-listing__about-title" id="islabeya-about-title"><?php echo esc_html( 'product_brand' === $islabeya_about->taxonomy ? __( 'Sobre esta marca', 'temaislabeya' ) : __( 'Sobre esta categoría', 'temaislabeya' ) ); ?></h2>
+					<?php echo wp_kses_post( wpautop( $islabeya_about->description ) ); ?>
+				</section>
+			<?php endif; ?>
 		</div>
 	</div>
 </main>

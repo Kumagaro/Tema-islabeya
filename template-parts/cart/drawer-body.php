@@ -17,7 +17,7 @@ $islabeya_count = $islabeya_cart ? (int) $islabeya_cart->get_cart_contents_count
 ?>
 <div class="islabeya-cart__head">
 	<?php /* translators: %d: número de productos. */ ?>
-	<h2 class="islabeya-cart__title"><?php echo esc_html( sprintf( __( 'Tu carrito (%d)', 'temaislabeya' ), $islabeya_count ) ); ?></h2>
+	<p class="islabeya-cart__title"><?php echo esc_html( sprintf( __( 'Tu carrito (%d)', 'temaislabeya' ), $islabeya_count ) ); ?></p>
 	<button type="button" class="islabeya-cart__close" data-islabeya-dialog-close="" aria-label="<?php esc_attr_e( 'Cerrar carrito', 'temaislabeya' ); ?>"><?php islabeya_icon( 'xmark' ); ?></button>
 </div>
 <?php if ( ! $islabeya_items ) : ?>

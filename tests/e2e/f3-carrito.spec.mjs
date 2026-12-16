@@ -58,14 +58,14 @@ test( 'P-071 y RF-222: cajón accesible, cantidades y eliminación con confirmac
 	await abrir( page, CATEGORIA );
 	await añadirPrimero( page );
 	const cajon = await abrirCajon( page, isMobile );
-	await expect( cajon.getByRole( 'heading' ) ).toHaveText( 'Tu carrito (1)' );
+	await expect( cajon.locator( '.islabeya-cart__title' ) ).toHaveText( 'Tu carrito (1)' );
 	const { violations } = await new AxeBuilder( { page } ).withTags( WCAG ).include( '#islabeya-cart' ).analyze();
 	expect( violations.map( ( v ) => v.id ) ).toEqual( [] );
 
 	await cajon.getByRole( 'button', { name: 'Añadir una unidad' } ).click();
-	await expect( cajon.getByRole( 'heading' ) ).toHaveText( 'Tu carrito (2)' );
+	await expect( cajon.locator( '.islabeya-cart__title' ) ).toHaveText( 'Tu carrito (2)' );
 	await cajon.getByRole( 'button', { name: 'Quitar una unidad' } ).click();
-	await expect( cajon.getByRole( 'heading' ) ).toHaveText( 'Tu carrito (1)' );
+	await expect( cajon.locator( '.islabeya-cart__title' ) ).toHaveText( 'Tu carrito (1)' );
 
 	await cajon.getByRole( 'button', { name: /^Eliminar .* del carrito$/ } ).click();
 	const confirmar = page.getByRole( 'alertdialog' );

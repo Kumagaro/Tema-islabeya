@@ -324,6 +324,26 @@
 	min-width: 0;
 }
 
+/* Texto de la categoría o marca bajo el listado (SEO, discreto). */
+.islabeya-listing__about {
+	max-width: 820px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.islabeya-listing__about-title {
+	margin: 0 0 8px;
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-listing__about p {
+	margin: 0 0 8px;
+}
+
 .islabeya-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

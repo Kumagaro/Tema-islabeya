@@ -119,7 +119,7 @@ function islabeya_migrate_discount_pct() {
  */
 
 const ISLABEYA_LISTING_SORTS  = array( 'rel', 'price', 'price-desc', 'discount' );
-const ISLABEYA_LISTING_PARAMS = array( 'envio', 'oferta', 'marca', 'precio', 'categoria', 'orderby' );
+const ISLABEYA_LISTING_PARAMS = array( 'envio', 'oferta', 'marca', 'precio', 'categoria', 'orderby', 'min_price', 'max_price', 'rating_filter', 'paged' );
 // Tramos de DV-21: mínimo incluido y máximo excluido (0 = sin máximo), sobre min_price.
 const ISLABEYA_PRICE_RANGES = array(
 	'0-50'     => array( 0, 50 ),
@@ -222,7 +222,8 @@ function islabeya_listing_filters() {
  */
 function islabeya_listing_has_params() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo se mira si existen.
-	return (bool) array_intersect( ISLABEYA_LISTING_PARAMS, array_keys( $_GET ) );
+	$keys = array_keys( $_GET );
+	return (bool) array_intersect( ISLABEYA_LISTING_PARAMS, $keys ) || (bool) preg_grep( '/^(filter_|query_type_)/', $keys );
 }
 
 /**

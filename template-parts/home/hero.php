@@ -97,9 +97,10 @@ $islabeya_dots = count( $islabeya_camp ? $islabeya_camp : $islabeya_slides );
 								echo islabeya_home_image(
 									$islabeya_key,
 									array(
-										'class'   => 'islabeya-hero__img',
-										'alt'     => '',
-										'loading' => ( 0 === $islabeya_n && ! $islabeya_camp ) ? 'eager' : 'lazy',
+										'class'         => 'islabeya-hero__img',
+										'alt'           => '',
+										'loading'       => ( 0 === $islabeya_n && ! $islabeya_camp ) ? 'eager' : 'lazy',
+										'fetchpriority' => ( 0 === $islabeya_n && ! $islabeya_camp ) ? 'high' : 'low',
 									)
 								);
 							}

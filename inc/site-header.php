@@ -179,6 +179,7 @@ function islabeya_header_stores() {
 		// Subtítulo "Tipo · Ciudad" como en la REF ("Combos y despensa · Villa Clara"); ACLARAR-121, opción b.
 		$city     = isset( $info['address']['city'] ) ? (string) $info['address']['city'] : '';
 		$stores[] = array(
+			'id'      => (int) $seller->ID,
 			'name'    => $name,
 			'url'     => dokan_get_store_url( $seller->ID ),
 			'initial' => mb_strtoupper( mb_substr( $name, 0, 1 ) ),

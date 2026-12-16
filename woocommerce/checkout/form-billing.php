@@ -25,13 +25,9 @@ defined( 'ABSPATH' ) || exit;
 
 	<div class="woocommerce-billing-fields__field-wrapper islabeya-checkout-fields">
 		<?php
-		// Paso 1 (RF-224): contacto y, tras el subtítulo, la dirección de facturación. Sin el carnet del comprador:
-		// solo se pide aquí si el pedido es todo de recogida (modo none u optional); en 'reduced' va en el paso 2.
-		$islabeya_none = islabeya_checkout_carnet_en_contacto( islabeya_checkout_modo() );
+		// Paso 1 (RF-224): contacto y, tras el subtítulo, la dirección de facturación. El carnet es el de quien recibe o
+		// recoge y va siempre en el paso 2.
 		foreach ( $checkout->get_checkout_fields( 'billing' ) as $key => $field ) {
-			if ( 'billing_identity_card' === $key && ! $islabeya_none ) {
-				continue;
-			}
 			if ( 'billing_country' === $key ) {
 				echo '<h4 class="islabeya-checkout-subtitle">' . esc_html__( 'Dirección de facturación', 'temaislabeya' ) . '</h4>';
 			}

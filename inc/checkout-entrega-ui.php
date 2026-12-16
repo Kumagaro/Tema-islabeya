@@ -109,7 +109,7 @@ function islabeya_entrega_detalle_html( array $l, array $args ) {
 	$out = '';
 	if ( 'recogida' === $l['forma'] ) {
 		if ( ! empty( $l['motivo'] ) ) {
-			$out .= '<span class="islabeya-entrega__motivo">' . esc_html( $l['motivo'] ) . '</span>';
+			$out .= '<span class="islabeya-entrega__motivo' . ( empty( $l['bloqueada'] ) ? '' : ' is-error' ) . '">' . esc_html( $l['motivo'] ) . '</span>';
 		}
 		return $out . islabeya_entrega_tienda_html( $l['pickup'] ?? array() );
 	}
@@ -238,6 +238,9 @@ function islabeya_entrega_render( array $lineas, array $args = array() ) {
 					<li class="islabeya-entrega__linea">
 						<span class="islabeya-entrega__nombre"><?php echo esc_html( $l['nombre'] ); ?> <span class="islabeya-entrega__cant">× <?php echo esc_html( $l['qty'] ); ?></span></span>
 						<?php echo islabeya_entrega_detalle_html( $l, $args ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
+						<?php if ( 'paso' === $args['contexto'] && ! empty( $l['restriccion'] ) && empty( $l['bloqueada'] ) ) : ?>
+							<span class="islabeya-entrega__nota"><?php echo esc_html( $l['restriccion'] ); ?>.</span>
+						<?php endif; ?>
 						<?php echo 'paso' === $args['contexto'] && ! empty( $l['elegible'] ) ? islabeya_entrega_eleccion_html( $l ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 					</li>
 				<?php endforeach; ?>
@@ -293,25 +296,56 @@ function islabeya_entrega_resumen_texto( array $estado ) {
 }
 
 /**
- * Contenido del paso «Entrega» (aviso, zonas y bloques con las elecciones). Es un fragmento de WooCommerce: se rehace
- * con cada recálculo.
+ * Aviso de productos que no se pueden comprar para la provincia elegida (spec §4): el motivo de cada uno y, por producto,
+ * «Quitar del carrito» (enlace de WooCommerce; checkout-pasos.js lo hace con el diálogo de «Tu pedido») y «Cambiar
+ * provincia». role="alert": se anuncia cuando el recálculo lo inserta.
+ *
+ * @param array $estado Estado de islabeya_checkout_estado().
+ * @return string HTML.
+ */
+function islabeya_entrega_bloqueo_html( array $estado ) {
+	if ( ! $estado['bloqueadas'] ) {
+		return '';
+	}
+	ob_start();
+	?>
+	<div class="islabeya-entrega-bloqueo" role="alert">
+		<p class="islabeya-entrega-bloqueo__titulo">
+			<?php islabeya_icon( 'triangle-exclamation' ); ?>
+			<strong>
+				<?php /* translators: %s: provincia */ ?>
+				<?php echo esc_html( sprintf( __( 'Hay productos que no podemos entregar a %s', 'temaislabeya' ), $estado['provincia'] ) ); ?>
+			</strong>
+		</p>
+		<ul class="islabeya-entrega-bloqueo__lista">
+			<?php foreach ( $estado['bloqueadas'] as $key ) : ?>
+				<?php $l = $estado['lineas'][ $key ]; ?>
+				<li>
+					<span><strong><?php echo esc_html( $l['nombre'] ); ?></strong>: <?php echo esc_html( $l['motivo_bloqueo'] ); ?>.</span>
+					<?php /* translators: %s: producto */ ?>
+					<a class="islabeya-entrega-bloqueo__quitar" href="<?php echo esc_url( wc_get_cart_remove_url( $key ) ); ?>" data-key="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Quitar del carrito: %s', 'temaislabeya' ), $l['nombre'] ) ); ?>"><?php esc_html_e( 'Quitar del carrito', 'temaislabeya' ); ?></a>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<a class="islabeya-entrega-bloqueo__cambiar" href="#shipping_state"><?php esc_html_e( 'Cambiar provincia', 'temaislabeya' ); ?></a>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Contenido del paso «Entrega» (aviso, bloqueos por provincia y bloques con las elecciones). Es un fragmento de
+ * WooCommerce: se rehace con cada recálculo.
  *
  * @return string HTML.
  */
 function islabeya_entrega_paso_html() {
 	$estado = islabeya_checkout_estado();
-	$zonas  = islabeya_checkout_provincias_con_entrega();
 	ob_start();
 	?>
 	<div class="islabeya-entrega islabeya-entrega-paso" data-resumen="<?php echo esc_attr( islabeya_entrega_resumen_texto( $estado ) ); ?>">
+		<?php echo islabeya_entrega_bloqueo_html( $estado ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 		<?php echo islabeya_entrega_aviso_html( $estado ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
-		<?php if ( 'optional' === $estado['mode'] ) : ?>
-			<p class="islabeya-entrega__ayuda"><?php esc_html_e( 'Elige tu provincia solo si quieres que te lleven a casa lo que lo permita. Si no, déjala sin elegir y recógelo todo en la tienda.', 'temaislabeya' ); ?></p>
-		<?php endif; ?>
-		<?php if ( $zonas ) : ?>
-			<?php /* translators: %s: lista de provincias. */ ?>
-			<p class="islabeya-entrega__ayuda"><?php echo esc_html( sprintf( __( 'Entregamos a domicilio en: %s. En las demás provincias recogerás en la tienda.', 'temaislabeya' ), wp_sprintf( '%l', array_values( $zonas ) ) ) ); ?></p>
-		<?php endif; ?>
 		<?php
 		islabeya_entrega_render(
 			$estado['lineas'],
@@ -333,9 +367,7 @@ function islabeya_entrega_paso_html() {
  * @return array
  */
 function islabeya_entrega_fragmento( $fragments ) {
-	if ( 'none' !== islabeya_checkout_modo() ) {
-		$fragments['.islabeya-entrega-paso'] = islabeya_entrega_paso_html();
-	}
+	$fragments['.islabeya-entrega-paso'] = islabeya_entrega_paso_html();
 	return $fragments;
 }
 add_filter( 'woocommerce_update_order_review_fragments', 'islabeya_entrega_fragmento' );

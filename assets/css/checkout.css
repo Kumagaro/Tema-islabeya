@@ -1691,3 +1691,77 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 		padding: 8px 10px;
 	}
 }
+
+/* Productos que no se pueden comprar para la provincia elegida (spec-entrega-v2 §4): rojo con icono, título y texto. */
+.islabeya-entrega-bloqueo {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px 16px;
+	border: 2px solid var(--islabeya-color-error);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-error-bg);
+	color: var(--islabeya-color-error-text);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.islabeya-entrega-bloqueo__titulo {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0;
+	color: var(--islabeya-color-error-dark);
+	font-size: 14px;
+}
+
+.islabeya-entrega-bloqueo__titulo .islabeya-icon {
+	flex: none;
+	margin-top: 2px;
+	font-size: 18px;
+}
+
+.islabeya-entrega-bloqueo__lista {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-entrega-bloqueo__lista li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+}
+
+.islabeya-entrega-bloqueo__quitar,
+.islabeya-entrega-bloqueo__cambiar {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--islabeya-color-error-dark);
+	border-radius: var(--islabeya-radius-md);
+	color: var(--islabeya-color-error-dark);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-entrega-bloqueo__quitar:hover,
+.islabeya-entrega-bloqueo__cambiar:hover {
+	background: var(--islabeya-color-danger-soft);
+}
+
+.islabeya-entrega-bloqueo__cambiar {
+	align-self: flex-start;
+	background: var(--islabeya-color-error-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-entrega-bloqueo__cambiar:hover {
+	background: var(--islabeya-color-error);
+}

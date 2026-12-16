@@ -81,7 +81,7 @@ function islabeya_checkout_normalizar_datos( $data ) {
 add_filter( 'woocommerce_checkout_posted_data', 'islabeya_checkout_normalizar_datos', 30 );
 
 /**
- * Modo del paso «Entrega» para el carrito y lo enviado: `none`, `optional`, `reduced`, `cabecera` o `full`
+ * Modo del paso «Entrega» para el carrito y lo enviado: `recogida`, `cabecera` o `full`
  * (ver islabeya_checkout_estado()).
  *
  * @return string
@@ -127,9 +127,7 @@ function islabeya_checkout_mensaje_obligatorio( $key, $label, $select = false, $
  */
 function islabeya_checkout_errores( $data, $step = 0 ) {
 	$estado = islabeya_checkout_estado();
-	$mode   = $estado['mode'];
-	$full   = 'full' === $mode;
-	$dest   = $full || 'cabecera' === $mode; // Hay destinatario en Cuba (domicilio o cabecera de provincia).
+	$full   = 'full' === $estado['mode'];
 	$errors = array();
 	$add    = static function ( $at, $code, $field, $message ) use ( &$errors, $step ) {
 		if ( ! $step || $step === $at ) {
@@ -141,15 +139,15 @@ function islabeya_checkout_errores( $data, $step = 0 ) {
 		}
 	};
 
-	$card = $dest ? 'shipping_identity_card' : 'billing_identity_card';
-	if ( ! preg_match( '/^[0-9]{11}$/', (string) ( $data[ $card ] ?? '' ) ) ) {
-		$add( islabeya_checkout_carnet_en_contacto( $mode ) ? 1 : 2, 'islabeya_identity_card', $card, __( 'El carnet de identidad debe tener 11 dígitos.', 'temaislabeya' ) );
+	// Quien recibe o recoge (siempre): carnet y teléfono cubano obligatorios en todos los pedidos.
+	if ( ! preg_match( '/^[0-9]{11}$/', (string) ( $data['shipping_identity_card'] ?? '' ) ) ) {
+		$add( 2, 'islabeya_identity_card', 'shipping_identity_card', __( 'El carnet de identidad debe tener 11 dígitos.', 'temaislabeya' ) );
 	}
 
 	if ( ! preg_match( '/^\+[1-9][0-9]{1,14}$/', (string) ( $data['billing_phone'] ?? '' ) ) ) {
 		$add( 1, 'islabeya_billing_phone', 'billing_phone', __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ) );
 	}
-	if ( $dest && ! preg_match( '/^\+53[0-9]{8}$/', (string) ( $data['shipping_phone'] ?? '' ) ) ) {
+	if ( ! preg_match( '/^\+53[0-9]{8}$/', (string) ( $data['shipping_phone'] ?? '' ) ) ) {
 		$add( 2, 'islabeya_shipping_phone', 'shipping_phone', __( 'Escribe un teléfono válido con su prefijo.', 'temaislabeya' ) );
 	}
 
@@ -170,14 +168,30 @@ function islabeya_checkout_errores( $data, $step = 0 ) {
 		}
 	}
 
-	// Entrega: siempre Cuba, con provincia y (salvo la cabecera de provincia) municipio de la taxonomía.
-	if ( $dest ) {
-		$shipping_state = (string) ( $data['shipping_state'] ?? '' );
-		if ( ! islabeya_checkout_provincia_term( $shipping_state ) ) {
-			$add( 2, 'islabeya_shipping_geo', 'shipping_state', __( 'Elige una provincia de la lista.', 'temaislabeya' ) );
-		} elseif ( $full && ! islabeya_checkout_municipio_term( $shipping_state, $data['shipping_city'] ?? '' ) ) {
-			$add( 2, 'islabeya_shipping_geo', 'shipping_city', __( 'Elige un municipio de la provincia seleccionada.', 'temaislabeya' ) );
+	// Entrega: siempre Cuba, con provincia y (solo con domicilio) municipio de la taxonomía.
+	$shipping_state = (string) ( $data['shipping_state'] ?? '' );
+	if ( ! islabeya_checkout_provincia_term( $shipping_state ) ) {
+		$add( 2, 'islabeya_shipping_geo', 'shipping_state', __( 'Elige una provincia de la lista.', 'temaislabeya' ) );
+	} elseif ( $full && ! islabeya_checkout_municipio_term( $shipping_state, $data['shipping_city'] ?? '' ) ) {
+		$add( 2, 'islabeya_shipping_geo', 'shipping_city', __( 'Elige un municipio de la provincia seleccionada.', 'temaislabeya' ) );
+	}
+	// Productos que no se pueden comprar para esa provincia (spec §4): un solo error, asociado a la provincia.
+	if ( $estado['bloqueadas'] ) {
+		$names = array();
+		foreach ( $estado['bloqueadas'] as $key ) {
+			$names[] = '«' . $estado['lineas'][ $key ]['nombre'] . '»';
 		}
+		$add(
+			2,
+			'islabeya_entrega_no_disponible',
+			'shipping_state',
+			sprintf(
+				/* translators: 1: productos, 2: provincia. */
+				_n( 'No podemos entregar %1$s a %2$s. Quítalo del carrito o cambia la provincia.', 'No podemos entregar %1$s a %2$s. Quítalos del carrito o cambia la provincia.', count( $names ), 'temaislabeya' ),
+				wp_sprintf( '%l', $names ),
+				$estado['provincia']
+			)
+		);
 	}
 	// Entrega mixta (spec-entrega-v2 §4): ninguna combinación fuera de lo que admite cada producto.
 	foreach ( $estado['lineas'] as $line ) {
@@ -230,7 +244,7 @@ function islabeya_checkout_campos_sin_cabecera() {
 
 /**
  * Obligatorios y formato de correo de WooCommerce para los campos de un paso, sin crear nada.
- * Paso 1: facturación (y carnet si el modo es 'none'); paso 2: envío (y carnet si no es 'none').
+ * Paso 1: facturación; paso 2: envío (destinatario o quien recoge; el carnet lo valida islabeya_checkout_errores()).
  *
  * @param array $data Datos normalizados.
  * @param int   $step 1 o 2.
@@ -238,17 +252,15 @@ function islabeya_checkout_campos_sin_cabecera() {
  */
 function islabeya_checkout_errores_wc( $data, $step ) {
 	$mode   = islabeya_checkout_modo();
-	$none   = islabeya_checkout_carnet_en_contacto( $mode );
 	$errors = array();
-	// Sin modo 'full' o 'cabecera' el envío no se valida (igual que el envío final, ver islabeya_checkout_limpiar_errores_envio_recogida).
-	foreach ( in_array( $mode, array( 'full', 'cabecera' ), true ) ? array( 'billing', 'shipping' ) : array( 'billing' ) as $section ) {
+	foreach ( array( 'billing', 'shipping' ) as $section ) {
 		foreach ( WC()->checkout()->get_checkout_fields( $section ) as $key => $field ) {
-			$at = ( 'billing' === $section && ( 'billing_identity_card' !== $key || $none ) ) ? 1 : 2;
-			if ( $at !== $step || 'billing_identity_card' === $key || 'shipping_identity_card' === $key ) {
-				continue; // El carnet lo valida islabeya_checkout_errores().
+			$at = 'billing' === $section ? 1 : 2;
+			if ( $at !== $step || 'shipping_identity_card' === $key ) {
+				continue;
 			}
-			if ( 'cabecera' === $mode && in_array( $key, islabeya_checkout_campos_sin_cabecera(), true ) ) {
-				continue; // Solo se pide la provincia: municipio, dirección y nº de casa no aplican.
+			if ( 'full' !== $mode && in_array( $key, islabeya_checkout_campos_sin_cabecera(), true ) ) {
+				continue; // Sin domicilio: municipio, dirección y nº de casa no aplican.
 			}
 			$value = trim( (string) ( $data[ $key ] ?? '' ) );
 			$label = $field['label'] ?? $key;
@@ -277,13 +289,13 @@ function islabeya_checkout_errores_wc( $data, $step ) {
  * POST admin-ajax.php?action=islabeya_checkout_validate_step (logueados y no logueados)
  *   nonce (islabeya_checkout_step; islabeyaCheckoutPasos.stepNonce), step (1|2) y los campos del formulario
  *   tal cual los envía form.checkout (incl. billing_phone_country).
- * Respuesta 200: { ok: bool, errors: [ { field, code, message } ], mode: 'none'|'reduced'|'full' }
+ * Respuesta 200: { ok: bool, errors: [ { field, code, message } ], mode: 'recogida'|'cabecera'|'full' }
  *   `field` es el id del input: billing_first_name, billing_last_name, billing_email, billing_phone, billing_country,
- *   billing_state, billing_city, billing_address_1, billing_identity_card (paso 1 si mode 'none', si no paso 2),
+ *   billing_state, billing_city, billing_address_1, shipping_identity_card (paso 2),
  *   shipping_state, shipping_city (provincia o municipio fuera de la lista), shipping_address_1,
  *   shipping_house_number, shipping_first_name, shipping_last_name, shipping_phone, shipping_identity_card.
  *   `code`: required, invalid_email, islabeya_identity_card, islabeya_billing_phone, islabeya_shipping_phone,
- *   islabeya_shipping_geo.
+ *   islabeya_shipping_geo, islabeya_entrega_no_disponible (productos sin venta en la provincia; campo shipping_state).
  * Nonce inválido: 403 { ok: false, errors: [], message }. `step` distinto de 1 o 2: 400. Sin efectos secundarios.
  */
 function islabeya_checkout_validate_step_ajax() {

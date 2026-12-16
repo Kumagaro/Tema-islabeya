@@ -510,29 +510,6 @@ function custom_override_checkout_fields( $fields ) {
         ]
     ];
 
-    // El campo Carnet de Identidad SOLO aparece en facturación cuando NO se muestra
-    // el formulario de envío (es decir, cuando todo el carrito es de recogida local).
-    // Si hay envío a domicilio, el carnet se pide en el paso de Envío (shipping_identity_card).
-    $necesita_envio = function_exists( 'islabeya_carrito_necesita_envio_domicilio' ) ? islabeya_carrito_necesita_envio_domicilio() : true;
-    if ( ! $necesita_envio && ! isset( $fields['billing']['billing_identity_card'] ) ) {
-        $fields['billing']['billing_identity_card'] = [
-            'label'       => __( 'Carnet de Identidad', 'islabeya' ),
-            'placeholder' => __( 'Número de carnet de identidad', 'islabeya' ),
-            'type'        => 'text',
-            'required'    => true,
-            'class'       => ['form-row-wide'],
-            'clear'       => true,
-            // Atributos para el sistema de validación global (validaciones.js)
-            'custom_attributes' => [
-                'data-required'   => 'true',
-                'data-numeric'    => 'true',
-                'data-length'     => '11',
-                'inputmode'       => 'numeric',
-                'pattern'         => '[0-9]*',
-                'maxlength'       => '11',
-            ]
-        ];
-    }
 
     // Provincia y municipio de envío en la misma fila (REF: .ib-pmrow).
     foreach ( [ 'shipping_state' => 'form-row-first', 'shipping_city' => 'form-row-last' ] as $field_key => $row_class ) {

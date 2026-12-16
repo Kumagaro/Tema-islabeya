@@ -1,6 +1,6 @@
 /**
  * F3: estructura y campos del checkout (T045 entrega 1). Un h1, tres pasos numerados en orden, campos del paso 1
- * en el orden aprobado con el selector de prefijo, modo none (solo recogida), cupón fuera de form.checkout,
+ * en el orden aprobado con el selector de prefijo, solo recogida (paso Entrega con la persona que recoge), cupón fuera de form.checkout,
  * funcionamiento sin JS (los tres pasos abiertos y el servidor devuelve los errores) y axe.
  *
  * @see RF-224, RF-040.CA3, DV-04, Art. VII
@@ -52,11 +52,17 @@ test( 'cupón fuera de form.checkout, sin formularios anidados', async ( { page 
 	expect( await page.locator( '#islabeya-coupon-code' ).getAttribute( 'form' ) ).toBe( 'islabeya-coupon-form' );
 } );
 
-test( 'modo none: sin paso Entrega y con el carnet del comprador en el paso 1', async ( { page } ) => {
+test( 'solo recogida: el paso Entrega siempre existe y pide la persona que recoge, sin dirección ni carnet del comprador', async ( { page } ) => {
 	await abrirConCarrito( page, SOLO_RECOGIDA );
-	await expect( page.locator( '.islabeya-checkout-step__header' ) ).toHaveText( [ /^\s*1\s+Datos de contacto\s*$/, /^\s*2\s+Método de pago\s*$/ ] );
-	await expect( page.locator( '[data-step="1"] #billing_identity_card' ) ).toHaveCount( 1 );
-	await expect( page.locator( '#shipping_state' ) ).toHaveCount( 0 );
+	await expect( page.locator( '.islabeya-checkout-step__header' ) ).toHaveText( [ /^\s*1\s+Datos de contacto\s*$/, /^\s*2\s+Entrega\s*$/, /^\s*3\s+Método de pago\s*$/ ] );
+	await expect( page.locator( '#billing_identity_card' ) ).toHaveCount( 0 );
+	await expect( page.locator( '[data-step="2"] .islabeya-checkout-subtitle' ) ).toHaveText( 'Persona que recogerá' );
+	for ( const id of [ '#shipping_state', '#shipping_first_name', '#shipping_last_name', '#shipping_phone', '#shipping_identity_card' ] ) {
+		await expect( page.locator( id ) ).toHaveCount( 1 );
+	}
+	for ( const id of [ '#shipping_city', '#shipping_address_1', '#shipping_house_number' ] ) {
+		await expect( page.locator( id ) ).toHaveCount( 0 );
+	}
 } );
 
 test.describe( 'sin JavaScript', () => {
@@ -196,6 +202,16 @@ async function rellenarContacto( page, carnet ) {
 	}
 }
 
+/** Solo recogida: provincia y datos de quien recoge (sin municipio ni dirección). */
+async function rellenarRecoge( page, carnet ) {
+	await page.selectOption( '#shipping_state', 'Villa Clara', { force: true } );
+	await sinCarga( page );
+	await page.fill( '#shipping_first_name', 'Pedro' );
+	await page.fill( '#shipping_last_name', 'Pérez' );
+	await page.fill( '#shipping_phone', '55598765' );
+	await page.fill( '#shipping_identity_card', carnet );
+}
+
 async function rellenarEnvio( page, carnet ) {
 	await elegirProvincia( page, 'shipping', 'Villa Clara' );
 	await page.fill( '#shipping_address_1', 'Calle 5 #6' );
@@ -299,14 +315,17 @@ test.describe( 'pasos con JS', () => {
 		await expect( page.locator( '#billing_first_name' ) ).toBeFocused();
 	} );
 
-	test( 'modo none: del paso 1 se pasa directo al pago (paso 2 de 2)', async ( { page } ) => {
+	test( 'solo recogida: del paso 1 se pasa a Entrega (persona que recoge) y de ahí al pago (paso 3 de 3)', async ( { page } ) => {
 		await abrirConCarrito( page, SOLO_RECOGIDA );
 		await sinCarga( page );
-		await rellenarContacto( page, '90010112345' );
+		await rellenarContacto( page );
 		await clickContinuar( page, 1 );
 		await activo( page, 2 );
-		await expect( page.locator( PASO( 2 ) ) ).toHaveClass( /islabeya-checkout-step--payment/ );
-		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 2 de 2: Método de pago' );
+		await rellenarRecoge( page, '90010112345' );
+		await clickContinuar( page, 2 );
+		await activo( page, 3 );
+		await expect( page.locator( PASO( 3 ) ) ).toHaveClass( /islabeya-checkout-step--payment/ );
+		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 3 de 3: Método de pago' );
 		await expect( page.locator( '#place_order' ) ).toBeEnabled();
 		await axeLimpio( page );
 	} );
@@ -349,18 +368,21 @@ test.describe( 'pasos con JS', () => {
 	async function carnetInvalidoYContinuar( page, pulsar ) {
 		await abrirConCarrito( page, SOLO_RECOGIDA );
 		await sinCarga( page );
-		await rellenarContacto( page, '123' );
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await rellenarRecoge( page, '123' );
 		await sinCarga( page );
-		await expect( page.locator( '#billing_identity_card' ) ).toBeFocused();
-		await pulsar( page.locator( `${ PASO( 1 ) } .islabeya-checkout-btn--next` ) );
+		await expect( page.locator( '#shipping_identity_card' ) ).toBeFocused();
+		await pulsar( page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--next` ) );
 		const alerta = page.locator( '#islabeya-checkout-alert' );
-		await expect( alerta.locator( 'a[href="#billing_identity_card"]' ) ).toBeVisible( { timeout: 120000 } );
-		await activo( page, 1 );
-		await expect( page.locator( PASO( 2 ) ) ).not.toHaveClass( /is-active/ );
-		const error = page.locator( '#billing_identity_card-error' );
+		await expect( alerta.locator( 'a[href="#shipping_identity_card"]' ) ).toBeVisible( { timeout: 120000 } );
+		await activo( page, 2 );
+		await expect( page.locator( PASO( 3 ) ) ).not.toHaveClass( /is-active/ );
+		const error = page.locator( '#shipping_identity_card-error' );
 		await expect( error ).toBeVisible();
-		await expect( page.locator( '#billing_identity_card' ) ).toHaveAttribute( 'aria-invalid', 'true' );
-		await expect( page.locator( '#billing_identity_card' ) ).toHaveAttribute( 'aria-describedby', /billing_identity_card-error/ );
+		await expect( page.locator( '#shipping_identity_card' ) ).toHaveAttribute( 'aria-invalid', 'true' );
+		await expect( page.locator( '#shipping_identity_card' ) ).toHaveAttribute( 'aria-describedby', /shipping_identity_card-error/ );
 		await expect( error ).toHaveCount( 1 );
 	}
 
@@ -376,9 +398,12 @@ test.describe( 'pasos con JS', () => {
 	test( 'el error en vivo sigue saliendo al tabular fuera del campo', async ( { page } ) => {
 		await abrirConCarrito( page, SOLO_RECOGIDA );
 		await sinCarga( page );
-		await page.fill( '#billing_identity_card', '123' );
+		await rellenarContacto( page );
+		await clickContinuar( page, 1 );
+		await activo( page, 2 );
+		await page.fill( '#shipping_identity_card', '123' );
 		await page.keyboard.press( 'Tab' );
-		await expect( page.locator( '#billing_identity_card-error' ) ).toBeVisible();
+		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
 	} );
 
 	test( 'móvil: Continuar a todo el ancho y Volver centrado debajo', async ( { page } ) => {
@@ -397,7 +422,7 @@ test.describe( 'pasos con JS', () => {
 	} );
 
 	const REDUCIDO = process.env.ISLABEYA_PRODUCTO_REDUCIDO; // id de un producto con provincias asignadas (R4/R5): no hay ninguno en el catálogo de pruebas.
-	test( 'modo reducido: con una provincia fuera de la cobertura el paso Entrega pide solo provincia y carnet', async ( { page } ) => {
+	test( 'solo recogida por R5: con una provincia fuera de la cobertura el paso Entrega pide provincia y quien recoge, sin dirección', async ( { page } ) => {
 		test.skip( ! REDUCIDO, 'sin ISLABEYA_PRODUCTO_REDUCIDO (producto R4/R5)' );
 		await abrirConCarrito( page, [ [ Number( REDUCIDO ), 1 ] ] );
 		await sinCarga( page );
@@ -408,10 +433,13 @@ test.describe( 'pasos con JS', () => {
 		await page.selectOption( '#shipping_state', 'Holguín' );
 		await sinCarga( page );
 		await expect( page.locator( '#shipping_address_1' ) ).toHaveCount( 0 );
-		await expect( page.locator( '.islabeya-checkout-aviso' ) ).toContainText( 'recogerás tu pedido en la tienda' );
-		await expect( page.locator( '#billing_identity_card' ) ).toBeVisible();
+		await expect( page.locator( '.islabeya-checkout-aviso' ) ).toContainText( 'quién recogerá el pedido' );
+		await expect( page.locator( '#shipping_identity_card' ) ).toBeVisible();
 		await expect( page.locator( '#shipping_state' ) ).toHaveValue( 'Holguín' );
-		await page.fill( '#billing_identity_card', '90010112345' );
+		await page.fill( '#shipping_first_name', 'Pedro' );
+		await page.fill( '#shipping_last_name', 'Pérez' );
+		await page.fill( '#shipping_phone', '55598765' );
+		await page.fill( '#shipping_identity_card', '90010112345' );
 		await clickContinuar( page, 2 );
 		await activo( page, 3 );
 		await expect( page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( 'Recogida en tienda · Holguín' );

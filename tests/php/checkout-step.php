@@ -20,7 +20,8 @@ $islabeya_fields = static function ( $data, $step ) {
 	// WC_Checkout guarda los campos en caché; en una petición real el modo no cambia.
 	( new ReflectionProperty( WC_Checkout::class, 'fields' ) )->setValue( WC()->checkout(), null );
 	$e = array_merge( islabeya_checkout_errores_wc( $data, $step ), islabeya_checkout_errores( $data, $step ) );
-	$f = wp_list_pluck( $e, 'field' );
+	$f = array_unique( wp_list_pluck( $e, 'field' ) ); // El obligatorio de WooCommerce y el propio del mismo campo cuentan una vez (como el endpoint).
+	$f = array_values( $f );
 	sort( $f );
 	return $f;
 };
@@ -165,25 +166,54 @@ try {
 	sort( $islabeya_b );
 	$islabeya_chk( 'final == paso 1 + paso 2', $islabeya_a === $islabeya_b && 4 === count( $islabeya_a ) );
 
-	// Modo none: el carnet va en el paso 1.
+	// Modo recogida (nada a domicilio): el paso 2 se muestra siempre, con provincia y datos de quien recoge obligatorios.
 	update_post_meta( $islabeya_pid, '_shipping_type', 'recogida' );
-	$islabeya_chk( 'none: modo', 'none' === islabeya_checkout_modo() );
-	$islabeya_chk( 'none: paso 1 válido', array() === $islabeya_fields( $islabeya_ok, 1 ) );
-	$islabeya_chk( 'none: carnet faltante en paso 1', array( 'billing_identity_card' ) === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 1 ) );
-	$islabeya_chk( 'none: paso 2 sin errores', array() === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 2 ) );
+	$_POST = array( 'shipping_state' => $islabeya_prov );
+	$islabeya_chk( 'recogida: modo', 'recogida' === islabeya_checkout_modo() );
+	$islabeya_chk( 'recogida: paso 1 válido y sin carnet', array() === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 1 ) );
+	$islabeya_chk( 'recogida: paso 2 válido', array() === $islabeya_fields( $islabeya_ok, 2 ) );
+	$islabeya_chk( 'recogida: carnet de quien recoge obligatorio en el paso 2', array( 'shipping_identity_card' ) === $islabeya_fields( $islabeya_with( array( 'shipping_identity_card' => '' ) ), 2 ) );
+	$islabeya_chk( 'recogida: carnet inválido', array( 'shipping_identity_card' ) === $islabeya_fields( $islabeya_with( array( 'shipping_identity_card' => '123' ) ), 2 ) );
+	$islabeya_chk(
+		'recogida: nombre, apellidos y teléfono obligatorios',
+		array( 'shipping_first_name', 'shipping_last_name', 'shipping_phone' ) === $islabeya_fields(
+			$islabeya_with(
+				array(
+					'shipping_first_name' => '',
+					'shipping_last_name'  => '',
+					'shipping_phone'      => '',
+				)
+			),
+			2
+		)
+	);
+	$islabeya_chk( 'recogida: provincia obligatoria', in_array( 'shipping_state', $islabeya_fields( $islabeya_with( array( 'shipping_state' => '' ) ), 2 ), true ) );
+	$islabeya_chk(
+		'recogida: no se pide municipio, dirección ni nº de casa',
+		array() === $islabeya_fields(
+			$islabeya_with(
+				array(
+					'shipping_city'         => '',
+					'shipping_address_1'    => '',
+					'shipping_house_number' => '',
+				)
+			),
+			2
+		)
+	);
 
-	// Modo reduced (R5): producto asignado a una provincia y envío a otra.
+	// Modo recogida por R5: producto asignado a una provincia y envío a otra (la tienda sin provincia: no se restringe).
 	$islabeya_reduced = count( $islabeya_root ) > 1;
 	if ( $islabeya_reduced ) {
 		update_post_meta( $islabeya_pid, '_shipping_type', 'gratis-provincia' );
 		wp_set_object_terms( $islabeya_pid, array( $islabeya_root[0]->term_id ), 'provincia' );
 		$_POST = array( 'shipping_state' => $islabeya_root[1]->name );
-		$islabeya_chk( 'reduced: modo', 'reduced' === islabeya_checkout_modo() );
-		$islabeya_chk( 'reduced: carnet de comprador en paso 2', array( 'billing_identity_card' ) === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 2 ) );
-		$islabeya_chk( 'reduced: paso 1 no pide carnet', array() === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 1 ) );
+		$islabeya_chk( 'R5: modo recogida', 'recogida' === islabeya_checkout_modo() );
+		$islabeya_chk( 'R5: carnet del destinatario en paso 2', array( 'shipping_identity_card' ) === $islabeya_fields( $islabeya_with( array( 'shipping_identity_card' => '' ) ), 2 ) );
+		$islabeya_chk( 'R5: paso 1 no pide carnet', array() === $islabeya_fields( $islabeya_with( array( 'billing_identity_card' => '' ) ), 1 ) );
 		$islabeya_chk(
-			'reduced: sin errores de envío',
-			array() === $islabeya_fields(
+			'R5: solo falta el teléfono, no el municipio',
+			array( 'shipping_phone' ) === $islabeya_fields(
 				$islabeya_with(
 					array(
 						'shipping_city'  => '',
@@ -194,7 +224,7 @@ try {
 			)
 		);
 	} else {
-		WP_CLI::warning( 'Hace falta más de una provincia para probar el modo reduced.' );
+		WP_CLI::warning( 'Hace falta más de una provincia para probar el modo recogida por R5.' );
 	}
 
 	// Nonce propio y acciones.

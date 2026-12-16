@@ -71,6 +71,12 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 		'delivery_zones' => array(),
 		'zone_lines'     => array(),
 		'domicilio'      => null,
+		// Provincias donde se puede comprar (null = todas) y sus textos (ver islabeya_delivery_disponibilidad()).
+		'disponibilidad' => array(
+			'provincias' => null,
+			'texto'      => '',
+			'motivo'     => '',
+		),
 	);
 
 	$pickup = static function ( $code ) use ( $info ) {
@@ -107,6 +113,11 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 		$assigned[ $villa ? $villa->term_id : 0 ] = 'Villa Clara';
 	}
 
+	if ( $assigned ) {
+		$pk                     = islabeya_pickup_info( $id );
+		$info['disponibilidad'] = islabeya_delivery_disponibilidad( $pk['provincia'], $pk['provincia_id'], array(), $assigned );
+	}
+
 	if ( $rule && ! $assigned ) {
 		if ( $province && in_array( $province, array_map( 'intval', $rule['excluded'] ), true ) ) {
 			return $pickup( 'R2b' );
@@ -123,7 +134,7 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 
 	if ( $assigned ) {
 		if ( $province && ! isset( $assigned[ $province ] ) ) {
-			return $pickup( 'R5' );
+			return array_merge( $pickup( 'R5' ), array( 'disponibilidad' => $info['disponibilidad'] ) );
 		}
 		$info['rule']         = 'R4';
 		$info['ship']['text'] = sprintf(
@@ -131,7 +142,7 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 			__( 'Envío gratis a %s', 'temaislabeya' ),
 			wp_sprintf( '%l', array_values( $assigned ) )
 		);
-		$info['store'] = __( 'En el resto de provincias, recogida en tienda', 'temaislabeya' );
+		$info['store'] = $info['disponibilidad']['texto'] ? $info['disponibilidad']['texto'] : __( 'En el resto de provincias, recogida en tienda', 'temaislabeya' );
 	}
 
 	return $info;
@@ -153,21 +164,110 @@ function islabeya_delivery_eta( array $days ) {
 }
 
 /**
- * Modo del paso de envío del checkout para una provincia de envío (RF-044.CA4).
+ * Provincias donde se puede comprar un producto de recogida (R1) o de envío gratis a provincias (R4/R5), con sus textos.
+ * Recogida = provincia de la tienda; domicilio = zonas del vendedor; gratis = provincias asignadas. Sin provincia de
+ * tienda reconocida no se restringe (no se sabe dónde recogerían). R2 y R3 llegan a todas.
  *
- * @param array $products Productos o variaciones (objetos o ids) del carrito.
- * @param int   $province Provincia de envío (term_id de `provincia`).
- * @return string `none` (todas R1: sin paso), `reduced` (todas en recogida con la provincia: R1, R2b o R5) o `full`.
+ * @param string            $recogida    Provincia de la tienda.
+ * @param int               $recogida_id Término de esa provincia (0 = desconocida).
+ * @param array<int,string> $domicilio   Provincias con domicilio (id => nombre).
+ * @param array<int,string> $gratis      Provincias con envío gratis (id => nombre).
+ * @return array{provincias:?array<int,string>,texto:string,motivo:string} `texto`: aviso de ficha, tarjeta y carrito; `motivo`: razón en el checkout.
  */
-function islabeya_checkout_step2_mode( array $products, int $province ): string {
-	$rules = array();
-	foreach ( $products as $product ) {
-		$rules[] = islabeya_delivery_info( $product, $province )['rule'];
+function islabeya_delivery_disponibilidad( $recogida, $recogida_id, array $domicilio, array $gratis ) {
+	if ( ! $recogida_id ) {
+		return array(
+			'provincias' => null,
+			'texto'      => '',
+			'motivo'     => '',
+		);
 	}
-	if ( ! array_diff( $rules, array( 'R1' ) ) ) {
-		return 'none';
+	$domicilio = array_diff_key( $domicilio, array( $recogida_id => 1 ) );
+	$frase     = static function ( $recoger ) use ( $recogida, $recogida_id, $domicilio, $gratis ) {
+		$parts = array();
+		if ( ! isset( $gratis[ $recogida_id ] ) ) { // Donde ya hay envío gratis no se recoge.
+			/* translators: %s: provincia de la tienda */
+			$parts[] = sprintf( $recoger ? __( 'para recoger en %s', 'temaislabeya' ) : __( 'para recogerlo en %s', 'temaislabeya' ), $recogida );
+		}
+		if ( $domicilio ) {
+			/* translators: %s: provincias */
+			$parts[] = sprintf( __( 'con domicilio en %s', 'temaislabeya' ), wp_sprintf( '%l', array_values( $domicilio ) ) );
+		}
+		if ( $gratis ) {
+			/* translators: %s: provincias */
+			$parts[] = sprintf( __( 'con envío gratis a %s', 'temaislabeya' ), wp_sprintf( '%l', array_values( $gratis ) ) );
+		}
+		return wp_sprintf( '%l', $parts );
+	};
+	return array(
+		'provincias' => array( $recogida_id => $recogida ) + $domicilio + $gratis,
+		/* translators: %s: dónde se vende (p. ej. «para recoger en Pinar del Río») */
+		'texto'      => sprintf( __( 'Solo se vende %s: no disponible para otras provincias', 'temaislabeya' ), $frase( true ) ),
+		/* translators: %s: dónde se puede comprar */
+		'motivo'     => sprintf( __( 'Este producto solo se puede comprar %s', 'temaislabeya' ), $frase( false ) ),
+	);
+}
+
+/**
+ * ¿Se puede comprar para esa provincia? Sin provincia (0) o sin restricción, sí.
+ *
+ * @param array $info     Resultado de islabeya_delivery_info().
+ * @param int   $province Provincia (término raíz).
+ * @return bool
+ */
+function islabeya_delivery_disponible( array $info, $province ) {
+	$p = $info['disponibilidad']['provincias'];
+	return ! $province || null === $p || isset( $p[ (int) $province ] );
+}
+
+/**
+ * Provincia del cliente guardada en su sesión o ficha (envío o, si falta, facturación); null si no se conoce.
+ *
+ * @return WP_Term|null
+ */
+function islabeya_cliente_provincia() {
+	$c     = function_exists( 'WC' ) && WC()->customer ? WC()->customer : null;
+	$state = $c ? ( $c->get_shipping_state() ? $c->get_shipping_state() : $c->get_billing_state() ) : '';
+	return $state ? islabeya_checkout_provincia_term( $state ) : null;
+}
+
+/**
+ * Aviso temprano de disponibilidad de un producto para la provincia del cliente (ficha, carrito).
+ *
+ * @param WC_Product|int $product Producto o variación.
+ * @return array{texto:string,corto:string,aqui:bool,conocida:bool}|null null si no hay restricción. `aqui` = false: no se puede
+ *         comprar en la provincia del cliente (`conocida`: hay provincia guardada); `corto`: nota de una línea del carrito.
+ */
+function islabeya_delivery_aviso( $product ) {
+	$info = islabeya_delivery_info( $product );
+	if ( null === $info['disponibilidad']['provincias'] ) {
+		return null;
 	}
-	return ! array_diff( $rules, array( 'R1', 'R2b', 'R5' ) ) ? 'reduced' : 'full';
+	$prov = islabeya_cliente_provincia();
+	$dis  = $info['disponibilidad'];
+	return array(
+		'texto'    => $dis['texto'],
+		/* translators: %s: provincia de la tienda */
+		'corto'    => 1 === count( $dis['provincias'] ) ? sprintf( __( 'Solo para recoger en %s', 'temaislabeya' ), reset( $dis['provincias'] ) ) : $dis['texto'],
+		'aqui'     => ! $prov || islabeya_delivery_disponible( $info, $prov->term_id ),
+		'conocida' => (bool) $prov,
+	);
+}
+
+/**
+ * Nota de disponibilidad de una línea del carrito (lateral y página): «No disponible en tu provincia» si la provincia
+ * guardada del cliente queda fuera; sin provincia conocida, dónde se vende. Vacío si no hay restricción o sí se puede.
+ *
+ * @param WC_Product $product Producto o variación de la línea.
+ * @return string HTML.
+ */
+function islabeya_cart_line_aviso_html( $product ) {
+	$a = islabeya_delivery_aviso( $product );
+	if ( ! $a || ( $a['conocida'] && $a['aqui'] ) ) {
+		return '';
+	}
+	$ok = $a['aqui'];
+	return '<span class="islabeya-cart__aviso' . ( $ok ? '' : ' is-error' ) . '" role="status">' . islabeya_icon_html( $ok ? 'box' : 'triangle-exclamation' ) . '<span>' . esc_html( $ok ? $a['corto'] : __( 'No disponible en tu provincia', 'temaislabeya' ) ) . '</span></span>';
 }
 
 /**

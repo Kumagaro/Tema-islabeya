@@ -29,7 +29,7 @@
 		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const modoEntrega = () =>
 		form()?.querySelector('input[name="islabeya_step2_mode"]')?.value ||
-		'none';
+		'recogida';
 
 	/* ---------- Resumen de un paso hecho ---------- */
 	function telefono() {
@@ -52,7 +52,7 @@
 			paso.classList.contains('islabeya-checkout-step--shipping')
 		) {
 			const modo = modoEntrega();
-			if (modo === 'reduced' || modo === 'optional') {
+			if (modo === 'recogida') {
 				partes = [T.pickup, valor('shipping_state')];
 			} else if (modo === 'cabecera') {
 				partes = [T.cabecera.replace('%s', valor('shipping_state'))];
@@ -410,12 +410,7 @@
 				return;
 			}
 			// La provincia cambió el modo y el paso Entrega aún no se ha rehecho: se pide y se vuelve a intentar.
-			if (
-				!reintento &&
-				modoEntrega() !== 'none' &&
-				res.mode !== 'none' &&
-				res.mode !== modoEntrega()
-			) {
+			if (!reintento && res.mode !== modoEntrega()) {
 				$(document.body).one('updated_checkout', () => continuar(true));
 				$(document.body).trigger('update_checkout');
 				return;
@@ -674,69 +669,6 @@
 			}
 		},
 	};
-
-	/**
-	 * Si al quitar productos el paso 2 aparece o desaparece (modo none), la página se recarga conservando lo escrito.
-	 */
-	const BORRADOR = 'islabeyaCheckoutBorrador';
-	function guardarBorrador() {
-		const v = {};
-		form()
-			?.querySelectorAll(
-				'input[name]:not([type="hidden"]):not([type="checkbox"]):not(:disabled), select[name]:not(:disabled)'
-			)
-			.forEach((c) => {
-				// El carnet es un dato personal sensible: nunca se guarda en el navegador (se vuelve a escribir).
-				if (!/identity_card$/.test(c.name)) {
-					v[c.name] = c.value;
-				}
-			});
-		try {
-			sessionStorage.setItem(BORRADOR, JSON.stringify(v));
-		} catch {
-			/* sin almacenamiento: se pierde lo escrito, pero el pedido sigue bien */
-		}
-	}
-
-	function restaurarBorrador() {
-		try {
-			const v = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
-			sessionStorage.removeItem(BORRADOR);
-			// El país va primero: cambia las provincias y la ciudad antes de devolver el resto.
-			Object.entries(v || {}).forEach(([nombre, texto]) => {
-				const pais = /_country$/.test(nombre)
-					? form().querySelector(`[name="${nombre}"]:not(:disabled)`)
-					: null;
-				if (pais) {
-					pais.value = texto;
-					aplicarGeo();
-				}
-			});
-			Object.entries(v || {}).forEach(([nombre, texto]) => {
-				// El carnet pasa del paso 2 al 1 (o al revés) con el modo.
-				const c =
-					form().querySelector(`[name="${nombre}"]:not(:disabled)`) ||
-					(/identity_card$/.test(nombre)
-						? form().elements.billing_identity_card
-						: null);
-				if (c && !c.value) {
-					c.value = texto;
-				}
-			});
-		} catch {
-			/* sin borrador */
-		}
-	}
-
-	function modoCambiado() {
-		const modo = document.querySelector('.islabeya-checkout-products__list')
-			?.dataset.mode;
-		return (
-			modo !== undefined &&
-			!!document.querySelector('.islabeya-checkout-step--shipping') !==
-				(modo !== 'none')
-		);
-	}
 
 	/** Cupón en la columna derecha (AJAX). */
 	function iniciarCupon() {
@@ -1075,14 +1007,33 @@
 			}
 		});
 
+		// Productos sin venta en la provincia elegida: «Quitar del carrito» usa el «Eliminar» de «Tu pedido» (con su
+		// confirmación) y «Cambiar provincia» lleva el foco a la provincia.
+		document.addEventListener('click', (e) => {
+			const quitar = e.target.closest(
+				'.islabeya-entrega-bloqueo__quitar'
+			);
+			const cambiar = e.target.closest(
+				'.islabeya-entrega-bloqueo__cambiar'
+			);
+			if (!quitar && !cambiar) {
+				return;
+			}
+			e.preventDefault();
+			if (quitar) {
+				document
+					.querySelector(
+						`.islabeya-checkout-products__item[data-key="${quitar.dataset.key}"] .islabeya-cart__del`
+					)
+					?.click();
+			} else {
+				Errores.enfocar([document.getElementById('shipping_state')]);
+			}
+		});
+
 		$(document.body)
 			.on('checkout_place_order', () => {
 				Errores.limpiar();
-				try {
-					sessionStorage.removeItem(BORRADOR);
-				} catch {
-					/* sin almacenamiento */
-				}
 			})
 			.on('checkout_error', () => Envio.errorDelServidor())
 			.on('update_checkout', () => {
@@ -1102,11 +1053,6 @@
 					$c.find('details').prop('open', Entrega.cupon.abierto);
 					$c.find('.islabeya-coupon-input').val(Entrega.cupon.codigo);
 				}
-				if (modoCambiado()) {
-					guardarBorrador();
-					window.location.reload();
-					return;
-				}
 				window.islaSelect.init();
 				Entrega.restaurar();
 				Formas.restaurar();
@@ -1116,8 +1062,6 @@
 				setTimeout(forzarEnvioACuba, 200);
 			});
 
-		aplicarGeo();
-		restaurarBorrador();
 		aplicarGeo();
 		pintarPlazos();
 		iniciarPedido();

@@ -261,9 +261,18 @@ test.describe( 'pedido completo por el checkout', () => {
 		const municipio = await page.locator( '#billing_city option' ).evaluateAll( ( os ) => os.map( ( o ) => o.value ).filter( Boolean )[ 0 ] );
 		await page.selectOption( '#billing_city', municipio );
 		await page.fill( '#billing_address_1', 'Calle 1 #2 entre 3 y 4' );
-		await page.fill( '#billing_identity_card', '90010112345' );
 		await page.locator( '.islabeya-checkout-step[data-step="1"] .islabeya-checkout-btn--next' ).click();
 		await expect( page.locator( '.islabeya-checkout-step[data-step="2"]' ) ).toHaveClass( /is-active/, { timeout: 120000 } );
+		await sinCarga();
+		// Entrega siempre: con solo recogida se pide la provincia y quien recoge.
+		await page.selectOption( '#shipping_state', 'Villa Clara', { force: true } );
+		await sinCarga();
+		await page.fill( '#shipping_first_name', 'Pedro' );
+		await page.fill( '#shipping_last_name', 'Pérez' );
+		await page.fill( '#shipping_phone', '55598765' );
+		await page.fill( '#shipping_identity_card', '90010112345' );
+		await page.locator( '.islabeya-checkout-step[data-step="2"] .islabeya-checkout-btn--next' ).click();
+		await expect( page.locator( '.islabeya-checkout-step[data-step="3"]' ) ).toHaveClass( /is-active/, { timeout: 120000 } );
 		await sinCarga();
 		await page.locator( 'label[for="payment_method_islabeya_test"]' ).click();
 		await page.locator( '#islabeya_ack_recogida' ).check(); // con recogida, la casilla es obligatoria (entrega v2)

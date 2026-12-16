@@ -46,6 +46,7 @@ $islabeya_count = $islabeya_cart ? (int) $islabeya_cart->get_cart_contents_count
 				<div class="islabeya-cart__info">
 					<a class="islabeya-cart__name" href="<?php echo esc_url( $islabeya_product->get_permalink( $islabeya_item ) ); ?>"><?php echo esc_html( $islabeya_name ); ?></a>
 					<span class="islabeya-cart__line"><?php echo wp_kses_post( $islabeya_cart->get_product_subtotal( $islabeya_product, $islabeya_qty ) ); ?></span>
+					<?php echo islabeya_cart_line_aviso_html( $islabeya_product ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 					<div class="islabeya-cart__row">
 						<div class="islabeya-cart__qty">
 							<button type="button" class="islabeya-cart__step" data-step="-1" aria-label="<?php esc_attr_e( 'Quitar una unidad', 'temaislabeya' ); ?>"<?php disabled( $islabeya_qty <= 1 ); ?>>−</button>

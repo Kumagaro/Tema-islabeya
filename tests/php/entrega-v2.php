@@ -111,6 +111,8 @@
 		$islabeya_chk( 'R1: textos con la provincia de la tienda', 'Recogida en Villa Clara' === $i['ship']['text'] && 'Recogida en Villa Clara' === $i['card'] );
 		$islabeya_chk( 'R1: datos de la tienda (dirección, municipio, teléfono, nombre)', 'Calle 1 n.º 2' === $i['pickup']['direccion'] && 'Santa Clara' === $i['pickup']['municipio'] && '+5355550000' === $i['pickup']['telefono'] && 'Tienda Prueba E1' === $i['pickup']['tienda'] && $vc === $i['pickup']['provincia_id'] );
 		$islabeya_chk( 'R1: línea de tienda con dirección, municipio y teléfono', false !== strpos( $i['store'], 'Calle 1' ) && false !== strpos( $i['store'], '+5355550000' ) );
+		$islabeya_chk( 'solo recogida: solo se compra en la provincia de la tienda', array( $vc => 'Villa Clara' ) === $i['disponibilidad']['provincias'] && 'Solo se vende para recoger en Villa Clara: no disponible para otras provincias' === $i['disponibilidad']['texto'] && 'Este producto solo se puede comprar para recogerlo en Villa Clara' === $i['disponibilidad']['motivo'] );
+		$islabeya_chk( 'solo recogida: disponible en la provincia de la tienda y no en otra', islabeya_delivery_disponible( $i, $vc ) && ! islabeya_delivery_disponible( $i, $cam ) && islabeya_delivery_disponible( $i, 0 ) );
 		$i = islabeya_delivery_info( $solo, $cam, 0, 'domicilio' );
 		$islabeya_chk( 'elegir domicilio sin zona se queda en recogida', 'recogida' === $i['mode'] && 'R1' === $i['rule'] );
 
@@ -310,6 +312,7 @@
 		);
 		$i = islabeya_delivery_info( $prod );
 		$islabeya_chk( 'domicilio a otras provincias: badge y sufijo', 'recogida-domicilio' === $i['badge'] && 'Recogida en Villa Clara · Domicilio a otras provincias' === $i['card'] && ! $i['free_pill'] && 'recogida' === $i['mode'] );
+		$islabeya_chk( 'recogida + domicilio: tienda y zonas, nada más', array( $vc => 'Villa Clara', $hol => 'Holguín' ) === $i['disponibilidad']['provincias'] && 'Este producto solo se puede comprar para recogerlo en Villa Clara y con domicilio en Holguín' === $i['disponibilidad']['motivo'] && islabeya_delivery_disponible( $i, $hol ) && ! islabeya_delivery_disponible( $i, $cam ) );
 		$islabeya_chk( 'zone_lines detalla provincia, municipio, costo y plazo', 3 === count( $i['zone_lines'] ) && false !== strpos( implode( '|', $i['zone_lines'] ), 'Holguín, Gibara: Gratis' ) );
 		$i = islabeya_delivery_info( $prod, $hol, $hol_o );
 		$islabeya_chk( 'con zona y sin elección: recogida por defecto con info del domicilio', 'recogida' === $i['mode'] && $i['domicilio']['disponible'] );
@@ -320,6 +323,8 @@
 		$i = islabeya_delivery_info( $prod, $cam, 0, 'domicilio' );
 		$islabeya_chk( 'zona no admitida con domicilio pedido: recogida', 'recogida' === $i['mode'] && ! $i['domicilio']['disponible'] );
 		$islabeya_chk( 'otros tipos no cambian: R3 y sin campos de R1', 'R3' === islabeya_delivery_info( 0 )['rule'] && '' === islabeya_delivery_info( 0 )['badge'] && array() === islabeya_delivery_info( 0 )['pickup'] );
+		$islabeya_chk( 'sin restricción (R3): todas las provincias', null === islabeya_delivery_info( 0 )['disponibilidad']['provincias'] && islabeya_delivery_disponible( islabeya_delivery_info( 0 ), $cam ) );
+		$islabeya_chk( 'productos sin tienda con provincia reconocida: no se restringe', null === islabeya_delivery_disponibilidad( '', 0, array(), array() )['provincias'] );
 
 		// Cargos del carrito.
 		$prod2 = $islabeya_new(

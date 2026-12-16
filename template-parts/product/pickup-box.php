@@ -10,19 +10,26 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$islabeya_d    = $args['delivery'];
-$islabeya_pk   = $islabeya_d['pickup'];
-$islabeya_zone = islabeya_pickup_customer_zone( $args['product'] );
-$islabeya_cost = static function ( $a ) {
+$islabeya_d     = $args['delivery'];
+$islabeya_pk    = $islabeya_d['pickup'];
+$islabeya_zone  = islabeya_pickup_customer_zone( $args['product'] );
+$islabeya_aviso = islabeya_delivery_aviso( $args['product'] ); // Dónde se vende (null = sin restricción) y si el cliente está en esa zona.
+$islabeya_cost  = static function ( $a ) {
 	return $a['costo'] > 0 ? wp_kses_post( wc_price( $a['costo'] ) ) : esc_html__( 'Gratis', 'temaislabeya' );
 };
-$islabeya_days = static function ( $d ) {
+$islabeya_days  = static function ( $d ) {
 	/* translators: 1: días mínimo, 2: días máximo */
 	return esc_html( sprintf( __( '%1$d a %2$d días', 'temaislabeya' ), $d['min'], $d['max'] ) );
 };
 ?>
 <section class="islabeya-pickup" aria-labelledby="islabeya-h-pickup">
 	<h2 id="islabeya-h-pickup" class="islabeya-pickup__title"><?php islabeya_icon( 'box' ); ?><?php esc_html_e( 'Recogida en la tienda', 'temaislabeya' ); ?></h2>
+	<?php if ( $islabeya_aviso ) : ?>
+		<p class="islabeya-pickup__only"><?php islabeya_icon( 'location-dot' ); ?><span><?php echo esc_html( $islabeya_aviso['texto'] ); ?>.</span></p>
+		<?php if ( ! $islabeya_aviso['aqui'] ) : ?>
+			<p class="islabeya-pickup__only islabeya-pickup__only--no" role="status"><?php islabeya_icon( 'triangle-exclamation' ); ?><strong><?php esc_html_e( 'No disponible en tu provincia', 'temaislabeya' ); ?></strong></p>
+		<?php endif; ?>
+	<?php endif; ?>
 	<ul class="islabeya-pickup__list">
 		<?php if ( $islabeya_pk['tienda'] ) : ?>
 			<li><?php islabeya_icon( 'store' ); ?><strong><?php echo esc_html( $islabeya_pk['tienda'] ); ?></strong></li>
@@ -45,7 +52,7 @@ $islabeya_days = static function ( $d ) {
 				if ( $islabeya_zone['ok'] ) {
 					/* translators: 1: provincia o municipio, 2: lugar, 3: costo, 4: plazo */
 					echo wp_kses_post( sprintf( __( 'Disponible a domicilio en tu %1$s (%2$s): %3$s · %4$s', 'temaislabeya' ), 'municipio' === $islabeya_zone['ambit'] ? __( 'municipio', 'temaislabeya' ) : __( 'provincia', 'temaislabeya' ), esc_html( $islabeya_zone['place'] ), $islabeya_cost( $islabeya_zone ), $islabeya_days( $islabeya_zone['dias'] ) ) );
-				} else {
+				} elseif ( ! $islabeya_aviso || $islabeya_aviso['aqui'] ) {
 					esc_html_e( 'En tu provincia solo puedes recoger.', 'temaislabeya' );
 				}
 				?>

@@ -25,7 +25,7 @@ if ( ! wp_doing_ajax() ) {
 
 // IslaBeya (T045): este bloque es el paso «Método de pago» más el resumen y el botón de confirmar, así que
 // WooCommerce lo refresca entero (fragmento .woocommerce-checkout-payment) con cada recálculo.
-$islabeya_step = 'none' === islabeya_checkout_modo() ? 2 : 3;
+$islabeya_step = 3;
 ?>
 <div id="payment" class="woocommerce-checkout-payment islabeya-checkout-payment">
 	<fieldset class="islabeya-checkout-step islabeya-checkout-step--payment" id="islabeya-step-<?php echo esc_attr( $islabeya_step ); ?>" data-step="<?php echo esc_attr( $islabeya_step ); ?>">

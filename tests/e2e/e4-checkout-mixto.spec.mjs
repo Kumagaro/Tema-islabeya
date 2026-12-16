@@ -112,24 +112,30 @@ const sinX = async ( page ) => {
 	expect( w[ 0 ], 'desborde horizontal' ).toBeLessThanOrEqual( w[ 1 ] );
 };
 
-test( 'solo recogida: sin paso de entrega, bloque naranja y casilla obligatoria', async ( { page } ) => {
+test( 'solo recogida: paso de entrega con la persona que recoge, bloque naranja y casilla obligatoria', async ( { page } ) => {
 	await abrir( page, [ [ S.ids.solo, 2 ], [ S.ids.solo2, 1 ] ] );
-	await expect( page.locator( '.islabeya-checkout-step__header' ) ).toHaveText( [ /^\s*1\s+Datos de contacto\s*$/, /^\s*2\s+Método de pago\s*$/ ] );
+	await expect( page.locator( '.islabeya-checkout-step__header' ) ).toHaveText( [ /^\s*1\s+Datos de contacto\s*$/, /^\s*2\s+Entrega\s*$/, /^\s*3\s+Método de pago\s*$/ ] );
 	await expect( page.locator( '.islabeya-checkout-products__item .islabeya-forma--recogida' ) ).toHaveCount( 2 );
 	await cap( page, 'recogida-0-inicio' );
 	await contacto( page );
 	await siguiente( page, 1 );
 	await activo( page, 2 );
 	await sinCarga( page );
-	const b = bloque( page, 'recogida', PASO( 2 ) );
+	await elegirProvincia( page, 'Villa Clara' ); // la de las dos tiendas: la provincia es obligatoria y limita la compra
+	await expect( page.locator( '.islabeya-entrega-bloqueo' ) ).toHaveCount( 0 );
+	await destinatario( page, { direccion: false } );
+	await siguiente( page, 2 );
+	await activo( page, 3 );
+	await sinCarga( page );
+	const b = bloque( page, 'recogida', PASO( 3 ) );
 	await expect( b ).toBeVisible();
 	await expect( b.locator( 'h4' ) ).toHaveText( 'Lo recoges tú' );
 	expect( await colorIcono( b ) ).toBe( COLOR.recogida );
-	await expect( page.locator( `${ PASO( 2 ) } .islabeya-entrega__aviso` ) ).toHaveCount( 0 ); // una sola forma: sin aviso
-	for ( const t of [ 'Tienda Uno E4', 'Tienda Dos E4', 'Calle 1 n.º 2 entre A y B', '+5355550000', 'Santa Clara, Villa Clara', 'Camagüey, Camagüey' ] ) {
+	await expect( page.locator( `${ PASO( 3 ) } .islabeya-entrega__aviso` ) ).toHaveCount( 0 ); // una sola forma: sin aviso
+	for ( const t of [ 'Tienda Uno E4', 'Tienda Tres E4', 'Calle 1 n.º 2 entre A y B', '+5355550000', 'Santa Clara, Villa Clara', 'Remedios, Villa Clara' ] ) {
 		await expect( b ).toContainText( t );
 	}
-	await expect( bloque( page, 'domicilio', PASO( 2 ) ) ).toHaveCount( 0 );
+	await expect( bloque( page, 'domicilio', PASO( 3 ) ) ).toHaveCount( 0 );
 	await expect( page.locator( '#islabeya_ack_recogida' ) ).not.toBeChecked();
 	await cap( page, 'recogida-1-pago' );
 	await sinX( page );
@@ -153,12 +159,12 @@ test( 'solo recogida: sin paso de entrega, bloque naranja y casilla obligatoria'
 	await expect( error ).toHaveCount( 0 );
 	const id = await pagarYConfirmar( page );
 	await expect( page.locator( '.islabeya-entrega-pedido .islabeya-entrega-bloque--recogida' ) ).toBeVisible();
-	await expect( page.locator( '.islabeya-entrega-pedido' ) ).toContainText( 'Tienda Dos E4' );
+	await expect( page.locator( '.islabeya-entrega-pedido' ) ).toContainText( 'Tienda Tres E4' );
 	await expect( page.locator( '.islabeya-entrega-pedido .islabeya-entrega-bloque--domicilio' ) ).toHaveCount( 0 );
 	await page.waitForTimeout( 5000 );
 	await cap( page, 'recogida-3-confirmacion' );
 	const lineas = JSON.parse( wp( 'eval', `$o = wc_get_order( ${ id } ); $r = array(); foreach ( $o->get_items() as $i ) { $d = islabeya_order_line_delivery( $i ); $r[] = array( $d['forma'], $d['tienda']['nombre'] ); } echo wp_json_encode( array( $r, (int) $o->get_meta( '_islabeya_ack_recogida' ) > 0, count( $o->get_fees() ) ) );` ) );
-	expect( lineas[ 0 ] ).toEqual( [ [ 'recogida', 'Tienda Uno E4' ], [ 'recogida', 'Tienda Dos E4' ] ] );
+	expect( lineas[ 0 ] ).toEqual( [ [ 'recogida', 'Tienda Uno E4' ], [ 'recogida', 'Tienda Tres E4' ] ] );
 	expect( lineas[ 1 ] ).toBe( true );
 	expect( lineas[ 2 ] ).toBe( 0 );
 } );
@@ -169,10 +175,10 @@ test( 'recogida con domicilio: se elige por producto, costo y plazo en la opció
 	await siguiente( page, 1 );
 	await activo( page, 2 );
 	await sinCarga( page );
-	// Sin provincia: es recogida y la provincia es opcional.
+	// Sin provincia: es recogida y la provincia es obligatoria (para comprobar dónde se vende).
 	await expect( bloque( page, 'recogida', PASO( 2 ) ) ).toBeVisible();
-	await expect( page.locator( '#shipping_state' ) ).not.toHaveAttribute( 'aria-required', 'true' );
-	await expect( page.locator( `${ PASO( 2 ) } .islabeya-entrega__ayuda`, { hasText: 'Entregamos a domicilio en' } ) ).toContainText( 'Entregamos a domicilio en: Villa Clara' );
+	await expect( page.locator( '#shipping_state' ) ).toHaveAttribute( 'aria-required', 'true' );
+	await expect( linea( page, 'E4 Recogida o domicilio Uno' ) ).toContainText( 'Solo se vende para recoger en Villa Clara' );
 	await cap( page, 'domicilio-0-sin-provincia' );
 
 	await elegirProvincia( page, 'Villa Clara' );
@@ -300,7 +306,7 @@ test( 'moto sola: solo la provincia, entrega en la cabecera, sin casilla', async
 	await siguiente( page, 1 );
 	await activo( page, 2 );
 	await sinCarga( page );
-	await expect( page.locator( '#shipping_city' ) ).toHaveCount( 1 ); // sin provincia se pide todo
+	await expect( page.locator( '#shipping_city' ) ).toHaveCount( 0 ); // la moto solo llega a la cabecera: nunca se pide municipio
 	await elegirProvincia( page, 'Villa Clara' );
 	await expect( page.locator( '#shipping_city' ) ).toHaveCount( 0 );
 	await expect( page.locator( '#shipping_address_1' ) ).toHaveCount( 0 );
@@ -358,14 +364,14 @@ test( 'dos tiendas con costos distintos: un cargo por tienda', async ( { page } 
 } );
 
 test( 'el servidor rechaza lo manipulado y avisa con mensajes claros', async ( { page } ) => {
-	await abrir( page, [ [ S.ids.domA, 1 ], [ S.ids.solo, 1 ] ] );
+	await abrir( page, [ [ S.ids.domC, 1 ], [ S.ids.solo, 1 ] ] );
 	await contacto( page );
 	await siguiente( page, 1 );
 	await activo( page, 2 );
 	await sinCarga( page );
-	await elegirProvincia( page, 'Camagüey' );
-	// En una provincia sin domicilio, todo pasa a recogida obligatoria y se marca.
-	await expect( linea( page, 'E4 Recogida o domicilio Uno' ) ).toContainText( 'No lo llevamos a domicilio a Camagüey: solo se recoge en la tienda.' );
+	await elegirProvincia( page, 'Villa Clara' );
+	// En la provincia de la tienda sin domicilio (la zona es Holguín), todo pasa a recogida obligatoria y se marca.
+	await expect( linea( page, 'E4 Domicilio a Holguín' ) ).toContainText( 'No lo llevamos a domicilio a Villa Clara: solo se recoge en la tienda.' );
 	await expect( page.locator( '.islabeya-entrega-eleccion' ) ).toHaveCount( 0 );
 	await cap( page, 'errores-1-recogida-obligatoria' );
 	// Se manipula el formulario: «domicilio» para un producto que ahí no se lleva y un costo inventado.

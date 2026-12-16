@@ -67,15 +67,17 @@ function islabeya_checkout_elecciones() {
  *   Con `domicilio` y un municipio fuera de la zona, la línea sigue en `domicilio` con `valida` falso (el servidor la rechaza).
  * - Sin domicilio en la provincia (o excluidos por R2b/R5): recogida obligatoria (`forzada`).
  *
- * Modo del paso «Entrega»: `none` (sin paso: todo es recogida sin domicilio posible), `optional` (solo recogida con
- * domicilio posible: la provincia es opcional), `reduced` (provincia elegida y todo se recoge), `cabecera` (solo se pide
- * la provincia y los datos del destinatario) o `full` (dirección completa). Sin provincia, cualquier línea que no sea
- * R1 cuenta como `full`.
+ * Modo del paso «Entrega» (siempre se muestra, con provincia y datos del destinatario o de quien recoge obligatorios):
+ * `recogida` (nada se lleva: no se pide dirección), `cabecera` (se pide solo hasta la cabecera de provincia) o `full`
+ * (hay domicilio: dirección completa).
+ *
+ * Disponibilidad por provincia (spec §4): una línea cuyo producto no se puede comprar para la provincia elegida queda
+ * `bloqueada` (con `motivo_bloqueo`) y el paso y el envío final la rechazan; `restriccion` avisa de dónde sí se vende.
  *
  * @param int|null   $province  Provincia (term_id raíz); null = la del formulario.
  * @param int|null   $municipio Municipio (term_id); null = el del formulario; 0 = cabecera.
  * @param array|null $choices   Elecciones por clave de línea; null = las del formulario.
- * @return array{lineas:array<string,array>,provincia_id:int,provincia:string,municipio_id:int,formas:array<string,int>,n_formas:int,recogida:bool,paso:bool,mode:string}
+ * @return array{lineas:array<string,array>,provincia_id:int,provincia:string,municipio_id:int,formas:array<string,int>,n_formas:int,recogida:bool,bloqueadas:string[],mode:string}
  */
 function islabeya_checkout_estado( $province = null, $municipio = null, $choices = null ) {
 	$province  = null === $province ? islabeya_checkout_provincia_envio() : (int) $province;
@@ -94,13 +96,12 @@ function islabeya_checkout_estado( $province = null, $municipio = null, $choices
 		),
 		'n_formas'     => 0,
 		'recogida'     => false,
-		'paso'         => false,
-		'mode'         => 'none',
+		'bloqueadas'   => array(),
+		'mode'         => 'recogida',
 	);
 	if ( ! WC()->cart || WC()->cart->is_empty() ) {
 		return $estado;
 	}
-	$non_r1 = false;
 	foreach ( WC()->cart->get_cart() as $key => $item ) {
 		$product = $item['data'] ?? null;
 		if ( ! $product instanceof WC_Product ) {
@@ -142,6 +143,9 @@ function islabeya_checkout_estado( $province = null, $municipio = null, $choices
 			),
 			'pickup'            => array(),
 			'hay_zonas'         => false,
+			'bloqueada'         => ! islabeya_delivery_disponible( $info, $province ),
+			'motivo_bloqueo'    => $info['disponibilidad']['motivo'],
+			'restriccion'       => $info['disponibilidad']['texto'],
 		);
 
 		if ( 'R1' === $rule ) {
@@ -193,21 +197,18 @@ function islabeya_checkout_estado( $province = null, $municipio = null, $choices
 					$line['forzada'] = true;
 				}
 			}
+		} elseif ( in_array( $rule, array( 'R2b', 'R5' ), true ) ) {
+			$line['forma']   = 'recogida';
+			$line['forzada'] = true;
+			$line['pickup']  = islabeya_pickup_info( $parent );
+			/* translators: %s: provincia */
+			$line['motivo'] = sprintf( __( 'No lo llevamos a domicilio a %s: solo se recoge en la tienda.', 'temaislabeya' ), $estado['provincia'] );
+		} elseif ( 'R2' === $rule ) {
+			$line['forma']  = 'cabecera';
+			$line['origen'] = 'transportista';
 		} else {
-			$non_r1 = true;
-			if ( in_array( $rule, array( 'R2b', 'R5' ), true ) ) {
-				$line['forma']   = 'recogida';
-				$line['forzada'] = true;
-				$line['pickup']  = islabeya_pickup_info( $parent );
-				/* translators: %s: provincia */
-				$line['motivo'] = sprintf( __( 'No lo llevamos a domicilio a %s: solo se recoge en la tienda.', 'temaislabeya' ), $estado['provincia'] );
-			} elseif ( 'R2' === $rule ) {
-				$line['forma']  = 'cabecera';
-				$line['origen'] = 'transportista';
-			} else {
-				$line['forma']  = 'domicilio';
-				$line['origen'] = 'gratis';
-			}
+			$line['forma']  = 'domicilio';
+			$line['origen'] = 'gratis';
 		}
 		if ( 'domicilio' === $line['forma'] || 'cabecera' === $line['forma'] ) {
 			$line['destino']['provincia_id'] = $province;
@@ -220,74 +221,23 @@ function islabeya_checkout_estado( $province = null, $municipio = null, $choices
 				$line['destino']['municipio']    = get_term( $municipio, 'provincia' )->name;
 			}
 		}
+		if ( $line['bloqueada'] ) {
+			/* translators: %s: provincia */
+			$line['motivo']         = sprintf( __( 'No disponible en %s.', 'temaislabeya' ), $estado['provincia'] );
+			$estado['bloqueadas'][] = (string) $key;
+		}
 		++$estado['formas'][ $line['forma'] ];
 		$estado['lineas'][ $key ] = $line;
 	}
 	$estado['n_formas'] = count( array_filter( $estado['formas'] ) );
 	$estado['recogida'] = $estado['formas']['recogida'] > 0;
 
-	$zonas = false;
-	foreach ( $estado['lineas'] as $l ) {
-		$zonas = $zonas || $l['hay_zonas'] || ( 'R1' === $l['rule'] && $l['elegible'] );
-	}
-	$estado['paso'] = $non_r1 || $zonas;
-	if ( ! $estado['paso'] ) {
-		return $estado;
-	}
-	if ( ! $province ) {
-		$estado['mode'] = $non_r1 ? 'full' : 'optional';
-	} elseif ( $estado['formas']['domicilio'] ) {
+	if ( $estado['formas']['domicilio'] ) {
 		$estado['mode'] = 'full';
 	} elseif ( $estado['formas']['cabecera'] ) {
 		$estado['mode'] = 'cabecera';
-	} else {
-		$estado['mode'] = $non_r1 ? 'reduced' : 'optional';
 	}
 	return $estado;
-}
-
-/**
- * Modos en los que el carnet es el del comprador y va en el paso 1 (el resto lo pide en «Entrega»).
- *
- * @param string $mode Modo.
- * @return bool
- */
-function islabeya_checkout_carnet_en_contacto( $mode ) {
-	return in_array( $mode, array( 'none', 'optional' ), true );
-}
-
-/**
- * Provincias donde se puede llevar a domicilio algo del carrito: null = todas (hay un producto de envío gratis a
- * cualquier provincia); si no, term_id => nombre. Solo informa al cliente: la provincia no se restringe.
- *
- * @return array<int,string>|null
- */
-function islabeya_checkout_provincias_con_entrega() {
-	$out = array();
-	foreach ( WC()->cart ? WC()->cart->get_cart() : array() as $item ) {
-		$pid  = ! empty( $item['variation_id'] ) ? $item['variation_id'] : $item['product_id'];
-		$info = islabeya_delivery_info( $pid, 0 );
-		if ( 'R1' === $info['rule'] ) {
-			foreach ( islabeya_domicilio_zonas( $pid ) as $z ) {
-				if ( $z['ambitos'] ) {
-					$out[ $z['provincia_id'] ] = $z['provincia'];
-				}
-			}
-		} elseif ( 'R4' === $info['rule'] ) {
-			foreach ( wp_get_post_terms( $item['product_id'], 'provincia' ) as $t ) {
-				if ( ! $t->parent ) {
-					$out[ $t->term_id ] = $t->name;
-				}
-			}
-			if ( ! $out && function_exists( 'es_tienda_comboxpress' ) ) {
-				$villa = get_term_by( 'name', 'Villa Clara', 'provincia' );
-				$out   = $villa ? array( $villa->term_id => $villa->name ) : $out;
-			}
-		} else {
-			return null; // R2 y R3 llegan a (casi) todas las provincias.
-		}
-	}
-	return $out;
 }
 
 /**

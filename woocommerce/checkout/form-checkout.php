@@ -14,8 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- ganchos y variables de las plantillas de WooCommerce.
 
-$islabeya_has_delivery = 'none' !== islabeya_checkout_modo(); // Sin paso 2 si todas las líneas son R1 (RF-041.CA9).
-$islabeya_count        = WC()->cart->get_cart_contents_count();
+$islabeya_count = WC()->cart->get_cart_contents_count();
 ?>
 <div class="islabeya-checkout">
 	<div class="islabeya-checkout-head">
@@ -64,11 +63,7 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 
 			<?php // Pasos: sin JS son enlaces a cada sección; con JS (checkout-pasos.js) los pasos ya completados son botones para volver. ?>
 			<?php
-			$islabeya_steps = array( __( 'Datos de contacto', 'temaislabeya' ) );
-			if ( $islabeya_has_delivery ) {
-				$islabeya_steps[] = __( 'Entrega', 'temaislabeya' );
-			}
-			$islabeya_steps[] = __( 'Método de pago', 'temaislabeya' );
+			$islabeya_steps = array( __( 'Datos de contacto', 'temaislabeya' ), __( 'Entrega', 'temaislabeya' ), __( 'Método de pago', 'temaislabeya' ) );
 			?>
 			<nav class="islabeya-checkout-stepper" aria-label="<?php esc_attr_e( 'Pasos de la compra', 'temaislabeya' ); ?>">
 				<ol class="islabeya-checkout-stepper__list">
@@ -107,21 +102,19 @@ $islabeya_count        = WC()->cart->get_cart_contents_count();
 					</div>
 				</fieldset>
 
-				<?php if ( $islabeya_has_delivery ) : ?>
-					<fieldset class="islabeya-checkout-step islabeya-checkout-step--shipping" id="islabeya-step-2" data-step="2">
-						<legend class="islabeya-checkout-step__header">
-							<span class="islabeya-checkout-step__num">2</span>
-							<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></h3>
-						</legend>
-						<div class="islabeya-checkout-step__body">
-							<?php do_action( 'woocommerce_checkout_shipping' ); ?>
-						</div>
-						<div class="islabeya-checkout-step__actions">
-							<button type="button" class="islabeya-link-button islabeya-checkout-btn islabeya-checkout-btn--back" data-step="2"><?php esc_html_e( 'Volver', 'temaislabeya' ); ?></button>
-							<button type="button" class="islabeya-btn islabeya-checkout-btn islabeya-checkout-btn--next" data-step="2"><?php esc_html_e( 'Continuar', 'temaislabeya' ); ?></button>
-						</div>
-					</fieldset>
-				<?php endif; ?>
+				<fieldset class="islabeya-checkout-step islabeya-checkout-step--shipping" id="islabeya-step-2" data-step="2">
+					<legend class="islabeya-checkout-step__header">
+						<span class="islabeya-checkout-step__num">2</span>
+						<h3 class="islabeya-checkout-step__title"><?php esc_html_e( 'Entrega', 'temaislabeya' ); ?></h3>
+					</legend>
+					<div class="islabeya-checkout-step__body">
+						<?php do_action( 'woocommerce_checkout_shipping' ); ?>
+					</div>
+					<div class="islabeya-checkout-step__actions">
+						<button type="button" class="islabeya-link-button islabeya-checkout-btn islabeya-checkout-btn--back" data-step="2"><?php esc_html_e( 'Volver', 'temaislabeya' ); ?></button>
+						<button type="button" class="islabeya-btn islabeya-checkout-btn islabeya-checkout-btn--next" data-step="2"><?php esc_html_e( 'Continuar', 'temaislabeya' ); ?></button>
+					</div>
+				</fieldset>
 
 				<?php do_action( 'woocommerce_checkout_after_customer_details' ); ?>
 

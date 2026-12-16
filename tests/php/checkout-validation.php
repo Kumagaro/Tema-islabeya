@@ -170,19 +170,30 @@ try {
 	$islabeya_chk( 'CP del municipio', '12345' === islabeya_checkout_normalizar_datos( $islabeya_ok )['shipping_postcode'] );
 	delete_term_meta( $islabeya_muni[0]->term_id, 'postcode' );
 
-	// Modo none (recogida): el carnet va en facturación, el envío no se valida.
+	// Modo recogida: el carnet y el teléfono son los de quien recoge (envío), la provincia es obligatoria, no hay municipio.
 	update_post_meta( $islabeya_pid, '_shipping_type', 'recogida' );
-	$islabeya_none = array(
-		'billing_phone'         => '+34612345678',
-		'billing_identity_card' => '12345678901',
+	$islabeya_rec = array_merge(
+		$islabeya_ok,
+		array(
+			'shipping_city'         => '',
+			'shipping_address_1'    => '',
+			'shipping_house_number' => '',
+		)
 	);
-	$islabeya_chk( 'none: modo', ! islabeya_carrito_necesita_envio_domicilio() );
+	$islabeya_chk( 'recogida: no es domicilio', ! islabeya_carrito_necesita_envio_domicilio() && 'recogida' === islabeya_checkout_modo() );
 	// Con recogida el pedido exige la casilla «Entiendo que debo recoger estos productos en la tienda».
-	$_POST = array();
-	$islabeya_chk( 'none: sin la casilla de recogida se rechaza', array( 'islabeya_ack_recogida' ) === $islabeya_codes( $islabeya_none ) );
-	$_POST = array( 'islabeya_ack_recogida' => '1' );
-	$islabeya_chk( 'none: datos válidos', array() === $islabeya_codes( $islabeya_none ) );
-	$islabeya_chk( 'none: carnet inválido', array( 'islabeya_identity_card' ) === $islabeya_codes( array_merge( $islabeya_none, array( 'billing_identity_card' => '123' ) ) ) );
+	$_POST = array( 'shipping_state' => $islabeya_prov );
+	$islabeya_chk( 'recogida: sin la casilla de recogida se rechaza', array( 'islabeya_ack_recogida' ) === $islabeya_codes( $islabeya_rec ) );
+	$_POST = array(
+		'shipping_state'        => $islabeya_prov,
+		'islabeya_ack_recogida' => '1',
+	);
+	$islabeya_chk( 'recogida: datos válidos sin municipio ni dirección', array() === $islabeya_codes( $islabeya_rec ) );
+	$islabeya_chk( 'recogida: carnet inválido', array( 'islabeya_identity_card' ) === $islabeya_codes( array_merge( $islabeya_rec, array( 'shipping_identity_card' => '123' ) ) ) );
+	$islabeya_chk( 'recogida: carnet vacío', array( 'islabeya_identity_card' ) === $islabeya_codes( array_merge( $islabeya_rec, array( 'shipping_identity_card' => '' ) ) ) );
+	$islabeya_chk( 'recogida: el carnet de facturación ya no vale', array( 'islabeya_identity_card' ) === $islabeya_codes( array_merge( $islabeya_rec, array( 'shipping_identity_card' => '' ) ) ) && array() === $islabeya_codes( array_merge( $islabeya_rec, array( 'billing_identity_card' => '' ) ) ) );
+	$islabeya_chk( 'recogida: teléfono de quien recoge obligatorio (+53)', array( 'islabeya_shipping_phone' ) === $islabeya_codes( array_merge( $islabeya_rec, array( 'shipping_phone' => '' ) ) ) );
+	$islabeya_chk( 'recogida: provincia obligatoria', array( 'islabeya_shipping_geo' ) === $islabeya_codes( array_merge( $islabeya_rec, array( 'shipping_state' => '' ) ) ) );
 
 	// Ningún pedido se rechaza por provincia: el validador de provincias ya no existe.
 	$islabeya_chk( 'sin regla multiprovincia', ! function_exists( 'islabeya_validar_gratis_provincia_checkout' ) );

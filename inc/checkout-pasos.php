@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * 1) ¿El carrito contiene productos de tipo envío a domicilio ("gratuito")?
- *    Si NO hay ningún producto "gratuito" (todo es recogida), el paso 2 no se muestra.
+ *    Sin él, el paso 2 solo pide provincia y los datos de quien recibe o recoge.
  */
 function islabeya_carrito_necesita_envio_domicilio() {
 	return 'full' === islabeya_checkout_modo();
@@ -174,7 +174,7 @@ function islabeya_checkout_fragmento_total( $fragments ) {
 add_filter( 'woocommerce_update_order_review_fragments', 'islabeya_checkout_fragmento_total' );
 
 /**
- * Paso «Entrega» de nuevo cuando la provincia cambia el modo (reducido o completo, RF-044.CA4); si no cambia, no se
+ * Paso «Entrega» de nuevo cuando la provincia cambia el modo (recogida, cabecera o completo, RF-044.CA4); si no cambia, no se
  * toca para no quitar el foco ni lo escrito. El modo anterior viaja en el campo oculto islabeya_step2_mode.
  *
  * @param array $fragments Fragmentos de update_order_review.
@@ -186,7 +186,7 @@ function islabeya_checkout_fragmento_entrega( $fragments ) {
 	if ( ! empty( $_POST['post_data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		parse_str( wp_unslash( $_POST['post_data'] ), $post ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
-	if ( 'none' === $mode || ! isset( $post['islabeya_step2_mode'] ) || $post['islabeya_step2_mode'] === $mode ) {
+	if ( ! isset( $post['islabeya_step2_mode'] ) || $post['islabeya_step2_mode'] === $mode ) {
 		return $fragments;
 	}
 	ob_start();
@@ -216,8 +216,6 @@ wp_localize_script(
 			'stepNonce'        => wp_create_nonce( 'islabeya_checkout_step' ),
 			'applyCouponNonce' => wp_create_nonce( 'apply-coupon' ),
 			'removeCouponNonce'=> wp_create_nonce( 'remove-coupon' ),
-			'needsShipping'    => islabeya_carrito_necesita_envio_domicilio(),
-			'hasShippingStep'  => islabeya_carrito_necesita_envio_domicilio(),
 			'i18n'             => array(
 				/* translators: 1: paso actual, 2: total de pasos, 3: título del paso. */
 				'step'         => __( 'Paso %1$s de %2$s: %3$s', 'temaislabeya' ),
@@ -293,43 +291,36 @@ function islabeya_forzar_pais_envio_cuba_posted( $data ) {
 }
 
 /**
- * 11) Pedido solo con RECOGIDA: el paso 2 (envío) no se muestra.
- *     Para que la validación de WooCommerce no falle, copiamos facturación -> envío
- *     y limpiamos los errores relacionados con envío.
+ * 11) Sin domicilio (modo `recogida` o `cabecera`): el paso «Entrega» pide provincia y los datos de quien recibe o
+ *     recoge, pero no municipio, dirección ni nº de casa. La cabecera se rellena aquí; en recogida se copia la
+ *     facturación a lo que falta y se limpian los errores de los campos que no se piden.
  */
-add_filter( 'woocommerce_checkout_posted_data', 'islabeya_checkout_rellenar_envio_recogida', 20 );
+/**
+ * Datos de envío sin domicilio: país Cuba, destino de la cabecera o copia de la facturación a lo que no se pide.
+ *
+ * @param array $data Datos enviados.
+ * @return array
+ */
 function islabeya_checkout_rellenar_envio_recogida( $data ) {
-	$mode = islabeya_checkout_modo();
+	$mode                     = islabeya_checkout_modo();
+	$data['shipping_country'] = 'CU'; // Aun con envío a domicilio, el país de envío nunca puede salir de Cuba.
 	if ( 'full' === $mode ) {
-		// Aun con envío a domicilio, el país de envío nunca puede salir de Cuba.
-		$data['shipping_country'] = 'CU';
 		return $data;
 	}
 	if ( 'cabecera' === $mode ) {
-		// Solo se pidió la provincia: el destino es su cabecera (municipio y dirección los pone el servidor).
-		$estado                     = islabeya_checkout_estado();
-		$cab                        = islabeya_provincia_cabecera( $estado['provincia_id'] );
-		$data['shipping_country']   = 'CU';
-		$data['shipping_city']      = $cab ? get_term( $cab, 'provincia' )->name : '';
+		// El destino es la cabecera de la provincia (municipio y dirección los pone el servidor).
+		$estado                = islabeya_checkout_estado();
+		$cab                   = islabeya_provincia_cabecera( $estado['provincia_id'] );
+		$data['shipping_city'] = $cab ? get_term( $cab, 'provincia' )->name : '';
 		/* translators: %s: provincia */
 		$data['shipping_address_1'] = sprintf( __( 'Cabecera de %s', 'temaislabeya' ), $estado['provincia'] );
 		return $data;
 	}
 
-	$copy_fields = array( 'first_name', 'last_name', 'address_1', 'address_2', 'city', 'state', 'postcode', 'country', 'email' );
-	foreach ( $copy_fields as $field ) {
-		$shipping_key = 'shipping_' . $field;
-		$billing_key  = 'billing_' . $field;
-		if ( empty( $data[ $shipping_key ] ) && ! empty( $data[ $billing_key ] ) ) {
-			$data[ $shipping_key ] = $data[ $billing_key ];
+	foreach ( array( 'address_1', 'address_2', 'city', 'postcode', 'email' ) as $field ) {
+		if ( empty( $data[ 'shipping_' . $field ] ) && ! empty( $data[ 'billing_' . $field ] ) ) {
+			$data[ 'shipping_' . $field ] = $data[ 'billing_' . $field ];
 		}
-	}
-
-	// El país de envío debe ser siempre Cuba para esta tienda.
-	$data['shipping_country'] = 'CU';
-
-	if ( empty( $data['shipping_identity_card'] ) && ! empty( $data['billing_identity_card'] ) ) {
-		$data['shipping_identity_card'] = $data['billing_identity_card'];
 	}
 	if ( empty( $data['shipping_house_number'] ) && ! empty( $data['billing_house_number'] ) ) {
 		$data['shipping_house_number'] = $data['billing_house_number'];
@@ -338,35 +329,33 @@ function islabeya_checkout_rellenar_envio_recogida( $data ) {
 	return $data;
 }
 
-add_action( 'woocommerce_after_checkout_validation', 'islabeya_checkout_limpiar_errores_envio_recogida', 10, 2 );
+/**
+ * Sin domicilio quita los errores de WooCommerce de los campos que no se piden.
+ *
+ * @param array    $data   Datos enviados.
+ * @param WP_Error $errors Errores.
+ */
 function islabeya_checkout_limpiar_errores_envio_recogida( $data, $errors ) {
-	$mode = islabeya_checkout_modo();
-	if ( ! $errors || ! is_wp_error( $errors ) || 'full' === $mode ) {
+	if ( ! $errors || ! is_wp_error( $errors ) || 'full' === islabeya_checkout_modo() ) {
 		return;
 	}
 
-	// Eliminar errores de envío que no aplican: todos si no hay entrega a domicilio; solo los de municipio, dirección y
-	// nº de casa si todo llega solo hasta la cabecera de provincia.
+	// Sin domicilio no se piden municipio, dirección, nº de casa ni código postal.
 	foreach ( $errors->get_error_codes() as $code ) {
-		$envio = 'shipping' === $code || 0 === strpos( $code, 'shipping_' );
-		if ( $envio && ( 'cabecera' !== $mode || preg_match( '/^shipping_(city|address_1|house_number|postcode)/', $code ) ) ) {
+		if ( preg_match( '/^shipping_(city|address_1|house_number|postcode)/', $code ) ) {
 			$errors->remove( $code );
 		}
 	}
 }
 
-// Con todo en recogida y domicilio solo opcional, la provincia de entrega es opcional; con entrega hasta la cabecera de
-// provincia se pide el destinatario y la provincia, no municipio, dirección ni nº de casa.
+// La provincia de entrega y los datos de quien recibe o recoge son obligatorios en todos los pedidos; el carnet es el
+// de esa persona (paso Entrega), nunca el del comprador.
 add_filter(
 	'woocommerce_checkout_fields',
 	static function ( $fields ) {
-		$mode = islabeya_checkout_modo();
-		if ( isset( $fields['shipping']['shipping_state'] ) && 'optional' === $mode ) {
-			$fields['shipping']['shipping_state']['required'] = false;
-		}
-		if ( 'cabecera' === $mode ) {
-			unset( $fields['billing']['billing_identity_card'] ); // El carnet es el del destinatario (paso Entrega).
-			foreach ( array( 'shipping_first_name', 'shipping_last_name', 'shipping_state', 'shipping_phone' ) as $key ) {
+		if ( 'full' !== islabeya_checkout_modo() ) {
+			unset( $fields['billing']['billing_identity_card'] );
+			foreach ( array( 'shipping_first_name', 'shipping_last_name', 'shipping_state', 'shipping_phone', 'shipping_identity_card' ) as $key ) {
 				if ( isset( $fields['shipping'][ $key ] ) ) {
 					$fields['shipping'][ $key ]['required'] = true;
 				}
@@ -520,13 +509,9 @@ function islabeya_checkout_texto_privacidad( $text, $type ) {
 add_filter( 'woocommerce_get_privacy_policy_text', 'islabeya_checkout_texto_privacidad', 10, 2 );
 
 /**
- * 15) El paso «Entrega» pide y guarda la dirección de envío aunque WooCommerce no tenga métodos de envío en sus
- *     zonas (el envío lo fija la regla R1-R6, no una zona): sin esto WooCommerce descarta los campos de envío.
- *
- * @param bool $needs Si WooCommerce pide dirección de envío.
- * @return bool
+ * 15) El paso «Entrega» siempre pide y guarda los datos de envío (destinatario o quien recoge), aunque WooCommerce no
+ *     tenga métodos de envío en sus zonas (el envío lo fija la regla R1-R6, no una zona): sin esto descarta los campos.
  */
-function islabeya_checkout_pide_direccion_envio( $needs ) {
-	return $needs || 'none' !== islabeya_checkout_modo();
-}
-add_filter( 'woocommerce_cart_needs_shipping_address', 'islabeya_checkout_pide_direccion_envio' );
+add_filter( 'woocommerce_cart_needs_shipping_address', '__return_true' );
+add_filter( 'woocommerce_checkout_posted_data', 'islabeya_checkout_rellenar_envio_recogida', 20 );
+add_action( 'woocommerce_after_checkout_validation', 'islabeya_checkout_limpiar_errores_envio_recogida', 10, 2 );

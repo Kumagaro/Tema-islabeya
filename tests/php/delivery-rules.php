@@ -88,13 +88,6 @@ try {
 	$islabeya_chk( 'R4 sin E', 'R4' === $islabeya_inf( $islabeya_r4 )['rule'] );
 	$islabeya_chk( 'R4 E incluida', 'R4' === $islabeya_inf( $islabeya_r4, $islabeya_a )['rule'] && 'envio' === $islabeya_inf( $islabeya_r4, $islabeya_a )['mode'] );
 	$islabeya_chk( 'R5 E excluida', 'R5' === $islabeya_inf( $islabeya_r4, $islabeya_b )['rule'] && 'recogida' === $islabeya_inf( $islabeya_r4, $islabeya_b )['mode'] );
-
-	$islabeya_mode = 'islabeya_checkout_step2_mode';
-	$islabeya_chk( 'paso 2 none', 'none' === $islabeya_mode( array( $islabeya_r1 ), $islabeya_a ) );
-	$islabeya_chk( 'paso 2 reduced (R2b + R5)', 'reduced' === $islabeya_mode( array( $islabeya_r2, $islabeya_r4 ), $islabeya_c ) );
-	$islabeya_chk( 'paso 2 reduced (R1 + R5)', 'reduced' === $islabeya_mode( array( $islabeya_r1, $islabeya_r4 ), $islabeya_b ) );
-	$islabeya_chk( 'paso 2 full (R3)', 'full' === $islabeya_mode( array( $islabeya_r3, $islabeya_r4 ), $islabeya_b ) );
-	$islabeya_chk( 'paso 2 full (R4)', 'full' === $islabeya_mode( array( $islabeya_r4 ), $islabeya_a ) );
 } finally {
 	remove_filter( 'pre_option_' . ISLABEYA_OPT_RULES, $islabeya_rules );
 	foreach ( $islabeya_ids as $islabeya_id ) {
@@ -108,4 +101,4 @@ try {
 if ( $islabeya_fail ) {
 	WP_CLI::error( "Fallan:\n" . implode( "\n", $islabeya_fail ) );
 }
-WP_CLI::success( "$islabeya_n comprobaciones de R1-R6 y paso 2 correctas." );
+WP_CLI::success( "$islabeya_n comprobaciones de R1-R5 correctas." );

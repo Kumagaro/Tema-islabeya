@@ -44,6 +44,7 @@ do_action( 'woocommerce_before_cart' );
 						<?php endif; ?>
 						<?php echo wc_get_formatted_cart_item_data( $islabeya_item ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce (atributos de la variación). ?>
 						<span class="islabeya-cart__line"><?php echo wp_kses_post( $islabeya_cart->get_product_subtotal( $islabeya_product, $islabeya_item['quantity'] ) ); ?></span>
+						<?php echo islabeya_cart_line_aviso_html( $islabeya_product ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 						<div class="islabeya-cart__row">
 							<?php
 							if ( $islabeya_product->is_sold_individually() ) {

@@ -989,3 +989,27 @@
 	margin-top: 2px;
 	padding-left: 14px;
 }
+
+/* Dónde se vende un producto de recogida y, si la provincia del cliente queda fuera, el aviso en rojo. */
+.islabeya-pickup__only {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0 0 8px;
+	color: var(--islabeya-color-text);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-pickup__only .islabeya-icon {
+	flex: none;
+	margin-top: 2px;
+}
+
+.islabeya-pickup__only--no {
+	padding: 8px 10px;
+	border: 1px solid var(--islabeya-color-error-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-error-bg);
+	color: var(--islabeya-color-error-dark);
+}

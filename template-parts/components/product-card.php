@@ -115,7 +115,7 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 		</<?php echo esc_html( $islabeya_heading ); ?>>
 
 		<?php if ( $islabeya_delivery['badge'] ) : ?>
-			<span class="islabeya-pcard__free islabeya-pcard__free--pickup" title="<?php echo esc_attr( $islabeya_delivery['card'] ); ?>"><?php islabeya_icon( 'box' ); ?><span><?php echo esc_html( $islabeya_delivery['card'] ); ?></span></span>
+			<span class="islabeya-pcard__free islabeya-pcard__free--pickup" title="<?php echo esc_attr( $islabeya_delivery['disponibilidad']['texto'] ? $islabeya_delivery['disponibilidad']['texto'] : $islabeya_delivery['card'] ); ?>"><?php islabeya_icon( 'box' ); ?><span><?php echo esc_html( $islabeya_delivery['card'] ); ?></span><?php echo $islabeya_delivery['disponibilidad']['texto'] ? '<span class="islabeya-sr-only">. ' . esc_html( $islabeya_delivery['disponibilidad']['texto'] ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></span>
 		<?php elseif ( $islabeya_delivery['free_pill'] ) : ?>
 			<span class="islabeya-pcard__free"><?php islabeya_icon( 'truck-fast' ); ?><?php esc_html_e( 'Envío gratis', 'temaislabeya' ); ?></span>
 		<?php endif; ?>

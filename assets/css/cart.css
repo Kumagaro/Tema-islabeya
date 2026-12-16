@@ -341,3 +341,23 @@
 		border-radius: 0;
 	}
 }
+
+/* Disponibilidad por provincia de una línea del carrito (lateral y página). */
+.islabeya-cart__aviso {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	color: var(--islabeya-color-pickup);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.islabeya-cart__aviso .islabeya-icon {
+	flex: none;
+	margin-top: 2px;
+}
+
+.islabeya-cart__aviso.is-error {
+	color: var(--islabeya-color-error);
+}

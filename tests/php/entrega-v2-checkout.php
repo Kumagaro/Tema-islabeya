@@ -158,6 +158,9 @@
 		wp_set_object_terms( $moto, array( $cat_id ), 'product_cat' );
 		$prov_p = $mk( 'Gratis a Villa Clara', $va, 'gratis-provincia' );
 		wp_set_object_terms( $prov_p, array( $vc ), 'provincia' );
+		$prov_b = $mk( 'Gratis a Villa Clara (tienda B)', $vb, 'gratis-provincia' );
+		wp_set_object_terms( $prov_b, array( $vc ), 'provincia' );
+		$dom_c  = $mk( 'Domicilio a Holguín', $va, 'recogida', array( 'zonas' => array( array( 'provincia' => $hol ) ) ) );
 
 		add_filter( 'woocommerce_is_purchasable', '__return_true', 99 );
 		wc_load_cart();
@@ -187,25 +190,25 @@
 			return wp_list_pluck( islabeya_checkout_errores( array(), $step ), 'code' );
 		};
 
-		// 1) Sin domicilio posible: sin paso de entrega (como hoy).
+		// 1) Sin domicilio posible: el paso de entrega siempre existe (modo recogida: provincia y persona que recoge).
 		$k = $cart( array( $solo ) );
 		$post();
-		$chk( 'solo recogida sin zonas: modo none, sin paso', 'none' === $est()['mode'] && ! $est()['paso'] );
+		$chk( 'solo recogida sin zonas: modo recogida (el paso se muestra siempre)', 'recogida' === $est()['mode'] && array() === $est()['bloqueadas'] );
 		$post( 'Villa Clara' );
-		$chk( 'solo recogida sin zonas con provincia: sigue none', 'none' === islabeya_checkout_modo() );
+		$chk( 'solo recogida con la provincia de la tienda: modo recogida, nada bloqueado', 'recogida' === islabeya_checkout_modo() && array() === $est()['bloqueadas'] );
 		$chk( 'solo recogida: una forma (recogida), casilla necesaria', 1 === $est()['n_formas'] && $est()['recogida'] );
 
-		// 2) Recogida con domicilio posible: paso con provincia opcional.
+		// 2) Recogida con domicilio posible: la provincia es obligatoria, como siempre.
 		$k = $cart( array( $dom_a ) );
 		$post();
-		$chk( 'recogida con zonas sin provincia: modo optional con paso', 'optional' === $est()['mode'] && $est()['paso'] );
+		$chk( 'recogida con zonas sin provincia: modo recogida', 'recogida' === $est()['mode'] );
 		$post( 'Villa Clara' );
 		$l = $est()['lineas'][ $k[0] ];
-		$chk( 'provincia con zona: elegible, por defecto recogida', $l['elegible'] && 'recogida' === $l['forma'] && 'optional' === islabeya_checkout_modo() );
+		$chk( 'provincia con zona: elegible, por defecto recogida', $l['elegible'] && 'recogida' === $l['forma'] && 'recogida' === islabeya_checkout_modo() );
 		$chk( 'opción de domicilio: costo, plazo y lugares', 3.5 === $l['opcion']['costo'] && 2 === $l['opcion']['dias']['min'] && false !== strpos( $l['zona_texto'], 'Santa Clara (cabecera)' ) && false !== strpos( $l['zona_texto'], 'Caibarién' ) );
 		$post( 'Camagüey' );
 		$l = $est()['lineas'][ $k[0] ];
-		$chk( 'provincia sin zona: recogida obligatoria marcada', ! $l['elegible'] && $l['forzada'] && '' !== $l['motivo'] && 'recogida' === $l['forma'] );
+		$chk( 'provincia sin zona ni tienda: la línea queda bloqueada', ! $l['elegible'] && $l['bloqueada'] && 'No disponible en Camagüey.' === $l['motivo'] && 'recogida' === $l['forma'] && array( $k[0] ) === $est()['bloqueadas'] );
 		$post( 'Villa Clara', '', array( $k[0] => 'domicilio' ) );
 		$l = $est()['lineas'][ $k[0] ];
 		$chk( 'elegir domicilio (cabecera): domicilio válido, modo full, costo 3.5', 'domicilio' === $l['forma'] && $l['valida'] && 3.5 === $l['costo'] && 'full' === islabeya_checkout_modo() && 'cabecera' === ( islabeya_domicilio_resolver( $dom_a, $vc )['ambito'] ) );
@@ -232,7 +235,7 @@
 		// 3) Motos: solo provincia.
 		$k = $cart( array( $moto ) );
 		$post();
-		$chk( 'moto sin provincia: full (se pide)', 'full' === $est()['mode'] && 'cabecera' === $est()['lineas'][ $k[0] ]['forma'] );
+		$chk( 'moto sin provincia: modo cabecera (se pide la provincia)', 'cabecera' === $est()['mode'] && 'cabecera' === $est()['lineas'][ $k[0] ]['forma'] );
 		$post( 'Villa Clara' );
 		$l = $est()['lineas'][ $k[0] ];
 		$chk( 'moto con provincia: modo cabecera, destino la cabecera', 'cabecera' === islabeya_checkout_modo() && 'cabecera' === $l['forma'] && 'Santa Clara' === $l['destino']['municipio'] && 'Villa Clara' === $l['destino']['provincia'] );
@@ -255,7 +258,7 @@
 		$excluded = array( $hol );
 		$post( 'Holguín' );
 		$l = $est()['lineas'][ $k[0] ];
-		$chk( 'moto en provincia excluida: recogida obligatoria, modo reduced', 'recogida' === $l['forma'] && $l['forzada'] && 'reduced' === islabeya_checkout_modo() );
+		$chk( 'moto en provincia excluida: recogida obligatoria y nunca bloqueada, modo recogida', 'recogida' === $l['forma'] && $l['forzada'] && ! $l['bloqueada'] && 'recogida' === islabeya_checkout_modo() );
 		$excluded = array();
 
 		// 4) Moto + domicilio: la dirección vale solo para lo que va a domicilio.
@@ -379,19 +382,127 @@
 		$pay = ob_get_clean();
 		$chk( 'pago sin recogida: sin casilla', false === strpos( $pay, 'islabeya_ack_recogida' ) );
 
-		// 8) Provincias con entrega a domicilio (aviso informativo).
-		$cart( array( $dom_a ) );
-		$chk( 'provincias con entrega: solo las de la zona', array( $vc => 'Villa Clara' ) === islabeya_checkout_provincias_con_entrega() );
-		$cart( array( $dom_a, $prov_p ) );
-		$chk( 'provincias con entrega: suma R1 con R4', array( $vc => 'Villa Clara' ) === islabeya_checkout_provincias_con_entrega() );
-		$cart( array( $dom_a, $libre ) );
-		$chk( 'provincias con entrega: producto gratis a todas = null (todas)', null === islabeya_checkout_provincias_con_entrega() );
+		// 8) Dónde se puede comprar cada producto (spec §4): bloqueo por provincia en el paso y en el envío final.
+		$post( 'Camagüey' );
+		$k = $cart( array( $solo ) );
+		$e = $est();
+		$chk( 'solo recogida (tienda en Villa Clara) con Camagüey: bloqueada', array( $k[0] ) === $e['bloqueadas'] && $e['lineas'][ $k[0] ]['bloqueada'] );
+		$chk(
+			'solo recogida: el motivo dice dónde sí se puede comprar',
+			'Este producto solo se puede comprar para recogerlo en Villa Clara' === $e['lineas'][ $k[0] ]['motivo_bloqueo'] && 'Solo se vende para recoger en Villa Clara: no disponible para otras provincias' === $e['lineas'][ $k[0] ]['restriccion']
+		);
+		$errs = islabeya_checkout_errores( array( 'shipping_state' => 'Camagüey' ), 2 );
+		$nd   = array_values( array_filter( $errs, static fn( $x ) => 'islabeya_entrega_no_disponible' === $x['code'] ) );
+		$chk( 'paso 2: error asociado a la provincia con producto y provincia', 1 === count( $nd ) && 'shipping_state' === $nd[0]['field'] && false !== strpos( $nd[0]['message'], 'Solo recogida' ) && false !== strpos( $nd[0]['message'], 'Camagüey' ) );
+		$chk( 'envío final: el servidor devuelve el mismo error', in_array( 'islabeya_entrega_no_disponible', $codes( 0 ), true ) && ! in_array( 'islabeya_entrega_no_disponible', $codes( 1 ), true ) );
+		$step = islabeya_entrega_paso_html();
+		$chk(
+			'paso: aviso rojo con alerta, motivo, «Quitar del carrito» por producto y «Cambiar provincia»',
+			false !== strpos( $step, 'role="alert"' ) && false !== strpos( $step, 'Hay productos que no podemos entregar a Camagüey' ) && false !== strpos( $step, 'Este producto solo se puede comprar para recogerlo en Villa Clara' ) && false !== strpos( $step, 'islabeya-entrega-bloqueo__quitar' ) && false !== strpos( $step, 'data-key="' . $k[0] . '"' ) && false !== strpos( $step, 'Cambiar provincia' ) && false !== strpos( $step, 'No disponible en Camagüey.' )
+		);
+		$post( 'Villa Clara' );
+		$chk( 'solo recogida con la provincia de la tienda: sin error ni aviso', array() === $est()['bloqueadas'] && ! in_array( 'islabeya_entrega_no_disponible', $codes( 0 ), true ) && false === strpos( islabeya_entrega_paso_html(), 'islabeya-entrega-bloqueo' ) );
+		$post();
+		$chk( 'sin provincia no hay bloqueo (la provincia es obligatoria por otro error)', array() === $est()['bloqueadas'] );
+		$post( 'Camagüey', '', array( $k[0] => 'domicilio' ) );
+		$chk( 'manipulación: pedir domicilio de un producto de recogida no lo desbloquea', array( $k[0] ) === $est()['bloqueadas'] && in_array( 'islabeya_entrega_no_disponible', $codes( 2 ), true ) );
+		$_POST = array( 'post_data' => 'shipping_state=Camag%C3%BCey' );
+		$chk( 'AJAX de revisión (post_data): también se bloquea', array( $k[0] ) === $est()['bloqueadas'] );
+		$post( 'Provincia inventada' );
+		$chk( 'provincia inventada: no se da por válida (error de provincia, sin bloqueo)', array() === $est()['bloqueadas'] && in_array( 'islabeya_shipping_geo', $codes( 2 ), true ) );
+
+		// Recogida con domicilio: la tienda y las zonas.
+		$k = $cart( array( $dom_a ) );
+		$post( 'Villa Clara' );
+		$chk( 'recogida + domicilio en Villa Clara (tienda y zona): permitido', array() === $est()['bloqueadas'] );
+		$post( 'Camagüey' );
+		$e = $est();
+		$chk( 'recogida + domicilio: Camagüey bloqueada, con el motivo', array( $k[0] ) === $e['bloqueadas'] && 'Este producto solo se puede comprar para recogerlo en Villa Clara' === $e['lineas'][ $k[0] ]['motivo_bloqueo'] );
+		$k = $cart( array( $dom_c ) );
+		$post( 'Holguín' );
+		$chk( 'zona de domicilio en otra provincia (Holguín): permitido y elegible', array() === $est()['bloqueadas'] && $est()['lineas'][ $k[0] ]['elegible'] );
+		$post( 'Villa Clara' );
+		$chk( 'esa misma tienda (Villa Clara) sin zona allí: permitido, recogida obligatoria', array() === $est()['bloqueadas'] && $est()['lineas'][ $k[0] ]['forzada'] );
+		$post( 'Camagüey' );
+		$e = $est();
+		$chk(
+			'otra provincia: bloqueada, el motivo nombra la tienda y la zona',
+			array( $k[0] ) === $e['bloqueadas'] && 'Este producto solo se puede comprar para recogerlo en Villa Clara y con domicilio en Holguín' === $e['lineas'][ $k[0] ]['motivo_bloqueo']
+		);
+
+		// R3 (envío gratis a todas), R2 (motos, cabecera) y R4/R5 (provincias asignadas más recogida en la tienda).
+		foreach ( array( 'Camagüey', 'Holguín', 'Villa Clara' ) as $p ) {
+			$k = $cart( array( $libre, $moto ) );
+			$post( $p );
+			$chk( "R3 y R2 (moto) llegan a todas las provincias: $p", array() === $est()['bloqueadas'] );
+		}
 		$k = $cart( array( $prov_p ) );
 		$post( 'Camagüey' );
-		$l = $est()['lineas'][ $k[0] ];
-		$chk( 'R4 fuera de su provincia: recogida obligatoria (R5), modo reduced', 'recogida' === $l['forma'] && $l['forzada'] && 'reduced' === islabeya_checkout_modo() );
+		$e = $est();
+		$l = $e['lineas'][ $k[0] ];
+		$chk( 'R4 fuera de su provincia (la tienda también está en Villa Clara): bloqueada, recogida y modo recogida', $l['bloqueada'] && 'recogida' === $l['forma'] && 'recogida' === $e['mode'] );
+		$chk( 'R4: el motivo no ofrece recogida donde ya hay envío gratis', 'Este producto solo se puede comprar con envío gratis a Villa Clara' === $l['motivo_bloqueo'] );
 		$post( 'Villa Clara', 'Santa Clara' );
-		$chk( 'R4 en su provincia: domicilio gratis', 'domicilio' === $est()['lineas'][ $k[0] ]['forma'] );
+		$chk( 'R4 en su provincia: domicilio gratis, no bloqueada', 'domicilio' === $est()['lineas'][ $k[0] ]['forma'] && array() === $est()['bloqueadas'] );
+		$k = $cart( array( $prov_b ) );
+		$post( 'Camagüey' );
+		$l = $est()['lineas'][ $k[0] ];
+		$chk( 'R4 con la tienda en otra provincia (Camagüey): permitido y recogida en la tienda (R5)', ! $l['bloqueada'] && 'recogida' === $l['forma'] && 'R5' === $l['rule'] );
+		$post( 'Villa Clara', 'Santa Clara' );
+		$chk( 'R4: la provincia asignada (Villa Clara): permitido, domicilio gratis', ! $est()['lineas'][ $k[0] ]['bloqueada'] && 'domicilio' === $est()['lineas'][ $k[0] ]['forma'] );
+		$post( 'Holguín' );
+		$e = $est();
+		$chk( 'R4: ni asignada ni tienda (Holguín): bloqueada con la lista', $e['lineas'][ $k[0] ]['bloqueada'] && 'Este producto solo se puede comprar para recogerlo en Camagüey y con envío gratis a Villa Clara' === $e['lineas'][ $k[0] ]['motivo_bloqueo'] );
+
+		// Carrito mixto con un producto no disponible: solo se señala ese.
+		$k = $cart( array( $libre, $solo, $dom_a, $moto ) );
+		$post( 'Camagüey' );
+		$e = $est();
+		$chk( 'mixto en Camagüey: solo se bloquean los dos de recogida de Villa Clara', array( $k[1], $k[2] ) === $e['bloqueadas'] && ! $e['lineas'][ $k[0] ]['bloqueada'] && ! $e['lineas'][ $k[3] ]['bloqueada'] );
+		$nd = array_values( array_filter( islabeya_checkout_errores( array( 'shipping_state' => 'Camagüey' ), 2 ), static fn( $x ) => 'islabeya_entrega_no_disponible' === $x['code'] ) );
+		$chk( 'mixto: un solo error con los productos afectados, no los demás', 1 === count( $nd ) && false !== strpos( $nd[0]['message'], 'Solo recogida' ) && false !== strpos( $nd[0]['message'], 'Con domicilio A' ) && false === strpos( $nd[0]['message'], 'Envio gratis' ) && false === strpos( $nd[0]['message'], 'Moto' ) );
+		$post( 'Villa Clara', 'Santa Clara' );
+		$chk( 'mixto en Villa Clara: nada bloqueado', array() === $est()['bloqueadas'] );
+
+		// Quien recibe o recoge: datos obligatorios en TODOS los pedidos y sin dirección cuando no hay domicilio.
+		$field_list = static function ( $step ) {
+			( new ReflectionProperty( WC_Checkout::class, 'fields' ) )->setValue( WC()->checkout(), null );
+			$f = wp_list_pluck( islabeya_checkout_errores_wc( array(), $step ), 'field' );
+			sort( $f );
+			return $f;
+		};
+		$k = $cart( array( $solo ) );
+		$post( 'Villa Clara' );
+		$chk( 'solo recogida: el paso pide provincia, nombre, apellidos y teléfono, sin municipio ni dirección', array( 'shipping_first_name', 'shipping_last_name', 'shipping_phone', 'shipping_state' ) === $field_list( 2 ) );
+		$own = wp_list_pluck( islabeya_checkout_errores( array( 'shipping_state' => 'Villa Clara' ), 2 ), 'field' );
+		sort( $own );
+		$chk( 'solo recogida: carnet y teléfono +53 de quien recoge obligatorios', array( 'shipping_identity_card', 'shipping_phone' ) === $own );
+		$chk( 'solo recogida: el carnet no se pide en el paso 1 (ni como comprador)', ! isset( WC()->checkout()->get_checkout_fields( 'billing' )['billing_identity_card'] ) );
+		$d = islabeya_checkout_rellenar_envio_recogida(
+			array(
+				'billing_address_1' => 'Calle Fact',
+				'billing_city'      => 'Madrid',
+			)
+		);
+		$chk( 'solo recogida: país Cuba y lo que no se pide se copia de la facturación', 'CU' === $d['shipping_country'] && 'Calle Fact' === $d['shipping_address_1'] );
+		$k = $cart( array( $moto ) );
+		$post( 'Villa Clara' );
+		$chk( 'moto: mismos datos obligatorios del destinatario', array( 'shipping_first_name', 'shipping_last_name', 'shipping_phone', 'shipping_state' ) === $field_list( 2 ) );
+		$k = $cart( array( $libre ) );
+		$post( 'Villa Clara', 'Santa Clara' );
+		$chk( 'domicilio: además municipio, dirección y nº de casa', array( 'shipping_address_1', 'shipping_city', 'shipping_first_name', 'shipping_house_number', 'shipping_last_name', 'shipping_phone', 'shipping_state' ) === $field_list( 2 ) );
+		$k   = $cart( array( $solo ) );
+		$tpl = static function () {
+			ob_start();
+			wc_get_template( 'checkout/form-shipping.php', array( 'checkout' => WC()->checkout() ) );
+			return ob_get_clean();
+		};
+		$post( 'Villa Clara' );
+		$html = $tpl();
+		$chk(
+			'plantilla del paso (solo recogida): «Persona que recogerá», carnet y teléfono visibles; sin dirección',
+			false !== strpos( $html, 'Persona que recogerá' ) && false !== strpos( $html, 'shipping_identity_card' ) && false !== strpos( $html, 'shipping_phone' ) && false === strpos( $html, 'shipping_address_1' ) && false === strpos( $html, 'shipping_house_number' )
+		);
 	} finally {
 		$_POST = array();
 		remove_filter( 'woocommerce_is_purchasable', '__return_true', 99 );

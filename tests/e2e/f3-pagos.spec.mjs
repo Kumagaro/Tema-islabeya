@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 const WCAG = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
 const SOLO_RECOGIDA = [ [ 69, 2 ], [ 49, 1 ], [ 153, 1 ] ];
 const PASO = ( n ) => `.islabeya-checkout-step[data-step="${ n }"]`;
-const PAGO = PASO( 2 ); // sin envío el pago es el paso 2
+const PAGO = PASO( 3 ); // el paso Entrega (persona que recoge) siempre va antes del pago
 const sinCarga = ( page ) => page.waitForFunction( () => ! document.querySelector( '.blockUI' ), null, { timeout: 120000 } );
 const FOTOS = process.env.CO4_DIR; // solo para revisar a ojo: carpeta de capturas
 
@@ -41,13 +41,25 @@ async function rellenarContacto( page ) {
 	const municipio = await page.locator( '#billing_city option' ).evaluateAll( ( os ) => os.map( ( o ) => o.value ).filter( Boolean )[ 0 ] );
 	await page.selectOption( '#billing_city', municipio );
 	await page.fill( '#billing_address_1', 'Calle 1 #2 entre 3 y 4' );
-	await page.fill( '#billing_identity_card', '90010112345' );
+}
+
+/** Paso Entrega con solo recogida: provincia y datos de quien recoge. */
+async function rellenarRecoge( page ) {
+	await page.selectOption( '#shipping_state', 'Villa Clara', { force: true } );
+	await sinCarga( page );
+	await page.fill( '#shipping_first_name', 'Pedro' );
+	await page.fill( '#shipping_last_name', 'Pérez' );
+	await page.fill( '#shipping_phone', '55598765' );
+	await page.fill( '#shipping_identity_card', '90010112345' );
 }
 
 async function hastaElPago( page ) {
 	await abrirConCarrito( page );
 	await rellenarContacto( page );
 	await page.locator( `${ PASO( 1 ) } .islabeya-checkout-btn--next` ).click();
+	await expect( page.locator( PASO( 2 ) ) ).toHaveClass( /is-active/, { timeout: 120000 } );
+	await rellenarRecoge( page );
+	await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--next` ).click();
 	await expect( page.locator( PAGO ) ).toHaveClass( /is-active/, { timeout: 120000 } );
 	await sinCarga( page );
 }
@@ -110,6 +122,7 @@ test.describe( 'selector de método (con JS)', () => {
 
 	for ( const ancho of [ 375, 360, 320 ] ) {
 		test( `sin desbordamiento horizontal a ${ ancho } px`, async ( { page } ) => {
+			test.setTimeout( 400000 ); // el paso Entrega añade un recálculo en el sitio local lento
 			await page.setViewportSize( { width: ancho, height: 800 } );
 			await hastaElPago( page );
 			await page.locator( 'label[for="payment_method_islabeya_test_card"]' ).click();

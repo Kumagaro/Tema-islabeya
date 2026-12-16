@@ -616,6 +616,12 @@ function islabeya_delivery_info_recogida( array $info, $product, $province, $mun
 	$info['ship']['text']   = $base;
 	$info['card']           = $otras ? $base . ' · ' . __( 'Domicilio a otras provincias', 'temaislabeya' ) : $base;
 	$info['store']          = implode( ' · ', array_filter( array( $pk['direccion'], $pk['municipio'], $pk['telefono'] ) ) );
+	$info['disponibilidad'] = islabeya_delivery_disponibilidad(
+		$pk['provincia'],
+		$pk['provincia_id'],
+		wp_list_pluck( array_filter( $zones, static fn( $z ) => $z['ambitos'] ), 'provincia', 'provincia_id' ),
+		array()
+	);
 	$info['zone_lines']     = array();
 	foreach ( $zones as $z ) {
 		foreach ( $z['ambitos'] as $a ) {

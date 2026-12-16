@@ -38,7 +38,9 @@ test('tarjetas en el listado', async ({ page }, info) => {
 		await expect(c.locator('.islabeya-pcard__free--pickup')).toHaveCount(pickup ? 1 : 0);
 		if (pickup) {
 			await expect(c).not.toContainText('Envío gratis');
-			await expect(c.locator('.islabeya-pcard__free--pickup')).toHaveAttribute('title', texto);
+			// F1: el title dice dónde se vende (solo la provincia de la tienda y las zonas de domicilio).
+			const dondeSeVende = nombre.endsWith('a otras') ? 'para recoger en Villa Clara y con domicilio en Holguín' : 'para recoger en Villa Clara';
+			await expect(c.locator('.islabeya-pcard__free--pickup')).toHaveAttribute('title', `Solo se vende ${dondeSeVende}: no disponible para otras provincias`);
 			const b = await c.locator('.islabeya-pcard__free--pickup').boundingBox();
 			const cb = await c.boundingBox();
 			expect(b.x + b.width).toBeLessThanOrEqual(cb.x + cb.width + 1);
@@ -99,14 +101,19 @@ for (const [id, e] of Object.entries(FICHAS)) {
 test('cliente con sesión', async ({ page, context }, info) => {
 	const casos = [
 		['en', 'otras', /Disponible a domicilio en tu municipio \(Gibara, Holguín\): .*3[.,]50.* · 4 a 6 días/],
-		['fuera', 'otras', /En tu provincia solo puedes recoger\./],
+		['fuera', 'otras', null], // F1: fuera de la tienda y de las zonas ya no se puede comprar
 		['cab', 'otras', /Disponible a domicilio en tu provincia \(Villa Clara\): Gratis · 2 a 3 días/],
 	];
 	for (const [u, p, re] of casos) {
 		await context.clearCookies();
 		await context.addCookies(S.ck[u].map((c) => ({ ...c, domain: 'islabeya-ref.test', path: '/' })));
 		await page.goto(S.urls[p]);
-		await expect(page.locator('.islabeya-pickup__you'), u).toHaveText(re);
+		if (re) {
+			await expect(page.locator('.islabeya-pickup__you'), u).toHaveText(re);
+		} else {
+			await expect(page.locator('.islabeya-pickup__only--no'), u).toHaveText('No disponible en tu provincia');
+			await expect(page.locator('.islabeya-pickup__you'), u).toHaveCount(0);
+		}
 		if (CAP && u !== 'cab') await page.locator('.islabeya-pickup').screenshot({ path: `${CAP}/sesion-${u}-${info.project.name}.png` });
 	}
 	await page.goto(S.urls.sin);

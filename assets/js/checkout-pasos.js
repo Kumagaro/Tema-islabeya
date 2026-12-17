@@ -623,7 +623,13 @@
 					d.setDate(d.getDate() + Number(n));
 					return fecha.format(d).replace(/\./g, '');
 				};
-				if (formato && el.dataset.min) {
+				const plazo = el.querySelector('.islabeya-entrega__plazo');
+				const rango = window.islabeyaCheckoutPasos?.i18n?.plazo;
+				if (plazo && rango && el.dataset.min) {
+					plazo.textContent = rango
+						.replace('%1$s', dia(el.dataset.min))
+						.replace('%2$s', dia(el.dataset.max));
+				} else if (formato && el.dataset.min) {
 					el.querySelector('span').textContent = formato
 						.replace('%1$s', dia(el.dataset.min))
 						.replace('%2$s', dia(el.dataset.max));

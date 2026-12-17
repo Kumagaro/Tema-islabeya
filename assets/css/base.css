@@ -421,3 +421,9 @@ body {
 .added_to_cart.wc-forward {
 	display: none !important;
 }
+
+/* Rango de entrega destacado: negrita y color de texto principal (no solo color), en carrito, ficha y checkout. */
+.islabeya-entrega__plazo {
+	color: var(--islabeya-color-text);
+	font-weight: 700;
+}

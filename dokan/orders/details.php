@@ -298,7 +298,7 @@ $islabeya_empty     = '<span class="islabeya-ord-muted">' . esc_html__( 'No indi
 						<?php if ( $islabeya_order->get_billing_email() ) : ?>
 							<li class="islabeya-ord-kv__row">
 								<span class="islabeya-ord-kv__k"><?php esc_html_e( 'Correo', 'temaislabeya' ); ?></span>
-								<span class="islabeya-ord-kv__v"><a href="mailto:<?php echo esc_attr( $islabeya_order->get_billing_email() ); ?>"><?php echo esc_html( $islabeya_order->get_billing_email() ); ?></a></span>
+								<span class="islabeya-ord-kv__v islabeya-ord-kv__v--email" title="<?php echo esc_attr( $islabeya_order->get_billing_email() ); ?>"><a href="mailto:<?php echo esc_attr( $islabeya_order->get_billing_email() ); ?>"><?php echo esc_html( $islabeya_order->get_billing_email() ); ?></a></span>
 							</li>
 						<?php endif; ?>
 						<?php if ( $islabeya_order->get_billing_phone() ) : ?>

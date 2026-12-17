@@ -28,7 +28,7 @@ $islabeya_stores     = islabeya_header_stores();
 					<span class="islabeya-drawer__user-text">
 						<?php /* translators: %s: nombre del usuario. */ ?>
 						<span class="islabeya-drawer__hello"><?php echo esc_html( sprintf( __( 'Hola, %s', 'temaislabeya' ), islabeya_user_first_name( $islabeya_user ) ) ); ?></span>
-						<span class="islabeya-drawer__email"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
+						<span class="islabeya-drawer__email" title="<?php echo esc_attr( $islabeya_user->user_email ); ?>"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
 					</span>
 				</div>
 			<?php else : ?>

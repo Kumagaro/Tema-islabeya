@@ -22,7 +22,7 @@ $islabeya_stored = $islabeya_parts['national'] ? ( $islabeya_dial . ' ' . $islab
 $islabeya_rows   = array(
 	array( __( 'Nombre', 'temaislabeya' ), $islabeya_user->first_name, true ),
 	array( __( 'Apellidos', 'temaislabeya' ), $islabeya_user->last_name, true ),
-	array( __( 'Correo electrónico', 'temaislabeya' ), $islabeya_user->user_email, true ),
+	array( __( 'Correo electrónico', 'temaislabeya' ), $islabeya_user->user_email, true, true ),
 	array( __( 'Teléfono', 'temaislabeya' ), $islabeya_stored, true ),
 	array( __( 'Tipo de cuenta', 'temaislabeya' ), islabeya_is_seller( $islabeya_user->ID ) ? __( 'Vendedor', 'temaislabeya' ) : __( 'Comprador', 'temaislabeya' ), false ),
 );
@@ -41,7 +41,7 @@ $islabeya_rows   = array(
 				<div class="islabeya-acct__item">
 					<dt><?php echo esc_html( $islabeya_row[0] ); ?></dt>
 					<dd<?php echo '' === trim( (string) $islabeya_row[1] ) ? ' class="is-empty"' : ''; ?>>
-						<span><?php echo esc_html( '' !== trim( (string) $islabeya_row[1] ) ? $islabeya_row[1] : __( 'Sin especificar', 'temaislabeya' ) ); ?></span>
+						<span<?php echo ! empty( $islabeya_row[3] ) ? ' class="islabeya-acct__nowrap" title="' . esc_attr( $islabeya_row[1] ) . '"' : ''; ?>><?php echo esc_html( '' !== trim( (string) $islabeya_row[1] ) ? $islabeya_row[1] : __( 'Sin especificar', 'temaislabeya' ) ); ?></span>
 						<?php if ( $islabeya_row[2] ) : ?>
 							<a class="islabeya-acct__pen" href="<?php echo esc_url( add_query_arg( 'editar', '1', $islabeya_url ) ); ?>">
 								<?php islabeya_icon( 'pen' ); ?>

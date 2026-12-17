@@ -226,6 +226,8 @@ wp_localize_script(
 				'cabecera'     => __( 'Entrega en la cabecera de %s', 'temaislabeya' ),
 				/* translators: 1: fecha inicial, 2: fecha final. */
 				'eta'          => __( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
+				/* translators: 1: fecha inicial, 2: fecha final. */
+				'plazo'        => __( 'del %1$s al %2$s', 'temaislabeya' ),
 				'netError'     => __( 'No pudimos comprobar los datos. Revisa tu conexión e inténtalo de nuevo.', 'temaislabeya' ),
 				'payError'     => __( 'No se pudo completar el pedido. Revisa el método de pago.', 'temaislabeya' ),
 				'fillRequired' => __( 'Completa los campos obligatorios antes de continuar.', 'islabeya' ),

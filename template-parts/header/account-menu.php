@@ -24,7 +24,7 @@ $islabeya_panel = islabeya_seller_link(); // Mi tienda, o «(en revisión)» / �
 	<div id="islabeya-account-menu" class="islabeya-account__menu" hidden>
 		<div class="islabeya-account__head">
 			<span class="islabeya-account__name"><?php echo esc_html( $islabeya_name ); ?></span>
-			<span class="islabeya-account__email"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
+			<span class="islabeya-account__email" title="<?php echo esc_attr( $islabeya_user->user_email ); ?>"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
 			<?php if ( islabeya_is_seller( $islabeya_user->ID ) ) : ?>
 				<span class="islabeya-account__seller"><?php esc_html_e( 'Cuenta de vendedor', 'temaislabeya' ); ?></span>
 			<?php endif; ?>

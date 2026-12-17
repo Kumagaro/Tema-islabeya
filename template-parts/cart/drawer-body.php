@@ -11,9 +11,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$islabeya_cart  = WC()->cart;
-$islabeya_items = $islabeya_cart ? $islabeya_cart->get_cart() : array();
-$islabeya_count = $islabeya_cart ? (int) $islabeya_cart->get_cart_contents_count() : 0;
+$islabeya_cart   = WC()->cart;
+$islabeya_items  = $islabeya_cart ? $islabeya_cart->get_cart() : array();
+$islabeya_estado = $islabeya_items ? islabeya_checkout_estado() : array( 'lineas' => array() );
+$islabeya_count  = $islabeya_cart ? (int) $islabeya_cart->get_cart_contents_count() : 0;
 ?>
 <div class="islabeya-cart__head">
 	<?php /* translators: %d: número de productos. */ ?>
@@ -46,6 +47,7 @@ $islabeya_count = $islabeya_cart ? (int) $islabeya_cart->get_cart_contents_count
 				<div class="islabeya-cart__info">
 					<a class="islabeya-cart__name" href="<?php echo esc_url( $islabeya_product->get_permalink( $islabeya_item ) ); ?>"><?php echo esc_html( $islabeya_name ); ?></a>
 					<span class="islabeya-cart__line"><?php echo wp_kses_post( $islabeya_cart->get_product_subtotal( $islabeya_product, $islabeya_qty ) ); ?></span>
+					<?php echo islabeya_cart_entrega_html( $islabeya_estado['lineas'][ $islabeya_key ] ?? null ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 					<?php echo islabeya_cart_line_aviso_html( $islabeya_product ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 					<div class="islabeya-cart__row">
 						<div class="islabeya-cart__qty">

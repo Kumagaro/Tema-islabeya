@@ -70,13 +70,7 @@ function islabeya_entrega_dias( array $dias ) {
  * @return string HTML.
  */
 function islabeya_entrega_eta_html( array $dias, $inicio = 0 ) {
-	$text = $inicio ? sprintf(
-		/* translators: 1: fecha inicial, 2: fecha final */
-		__( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
-		wp_date( 'j M', $inicio + $dias['min'] * DAY_IN_SECONDS ),
-		wp_date( 'j M', $inicio + $dias['max'] * DAY_IN_SECONDS )
-	) : islabeya_delivery_eta( $dias );
-	return '<span class="islabeya-entrega__eta"' . ( $inicio ? '' : ' data-min="' . esc_attr( $dias['min'] ) . '" data-max="' . esc_attr( $dias['max'] ) . '"' ) . '>' . islabeya_icon_html( 'calendar' ) . '<span>' . esc_html( $text ) . '</span></span>';
+	return islabeya_delivery_eta_html( $dias, $inicio );
 }
 
 /**
@@ -421,6 +415,52 @@ function islabeya_entrega_resumen_linea( $l ) {
 	);
 	echo islabeya_entrega_chip_html( $l['forma'], $l['destino']['provincia'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro.
 	echo '<span class="islabeya-entrega__detalle">' . islabeya_entrega_detalle_html( $l, $args ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro.
+}
+
+/**
+ * Cómo se entrega cada producto en el carrito (página y lateral): el mismo chip y detalle que «Tu pedido» del checkout
+ * (islabeya_entrega_resumen_linea) con lo que se sabe sin dirección, más lo que depende de la provincia. El estado se
+ * calcula una vez por carrito: `$estado = islabeya_checkout_estado()`.
+ *
+ * @param array|null $l Línea de islabeya_checkout_estado() (null = nada que pintar).
+ * @return string HTML.
+ */
+function islabeya_cart_entrega_html( $l ) {
+	if ( ! $l ) {
+		return '';
+	}
+	$extra = '';
+	if ( ! $l['destino']['provincia'] && 'recogida' === $l['forma'] && $l['hay_zonas'] ) {
+		$min   = null;
+		$dias  = array( 0, 0 );
+		$todos = array();
+		foreach ( islabeya_delivery_info( $l['product_id'] )['delivery_zones'] as $z ) {
+			foreach ( $z['ambitos'] as $a ) {
+				$min     = null === $min ? $a['costo'] : min( $min, $a['costo'] );
+				$todos[] = $a['costo'];
+				$dias    = array(
+					$dias[0] ? min( $dias[0], $a['dias']['min'] ) : $a['dias']['min'],
+					max( $dias[1], $a['dias']['max'] ),
+				);
+			}
+		}
+		$desde  = count( array_unique( $todos ) ) > 1 ? esc_html__( 'Domicilio desde', 'temaislabeya' ) : esc_html__( 'Domicilio', 'temaislabeya' );
+		$extra .= '<span class="islabeya-entrega__dato">' . $desde . ' <strong>' . wp_kses_post( islabeya_entrega_precio( (float) $min ) ) . '</strong>'
+			. ( $dias[1] ? ' · <strong class="islabeya-entrega__plazo">' . esc_html(
+				islabeya_entrega_dias(
+					array(
+						'min' => $dias[0],
+						'max' => $dias[1],
+					)
+				)
+			) . '</strong>' : '' ) . '</span>';
+	}
+	if ( ! $l['destino']['provincia'] && ( $l['hay_zonas'] || 'R4' === $l['rule'] ) ) {
+		$extra .= '<span class="islabeya-entrega__nota">' . esc_html__( 'Depende de tu provincia: se confirma al finalizar la compra.', 'temaislabeya' ) . '</span>';
+	}
+	ob_start();
+	islabeya_entrega_resumen_linea( $l );
+	return '<div class="islabeya-cart__entrega">' . ob_get_clean() . ( $extra ? '<span class="islabeya-entrega__detalle">' . $extra . '</span>' : '' ) . '</div>';
 }
 
 /**

@@ -44,6 +44,7 @@
 
 .islabeya-cart__title {
 	margin: 0;
+	color: inherit; /* styles.css da color a «p» y quitaba el contraste sobre el verde */
 	font-family: var(--islabeya-font-heading);
 	font-size: 18px;
 	font-weight: 800;
@@ -360,4 +361,64 @@
 
 .islabeya-cart__aviso.is-error {
 	color: var(--islabeya-color-error);
+}
+
+/* Entrega por producto (mismas palabras que «Tu pedido» del checkout): chip de forma + detalle. */
+.islabeya-cart__entrega {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 12px;
+	line-height: 1.35;
+}
+
+.islabeya-cart__entrega .islabeya-forma {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	padding: 3px 10px;
+	border: 1px solid var(--islabeya-color-home-border);
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-home-soft);
+	color: var(--islabeya-color-home);
+	font-weight: 700;
+}
+
+.islabeya-cart__entrega .islabeya-forma--recogida {
+	border-color: var(--islabeya-color-pickup-border);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+}
+
+.islabeya-cart__entrega .islabeya-forma--cabecera {
+	border-color: var(--islabeya-color-cabecera-border);
+	background: var(--islabeya-color-cabecera-soft);
+	color: var(--islabeya-color-cabecera);
+}
+
+.islabeya-cart__entrega .islabeya-entrega__detalle,
+.islabeya-cart__entrega .islabeya-entrega__tienda {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-cart__entrega .islabeya-entrega__eta,
+.islabeya-cart__entrega .islabeya-entrega__tienda > span:not(.islabeya-entrega__tienda-titulo) {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.islabeya-cart__entrega .islabeya-entrega__tienda-titulo {
+	color: var(--islabeya-color-text);
+}
+
+/* Lateral: versión compacta, sin la dirección de la tienda. */
+.islabeya-cart .islabeya-cart__entrega .islabeya-entrega__tienda > span:not(.islabeya-entrega__tienda-titulo) {
+	display: none;
 }

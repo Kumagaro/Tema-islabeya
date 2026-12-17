@@ -830,16 +830,6 @@ fieldset.islabeya-prod-field {
 	margin-bottom: 0;
 }
 
-@media (min-width: 600px) {
-	.islabeya-prod-grid2 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.islabeya-prod-grid3 {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-
 .islabeya-prod-grid2 > .islabeya-field-error {
 	grid-column: 1 / -1;
 }

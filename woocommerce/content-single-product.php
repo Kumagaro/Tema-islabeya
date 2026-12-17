@@ -128,7 +128,7 @@ if ( $product->is_type( 'variable' ) ) {
 				<?php if ( $islabeya_delivery['store'] ) : ?>
 					<span><?php islabeya_icon( 'store' ); ?><?php echo esc_html( $islabeya_delivery['store'] ); ?></span>
 				<?php endif; ?>
-				<span><?php islabeya_icon( 'calendar' ); ?><?php echo esc_html( $islabeya_delivery['eta'] ); ?></span>
+				<?php echo islabeya_delivery_eta_html( $islabeya_delivery['days'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 			</div>
 			<?php endif; ?>
 

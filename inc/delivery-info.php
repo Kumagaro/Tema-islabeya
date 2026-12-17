@@ -149,18 +149,40 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 }
 
 /**
- * Línea de plazo de DV-08 para un rango de días.
+ * Línea de plazo de DV-08 para un rango de días. Con `$html` el rango de fechas va en `<strong class="islabeya-entrega__plazo">`
+ * (único sitio donde se destaca; el estilo está en base.css) y el resto de la frase en peso normal.
  *
- * @param array{min:int,max:int} $days Días.
+ * @param array{min:int,max:int} $days   Días.
+ * @param int                    $inicio Marca de tiempo de la compra (0 = ahora).
+ * @param bool                   $html   Devolver HTML (rango destacado) en vez de texto plano.
  * @return string
  */
-function islabeya_delivery_eta( array $days ) {
-	return sprintf(
+function islabeya_delivery_eta( array $days, $inicio = 0, $html = false ) {
+	$inicio = $inicio ? $inicio : time();
+	$rango  = sprintf(
 		/* translators: 1: fecha inicial, 2: fecha final */
-		__( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
-		wp_date( 'j M', time() + $days['min'] * DAY_IN_SECONDS ),
-		wp_date( 'j M', time() + $days['max'] * DAY_IN_SECONDS )
+		__( 'del %1$s al %2$s', 'temaislabeya' ),
+		wp_date( 'j M', $inicio + $days['min'] * DAY_IN_SECONDS ),
+		wp_date( 'j M', $inicio + $days['max'] * DAY_IN_SECONDS )
 	);
+	if ( $html ) {
+		/* translators: %s: rango de fechas («del 20 dic al 25 dic») */
+		return sprintf( esc_html__( 'Entrega estimada: %s', 'temaislabeya' ), '<strong class="islabeya-entrega__plazo">' . esc_html( $rango ) . '</strong>' );
+	}
+	/* translators: %s: rango de fechas («del 20 dic al 25 dic») */
+	return sprintf( __( 'Entrega estimada: %s', 'temaislabeya' ), $rango );
+}
+
+/**
+ * Plazo con icono, listo para pintar (carrito, ficha, checkout y pedido). Sin `$inicio` lleva data-min/data-max y
+ * checkout-pasos.js rehace las fechas con el reloj del navegador (RF-021.CA3).
+ *
+ * @param array{min:int,max:int} $dias   Días.
+ * @param int                    $inicio Marca de tiempo de la compra (0 = ahora).
+ * @return string HTML.
+ */
+function islabeya_delivery_eta_html( array $dias, $inicio = 0 ) {
+	return '<span class="islabeya-entrega__eta"' . ( $inicio ? '' : ' data-min="' . esc_attr( $dias['min'] ) . '" data-max="' . esc_attr( $dias['max'] ) . '"' ) . '>' . islabeya_icon_html( 'calendar' ) . '<span>' . islabeya_delivery_eta( $dias, $inicio, true ) . '</span></span>';
 }
 
 /**

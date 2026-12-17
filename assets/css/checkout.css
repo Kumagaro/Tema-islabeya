@@ -574,7 +574,7 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 /* ---------- Campos de WooCommerce ---------- */
 .islabeya-checkout-fields {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: minmax(0, 1fr);
 	gap: 14px 12px;
 }
 
@@ -588,14 +588,6 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	min-width: 0;
 	margin: 0;
 	padding: 0;
-}
-
-.islabeya-checkout-card.checkout .form-row.form-row-first {
-	grid-column: 1;
-}
-
-.islabeya-checkout-card.checkout .form-row.form-row-last {
-	grid-column: 2;
 }
 
 .islabeya-checkout-card.checkout .form-row.form-row .islabeya-field {
@@ -1182,11 +1174,6 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 }
 
 @media (max-width: 359px) {
-	.islabeya-checkout-card.checkout .form-row.form-row-first,
-	.islabeya-checkout-card.checkout .form-row.form-row-last {
-		grid-column: 1 / -1;
-	}
-
 	.islabeya-checkout-card {
 		padding: 16px 12px;
 	}
@@ -1635,9 +1622,10 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 }
 
 /* Casilla obligatoria de recogida. */
-.islabeya-entrega-ack {
+/* Especificidad de «.form-row.form-row» (padding 0): el mismo relleno de 14 px que las filas de «Métodos de pago». */
+.islabeya-checkout-card.checkout .form-row.islabeya-entrega-ack {
 	margin: 0;
-	padding: 12px 14px;
+	padding: 14px;
 	border: 2px solid var(--islabeya-color-pickup);
 	border-radius: var(--islabeya-radius-md);
 	background: var(--islabeya-color-pickup-soft);

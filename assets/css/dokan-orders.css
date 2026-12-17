@@ -903,6 +903,14 @@ body.islabeya-dsh-body .islabeya-ord-pager a.page-numbers:hover {
 	font-weight: 600;
 }
 
+.islabeya-ord-kv__v--email {
+	max-width: 100%;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .islabeya-ord-kv--grid > .islabeya-ord-status-edit {
 	grid-column: 1 / -1;
 }

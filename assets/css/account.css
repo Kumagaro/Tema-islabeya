@@ -117,7 +117,10 @@
 .islabeya-acct__email {
 	color: var(--islabeya-color-text-secondary);
 	font-size: 13px;
-	overflow-wrap: anywhere;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .islabeya-acct__badge {
@@ -251,6 +254,7 @@
 }
 
 .islabeya-acct__item {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
@@ -277,6 +281,12 @@
 .islabeya-acct__item dd span {
 	min-width: 0;
 	overflow-wrap: anywhere;
+}
+
+.islabeya-acct__item dd span.islabeya-acct__nowrap {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .islabeya-acct__item dd.is-empty {
@@ -310,19 +320,13 @@
 
 .islabeya-acct__grid {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: minmax(0, 1fr);
 	gap: 16px 14px;
 	align-items: start;
 }
 
 .islabeya-acct__grid > * {
 	min-width: 0;
-}
-
-@media (max-width: 699px) {
-	.islabeya-acct__grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }
 
 .islabeya-acct__form .islabeya-auth__field {

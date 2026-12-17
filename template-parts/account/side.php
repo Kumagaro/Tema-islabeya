@@ -24,7 +24,7 @@ $islabeya_current = 'view-order' === islabeya_account_view() ? 'orders' : islabe
 		</span>
 		<span class="islabeya-acct__ident">
 			<span class="islabeya-acct__name"><?php echo esc_html( $islabeya_name ); ?></span>
-			<span class="islabeya-acct__email"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
+			<span class="islabeya-acct__email" title="<?php echo esc_attr( $islabeya_user->user_email ); ?>"><?php echo esc_html( $islabeya_user->user_email ); ?></span>
 			<span class="islabeya-pill islabeya-acct__badge"><?php echo esc_html( islabeya_is_seller( $islabeya_user->ID ) ? __( 'Cuenta de vendedor', 'temaislabeya' ) : __( 'Cuenta de comprador', 'temaislabeya' ) ); ?></span>
 		</span>
 	</div>

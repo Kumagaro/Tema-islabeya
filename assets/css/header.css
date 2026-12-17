@@ -420,7 +420,10 @@
 .islabeya-account__email {
 	color: var(--islabeya-color-text-secondary);
 	font-size: 12px;
-	overflow-wrap: anywhere;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .islabeya-account__seller {

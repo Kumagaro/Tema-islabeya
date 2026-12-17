@@ -99,7 +99,7 @@ body.islabeya-dsh-body .islabeya-set-head .islabeya-btn {
 
 .islabeya-set-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+	grid-template-columns: minmax(0, 1fr);
 	gap: 16px;
 	min-width: 0;
 }

@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const WCAG = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
-const CATEGORIA = '/product-category/transporte/';
+const CATEGORIA = '/tienda/'; // listado con tarjetas (la categoría «transporte» no existe en la REF local)
 const ajax = ( request, data ) => request.post( '/wp-admin/admin-ajax.php', { form: { action: 'islabeya_cart_update', ...data } } );
 
 async function abrir( page, url ) {

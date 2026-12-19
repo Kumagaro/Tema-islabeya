@@ -179,6 +179,7 @@ if ( $product->is_type( 'variable' ) ) {
 					<div class="islabeya-pdesc"><?php echo wp_kses_post( wpautop( do_shortcode( $islabeya_desc ) ) ); ?></div>
 				</section>
 			<?php endif; ?>
+			<?php do_action( 'islabeya_product_after_desc', $product ); // Enlace al armador en las piezas solares. ?>
 			<?php
 			if ( comments_open() || get_comments_number() ) {
 				comments_template();

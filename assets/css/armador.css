@@ -1,0 +1,556 @@
+/**
+ * Armador de kits solares (página `page-templates/armador-kits.php`). Solo tokens del tema; sin :has() (RNF-203);
+ * respeta prefers-reduced-motion. Textos grandes y pasos cortos para que sea fácil de leer y de usar.
+ */
+
+.islabeya-armador {
+	box-sizing: border-box;
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 20px var(--islabeya-gutter) 72px;
+	color: var(--islabeya-color-text-body);
+	font-size: 16px;
+	line-height: 1.55;
+}
+
+.islabeya-armador *,
+.islabeya-armador *::before,
+.islabeya-armador *::after {
+	box-sizing: border-box;
+}
+
+:where(.islabeya-armador) p {
+	color: inherit; /* styles.css fija color y tamaño en todos los p */
+	font-size: inherit;
+}
+
+.islabeya-armador h1,
+.islabeya-armador h2,
+.islabeya-armador h3 {
+	margin: 0;
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	line-height: 1.2;
+}
+
+.islabeya-armador h1 {
+	font-size: clamp(28px, 5vw, 40px);
+}
+
+.islabeya-armador h2 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: clamp(20px, 3vw, 24px);
+}
+
+.islabeya-armador__crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 14px;
+	font-size: 14px;
+}
+
+.islabeya-armador__head {
+	display: grid;
+	gap: 12px;
+	max-width: 820px;
+	margin-bottom: 24px;
+}
+
+.islabeya-armador__head p {
+	margin: 0;
+}
+
+.islabeya-armador__lead {
+	font-size: 18px;
+}
+
+.islabeya-armador__hint {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-armador__note {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--islabeya-color-pickup-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+	font-weight: 600;
+}
+
+.islabeya-armador__note .islabeya-icon {
+	flex: none;
+	margin-top: 3px;
+}
+
+/* ---------- Herramienta ---------- */
+.islabeya-armador__app {
+	display: grid;
+	gap: 20px;
+	margin-bottom: 40px;
+}
+
+.islabeya-armador__app[hidden] {
+	display: none;
+}
+
+.islabeya-armador__main {
+	display: grid;
+	gap: 20px;
+	min-width: 0;
+}
+
+.islabeya-armador__card {
+	display: grid;
+	gap: 14px;
+	padding: 20px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-2xl);
+	background: var(--islabeya-color-surface);
+	min-width: 0;
+}
+
+.islabeya-armador__n {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-strong);
+	color: var(--islabeya-color-on-brand);
+	font-size: 16px;
+}
+
+.islabeya-armador__help {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 15px;
+}
+
+.islabeya-armador__tools,
+.islabeya-armador__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.islabeya-armador__actions {
+	flex-direction: column;
+}
+
+.islabeya-armador__empty {
+	margin: 0;
+	padding: 16px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface-alt);
+}
+
+/* Campos */
+.islabeya-armador label {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-armador input[type="number"],
+.islabeya-armador select {
+	width: 100%;
+	height: var(--islabeya-control-height);
+	padding: 0 12px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font: inherit;
+	font-size: 16px;
+}
+
+.islabeya-armador input[type="number"]:hover,
+.islabeya-armador select:hover {
+	border-color: var(--islabeya-color-field-border-hover);
+}
+
+.islabeya-armador input:disabled,
+.islabeya-armador select:disabled {
+	background: var(--islabeya-color-surface-alt);
+	color: var(--islabeya-color-text-muted);
+}
+
+.islabeya-armador__field {
+	display: grid;
+	gap: 6px;
+	max-width: 320px;
+}
+
+/* Lista de equipos */
+.islabeya-armador__eq {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-armador__item {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px 12px;
+	padding: 14px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+}
+
+.islabeya-armador__item.is-off {
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-armador__name {
+	grid-column: 1 / -1;
+	margin: 0;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.islabeya-armador__ctl {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.islabeya-armador__ctl:first-of-type {
+	grid-column: 1 / -1;
+}
+
+.islabeya-armador__step {
+	display: flex;
+	align-items: stretch;
+	gap: 6px;
+	max-width: 220px;
+}
+
+.islabeya-armador__step input {
+	flex: 1;
+	min-width: 0;
+	text-align: center;
+}
+
+.islabeya-armador__step button {
+	flex: none;
+	width: var(--islabeya-touch-target);
+	min-height: var(--islabeya-control-height);
+	border: 1.5px solid var(--islabeya-color-brand-dark);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.islabeya-armador__step button:hover:not(:disabled) {
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-armador__step button:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+/* Kit */
+.islabeya-armador__sub {
+	margin-top: 6px;
+	font-size: 18px;
+}
+
+.islabeya-armador__opts {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.islabeya-armador__opts legend {
+	margin-bottom: 6px;
+	padding: 0;
+	font-weight: 700;
+}
+
+.islabeya-armador__opt {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: var(--islabeya-touch-target);
+	padding: 8px 12px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-lg);
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.islabeya-armador__opt input {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	accent-color: var(--islabeya-color-brand-strong);
+}
+
+.islabeya-armador__avisos,
+.islabeya-armador__accs {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-armador__avisos li {
+	padding: 12px 14px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-left-width: 5px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-armador__avisos li.is-falta {
+	border-color: var(--islabeya-color-error-border);
+	background: var(--islabeya-color-error-bg);
+	color: var(--islabeya-color-error-text);
+}
+
+.islabeya-armador__avisos li.is-confirmar {
+	border-color: var(--islabeya-color-pickup-border);
+	background: var(--islabeya-color-pickup-soft);
+	color: var(--islabeya-color-pickup);
+}
+
+.islabeya-armador__do {
+	display: flex;
+	height: auto;
+	min-height: var(--islabeya-touch-target);
+	margin-top: 8px;
+	padding: 8px 14px;
+	text-align: left;
+}
+
+.islabeya-armador__accs li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 14px;
+	padding: 10px 14px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-md);
+}
+
+.islabeya-armador__price {
+	color: var(--islabeya-color-text-secondary);
+	white-space: nowrap;
+}
+
+/* Resumen */
+.islabeya-armador__status {
+	margin: 0;
+	font-weight: 600;
+}
+
+.islabeya-armador__stats {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+
+.islabeya-armador__stats div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--islabeya-color-border);
+}
+
+.islabeya-armador__stats dt {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-armador__stats dd {
+	margin: 0;
+	font-weight: 700;
+	text-align: right;
+}
+
+.islabeya-armador__total {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	font-size: 15px;
+}
+
+.islabeya-armador__total strong {
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 30px;
+}
+
+.islabeya-armador__envio {
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--islabeya-color-cabecera-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-cabecera-soft);
+	color: var(--islabeya-color-cabecera);
+	font-weight: 600;
+}
+
+.islabeya-armador__copied {
+	min-height: 1.5em;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* Contenido indexable */
+.islabeya-armador__section {
+	display: grid;
+	gap: 14px;
+	max-width: 960px;
+	margin-bottom: 36px;
+}
+
+.islabeya-armador__section p {
+	margin: 0;
+}
+
+.islabeya-armador__nojs {
+	margin-bottom: 24px;
+}
+
+.islabeya-armador__table {
+	width: 100%;
+	border-collapse: collapse;
+	background: var(--islabeya-color-surface);
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+}
+
+.islabeya-armador__table caption {
+	padding: 10px 0;
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 700;
+	text-align: left;
+}
+
+.islabeya-armador__table th,
+.islabeya-armador__table td {
+	padding: 10px 12px;
+	border-top: 1px solid var(--islabeya-color-border);
+	text-align: left;
+	vertical-align: top;
+}
+
+.islabeya-armador__table thead th {
+	background: var(--islabeya-color-surface-alt);
+	font-size: 14px;
+}
+
+.islabeya-armador__table tbody th {
+	font-weight: 600;
+}
+
+.islabeya-armador__faq {
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-armador__faq summary {
+	min-height: var(--islabeya-touch-target);
+	padding: 12px 16px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.islabeya-armador__faq p {
+	padding: 0 16px 14px;
+}
+
+/* ---------- Móvil: las tablas pasan a tarjetas ---------- */
+@media (max-width: 699px) {
+	.islabeya-armador__table,
+	.islabeya-armador__table tbody,
+	.islabeya-armador__table tr,
+	.islabeya-armador__table th,
+	.islabeya-armador__table td {
+		display: block;
+		width: 100%;
+	}
+
+	.islabeya-armador__table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+
+	.islabeya-armador__table tr {
+		padding: 8px 0;
+		border-top: 1px solid var(--islabeya-color-border-strong);
+	}
+
+	.islabeya-armador__table th,
+	.islabeya-armador__table td {
+		border: 0;
+		padding: 4px 12px;
+	}
+
+	.islabeya-armador__table td::before {
+		content: attr(data-label) ": ";
+		color: var(--islabeya-color-text-secondary);
+		font-weight: 600;
+	}
+}
+
+@media (min-width: 700px) {
+	.islabeya-armador__item {
+		grid-template-columns: 1.6fr 1fr 1fr 1fr;
+		align-items: end;
+	}
+
+	.islabeya-armador__name {
+		grid-column: auto;
+		align-self: center;
+	}
+
+	.islabeya-armador__ctl:first-of-type {
+		grid-column: auto;
+	}
+}
+
+@media (min-width: 1024px) {
+	.islabeya-armador__app {
+		grid-template-columns: minmax(0, 1fr) 360px;
+		align-items: start;
+	}
+
+	.islabeya-armador__sticky {
+		position: sticky;
+		top: 96px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.islabeya-armador__opt,
+	.islabeya-armador__step button {
+		transition: background 0.15s ease;
+	}
+}

@@ -1,0 +1,362 @@
+/**
+ * Portada: bloques nuevos (provincia, cómo funciona, armador, piezas solares, guías). Adiciones no presentes en
+ * app.html: solo tokens y la forma de las tarjetas y botones existentes. Ver docs/pasos-portada-novedades.md.
+ */
+
+/* ---------- ¿A dónde lo enviamos? ---------- */
+.islabeya-prov {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 24px;
+	box-sizing: border-box;
+	padding: 18px 24px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-prov__copy {
+	flex: 1 1 260px;
+	min-width: 0;
+}
+
+.islabeya-prov__h {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 20px;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.islabeya-prov__p {
+	margin: 4px 0 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.islabeya-prov__form {
+	display: flex;
+	flex: 1 1 380px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.islabeya-prov__form .islabeya-select {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.islabeya-prov__btn {
+	flex: 0 0 auto;
+}
+
+.islabeya-prov__more {
+	flex: 1 1 100%;
+	white-space: normal;
+}
+
+/* ---------- Así de fácil es comprar ---------- */
+.islabeya-how {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.islabeya-how__steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-how__step {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	box-sizing: border-box;
+	padding: 20px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-how__n {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-soft);
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 800;
+}
+
+.islabeya-how__t {
+	margin: 6px 0 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 17px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.islabeya-how__p {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-how__help {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-how__help a {
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+/* ---------- Arma tu kit solar ---------- */
+.islabeya-kit {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 24px 40px;
+	box-sizing: border-box;
+	padding: 28px;
+	border: 1px solid var(--islabeya-color-brand-pale);
+	border-radius: var(--islabeya-radius-2xl);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-kit__copy {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.islabeya-kit__tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.islabeya-kit__tag .islabeya-icon {
+	height: 13px;
+}
+
+.islabeya-kit__h {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: clamp(24px, 2.6vw, 34px);
+	font-weight: 800;
+	line-height: 1.1;
+}
+
+.islabeya-kit__p {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.islabeya-kit__steps {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-kit__steps li {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+/* ---------- Piezas de energía solar ---------- */
+.islabeya-pieces {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.islabeya-pieces__cats,
+.islabeya-pieces__grid,
+.islabeya-guides__grid {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-pieces__cats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.islabeya-pieces__chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	box-sizing: border-box;
+	padding: 0 18px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-pieces__chip:hover {
+	border-color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pieces__grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.islabeya-pieces__grid > li {
+	min-width: 0;
+}
+
+/* ---------- Guías y consejos ---------- */
+.islabeya-guides {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.islabeya-guides__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px;
+}
+
+.islabeya-guides__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	box-sizing: border-box;
+	padding: 20px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-guides__card:hover {
+	box-shadow: var(--islabeya-shadow-card-hover);
+	transform: translateY(-2px);
+}
+
+.islabeya-guides__t {
+	margin: 0;
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.islabeya-guides__t a {
+	color: var(--islabeya-color-text);
+	text-decoration: none;
+}
+
+.islabeya-guides__t a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.islabeya-guides__p {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.islabeya-guides__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: auto;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-guides__more .islabeya-icon {
+	height: 12px;
+}
+
+.islabeya-guides__card:focus-within {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
+}
+
+.islabeya-guides__t a:focus {
+	outline: none; /* el anillo lo lleva la tarjeta entera */
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-guides__card:hover {
+		transform: none;
+	}
+}
+
+@media (max-width: 899px) {
+	.islabeya-kit {
+		grid-template-columns: 1fr;
+	}
+
+	.islabeya-pieces__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.islabeya-how__steps {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 699px) {
+	.islabeya-prov {
+		padding: 16px;
+	}
+
+	.islabeya-prov__btn {
+		flex: 1 1 100%;
+	}
+
+	.islabeya-kit {
+		padding: 20px 16px;
+	}
+}

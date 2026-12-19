@@ -19,16 +19,19 @@ get_template_part( 'template-parts/home/hero' );
 	<?php
 	get_template_part( 'template-parts/home/benefits' );
 	get_template_part( 'template-parts/home/categories' );
+	get_template_part( 'template-parts/home/provincia' ); // Adición (docs/pasos-portada-novedades.md).
 
+	// Bloques tras cada carrusel; kit, solar-piezas, how, guides y provincia son adiciones y se ocultan solos.
 	$islabeya_inserts = array(
-		1 => 'promos',
-		2 => 'featured-cards',
-		4 => 'solar',
+		1 => array( 'promos' ),
+		2 => array( 'featured-cards', 'how' ),
+		4 => array( 'solar', 'kit', 'solar-piezas' ),
+		5 => array( 'guides' ),
 	);
 	for ( $islabeya_n = 1; $islabeya_n <= ISLABEYA_HOME_RAILS; $islabeya_n++ ) {
 		get_template_part( 'template-parts/home/rail', null, array( 'n' => $islabeya_n ) );
-		if ( isset( $islabeya_inserts[ $islabeya_n ] ) ) {
-			get_template_part( 'template-parts/home/' . $islabeya_inserts[ $islabeya_n ] );
+		foreach ( $islabeya_inserts[ $islabeya_n ] ?? array() as $islabeya_part ) {
+			get_template_part( 'template-parts/home/' . $islabeya_part );
 		}
 	}
 

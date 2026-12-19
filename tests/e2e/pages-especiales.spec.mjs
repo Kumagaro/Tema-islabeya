@@ -1,0 +1,96 @@
+/**
+ * Páginas especiales (T4): guía de entrega publicada, borradores ocultos al visitante y sin huecos [VERIFICAR].
+ * Un solo h1, tabla de contenidos accesible, acordeón por teclado, selector de provincia, sin desborde y axe en 375 y 1280 px.
+ * Los borradores se comprueban por su dirección (404 para el visitante).
+ */
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const WCAG = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
+const TAMAÑOS = [ { width: 375, height: 812 }, { width: 1280, height: 900 } ];
+const BORRADORES = [
+	'guia-solar',
+	'motos-electricas-para-cuba',
+	'que-puedes-enviar-a-cuba-aduana',
+	'sobre-nosotros',
+	'preguntas-frecuentes',
+	'comprar-para-cuba-desde-espana',
+	'comprar-para-cuba-desde-latinoamerica',
+	'comprar-para-cuba-desde-estados-unidos',
+];
+
+async function sinIncumplimientos( page, zona ) {
+	const { violations } = await new AxeBuilder( { page } ).include( zona ).exclude( '.islabeya-tip' ).withTags( WCAG ).analyze();
+	expect( violations.map( ( v ) => `${ v.id }: ${ v.nodes.map( ( n ) => n.target.join( ' ' ) ).join( ', ' ) }` ) ).toEqual( [] );
+}
+
+async function cerrarAviso( page ) {
+	const aviso = page.getByRole( 'button', { name: 'Cerrar aviso' } );
+	if ( await aviso.isVisible() ) {
+		await aviso.click();
+	}
+}
+
+for ( const tam of TAMAÑOS ) {
+	test.describe( `entrega por provincias a ${ tam.width } px`, () => {
+		test.use( { viewport: tam } );
+
+		test( 'estructura, accesibilidad y sin desborde', async ( { page } ) => {
+			const r = await page.goto( '/entrega-por-provincias/' );
+			expect( r.status() ).toBe( 200 );
+			await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+			await expect( page.locator( 'body' ) ).not.toContainText( 'VERIFICAR' );
+			await expect( page.locator( '.islabeya-pe__admin' ) ).toHaveCount( 0 );
+			const desborde = await page.evaluate( () => document.documentElement.scrollWidth > document.documentElement.clientWidth );
+			expect( desborde ).toBe( false );
+			const toc = page.getByRole( 'navigation', { name: 'En esta página' } );
+			await expect( toc.getByRole( 'link' ).first() ).toBeVisible();
+			await cerrarAviso( page );
+			await toc.getByRole( 'link', { name: 'Quién recibe el pedido' } ).click();
+			await expect( page ).toHaveURL( /#quien-recibe$/ );
+			await sinIncumplimientos( page, '.islabeya-pe' );
+		} );
+
+		test( 'acordeón con teclado y selector de provincia', async ( { page } ) => {
+			test.setTimeout( 420000 );
+			await page.goto( '/entrega-por-provincias/' );
+			await cerrarAviso( page );
+			const resumen = page.locator( '.islabeya-pe__faq summary' ).first();
+			await resumen.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( page.locator( '.islabeya-pe__faq details' ).first() ).toHaveAttribute( 'open', '' );
+			await page.keyboard.press( 'Enter' );
+			await expect( page.locator( '.islabeya-pe__faq details' ).first() ).not.toHaveAttribute( 'open', '' );
+			const select = page.locator( '#islabeya-pe-provincia' );
+			const opciones = await select.locator( 'option' ).count();
+			test.skip( opciones < 2, 'Sin provincias en este sitio' );
+			await select.selectOption( { index: 1 } );
+			await page.getByRole( 'button', { name: 'Ver cómo se entrega' } ).click();
+			await expect( page.locator( '.islabeya-pe__result' ) ).toBeVisible();
+			await expect( page.locator( '.islabeya-pe__result .islabeya-pe__form' ) ).toHaveCount( 3 );
+			await expect( page.locator( 'script[type="application/ld+json"]' ).first() ).toBeAttached();
+		} );
+	} );
+}
+
+test( 'JSON-LD: Article y FAQPage con las preguntas visibles, sin @id repetidos', async ( { page } ) => {
+	await page.goto( '/entrega-por-provincias/' );
+	const graph = await page.evaluate( () => [ ...document.querySelectorAll( 'script[type="application/ld+json"]' ) ].flatMap( ( s ) => {
+		const j = JSON.parse( s.textContent );
+		return j[ '@graph' ] || [ j ];
+	} ) );
+	const ids = graph.map( ( p ) => p[ '@id' ] ).filter( Boolean );
+	expect( new Set( ids ).size ).toBe( ids.length );
+	const tipos = graph.map( ( p ) => p[ '@type' ] );
+	expect( tipos ).toContain( 'Article' );
+	const faq = graph.find( ( p ) => p[ '@type' ] === 'FAQPage' );
+	const visibles = await page.locator( '.islabeya-pe__faq summary' ).count();
+	expect( faq.mainEntity ).toHaveLength( visibles );
+} );
+
+test( 'los visitantes no ven los borradores', async ( { page } ) => {
+	for ( const slug of BORRADORES ) {
+		const r = await page.goto( `/${ slug }/` );
+		expect( r.status(), slug ).toBe( 404 );
+	}
+} );

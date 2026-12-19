@@ -1,0 +1,136 @@
+<?php
+/**
+ * Cuerpo de una página especial: migas, cabecera (h1, resumen, revisión y firma), aviso a administradores, tabla de
+ * contenidos, bloques, fuentes y páginas relacionadas. Sin archivo de contenido (página simple) pinta the_content().
+ *
+ * @param array $args { variante: guia|guia-entrega|comprar-desde|sobre-nosotros|faq|simple, toc: bool }
+ *
+ * @package IslaBeya
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$islabeya_variante = $args['variante'] ?? 'guia';
+$islabeya_data     = islabeya_pe_current();
+$islabeya_admin    = $islabeya_data && current_user_can( 'edit_pages' );
+$islabeya_blocks   = $islabeya_data ? islabeya_pe_blocks( $islabeya_data, $islabeya_admin ) : array();
+$islabeya_h1       = $islabeya_data ? $islabeya_data['h1'] : get_the_title();
+$islabeya_resumen  = $islabeya_data ? islabeya_pe_field( $islabeya_data, 'resumen' ) : '';
+$islabeya_fecha    = $islabeya_data ? islabeya_pe_date( $islabeya_data['revisado'] ) : '';
+$islabeya_autor    = $islabeya_data ? islabeya_pe_field( $islabeya_data, 'autor' ) : '';
+$islabeya_fuentes  = array();
+if ( $islabeya_data ) {
+	foreach ( $islabeya_data['fuentes'] as $islabeya_f ) {
+		if ( $islabeya_admin || ! islabeya_pe_scan( $islabeya_f ) ) {
+			$islabeya_fuentes[] = $islabeya_f;
+		}
+	}
+}
+$islabeya_toc = array();
+if ( ! empty( $args['toc'] ) ) {
+	foreach ( $islabeya_blocks as $islabeya_b ) {
+		if ( ! empty( $islabeya_b['titulo'] ) && 'callout' !== ( $islabeya_b['tipo'] ?? '' ) && false !== ( $islabeya_b['toc'] ?? true ) ) {
+			$islabeya_toc[ $islabeya_b['id'] ] = $islabeya_b['titulo'];
+		}
+	}
+	if ( $islabeya_fuentes ) {
+		$islabeya_toc['fuentes'] = __( 'Fuentes', 'temaislabeya' );
+	}
+	if ( count( $islabeya_toc ) < 3 ) {
+		$islabeya_toc = array();
+	}
+}
+?>
+<main id="primary" class="site-main islabeya-pe islabeya-pe--<?php echo esc_attr( $islabeya_variante ); ?>">
+	<div class="islabeya-pe__wrap">
+		<nav class="islabeya-pe__crumbs" aria-label="<?php esc_attr_e( 'Ruta', 'temaislabeya' ); ?>">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'temaislabeya' ); ?></a>
+			<span aria-hidden="true">›</span>
+			<span aria-current="page"><?php echo esc_html( get_the_title() ); ?></span>
+		</nav>
+
+		<header class="islabeya-pe__hero">
+			<h1><?php echo esc_html( $islabeya_h1 ); ?></h1>
+			<?php if ( $islabeya_resumen ) : ?>
+				<p class="islabeya-pe__lede"><?php echo wp_kses_post( islabeya_pe_text( $islabeya_resumen ) ); ?></p>
+			<?php endif; ?>
+			<?php if ( $islabeya_fecha || $islabeya_autor ) : ?>
+				<p class="islabeya-pe__meta">
+					<?php
+					if ( $islabeya_fecha ) {
+						/* translators: %s: fecha. */
+						echo esc_html( sprintf( __( 'Actualizada el %s', 'temaislabeya' ), $islabeya_fecha ) );
+					}
+					if ( $islabeya_fecha && $islabeya_autor ) {
+						echo ' · ';
+					}
+					if ( $islabeya_autor ) {
+						/* translators: %s: autor o firma. */
+						echo esc_html( sprintf( __( 'Por %s', 'temaislabeya' ), $islabeya_autor ) );
+					}
+					?>
+				</p>
+			<?php endif; ?>
+		</header>
+
+		<?php
+		if ( $islabeya_admin ) {
+			get_template_part( 'template-parts/pages/aviso-admin', null, array( 'data' => $islabeya_data ) );
+		}
+		if ( 'comprar-desde' === $islabeya_variante ) {
+			get_template_part( 'template-parts/pages/paises' );
+		}
+		?>
+
+		<div class="islabeya-pe__layout<?php echo $islabeya_toc ? ' has-toc' : ''; ?>">
+			<?php if ( $islabeya_toc ) : ?>
+				<nav class="islabeya-pe__toc" aria-labelledby="islabeya-pe-toc-h">
+					<p class="islabeya-pe__toc-h" id="islabeya-pe-toc-h"><?php esc_html_e( 'En esta página', 'temaislabeya' ); ?></p>
+					<ol>
+						<?php foreach ( $islabeya_toc as $islabeya_id => $islabeya_t ) : ?>
+							<li><a href="#<?php echo esc_attr( $islabeya_id ); ?>"><?php echo esc_html( wp_strip_all_tags( $islabeya_t ) ); ?></a></li>
+						<?php endforeach; ?>
+					</ol>
+				</nav>
+			<?php endif; ?>
+
+			<article id="post-<?php the_ID(); ?>" class="islabeya-pe__body">
+				<?php
+				if ( ! $islabeya_data ) {
+					echo '<div class="islabeya-pe__prose">';
+					the_content();
+					echo '</div>';
+				}
+				foreach ( $islabeya_blocks as $islabeya_b ) {
+					$islabeya_gaps = $islabeya_b['_huecos'] ?? array();
+					echo '<div class="islabeya-pe__blk' . ( $islabeya_gaps ? ' is-hueco' : '' ) . '">';
+					if ( $islabeya_gaps ) {
+						echo '<p class="islabeya-pe__hueco" role="note"><strong>' . esc_html__( 'Solo administradores: bloque oculto a los visitantes.', 'temaislabeya' ) . '</strong> ' . esc_html( implode( ' · ', $islabeya_gaps ) ) . '</p>';
+					}
+					get_template_part( 'template-parts/pages/bloque', $islabeya_b['tipo'] ?? 'texto', $islabeya_b );
+					echo '</div>';
+				}
+				if ( $islabeya_fuentes ) :
+					?>
+					<section class="islabeya-pe__sec islabeya-pe__sources" id="fuentes" aria-labelledby="fuentes-h">
+						<h2 id="fuentes-h"><?php esc_html_e( 'Fuentes', 'temaislabeya' ); ?></h2>
+						<ul>
+							<?php foreach ( $islabeya_fuentes as $islabeya_f ) : ?>
+								<li>
+									<?php if ( ! empty( $islabeya_f['url'] ) ) : ?>
+										<a href="<?php echo esc_url( $islabeya_f['url'] ); ?>" rel="noopener" target="_blank"><?php echo esc_html( wp_strip_all_tags( $islabeya_f['texto'] ) ); ?></a>
+									<?php else : ?>
+										<?php echo esc_html( wp_strip_all_tags( $islabeya_f['texto'] ) ); ?>
+									<?php endif; ?>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</section>
+					<?php
+				endif;
+				get_template_part( 'template-parts/pages/relacionadas', null, array( 'data' => $islabeya_data ) );
+				?>
+			</article>
+		</div>
+	</div>
+</main>

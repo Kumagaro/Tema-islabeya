@@ -27,6 +27,7 @@ $islabeya_cat      = $islabeya_cats ? $islabeya_cats[0] : null;
 $islabeya_store    = islabeya_product_store( $product );
 $islabeya_off      = islabeya_product_discount_pct( $product );
 $islabeya_delivery = islabeya_delivery_info( $product );
+$islabeya_consulta = 'consulta' === $islabeya_delivery['mode'] ? islabeya_consulta_info( $product ) : null;
 $islabeya_desc     = $product->get_description();
 
 // Precio: anterior tachado, actual y "X% OFF" (simples); "Desde" en variables hasta elegir (DV-13).
@@ -96,6 +97,9 @@ if ( $product->is_type( 'variable' ) ) {
 				</span>
 			<?php endif; ?>
 
+			<?php if ( $islabeya_consulta ) : ?>
+				<span class="islabeya-pbuy__refl"><?php esc_html_e( 'Precio de referencia', 'temaislabeya' ); ?></span>
+			<?php endif; ?>
 			<div class="islabeya-pbuy__prices">
 				<?php if ( $islabeya_before ) : ?>
 					<del class="islabeya-pbuy__before"><?php echo wp_kses_post( $islabeya_before ); ?></del>
@@ -108,7 +112,17 @@ if ( $product->is_type( 'variable' ) ) {
 				</span>
 			</div>
 
-			<?php if ( $islabeya_delivery['badge'] ) : ?>
+			<?php if ( $islabeya_consulta ) : ?>
+				<div class="islabeya-pbuy__ship">
+					<?php if ( $islabeya_consulta['envio_usd'] > 0 ) : ?>
+						<span class="islabeya-pbuy__ship-main"><?php islabeya_icon( 'truck-fast' ); ?><span><?php echo islabeya_consulta_envio_html( $islabeya_consulta ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></span></span>
+					<?php endif; ?>
+					<span><?php islabeya_icon( 'circle-exclamation' ); ?><?php echo esc_html( $islabeya_consulta['aviso'] ); ?></span>
+				</div>
+				<?php if ( $islabeya_consulta['wa'] ) : ?>
+					<a class="islabeya-btn islabeya-btn--block islabeya-pbuy__wa" href="<?php echo esc_url( $islabeya_consulta['wa'] ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar disponibilidad por WhatsApp', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
+				<?php endif; ?>
+			<?php elseif ( $islabeya_delivery['badge'] ) : ?>
 				<?php
 				get_template_part(
 					'template-parts/product/pickup-box',
@@ -140,9 +154,11 @@ if ( $product->is_type( 'variable' ) ) {
 			}
 			?>
 
+			<?php if ( ! $islabeya_consulta ) : ?>
 			<ul class="islabeya-pbuy__trust">
 				<li><?php islabeya_icon( 'credit-card' ); ?><span><strong><?php esc_html_e( 'Pagos seguros', 'temaislabeya' ); ?></strong> <?php esc_html_e( 'con tarjeta de crédito o débito.', 'temaislabeya' ); ?></span></li>
 			</ul>
+			<?php endif; ?>
 		</div>
 	</section>
 

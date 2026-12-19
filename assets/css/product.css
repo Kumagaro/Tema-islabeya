@@ -189,6 +189,20 @@
 	padding-top: 6px;
 }
 
+/* Solo consulta (Sako): precio de referencia, envío aparte y botón de WhatsApp. */
+.islabeya-pbuy__refl {
+	margin-top: 4px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.islabeya-pbuy__wa .islabeya-icon {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+}
+
 .islabeya-pbuy__before {
 	color: var(--islabeya-color-text-muted);
 	font-size: 15px;

@@ -1,0 +1,827 @@
+{
+ "brand": "Sako",
+ "items": [
+  {
+   "id": "inv36",
+   "group": "Inversores",
+   "title": "Inversor híbrido de red Sako 3,6 kW",
+   "price_usd": 410,
+   "envio_usd": 25,
+   "img": "inversor-5kw.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "3,6 kW"
+    ],
+    [
+     "Frecuencia",
+     "50 / 60 Hz"
+    ]
+   ],
+   "kit": {
+    "id": "inv36",
+    "rol": "inv",
+    "potencia_w": 3600,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": "mono",
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Inversor híbrido de red Sako 3,6 kW. Una opción de entrada para un hogar con consumo moderado que quiere combinar red, solar y batería.",
+   "long": [
+    "Una opción de entrada para un hogar con consumo moderado que quiere combinar red, solar y batería.",
+    "Ficha técnica resumida: potencia 3,6 kW; frecuencia 50 / 60 Hz.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "inv5",
+   "group": "Inversores",
+   "title": "Inversor híbrido Sako 5 kW (batería de 48 V, WiFi)",
+   "price_usd": 580,
+   "envio_usd": null,
+   "img": "inversor-5kw.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "5 kW"
+    ],
+    [
+     "Voltaje de batería",
+     "48 V"
+    ],
+    [
+     "Conexión",
+     "Paralelizable"
+    ],
+    [
+     "Conectividad",
+     "WiFi"
+    ]
+   ],
+   "kit": {
+    "id": "inv5",
+    "rol": "inv",
+    "potencia_w": 5000,
+    "capacidad_wh": null,
+    "voltaje_bat_v": 48,
+    "fase": "mono",
+    "paralelo": true,
+    "compat_w": null
+   },
+   "short": "Inversor híbrido Sako 5 kW. Pensado para sistemas de 48 V en los que se quiere vigilar la instalación por WiFi y ampliarla conectando más unidades en paralelo.",
+   "long": [
+    "Pensado para sistemas de 48 V en los que se quiere vigilar la instalación por WiFi y ampliarla conectando más unidades en paralelo.",
+    "Ficha técnica resumida: potencia 5 kW; voltaje de batería 48 V; conexión Paralelizable; conectividad WiFi.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "inv72",
+   "group": "Inversores",
+   "title": "Inversor híbrido de red Sako 7,2 kW",
+   "price_usd": 920,
+   "envio_usd": 60,
+   "img": "inversor-5kw.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "7,2 kW"
+    ],
+    [
+     "Frecuencia",
+     "50 / 60 Hz"
+    ]
+   ],
+   "kit": {
+    "id": "inv72",
+    "rol": "inv",
+    "potencia_w": 7200,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": "mono",
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Inversor híbrido de red Sako 7,2 kW. Da margen para viviendas con varios equipos grandes funcionando a la vez.",
+   "long": [
+    "Da margen para viviendas con varios equipos grandes funcionando a la vez.",
+    "Ficha técnica resumida: potencia 7,2 kW; frecuencia 50 / 60 Hz.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "inv10s",
+   "group": "Inversores",
+   "title": "Inversor split phase Sako 10 kW (120/240 V)",
+   "price_usd": 1099,
+   "envio_usd": null,
+   "img": "inversor-5kw.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "10 kW"
+    ],
+    [
+     "Voltaje de batería",
+     "48 V"
+    ],
+    [
+     "Salida",
+     "120/240 V, fase dividida (split phase)"
+    ]
+   ],
+   "kit": {
+    "id": "inv10s",
+    "rol": "inv",
+    "potencia_w": 10000,
+    "capacidad_wh": null,
+    "voltaje_bat_v": 48,
+    "fase": "split",
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Inversor split phase Sako 10 kW. La salida de fase dividida alimenta cargas de 120 V y de 240 V desde el mismo equipo.",
+   "long": [
+    "La salida de fase dividida alimenta cargas de 120 V y de 240 V desde el mismo equipo.",
+    "Ficha técnica resumida: potencia 10 kW; voltaje de batería 48 V; salida 120/240 V, fase dividida (split phase).",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "inv12",
+   "group": "Inversores",
+   "title": "Inversor híbrido de red Sako 12 kW",
+   "price_usd": 1300,
+   "envio_usd": 70,
+   "img": "inversor-5kw.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "12 kW"
+    ],
+    [
+     "Frecuencia",
+     "50 / 60 Hz"
+    ],
+    [
+     "Conexión",
+     "Paralelizable"
+    ]
+   ],
+   "kit": {
+    "id": "inv12",
+    "rol": "inv",
+    "potencia_w": 12000,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": "mono",
+    "paralelo": true,
+    "compat_w": null
+   },
+   "short": "Inversor híbrido de red Sako 12 kW. La potencia más alta de la línea monofásica; admite conexión en paralelo si más adelante hace falta crecer.",
+   "long": [
+    "La potencia más alta de la línea monofásica; admite conexión en paralelo si más adelante hace falta crecer.",
+    "Ficha técnica resumida: potencia 12 kW; frecuencia 50 / 60 Hz; conexión Paralelizable.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "inv12t",
+   "group": "Inversores",
+   "title": "Inversor híbrido trifásico Sako 12 kW (380 V)",
+   "price_usd": 1759,
+   "envio_usd": 70,
+   "img": "inversor-5kw.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "12 kW / 380 V CA"
+    ],
+    [
+     "Frecuencia",
+     "50 / 60 Hz"
+    ],
+    [
+     "Rango FV",
+     "160 – 800 V CC"
+    ],
+    [
+     "Potencia máxima FV",
+     "15 600 W"
+    ],
+    [
+     "MPPT",
+     "200 – 650 V, 2 × 20 A"
+    ],
+    [
+     "Conexión",
+     "En paralelo hasta 10 unidades"
+    ],
+    [
+     "Conectividad",
+     "WiFi · protección IP67"
+    ]
+   ],
+   "kit": {
+    "id": "inv12t",
+    "rol": "inv",
+    "potencia_w": 12000,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": "trifasica",
+    "paralelo": true,
+    "compat_w": null
+   },
+   "short": "Inversor híbrido trifásico Sako 12 kW. Para instalaciones trifásicas: admite hasta 10 unidades en paralelo y trae WiFi con protección IP67.",
+   "long": [
+    "Para instalaciones trifásicas: admite hasta 10 unidades en paralelo y trae WiFi con protección IP67.",
+    "Ficha técnica resumida: potencia 12 kW / 380 V CA; frecuencia 50 / 60 Hz; rango fv 160 – 800 V CC; potencia máxima fv 15 600 W; mppt 200 – 650 V, 2 × 20 A; conexión En paralelo hasta 10 unidades; conectividad WiFi · protección IP67.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "bat5",
+   "group": "Baterías",
+   "title": "Batería LiFePO4 Sako 5,12 kWh (51,2 V, 100 Ah)",
+   "price_usd": 840,
+   "envio_usd": 80,
+   "img": "bat5c.webp",
+   "attrs": [
+    [
+     "Voltaje nominal",
+     "51,2 V"
+    ],
+    [
+     "Capacidad nominal",
+     "5,12 kWh / 100 Ah"
+    ],
+    [
+     "Química",
+     "LiFePO4 (litio ferrofosfato)"
+    ],
+    [
+     "Vida útil (según el fabricante)",
+     "Más de 6000 ciclos (10 años)"
+    ],
+    [
+     "Garantía (según el fabricante)",
+     "5 años"
+    ]
+   ],
+   "kit": {
+    "id": "bat5",
+    "rol": "bat",
+    "potencia_w": null,
+    "capacidad_wh": 5120,
+    "voltaje_bat_v": 51.2,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería LiFePO4 Sako 5,12 kWh. El módulo más pequeño para empezar con respaldo y ampliar después.",
+   "long": [
+    "El módulo más pequeño para empezar con respaldo y ampliar después.",
+    "Ficha técnica resumida: voltaje nominal 51,2 V; capacidad nominal 5,12 kWh / 100 Ah; química LiFePO4 (litio ferrofosfato); vida útil (según el fabricante) Más de 6000 ciclos (10 años); garantía (según el fabricante) 5 años.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "bat10",
+   "group": "Baterías",
+   "title": "Batería LiFePO4 Sako 10,24 kWh (51,2 V, 200 Ah)",
+   "price_usd": 1520,
+   "envio_usd": 120,
+   "img": "bat5.webp",
+   "attrs": [
+    [
+     "Voltaje nominal",
+     "51,2 V"
+    ],
+    [
+     "Capacidad nominal",
+     "10,24 kWh / 200 Ah"
+    ],
+    [
+     "Química",
+     "LiFePO4 (litio ferrofosfato)"
+    ],
+    [
+     "Vida útil (según el fabricante)",
+     "Más de 6000 ciclos (10 años)"
+    ],
+    [
+     "Garantía (según el fabricante)",
+     "5 años"
+    ]
+   ],
+   "kit": {
+    "id": "bat10",
+    "rol": "bat",
+    "potencia_w": null,
+    "capacidad_wh": 10240,
+    "voltaje_bat_v": 51.2,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería LiFePO4 Sako 10,24 kWh. Capacidad intermedia para cubrir la noche en una vivienda media.",
+   "long": [
+    "Capacidad intermedia para cubrir la noche en una vivienda media.",
+    "Ficha técnica resumida: voltaje nominal 51,2 V; capacidad nominal 10,24 kWh / 200 Ah; química LiFePO4 (litio ferrofosfato); vida útil (según el fabricante) Más de 6000 ciclos (10 años); garantía (según el fabricante) 5 años.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "bat15",
+   "group": "Baterías",
+   "title": "Batería LiFePO4 Sako 16 kWh (51,2 V, 300 Ah)",
+   "price_usd": 2100,
+   "envio_usd": 150,
+   "img": "bat16c.webp",
+   "attrs": [
+    [
+     "Voltaje nominal",
+     "51,2 V"
+    ],
+    [
+     "Capacidad nominal",
+     "16 kWh / 300 Ah"
+    ],
+    [
+     "Química",
+     "LiFePO4 (litio ferrofosfato)"
+    ],
+    [
+     "Vida útil (según el fabricante)",
+     "Más de 6000 ciclos (10 años)"
+    ],
+    [
+     "Garantía (según el fabricante)",
+     "5 años"
+    ]
+   ],
+   "kit": {
+    "id": "bat15",
+    "rol": "bat",
+    "potencia_w": null,
+    "capacidad_wh": 16000,
+    "voltaje_bat_v": 51.2,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería LiFePO4 Sako 16 kWh. Almacenamiento amplio para consumos altos o varios días de uso nocturno.",
+   "long": [
+    "Almacenamiento amplio para consumos altos o varios días de uso nocturno.",
+    "Ficha técnica resumida: voltaje nominal 51,2 V; capacidad nominal 16 kWh / 300 Ah; química LiFePO4 (litio ferrofosfato); vida útil (según el fabricante) Más de 6000 ciclos (10 años); garantía (según el fabricante) 5 años.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "bat20",
+   "group": "Baterías",
+   "title": "Batería LiFePO4 Sako 20 kWh (51,2 V)",
+   "price_usd": 3150,
+   "envio_usd": null,
+   "img": "bat32b.webp",
+   "attrs": [
+    [
+     "Voltaje nominal",
+     "51,2 V"
+    ],
+    [
+     "Capacidad nominal",
+     "20 kWh"
+    ],
+    [
+     "Química",
+     "LiFePO4 (litio ferrofosfato)"
+    ],
+    [
+     "Vida útil (según el fabricante)",
+     "Más de 6000 ciclos (10 años)"
+    ],
+    [
+     "Garantía (según el fabricante)",
+     "5 años"
+    ]
+   ],
+   "kit": {
+    "id": "bat20",
+    "rol": "bat",
+    "potencia_w": null,
+    "capacidad_wh": 20000,
+    "voltaje_bat_v": 51.2,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería LiFePO4 Sako 20 kWh. Gran capacidad en un solo equipo de 51,2 V.",
+   "long": [
+    "Gran capacidad en un solo equipo de 51,2 V.",
+    "Ficha técnica resumida: voltaje nominal 51,2 V; capacidad nominal 20 kWh; química LiFePO4 (litio ferrofosfato); vida útil (según el fabricante) Más de 6000 ciclos (10 años); garantía (según el fabricante) 5 años.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "bat32",
+   "group": "Baterías",
+   "title": "Batería LiFePO4 Sako 32 kWh (51,2 V, 640 Ah)",
+   "price_usd": 3450,
+   "envio_usd": 200,
+   "img": "bat32c.webp",
+   "attrs": [
+    [
+     "Voltaje nominal",
+     "51,2 V"
+    ],
+    [
+     "Capacidad nominal",
+     "32 kWh / 640 Ah"
+    ],
+    [
+     "Química",
+     "LiFePO4 (litio ferrofosfato)"
+    ],
+    [
+     "Vida útil (según el fabricante)",
+     "Más de 6000 ciclos (10 años)"
+    ],
+    [
+     "Garantía (según el fabricante)",
+     "5 años"
+    ]
+   ],
+   "kit": {
+    "id": "bat32",
+    "rol": "bat",
+    "potencia_w": null,
+    "capacidad_wh": 32000,
+    "voltaje_bat_v": 51.2,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería LiFePO4 Sako 32 kWh. La mayor capacidad del catálogo, para instalaciones exigentes.",
+   "long": [
+    "La mayor capacidad del catálogo, para instalaciones exigentes.",
+    "Ficha técnica resumida: voltaje nominal 51,2 V; capacidad nominal 32 kWh / 640 Ah; química LiFePO4 (litio ferrofosfato); vida útil (según el fabricante) Más de 6000 ciclos (10 años); garantía (según el fabricante) 5 años.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "alpha05",
+   "group": "Baterías",
+   "title": "Batería todo en uno Alpha ESS-US Sako 500 W · 1 kWh",
+   "price_usd": 295,
+   "envio_usd": null,
+   "img": "alpha-ess-05.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "500 W"
+    ],
+    [
+     "Capacidad",
+     "1 kWh"
+    ],
+    [
+     "Formato",
+     "Todo en uno (All-in-one), compacta y portátil"
+    ]
+   ],
+   "kit": {
+    "id": "alpha05",
+    "rol": "ess",
+    "potencia_w": 500,
+    "capacidad_wh": 1000,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería todo en uno Alpha ESS-US Sako 500 W · 1 kWh. Compacta y portátil: sirve de respaldo para equipos pequeños y uso diario.",
+   "long": [
+    "Compacta y portátil: sirve de respaldo para equipos pequeños y uso diario.",
+    "Ficha técnica resumida: potencia 500 W; capacidad 1 kWh; formato Todo en uno (All-in-one), compacta y portátil.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "alpha36",
+   "group": "Baterías",
+   "title": "Batería todo en uno Alpha ESS-US Sako 3,6 kW · 8 kWh",
+   "price_usd": 1650,
+   "envio_usd": null,
+   "img": "alpha-ess.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "3,6 kW"
+    ],
+    [
+     "Capacidad",
+     "8 kWh"
+    ],
+    [
+     "Formato",
+     "Todo en uno (All-in-one)"
+    ]
+   ],
+   "kit": {
+    "id": "alpha36",
+    "rol": "ess",
+    "potencia_w": 3600,
+    "capacidad_wh": 8000,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería todo en uno Alpha ESS-US Sako 3,6 kW · 8 kWh. Reúne inversor y batería en un solo equipo para ahorrar espacio y conexiones.",
+   "long": [
+    "Reúne inversor y batería en un solo equipo para ahorrar espacio y conexiones.",
+    "Ficha técnica resumida: potencia 3,6 kW; capacidad 8 kWh; formato Todo en uno (All-in-one).",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "alpha12",
+   "group": "Baterías",
+   "title": "Batería todo en uno Alpha ESS-US Sako 12 kW · 16 kWh",
+   "price_usd": 3500,
+   "envio_usd": null,
+   "img": "alpha-ess-12.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "12 kW"
+    ],
+    [
+     "Capacidad",
+     "16 kWh"
+    ],
+    [
+     "Formato",
+     "Todo en uno (All-in-one)"
+    ],
+    [
+     "Ruedas",
+     "Sí, para moverla con facilidad"
+    ]
+   ],
+   "kit": {
+    "id": "alpha12",
+    "rol": "ess",
+    "potencia_w": 12000,
+    "capacidad_wh": 16000,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Batería todo en uno Alpha ESS-US Sako 12 kW · 16 kWh. Inversor y batería de alta potencia en un solo equipo, con ruedas para moverlo con facilidad.",
+   "long": [
+    "Inversor y batería de alta potencia en un solo equipo, con ruedas para moverlo con facilidad.",
+    "Ficha técnica resumida: potencia 12 kW; capacidad 16 kWh; formato Todo en uno (All-in-one); ruedas Sí, para moverla con facilidad.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "reg",
+   "group": "Accesorios",
+   "title": "Regulador de voltaje Sako para inversores de 7,2 y 12 kW",
+   "price_usd": 100,
+   "envio_usd": null,
+   "img": "regulador.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "7,2 / 12 kW, funcionamiento individual por unidad"
+    ],
+    [
+     "Entrada de CA",
+     "Protección contra sobretensión para 2 entradas FV"
+    ],
+    [
+     "Sistema",
+     "AVS (protección automática de voltaje)"
+    ],
+    [
+     "Piezas",
+     "32 por inversor"
+    ]
+   ],
+   "kit": {
+    "id": "reg",
+    "rol": "acc",
+    "potencia_w": null,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": [
+     7200,
+     12000
+    ]
+   },
+   "short": "Regulador de voltaje Sako para inversores de 7,2 y 12 kW. Complemento de protección para los inversores de 7,2 y 12 kW; no está indicado para otras potencias.",
+   "long": [
+    "Complemento de protección para los inversores de 7,2 y 12 kW; no está indicado para otras potencias.",
+    "Ficha técnica resumida: potencia 7,2 / 12 kW, funcionamiento individual por unidad; entrada de ca Protección contra sobretensión para 2 entradas FV; sistema AVS (protección automática de voltaje); piezas 32 por inversor.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "con",
+   "group": "Accesorios",
+   "title": "Conmutación de batería Sako 500 V CC · 250 A",
+   "price_usd": 50,
+   "envio_usd": null,
+   "img": "conmutacion.webp",
+   "attrs": [
+    [
+     "Potencia",
+     "7 / 12 kW (CC 500 V)"
+    ],
+    [
+     "Voltaje",
+     "CC 500 V / 250 A por batería"
+    ]
+   ],
+   "kit": {
+    "id": "con",
+    "rol": "acc",
+    "potencia_w": null,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": [
+     7000,
+     12000
+    ]
+   },
+   "short": "Conmutación de batería Sako 500 V CC · 250 A. Accesorio de conmutación de batería para equipos de 7 y 12 kW.",
+   "long": [
+    "Accesorio de conmutación de batería para equipos de 7 y 12 kW.",
+    "Ficha técnica resumida: potencia 7 / 12 kW (CC 500 V); voltaje CC 500 V / 250 A por batería.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "cab4",
+   "group": "Accesorios",
+   "title": "Cable fotovoltaico Sako 4 mm² (rollo de 100 m)",
+   "price_usd": 120,
+   "envio_usd": null,
+   "img": "cable.webp",
+   "attrs": [
+    [
+     "Largo",
+     "100 m"
+    ],
+    [
+     "Grosor",
+     "4 mm²"
+    ],
+    [
+     "Color",
+     "Rojo y negro"
+    ],
+    [
+     "Conductor",
+     "Un solo conductor"
+    ]
+   ],
+   "kit": {
+    "id": "cab4",
+    "rol": "acc",
+    "potencia_w": null,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Cable fotovoltaico Sako 4 mm². Rollo de 100 m con un solo conductor; el rojo y el negro se piden por separado según lo que necesites.",
+   "long": [
+    "Rollo de 100 m con un solo conductor; el rojo y el negro se piden por separado según lo que necesites.",
+    "Ficha técnica resumida: largo 100 m; grosor 4 mm²; color Rojo y negro; conductor Un solo conductor.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "cab6",
+   "group": "Accesorios",
+   "title": "Cable fotovoltaico Sako 6 mm² (rollo de 100 m)",
+   "price_usd": 140,
+   "envio_usd": null,
+   "img": "cable.webp",
+   "attrs": [
+    [
+     "Largo",
+     "100 m"
+    ],
+    [
+     "Grosor",
+     "6 mm²"
+    ],
+    [
+     "Color",
+     "Rojo y negro"
+    ],
+    [
+     "Conductor",
+     "Un solo conductor"
+    ]
+   ],
+   "kit": {
+    "id": "cab6",
+    "rol": "acc",
+    "potencia_w": null,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Cable fotovoltaico Sako 6 mm². Rollo de 100 m con un solo conductor y mayor sección para tramos largos o corrientes altas.",
+   "long": [
+    "Rollo de 100 m con un solo conductor y mayor sección para tramos largos o corrientes altas.",
+    "Ficha técnica resumida: largo 100 m; grosor 6 mm²; color Rojo y negro; conductor Un solo conductor.",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "mc4",
+   "group": "Accesorios",
+   "title": "Conector MC4 Sako negro (par macho y hembra)",
+   "price_usd": 1.5,
+   "envio_usd": null,
+   "img": "mc4.webp",
+   "attrs": [
+    [
+     "Tipo",
+     "MC4"
+    ],
+    [
+     "Color",
+     "Negro"
+    ],
+    [
+     "Unidad",
+     "Par (macho y hembra)"
+    ]
+   ],
+   "kit": {
+    "id": "mc4",
+    "rol": "acc",
+    "potencia_w": null,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Conector MC4 Sako negro. Se vende por par para terminar los cables de la instalación.",
+   "long": [
+    "Se vende por par para terminar los cables de la instalación.",
+    "Ficha técnica resumida: tipo MC4; color Negro; unidad Par (macho y hembra).",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  },
+  {
+   "id": "ctn",
+   "group": "Accesorios",
+   "title": "Cajas CTN Sako en tres tamaños (5P, 12P y 24P)",
+   "price_usd": 6,
+   "envio_usd": null,
+   "img": "ctn.webp",
+   "attrs": [
+    [
+     "Tamaños",
+     "5P (60 piezas), 12P (20 piezas) y 24P (10 piezas)"
+    ]
+   ],
+   "kit": {
+    "id": "ctn",
+    "rol": "acc",
+    "potencia_w": null,
+    "capacidad_wh": null,
+    "voltaje_bat_v": null,
+    "fase": null,
+    "paralelo": null,
+    "compat_w": null
+   },
+   "short": "Cajas CTN Sako en tres tamaños. Hay tres tamaños: pequeña 5P (lotes de 60 piezas), mediana 12P (20) y grande 24P (10). El precio de referencia es el de la caja pequeña; consulta el de las otras.",
+   "long": [
+    "Hay tres tamaños: pequeña 5P (lotes de 60 piezas), mediana 12P (20) y grande 24P (10). El precio de referencia es el de la caja pequeña; consulta el de las otras.",
+    "Ficha técnica resumida: tamaños 5P (60 piezas), 12P (20 piezas) y 24P (10 piezas).",
+    "Es una pieza suelta: no incluye paneles solares ni instalación. Consulta por WhatsApp la disponibilidad y el envío a Cuba antes de decidir."
+   ]
+  }
+ ]
+}

@@ -26,6 +26,7 @@ $islabeya_url      = $islabeya_product->get_permalink();
 $islabeya_off      = islabeya_product_discount_pct( $islabeya_product );
 $islabeya_sold_out = ! $islabeya_product->is_in_stock();
 $islabeya_delivery = islabeya_delivery_info( $islabeya_product );
+$islabeya_consulta = 'consulta' === $islabeya_delivery['mode'] ? islabeya_consulta_info( $islabeya_product ) : null; // Solo consulta: sin carrito, botón de WhatsApp.
 $islabeya_classes  = array( 'islabeya-pcard' );
 if ( has_term( 'combos', 'product_cat', $islabeya_id ) ) {
 	$islabeya_classes[] = 'islabeya-pcard--combos'; // La REF no recorta ni refleja las imágenes de combos.
@@ -99,7 +100,10 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 		<?php if ( islabeya_is_day_deal( $islabeya_product ) ) : ?>
 			<span class="islabeya-pcard__deal"><?php esc_html_e( 'Oferta del día', 'temaislabeya' ); ?></span>
 		<?php endif; ?>
-		<?php if ( $islabeya_sold_out ) : ?>
+		<?php if ( $islabeya_consulta ) : ?>
+			<span class="islabeya-pcard__consulta"><?php esc_html_e( 'Consulta', 'temaislabeya' ); ?></span>
+		<?php endif; ?>
+		<?php if ( $islabeya_sold_out && ! $islabeya_consulta ) : ?>
 			<span class="islabeya-pcard__soldout"><?php esc_html_e( 'Agotado', 'temaislabeya' ); ?></span>
 		<?php endif; ?>
 		<?php
@@ -136,12 +140,22 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 			<del class="islabeya-pcard__before"><span class="islabeya-sr-only"><?php esc_html_e( 'Precio anterior:', 'temaislabeya' ); ?></span><?php echo wp_kses_post( $islabeya_before ); ?></del>
 		<?php endif; ?>
 		<?php if ( $islabeya_price ) : ?>
+			<?php if ( $islabeya_consulta ) : ?>
+				<span class="islabeya-pcard__refl"><?php esc_html_e( 'Precio de referencia', 'temaislabeya' ); ?></span>
+			<?php endif; ?>
 			<span class="islabeya-pcard__prow">
 				<span class="islabeya-pcard__price"><?php echo wp_kses_post( $islabeya_price ); ?></span>
 				<?php if ( $islabeya_off ) : ?>
 					<span class="islabeya-pcard__offtxt"><?php echo esc_html( $islabeya_off ); ?>% OFF</span>
 				<?php endif; ?>
 			</span>
+		<?php endif; ?>
+
+		<?php if ( $islabeya_consulta ) : ?>
+			<?php if ( $islabeya_consulta['envio_usd'] > 0 ) : ?>
+				<p class="islabeya-pcard__envio"><?php echo islabeya_consulta_envio_html( $islabeya_consulta ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></p>
+			<?php endif; ?>
+			<p class="islabeya-pcard__envio-aviso"><?php echo esc_html( $islabeya_consulta['aviso'] ); ?></p>
 		<?php endif; ?>
 
 		<?php if ( $islabeya_store ) : ?>
@@ -160,7 +174,16 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 		<?php endif; ?>
 
 		<div class="islabeya-pcard__ctarow">
-			<?php if ( $islabeya_sold_out ) : ?>
+			<?php if ( $islabeya_consulta ) : ?>
+				<?php if ( $islabeya_consulta['wa'] ) : ?>
+					<a class="islabeya-btn islabeya-pcard__cta islabeya-pcard__wa" href="<?php echo esc_url( $islabeya_consulta['wa'] ); ?>" target="_blank" rel="noopener nofollow">
+						<?php islabeya_icon( 'whatsapp' ); ?>
+						<span class="islabeya-pcard__ctal"><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span> <span class="islabeya-pcard__ctax"><?php esc_html_e( 'por WhatsApp', 'temaislabeya' ); ?></span>
+						<?php /* translators: %s: producto. */ ?>
+						<span class="islabeya-sr-only"><?php echo esc_html( sprintf( __( ': disponibilidad de %s (se abre en una pestaña nueva)', 'temaislabeya' ), $islabeya_name ) ); ?></span>
+					</a>
+				<?php endif; ?>
+			<?php elseif ( $islabeya_sold_out ) : ?>
 				<span class="<?php echo esc_attr( $islabeya_cta_class ); ?> islabeya-pcard__cta--off" aria-disabled="true"><?php esc_html_e( 'Agotado', 'temaislabeya' ); ?></span>
 			<?php else : ?>
 				<a class="<?php echo esc_attr( $islabeya_cta_class ); ?>" href="<?php echo esc_url( $islabeya_product->add_to_cart_url() ); ?>" rel="nofollow"

@@ -95,6 +95,23 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 		);
 	};
 
+	if ( $id && islabeya_is_consulta( $id ) ) { // Solo consulta (Sako): ni «Envío gratis» ni plazo; todo se confirma por WhatsApp.
+		$info['disponibilidad']['texto'] = islabeya_consulta_info( $product )['aviso'];
+		return array_merge(
+			$info,
+			array(
+				'rule'      => 'consulta',
+				'mode'      => 'consulta',
+				'free_pill' => false,
+				'ship'      => array(
+					'icon' => 'whatsapp',
+					'text' => __( 'Envío aparte, a confirmar', 'temaislabeya' ),
+				),
+				'eta'       => '',
+			)
+		);
+	}
+
 	if ( 'recogida' === $type ) {
 		return islabeya_delivery_info_recogida( $pickup( 'R1' ), $product, $province, (int) $municipio, $choice );
 	}
@@ -300,15 +317,30 @@ function islabeya_cart_line_aviso_html( $product ) {
  */
 function islabeya_free_shipping_meta_query() {
 	return array(
-		'relation' => 'OR',
+		'relation' => 'AND',
 		array(
-			'key'     => '_shipping_type',
-			'compare' => 'NOT EXISTS',
+			'relation' => 'OR',
+			array(
+				'key'     => '_shipping_type',
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => '_shipping_type',
+				'value'   => 'recogida',
+				'compare' => '!=',
+			),
 		),
-		array(
-			'key'     => '_shipping_type',
-			'value'   => 'recogida',
-			'compare' => '!=',
+		array( // Los de solo consulta nunca llevan la píldora.
+			'relation' => 'OR',
+			array(
+				'key'     => '_islabeya_consulta',
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => '_islabeya_consulta',
+				'value'   => 'yes',
+				'compare' => '!=',
+			),
 		),
 	);
 }

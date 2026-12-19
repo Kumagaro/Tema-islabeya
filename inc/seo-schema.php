@@ -570,7 +570,11 @@ function islabeya_seo_offer_markup( $offer, $product ) {
 		$offer['price']         = $offer['priceSpecification'][0]['price'];
 		$offer['priceCurrency'] = get_woocommerce_currency();
 	}
-	$shipping = islabeya_seo_shipping_details( $product );
+	// Solo consulta: precio de referencia, sin «availability» (no se sabe si hay existencias; InStock sería falso) y sin envío.
+	$shipping = islabeya_is_consulta( $product ) ? array() : islabeya_seo_shipping_details( $product );
+	if ( islabeya_is_consulta( $product ) ) {
+		unset( $offer['availability'] );
+	}
 	if ( $shipping ) {
 		$offer['shippingDetails'] = $shipping;
 	}

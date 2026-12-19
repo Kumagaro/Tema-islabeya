@@ -61,7 +61,7 @@ function islabeya_product_specs( $product ) {
 	}
 	$info   = islabeya_delivery_info( $product );
 	$rows[] = array( __( 'Envío', 'temaislabeya' ), $info['badge'] ? $info['card'] : ( $info['free_pill'] ? __( 'Gratis', 'temaislabeya' ) : $info['ship']['text'] ) );
-	$rows[] = array( __( 'Disponibilidad', 'temaislabeya' ), $product->is_in_stock() ? __( 'Disponible', 'temaislabeya' ) : __( 'Agotado', 'temaislabeya' ) );
+	$rows[] = array( __( 'Disponibilidad', 'temaislabeya' ), 'consulta' === $info['mode'] ? __( 'A consultar', 'temaislabeya' ) : ( $product->is_in_stock() ? __( 'Disponible', 'temaislabeya' ) : __( 'Agotado', 'temaislabeya' ) ) );
 	return $rows;
 }
 

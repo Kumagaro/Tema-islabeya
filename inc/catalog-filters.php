@@ -119,7 +119,7 @@ function islabeya_migrate_discount_pct() {
  */
 
 const ISLABEYA_LISTING_SORTS  = array( 'rel', 'price', 'price-desc', 'discount' );
-const ISLABEYA_LISTING_PARAMS = array( 'envio', 'oferta', 'marca', 'precio', 'categoria', 'orderby', 'min_price', 'max_price', 'rating_filter', 'paged' );
+const ISLABEYA_LISTING_PARAMS = array( 'envio', 'oferta', 'entrega', 'marca', 'precio', 'categoria', 'orderby', 'min_price', 'max_price', 'rating_filter', 'paged' );
 // Tramos de DV-21: mínimo incluido y máximo excluido (0 = sin máximo), sobre min_price.
 const ISLABEYA_PRICE_RANGES = array(
 	'0-50'     => array( 0, 50 ),
@@ -204,6 +204,7 @@ function islabeya_listing_filters() {
 		'marca'     => sanitize_title( $get( 'marca' ) ),
 		'precio'    => isset( ISLABEYA_PRICE_RANGES[ $get( 'precio' ) ] ) ? $get( 'precio' ) : '',
 		'categoria' => sanitize_title( $get( 'categoria' ) ),
+		'entrega'   => '',
 		'orderby'   => in_array( $get( 'orderby' ), ISLABEYA_LISTING_SORTS, true ) ? $get( 'orderby' ) : 'rel',
 	);
 	if ( $f['marca'] && ( ! taxonomy_exists( 'product_brand' ) || ! term_exists( $f['marca'], 'product_brand' ) ) ) {
@@ -212,6 +213,8 @@ function islabeya_listing_filters() {
 	if ( $f['categoria'] && ! term_exists( $f['categoria'], 'product_cat' ) ) {
 		$f['categoria'] = '';
 	}
+	$prov         = islabeya_disp_provincia_slug_valida( $get( 'entrega' ) ); // Solo provincias raíz: un municipio o un valor desconocido se ignora.
+	$f['entrega'] = $prov ? $prov->slug : '';
 	return $f;
 }
 
@@ -248,6 +251,9 @@ function islabeya_apply_listing_filters( $q, $f ) {
 			'terms'            => $f['categoria'],
 			'include_children' => true,
 		);
+	}
+	if ( ! empty( $f['entrega'] ) ) {
+		$tax[] = islabeya_disp_tax_query( $f['entrega'] );
 	}
 	if ( $tax ) {
 		$q->set( 'tax_query', $tax ); // phpcs:ignore WordPress.DB.SlowDBQuery -- filtro de listado (DT-10).
@@ -352,13 +358,23 @@ function islabeya_listing_clauses( $clauses, $q ) {
 add_filter( 'posts_clauses', 'islabeya_listing_clauses', 20, 2 );
 
 /**
+ * ¿Va con noindex? Listados con filtros u orden y el archivo nativo de `provincia` (solo envío gratis a esa provincia;
+ * la entrada por provincia es `?entrega=`).
+ *
+ * @return bool
+ */
+function islabeya_listing_noindex() {
+	return ( islabeya_is_listing() && islabeya_listing_has_params() ) || is_tax( 'provincia' );
+}
+
+/**
  * URLs filtradas u ordenadas: noindex, follow (spec 002, RF-103).
  *
  * @param string $robots Valor de Yoast.
  * @return string
  */
 function islabeya_listing_wpseo_robots( $robots ) {
-	return islabeya_is_listing() && islabeya_listing_has_params() ? 'noindex, follow' : $robots;
+	return islabeya_listing_noindex() ? 'noindex, follow' : $robots;
 }
 add_filter( 'wpseo_robots', 'islabeya_listing_wpseo_robots' );
 
@@ -369,7 +385,7 @@ add_filter( 'wpseo_robots', 'islabeya_listing_wpseo_robots' );
  * @return array
  */
 function islabeya_listing_wp_robots( $robots ) {
-	if ( islabeya_is_listing() && islabeya_listing_has_params() ) {
+	if ( islabeya_listing_noindex() ) {
 		$robots['noindex'] = true;
 		$robots['follow']  = true;
 		unset( $robots['index'], $robots['nofollow'] );
@@ -546,10 +562,28 @@ function islabeya_price_counts( $ids ) {
 }
 
 /**
+ * Productos por provincia (slug => n) de unos IDs: los de la provincia más los de `todas`.
+ *
+ * @param int[] $ids Productos.
+ * @return array<string,int>
+ */
+function islabeya_entrega_counts( $ids ) {
+	$by_term = islabeya_term_counts( $ids, 'entrega_en' );
+	$todas   = get_term_by( 'slug', 'todas', 'entrega_en' );
+	$base    = $todas ? ( $by_term[ $todas->term_id ] ?? 0 ) : 0;
+	$out     = array();
+	foreach ( islabeya_disp_provincias() as $slug => $name ) {
+		$t            = get_term_by( 'slug', $slug, 'entrega_en' );
+		$out[ $slug ] = $base + ( $t ? ( $by_term[ $t->term_id ] ?? 0 ) : 0 );
+	}
+	return $out;
+}
+
+/**
  * Números de los bloques del panel para el listado actual, con caché por versión del catálogo.
  * Las búsquedas no se guardan: cada texto daría una entrada nueva en la tabla de opciones.
  *
- * @return array{all:int,cats:array<int,int>,brands:array<int,int>,prices:array<string,int>}
+ * @return array{all:int,entrega:array<string,int>,cats:array<int,int>,brands:array<int,int>,prices:array<string,int>}
  */
 function islabeya_listing_counts() {
 	$ctx = islabeya_listing_context();
@@ -573,11 +607,13 @@ function islabeya_listing_counts() {
 	};
 	$cat_ids   = islabeya_listing_ids( $without( 'product_cat' ), array_merge( $f, array( 'categoria' => '' ) ) );
 	$brand_ids = taxonomy_exists( 'product_brand' ) ? islabeya_listing_ids( $without( 'product_brand' ), array_merge( $f, array( 'marca' => '' ) ) ) : array();
+	$ent_ids   = islabeya_listing_ids( $ctx, array_merge( $f, array( 'entrega' => '' ) ) );
 	$counts    = array(
-		'all'    => count( $cat_ids ),
-		'cats'   => islabeya_term_counts( $cat_ids, 'product_cat' ),
-		'brands' => islabeya_term_counts( $brand_ids, 'product_brand' ),
-		'prices' => islabeya_price_counts( islabeya_listing_ids( $ctx, array_merge( $f, array( 'precio' => '' ) ) ) ),
+		'all'     => count( $cat_ids ),
+		'entrega' => islabeya_entrega_counts( $ent_ids ),
+		'cats'    => islabeya_term_counts( $cat_ids, 'product_cat' ),
+		'brands'  => islabeya_term_counts( $brand_ids, 'product_brand' ),
+		'prices'  => islabeya_price_counts( islabeya_listing_ids( $ctx, array_merge( $f, array( 'precio' => '' ) ) ) ),
 	);
 	if ( ! $ctx['s'] ) {
 		set_transient( $key, $counts, 6 * HOUR_IN_SECONDS );
@@ -629,6 +665,7 @@ function islabeya_listing_add_params( $base, $f ) {
 		'marca'     => ! empty( $f['marca'] ) ? $f['marca'] : false,
 		'precio'    => ! empty( $f['precio'] ) ? $f['precio'] : false,
 		'categoria' => ! empty( $f['categoria'] ) ? $f['categoria'] : false,
+		'entrega'   => ! empty( $f['entrega'] ) ? $f['entrega'] : false,
 		'orderby'   => ! empty( $f['orderby'] ) && 'rel' !== $f['orderby'] ? $f['orderby'] : false,
 	);
 	return add_query_arg( array_filter( $args ), remove_query_arg( array_keys( $args ), $base ) );
@@ -661,6 +698,9 @@ function islabeya_listing_term_url( $taxonomy, $term ) {
 function islabeya_enqueue_listing() {
 	if ( ! islabeya_is_listing() && ! islabeya_is_wishlist_page() ) {
 		return;
+	}
+	if ( islabeya_is_listing() ) {
+		islabeya_enqueue_select(); // «Entrega en» del panel de filtros.
 	}
 	$uri = get_template_directory_uri();
 	wp_enqueue_style( 'islabeya-listing', $uri . '/assets/css/listing.css', array( 'islabeya-product-card', 'islabeya-header' ), islabeya_asset_version( 'assets/css/listing.css' ) );

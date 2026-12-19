@@ -20,12 +20,19 @@ $islabeya_counts = islabeya_listing_counts();
 // Formulario de las casillas: la URL del listado sin sus dos parámetros; el resto viaja en campos ocultos.
 $islabeya_action = islabeya_listing_url(
 	array(
-		'envio'  => false,
-		'oferta' => false,
+		'envio'   => false,
+		'oferta'  => false,
+		'entrega' => false,
 	)
 );
 $islabeya_hidden = array();
-$islabeya_query  = wp_parse_url( $islabeya_action, PHP_URL_QUERY );
+
+// Entrega en: provincias con su número (la provincia más lo que llega a todas).
+$islabeya_ent_opts = array();
+foreach ( islabeya_disp_provincias() as $islabeya_slug => $islabeya_name ) {
+	$islabeya_ent_opts[ $islabeya_slug ] = sprintf( '%s (%s)', $islabeya_name, number_format_i18n( $islabeya_counts['entrega'][ $islabeya_slug ] ?? 0 ) );
+}
+$islabeya_query = wp_parse_url( $islabeya_action, PHP_URL_QUERY );
 if ( $islabeya_query ) {
 	wp_parse_str( $islabeya_query, $islabeya_hidden );
 }
@@ -136,6 +143,32 @@ $islabeya_price_labels = array(
 			<?php endforeach; ?>
 			<label class="islabeya-filters__check"><input type="checkbox" name="envio" value="gratis"<?php checked( $islabeya_f['envio'] ); ?>> <?php esc_html_e( 'Envío gratis', 'temaislabeya' ); ?></label>
 			<label class="islabeya-filters__check"><input type="checkbox" name="oferta" value="1"<?php checked( $islabeya_f['oferta'] ); ?>> <?php esc_html_e( 'Con descuento', 'temaislabeya' ); ?></label>
+			<div class="islabeya-filters__entrega">
+				<label class="islabeya-filters__label" for="islabeya-entrega"><?php esc_html_e( 'Entrega en', 'temaislabeya' ); ?></label>
+				<?php
+				echo islabeya_select_html( // phpcs:ignore WordPress.Security.EscapeOutput -- HTML escapado por el componente.
+					array(
+						'id'          => 'islabeya-entrega',
+						'name'        => 'entrega',
+						'options'     => $islabeya_ent_opts,
+						'value'       => $islabeya_f['entrega'],
+						'placeholder' => __( 'Toda Cuba', 'temaislabeya' ),
+						'attrs'       => array(
+							'data-islabeya-entrega' => '',
+						),
+					)
+				);
+				?>
+				<?php if ( $islabeya_f['entrega'] ) : ?>
+					<a class="islabeya-filters__clear" href="<?php echo esc_url( islabeya_listing_url( array( 'entrega' => '' ) ) ); ?>" data-islabeya-entrega-clear><?php esc_html_e( 'Quitar filtro de entrega', 'temaislabeya' ); ?></a>
+				<?php endif; ?>
+				<p class="islabeya-entrega-chip" data-islabeya-entrega-chip data-url="<?php echo esc_url( islabeya_listing_url( array( 'entrega' => '__' ) ) ); ?>" aria-hidden="true">
+					<span class="islabeya-entrega-chip__text"><?php esc_html_e( 'Entrega en:', 'temaislabeya' ); ?> <strong data-islabeya-entrega-name></strong></span>
+					<a class="islabeya-entrega-chip__btn" href="#" data-islabeya-entrega-ver><?php esc_html_e( 'Ver', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( 'productos con entrega en esa provincia', 'temaislabeya' ); ?></span></a>
+					<button type="button" class="islabeya-entrega-chip__btn" data-islabeya-entrega-quitar><?php esc_html_e( 'Quitar', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( 'provincia recordada', 'temaislabeya' ); ?></span></button>
+				</p>
+				<span class="islabeya-sr-only" role="status" aria-live="polite" data-islabeya-entrega-live></span>
+			</div>
 			<button type="submit" class="islabeya-btn islabeya-btn--secondary islabeya-filters__apply" data-islabeya-filters-apply><?php esc_html_e( 'Aplicar', 'temaislabeya' ); ?></button>
 		</fieldset>
 	</form>

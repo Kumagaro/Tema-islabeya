@@ -96,12 +96,86 @@
 		}
 	});
 
-	// ---------- Casillas: se aplican al marcarlas ----------
+	// ---------- Casillas y provincia: se aplican al elegirlas ----------
 	if (form) {
 		form.addEventListener('change', (e) => {
-			if (e.target.matches('input[type="checkbox"]')) {
+			if (form.dataset.preload) {
+				return;
+			}
+			if (e.target.matches('input[type="checkbox"], [data-islabeya-entrega]')) {
 				form.submit();
 			}
 		});
+	}
+
+	// ---------- Entrega en: provincia recordada ----------
+	// Solo precarga el control y ofrece el chip: el servidor filtra únicamente con ?entrega= (el HTML no varía por cookie).
+	const KEY = 'islabeya.provincia';
+	const select = document.querySelector('[data-islabeya-entrega]');
+	const chip = document.querySelector('[data-islabeya-entrega-chip]');
+	const live = document.querySelector('[data-islabeya-entrega-live]');
+	const store = {
+		get() {
+			try {
+				return window.localStorage.getItem(KEY) || '';
+			} catch (e) {
+				return '';
+			}
+		},
+		set(v) {
+			try {
+				if (v) {
+					window.localStorage.setItem(KEY, v);
+				} else {
+					window.localStorage.removeItem(KEY);
+				}
+			} catch (e) {
+				// Sin almacenamiento: la preferencia no se recuerda.
+			}
+		},
+	};
+	if (select) {
+		const active = select.value;
+		const saved = store.get();
+		const option = (v) =>
+			Array.from(select.options).find((o) => o.value === v && v);
+		if (active) {
+			store.set(active); // La URL lleva la elección del usuario.
+		} else if (saved && option(saved) && chip) {
+			const url = new URL(window.location.href);
+			url.searchParams.delete('paged');
+			url.searchParams.set('entrega', saved);
+			form.dataset.preload = '1';
+			select.value = saved;
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+			delete form.dataset.preload;
+			chip.querySelector('[data-islabeya-entrega-name]').textContent =
+				option(saved).textContent.replace(/\s*\(\d+\)$/, '');
+			chip.querySelector('[data-islabeya-entrega-ver]').href = url.href;
+			chip.classList.add('is-on');
+			chip.removeAttribute('aria-hidden');
+		}
+		if (chip) {
+			chip.querySelector('[data-islabeya-entrega-quitar]').addEventListener(
+				'click',
+				() => {
+					store.set('');
+					form.dataset.preload = '1';
+					select.value = '';
+					select.dispatchEvent(new Event('change', { bubbles: true }));
+					delete form.dataset.preload;
+					chip.classList.remove('is-on');
+					chip.setAttribute('aria-hidden', 'true');
+					if (live) {
+						live.textContent = 'Se quitó la provincia recordada.';
+					}
+					select.focus();
+				}
+			);
+		}
+		const clear = document.querySelector('[data-islabeya-entrega-clear]');
+		if (clear) {
+			clear.addEventListener('click', () => store.set(''));
+		}
 	}
 })();

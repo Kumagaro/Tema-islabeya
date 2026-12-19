@@ -255,6 +255,59 @@
 	margin: 3px 3px 3px 4px;
 }
 
+/* Entrega en: etiqueta, selector (componente isla-select), «Quitar filtro» y chip de la provincia recordada. */
+.islabeya-filters__entrega {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 4px;
+}
+
+.islabeya-filters__label {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-filters__clear,
+.islabeya-entrega-chip__btn {
+	min-height: 32px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--islabeya-color-brand-mid);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.islabeya-filters__clear {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+}
+
+/* Sin JS no hay chip; con JS su sitio está reservado para que no salte el panel al mostrarlo. */
+.islabeya-entrega-chip {
+	display: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 14px;
+	min-height: 32px;
+	margin: 0;
+	font-size: 14px;
+	visibility: hidden;
+}
+
+.islabeya-js .islabeya-entrega-chip {
+	display: flex;
+}
+
+.islabeya-entrega-chip.is-on {
+	visibility: visible;
+}
+
 .islabeya-js .islabeya-filters__apply {
 	display: none;
 }
@@ -442,6 +495,23 @@
 	font-size: 20px;
 	font-weight: 700;
 	line-height: normal;
+}
+
+.islabeya-empty__more {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px 18px;
+	margin: 0;
+	font-size: 14px;
+}
+
+.islabeya-empty__more a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	color: var(--islabeya-color-brand-mid);
+	font-weight: 600;
 }
 
 .islabeya-empty__text {

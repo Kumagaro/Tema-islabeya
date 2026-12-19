@@ -44,8 +44,8 @@ if ( $islabeya_vendor ) {
 	$islabeya_crumbs[] = array( $islabeya_title, '' );
 }
 
-$islabeya_total = (int) $wp_query->found_posts;
-$islabeya_sorts = array(
+$islabeya_total        = (int) $wp_query->found_posts;
+$islabeya_sorts        = array(
 	'rel'        => __( 'Más relevantes', 'temaislabeya' ),
 	'price'      => __( 'Menor precio', 'temaislabeya' ),
 	'price-desc' => __( 'Mayor precio', 'temaislabeya' ),
@@ -71,7 +71,7 @@ foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) {
 	<div class="islabeya-listbar__row">
 		<div class="islabeya-listbar__head">
 			<h1 class="islabeya-listbar__title"><?php echo esc_html( $islabeya_title ); ?></h1>
-			<span class="islabeya-listbar__count">
+			<span class="islabeya-listbar__count" role="status" aria-live="polite" aria-atomic="true">
 				<?php
 				/* translators: %s: número de productos. */
 				echo esc_html( sprintf( _n( '%s producto', '%s productos', $islabeya_total, 'temaislabeya' ), number_format_i18n( $islabeya_total ) ) );

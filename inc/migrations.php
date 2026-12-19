@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.5'; // 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
+const ISLABEYA_DB_VERSION = '2.0.6'; // 2.0.6: pasos vacíos de piezas solares (T1, T2, T5); 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos
@@ -29,7 +29,31 @@ function islabeya_migration_steps() {
 		'vendor_featured' => 'islabeya_migrate_vendor_featured',
 		'rewrite_rules'   => 'islabeya_migrate_rewrite_rules',
 		'cabeceras'       => 'islabeya_migrate_cabeceras',
+		'kits_import'     => 'islabeya_migrate_kits_import',
+		'kits_index'      => 'islabeya_migrate_kits_index',
+		'kits_t5'         => 'islabeya_migrate_kits_t5',
 	);
+}
+
+/**
+ * Pasos de las piezas solares: T1 (importación), T2 (índice de disponibilidad) y T5 definen en sus archivos
+ * islabeya_kits_import_step(), islabeya_kits_index_step() y islabeya_kits_t5_step() (lote idempotente; true al acabar).
+ * Mientras no existan, no hacen nada.
+ *
+ * @return bool
+ */
+function islabeya_migrate_kits_import() {
+	return ! function_exists( 'islabeya_kits_import_step' ) || islabeya_kits_import_step();
+}
+
+/** Paso de índice de piezas solares (T2). */
+function islabeya_migrate_kits_index() {
+	return ! function_exists( 'islabeya_kits_index_step' ) || islabeya_kits_index_step();
+}
+
+/** Paso de índice de piezas solares (T5). */
+function islabeya_migrate_kits_t5() {
+	return ! function_exists( 'islabeya_kits_t5_step' ) || islabeya_kits_t5_step();
 }
 
 /**

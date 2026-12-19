@@ -191,7 +191,7 @@ function islabeya_seo_crumbs( $p ) {
 		default:
 			return array();
 	}
-	return $crumbs;
+	return apply_filters( 'islabeya_seo_crumbs', $crumbs, $p );
 }
 
 /**
@@ -337,7 +337,7 @@ function islabeya_seo_graph( $only_missing = false ) {
 	if ( 'store' === $p['type'] ) {
 		$graph[] = islabeya_seo_store_piece( islabeya_listing_vendor(), $p['canonical'] );
 	}
-	return $graph;
+	return apply_filters( 'islabeya_seo_graph_pieces', $graph, $p );
 }
 
 /**

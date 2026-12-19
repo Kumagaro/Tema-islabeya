@@ -207,16 +207,19 @@ function islabeya_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$tab  = isset( $_GET['tab'] ) && 'envios-especiales' === $_GET['tab'] ? 'envios-especiales' : 'entregas'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$tab  = isset( $_GET['tab'] ) && in_array( $_GET['tab'], array( 'envios-especiales', 'kits' ), true ) ? sanitize_key( $_GET['tab'] ) : 'entregas'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$base = admin_url( 'admin.php?page=islabeya-ajustes' );
 	echo '<div class="wrap"><h1>IslaBeya</h1><h2 class="nav-tab-wrapper">';
 	printf( '<a class="nav-tab%s" href="%s">Entregas</a>', 'entregas' === $tab ? ' nav-tab-active' : '', esc_url( $base ) );
 	printf( '<a class="nav-tab%s" href="%s">Envíos especiales</a>', 'envios-especiales' === $tab ? ' nav-tab-active' : '', esc_url( $base . '&tab=envios-especiales' ) );
+	printf( '<a class="nav-tab%s" href="%s">Piezas solares</a>', 'kits' === $tab ? ' nav-tab-active' : '', esc_url( $base . '&tab=kits' ) );
 	echo '</h2>';
 	settings_errors();
 	echo '<form method="post" action="options.php">';
 	if ( 'entregas' === $tab ) {
 		islabeya_render_tab_entregas();
+	} elseif ( 'kits' === $tab ) {
+		islabeya_render_tab_kits();
 	} else {
 		islabeya_render_tab_envios();
 	}

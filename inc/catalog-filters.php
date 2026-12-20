@@ -213,7 +213,7 @@ function islabeya_listing_filters() {
 	if ( $f['categoria'] && ! term_exists( $f['categoria'], 'product_cat' ) ) {
 		$f['categoria'] = '';
 	}
-	$prov         = islabeya_disp_provincia_slug_valida( $get( 'entrega' ) ); // Solo provincias raíz: un municipio o un valor desconocido se ignora.
+	$prov         = islabeya_disp_provincia_slug_valida( $get( 'entrega' ) ? $get( 'entrega' ) : (string) get_query_var( 'islabeya_cp' ) ); // La ruta /comprar/<categoria>/<provincia>/ filtra igual. Solo provincias raíz: un municipio o un valor desconocido se ignora.
 	$f['entrega'] = $prov ? $prov->slug : '';
 	return $f;
 }

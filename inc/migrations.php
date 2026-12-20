@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.7'; // 2.0.7: página del armador de kits solares (T3); 2.0.6: pasos vacíos de piezas solares (T1, T2, T5); 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
+const ISLABEYA_DB_VERSION = '2.0.8'; // 2.0.8: páginas categoría × provincia (T5, reglas de reescritura); 2.0.7: página del armador de kits solares (T3); 2.0.6: pasos vacíos de piezas solares (T1, T2, T5); 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos

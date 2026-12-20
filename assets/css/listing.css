@@ -677,3 +677,77 @@
 		transition: none;
 	}
 }
+
+/* ---------- Categoría × provincia (inc/categoria-provincia.php) ---------- */
+.islabeya-cp {
+	max-width: 820px;
+	color: var(--islabeya-color-text);
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+.islabeya-cp p {
+	margin: 0 0 8px;
+	color: var(--islabeya-color-text);
+	font-size: 15px;
+}
+
+.islabeya-cp__h {
+	margin: 0 0 8px;
+	color: var(--islabeya-color-text);
+	font-family: var(--islabeya-font-heading);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.islabeya-cp--bottom .islabeya-cp__h {
+	margin-top: 20px;
+}
+
+.islabeya-cp__forms {
+	margin: 0 0 8px;
+	padding-left: 20px;
+}
+
+.islabeya-cp__more,
+.islabeya-cp__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-cp__more a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	color: var(--islabeya-color-brand-mid);
+	font-weight: 600;
+}
+
+.islabeya-cp__chips a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--islabeya-color-border-alt);
+	border-radius: 999px;
+	color: var(--islabeya-color-brand-mid);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-cp__faq {
+	margin: 0 0 8px;
+	border-bottom: 1px solid var(--islabeya-color-border-alt);
+}
+
+.islabeya-cp__faq summary {
+	min-height: 44px;
+	padding: 10px 0;
+	color: var(--islabeya-color-text);
+	font-weight: 600;
+	cursor: pointer;
+}

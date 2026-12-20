@@ -82,7 +82,7 @@ function islabeya_seo_is_legal_page( $page ) {
  * @return string
  */
 function islabeya_seo_editor_value( $what ) {
-	if ( ! islabeya_seo_has_yoast() ) {
+	if ( ! islabeya_seo_has_yoast() || ( function_exists( 'islabeya_cp_is' ) && islabeya_cp_is() ) ) { // Categoría × provincia: título y meta propios.
 		return '';
 	}
 	$obj = get_queried_object();

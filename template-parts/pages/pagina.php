@@ -128,6 +128,9 @@ if ( ! empty( $args['toc'] ) ) {
 					</section>
 					<?php
 				endif;
+				if ( 'guia-entrega' === $islabeya_variante ) {
+					get_template_part( 'template-parts/listing/categoria-provincia', null, array( 'pos' => 'guia' ) );
+				}
 				get_template_part( 'template-parts/pages/relacionadas', null, array( 'data' => $islabeya_data ) );
 				?>
 			</article>

@@ -36,7 +36,15 @@ if ( $islabeya_vendor ) {
 			$islabeya_crumbs[] = array( $islabeya_up_term->name, get_term_link( $islabeya_up_term ) );
 		}
 	}
-	$islabeya_crumbs[] = array( $islabeya_term->name, '' );
+	$islabeya_cp = islabeya_cp_ctx(); // Categoría × provincia (inc/categoria-provincia.php).
+	if ( $islabeya_cp ) {
+		/* translators: 1: categoría, 2: provincia. */
+		$islabeya_title    = sprintf( __( 'Comprar %1$s en %2$s', 'temaislabeya' ), $islabeya_term->name, $islabeya_cp['prov']->name );
+		$islabeya_crumbs[] = array( $islabeya_term->name, get_term_link( $islabeya_term ) );
+		$islabeya_crumbs[] = array( $islabeya_cp['prov']->name, '' );
+	} else {
+		$islabeya_crumbs[] = array( $islabeya_term->name, '' );
+	}
 } elseif ( $islabeya_f['oferta'] ) {
 	$islabeya_title    = __( 'Ofertas', 'temaislabeya' );
 	$islabeya_crumbs[] = array( $islabeya_title, '' );

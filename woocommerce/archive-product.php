@@ -36,6 +36,7 @@ remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 3
 					)
 				);
 			}
+			get_template_part( 'template-parts/listing/categoria-provincia', null, array( 'pos' => 'top' ) );
 			if ( woocommerce_product_loop() ) {
 				do_action( 'woocommerce_before_shop_loop' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- gancho de WooCommerce en su plantilla.
 				echo '<ul class="islabeya-grid">';
@@ -50,8 +51,9 @@ remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 3
 				woocommerce_output_all_notices();
 				get_template_part( 'template-parts/listing/empty' );
 			}
+			get_template_part( 'template-parts/listing/categoria-provincia', null, array( 'pos' => 'bottom' ) );
 			// Texto de la categoría o marca (lo escribe el editor en WordPress): «Sobre esta categoría».
-			$islabeya_about = is_tax( array( 'product_cat', 'product_brand' ) ) && ! is_paged() ? get_queried_object() : null;
+			$islabeya_about = is_tax( array( 'product_cat', 'product_brand' ) ) && ! is_paged() && ! islabeya_cp_is() ? get_queried_object() : null;
 			if ( $islabeya_about instanceof WP_Term && '' !== trim( wp_strip_all_tags( $islabeya_about->description ) ) ) :
 				?>
 				<section class="islabeya-listing__about" aria-labelledby="islabeya-about-title">

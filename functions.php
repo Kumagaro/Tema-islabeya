@@ -725,7 +725,7 @@ function add_assets() {
     // ============================================
     // CSS GLOBALES (siempre se cargan)
     // ============================================
-    wp_enqueue_style( 'style', get_stylesheet_uri() );
+    // style.css solo lleva la cabecera del tema (sin reglas): no se encola, evita una petición que bloquea el render.
     wp_enqueue_style( 'temaislabeya_style_main', get_template_directory_uri() . '/assets/css/styles.css' );
 
 

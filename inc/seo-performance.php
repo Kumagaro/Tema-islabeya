@@ -101,6 +101,32 @@ add_action( 'wp_print_scripts', 'islabeya_seo_trim_assets', 1 );
 add_action( 'wp_print_footer_scripts', 'islabeya_seo_trim_assets', 1 );
 
 /**
+ * Quita lo que un visitante no usa: jQuery Migrate (salvo carrito, pago, cuenta, acceso y panel), dashicons
+ * (solo los pide la barra de administración) y, en la portada, los estilos de WooCommerce y de sus bloques, que el tema
+ * ya reescribe. Si otro recurso depende de alguno, WordPress lo vuelve a cargar solo.
+ */
+function islabeya_perf_trim_public() {
+	if ( is_admin() || is_customize_preview() ) {
+		return;
+	}
+	if ( ! is_user_logged_in() ) {
+		wp_styles()->dequeue( 'dashicons' );
+		$jquery = wp_scripts()->registered['jquery'] ?? null;
+		if ( $jquery && ! islabeya_seo_is_private() ) {
+			$jquery->deps = array_diff( $jquery->deps, array( 'jquery-migrate' ) );
+		}
+	}
+	if ( is_front_page() ) {
+		foreach ( array( 'wc-blocks-style', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general' ) as $handle ) {
+			wp_styles()->dequeue( $handle );
+		}
+	}
+}
+add_action( 'wp_enqueue_scripts', 'islabeya_perf_trim_public', 9999 );
+add_action( 'wp_print_styles', 'islabeya_perf_trim_public', 1 ); // WooCommerce Blocks encola su CSS tarde.
+add_action( 'wp_footer', 'islabeya_perf_trim_public', 1 );
+
+/**
  * ¿Página pública que puede cachearse? Visitante, GET y fuera de carrito, pago, cuenta, seguimiento, acceso y panel.
  *
  * @return bool

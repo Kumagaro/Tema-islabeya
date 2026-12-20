@@ -1054,3 +1054,26 @@
 	background: var(--islabeya-color-error-bg);
 	color: var(--islabeya-color-error-dark);
 }
+
+/* Características a pares apilados en móvil estrecho: nombre encima, valor debajo. */
+@media (max-width: 480px) {
+	.islabeya-specs {
+		grid-template-columns: 1fr;
+	}
+
+	.islabeya-specs dt {
+		padding-bottom: 0;
+		color: var(--islabeya-color-text-secondary);
+		font-size: 13px;
+	}
+
+	.islabeya-specs dd {
+		padding-top: 2px;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* El flotante de WhatsApp (REF) no se mueve: el CTA de consulta deja hueco debajo para poder subirlo por encima. */
+.islabeya-pbuy__wa {
+	margin-bottom: 72px;
+}

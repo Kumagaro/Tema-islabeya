@@ -751,3 +751,53 @@
 	font-weight: 600;
 	cursor: pointer;
 }
+
+/* Filtro de entrega activo: línea bajo el título y contador en el botón de filtros. */
+.islabeya-listbar__ent {
+	margin: 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+.islabeya-listbar__ent strong {
+	color: var(--islabeya-color-text);
+}
+
+.islabeya-listbar__ent a {
+	color: var(--islabeya-color-brand-dark);
+	text-decoration: underline;
+}
+
+.islabeya-fbtn__n {
+	font-size: 13px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 699px) {
+	.islabeya-listbar__row.islabeya-listbar__row--ent {
+		grid-template-areas:
+			"t s f"
+			"c c c"
+			"e e e";
+	}
+
+	.islabeya-listbar__ent {
+		grid-area: e;
+		font-size: 13px;
+	}
+
+	.islabeya-js .islabeya-fbtn.islabeya-fbtn--n {
+		width: auto;
+		gap: 6px;
+		padding: 0 10px;
+	}
+}
+
+@media (max-width: 699px) {
+	/* El título con provincia es largo: baja de línea en vez de cortarse. */
+	.islabeya-listbar__row--ent .islabeya-listbar__title {
+		font-size: 20px;
+		white-space: normal;
+	}
+}

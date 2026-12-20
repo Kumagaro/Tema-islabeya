@@ -39,6 +39,8 @@ for ( const ancho of [ 375, 1280 ] ) {
 			await expect( buy.getByText( /Envío a Cuba aparte/ ) ).toContainText( '80 USD' );
 			await expect( buy.getByText( /Envío a Cuba aparte/ ) ).toContainText( '69,57' );
 			await expect( buy.getByText( 'Disponibilidad y envío a confirmar por WhatsApp' ) ).toBeVisible();
+			await expect( page.locator( '#reviews, #review_form, .islabeya-reviews' ) ).toHaveCount( 0 );
+			await expect( page.getByRole( 'heading', { name: /Valoraciones/ } ) ).toHaveCount( 0 );
 			await expect( buy.getByRole( 'button', { name: /Añadir al carrito|Comprar ahora/ } ) ).toHaveCount( 0 );
 			await expect( buy.getByText( 'Envío gratis' ) ).toHaveCount( 0 );
 			const axe = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).withTags( WCAG ).analyze();
@@ -51,6 +53,7 @@ for ( const ancho of [ 375, 1280 ] ) {
 			await expect( tarjeta.locator( '.islabeya-pcard__consulta' ) ).toHaveText( 'Consulta' );
 			await expect( tarjeta.getByText( 'Precio de referencia' ) ).toBeVisible();
 			await expect( tarjeta.getByText( /Envío a Cuba aparte/ ) ).toContainText( '80 USD' );
+			await expect( tarjeta.getByText( /Disponibilidad y envío a confirmar/ ) ).toHaveCount( 0 );
 			const wa = tarjeta.locator( 'a.islabeya-pcard__wa' );
 			await expect( wa ).toBeVisible();
 			expect( await wa.getAttribute( 'href' ) ).toMatch( /^https:\/\/wa\.me\/\d+\?text=/ );

@@ -44,6 +44,14 @@ test( 'elegir provincia filtra por URL, sobrevive a la recarga y la recuerda', a
 	await page.locator( '#islabeya-entrega' ).selectOption( 'villa-clara', { force: true } );
 	await expect( page ).toHaveURL( /entrega=villa-clara/ );
 	await expect( page.locator( '#islabeya-entrega' ) ).toHaveValue( 'villa-clara' );
+	// El listado lo dice: un solo h1 con la provincia, línea «Mostrando…» con «Quitar» y contador en el botón de filtros.
+	await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+	await expect( page.locator( 'h1' ) ).toHaveText( /^Todos los productos con entrega en Villa Clara$/ );
+	await expect( page.locator( '.islabeya-listbar__ent' ) ).toContainText( 'Mostrando lo que llega a Villa Clara' );
+	await expect( page.locator( '.islabeya-listbar__ent a' ) ).toHaveAttribute( 'href', /^(?!.*entrega=)/ );
+	if ( isMobile ) {
+		await expect( page.locator( '.islabeya-fbtn__n' ) ).toHaveText( '1' );
+	}
 	expect( await robots( page ) ).toMatch( /noindex,\s*follow/ );
 	expect( await page.locator( 'link[rel="canonical"]' ).getAttribute( 'href' ) ).not.toMatch( /\?|entrega/ );
 	expect( await page.evaluate( ( k ) => localStorage.getItem( k ), KEY ) ).toBe( 'villa-clara' );
@@ -52,7 +60,7 @@ test( 'elegir provincia filtra por URL, sobrevive a la recarga y la recuerda', a
 	await panel( page, isMobile );
 	await sinIncumplimientos( page );
 	// Quitar filtro: vuelve al listado completo y olvida la elección.
-	await page.getByRole( 'link', { name: 'Quitar filtro de entrega' } ).click();
+	await page.locator( '#islabeya-filters' ).getByRole( 'link', { name: 'Quitar filtro de entrega' } ).click();
 	await expect( page ).not.toHaveURL( /entrega=/ );
 	expect( await page.evaluate( ( k ) => localStorage.getItem( k ), KEY ) ).toBeNull();
 } );

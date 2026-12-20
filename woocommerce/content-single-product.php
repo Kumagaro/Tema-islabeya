@@ -181,7 +181,7 @@ if ( $product->is_type( 'variable' ) ) {
 			<?php endif; ?>
 			<?php do_action( 'islabeya_product_after_desc', $product ); // Enlace al armador en las piezas solares. ?>
 			<?php
-			if ( comments_open() || get_comments_number() ) {
+			if ( ! $islabeya_consulta && ( comments_open() || get_comments_number() ) ) { // Las piezas de solo consulta no llevan valoraciones.
 				comments_template();
 			}
 			?>

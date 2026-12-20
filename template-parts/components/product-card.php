@@ -31,6 +31,9 @@ $islabeya_classes  = array( 'islabeya-pcard' );
 if ( has_term( 'combos', 'product_cat', $islabeya_id ) ) {
 	$islabeya_classes[] = 'islabeya-pcard--combos'; // La REF no recorta ni refleja las imágenes de combos.
 }
+if ( $islabeya_consulta ) {
+	$islabeya_classes[] = 'islabeya-pcard--consulta'; // Pieza: sin recorte ni reflejo.
+}
 
 // Precio: rango de variables como "Desde" (DV-13, RF-013.CA2); el anterior solo en productos simples.
 $islabeya_before = '';
@@ -155,7 +158,6 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 			<?php if ( $islabeya_consulta['envio_usd'] > 0 ) : ?>
 				<p class="islabeya-pcard__envio"><?php echo islabeya_consulta_envio_html( $islabeya_consulta ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></p>
 			<?php endif; ?>
-			<p class="islabeya-pcard__envio-aviso"><?php echo esc_html( $islabeya_consulta['aviso'] ); ?></p>
 		<?php endif; ?>
 
 		<?php if ( $islabeya_store ) : ?>

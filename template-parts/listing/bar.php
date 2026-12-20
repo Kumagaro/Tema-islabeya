@@ -52,6 +52,17 @@ if ( $islabeya_vendor ) {
 	$islabeya_crumbs[] = array( $islabeya_title, '' );
 }
 
+// Filtro de entrega activo (?entrega=): el título y una línea con «Quitar» lo dicen (no en categoría × provincia, que ya lo dice).
+$islabeya_ent_name = '';
+if ( $islabeya_f['entrega'] && ! islabeya_cp_ctx() ) {
+	$islabeya_ent_term = islabeya_disp_provincia_slug_valida( $islabeya_f['entrega'] );
+	$islabeya_ent_name = $islabeya_ent_term ? $islabeya_ent_term->name : '';
+	if ( $islabeya_ent_name && ! $islabeya_vendor && ! is_search() && ! $islabeya_term && ! $islabeya_f['oferta'] ) {
+		/* translators: %s: provincia. */
+		$islabeya_title = sprintf( __( 'Todos los productos con entrega en %s', 'temaislabeya' ), $islabeya_ent_name );
+	}
+}
+
 $islabeya_total        = (int) $wp_query->found_posts;
 $islabeya_sorts        = array(
 	'rel'        => __( 'Más relevantes', 'temaislabeya' ),
@@ -76,7 +87,7 @@ foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) {
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</nav>
-	<div class="islabeya-listbar__row">
+	<div class="islabeya-listbar__row<?php echo $islabeya_ent_name ? ' islabeya-listbar__row--ent' : ''; ?>">
 		<div class="islabeya-listbar__head">
 			<h1 class="islabeya-listbar__title"><?php echo esc_html( $islabeya_title ); ?></h1>
 			<span class="islabeya-listbar__count" role="status" aria-live="polite" aria-atomic="true">
@@ -85,11 +96,23 @@ foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) {
 				echo esc_html( sprintf( _n( '%s producto', '%s productos', $islabeya_total, 'temaislabeya' ), number_format_i18n( $islabeya_total ) ) );
 				?>
 			</span>
+			<?php if ( $islabeya_ent_name ) : ?>
+				<p class="islabeya-listbar__ent">
+					<?php
+					/* translators: %s: provincia. */
+					echo wp_kses( sprintf( __( 'Mostrando lo que llega a %s', 'temaislabeya' ), '<strong>' . esc_html( $islabeya_ent_name ) . '</strong>' ), array( 'strong' => array() ) );
+					?>
+					· <a href="<?php echo esc_url( islabeya_listing_url( array( 'entrega' => '' ) ) ); ?>"><?php esc_html_e( 'Quitar', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( 'filtro de entrega', 'temaislabeya' ); ?></span></a>
+				</p>
+			<?php endif; ?>
 		</div>
 		<div class="islabeya-listbar__tools">
-			<button type="button" class="islabeya-fbtn" aria-expanded="false" aria-controls="islabeya-filters" data-islabeya-filters-toggle>
+			<button type="button" class="islabeya-fbtn<?php echo $islabeya_ent_name ? ' islabeya-fbtn--n' : ''; ?>" aria-expanded="false" aria-controls="islabeya-filters" data-islabeya-filters-toggle>
 				<?php islabeya_icon( 'filter', 'islabeya-fbtn__icon' ); ?>
 				<span class="islabeya-sr-only"><?php esc_html_e( 'Filtros', 'temaislabeya' ); ?></span>
+				<?php if ( $islabeya_ent_name ) : ?>
+					<span class="islabeya-fbtn__n" aria-hidden="true">1</span><span class="islabeya-sr-only"><?php esc_html_e( '(1 activo)', 'temaislabeya' ); ?></span>
+				<?php endif; ?>
 			</button>
 			<?php
 			get_template_part(

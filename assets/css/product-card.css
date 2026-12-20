@@ -576,3 +576,24 @@
 		transform: none;
 	}
 }
+
+/* Pieza de solo consulta: la foto entera sobre fondo fijo, sin recorte ni reflejo. */
+.islabeya-pcard.islabeya-pcard--consulta .islabeya-pcard__media {
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-pcard.islabeya-pcard--consulta .islabeya-pcard__img {
+	top: 10px;
+	left: 10px;
+	width: calc(100% - 20px);
+	height: calc(100% - 20px);
+	object-fit: contain;
+	object-position: center;
+
+	/* stylelint-disable-next-line property-no-vendor-prefix */
+	-webkit-box-reflect: none;
+}
+
+.islabeya-pcard__envio {
+	font-variant-numeric: tabular-nums;
+}

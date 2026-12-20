@@ -82,7 +82,18 @@ function islabeya_home_solar_pieces() {
 			'orderby'    => 'menu_order',
 		)
 	);
-	foreach ( is_wp_error( $subs ) ? array() : $subs as $sub ) {
+	$subs = is_wp_error( $subs ) ? array() : $subs;
+	// Orden del kit: inversores, baterías y el resto (usort es estable desde PHP 8).
+	usort(
+		$subs,
+		static function ( $a, $b ) {
+			$rank = static function ( $t ) {
+				return preg_match( '/inversor/i', $t->slug ) ? 0 : ( preg_match( '/bater/i', $t->slug ) ? 1 : 2 );
+			};
+			return $rank( $a ) <=> $rank( $b );
+		}
+	);
+	foreach ( $subs as $sub ) {
 		$out['cats'][] = array(
 			'name' => $sub->name,
 			'url'  => get_term_link( $sub ),

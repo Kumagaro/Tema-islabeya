@@ -45,10 +45,22 @@ test('estructura: un h1, bloques en orden y sin desborde', async ({ page }) => {
 			() => document.documentElement.scrollWidth <= window.innerWidth
 		)
 	).toBe(true);
-	// Cada bloque nuevo abre con un h2 (nunca salta de nivel).
-	for (const sel of BLOQUES) {
+	// Cada bloque nuevo abre con un h2 (nunca salta de nivel); la ruta del kit va bajo el banner solar, sin título propio.
+	for (const sel of BLOQUES.filter((b) => b !== '.islabeya-kit')) {
 		await expect(page.locator(`${sel} h2`).first()).toBeVisible();
 	}
+	await expect(page.locator('.islabeya-kit h2, .islabeya-kit__tag')).toHaveCount(0);
+	// El botón del banner solar lleva al armador.
+	const cta = page.locator('.islabeya-sol__cta');
+	await expect(cta).toHaveText(/Arma tu kit/);
+	await expect(cta).toHaveAttribute('href', /armador-solar/);
+	// Una sola guía: fila-enlace; chips en el orden del kit.
+	if ((await page.locator('.islabeya-guides__grid > li').count()) === 1) {
+		await expect(page.locator('.islabeya-guides__row')).toHaveCount(1);
+	}
+	const chips = await page.locator('.islabeya-pieces__chip').allInnerTexts();
+	const rank = (t) => (/inversor/i.test(t) ? 0 : /bater/i.test(t) ? 1 : 2);
+	expect(chips.map(rank)).toEqual([...chips.map(rank)].sort((a, b) => a - b));
 	expect(errores).toEqual([]);
 });
 

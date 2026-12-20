@@ -28,6 +28,16 @@ $islabeya_cab = static function ( $term_id ) {
 	$term = $id ? get_term( $id, 'provincia' ) : null;
 	return $term instanceof WP_Term ? $term->name : '';
 };
+// Filas de la tabla: la cabecera solo se indica cuando difiere del nombre de la provincia.
+$islabeya_filas = array();
+$islabeya_dif   = false;
+foreach ( $islabeya_provs as $islabeya_slug => $islabeya_name ) {
+	$islabeya_t  = get_term_by( 'slug', $islabeya_slug, 'provincia' );
+	$islabeya_cn = $islabeya_t ? $islabeya_cab( $islabeya_t->term_id ) : '';
+	$islabeya_cn = $islabeya_cn === $islabeya_name ? '' : $islabeya_cn;
+	$islabeya_dif = $islabeya_dif || '' !== $islabeya_cn;
+	$islabeya_filas[ $islabeya_slug ] = array( $islabeya_name, $islabeya_cn );
+}
 ?>
 <section class="islabeya-pe__sec" id="<?php echo esc_attr( $args['id'] ); ?>" aria-labelledby="<?php echo esc_attr( $args['id'] ); ?>-h">
 	<h2 id="<?php echo esc_attr( $args['id'] ); ?>-h"><?php echo esc_html( wp_strip_all_tags( $args['titulo'] ?? '' ) ); ?></h2>
@@ -82,24 +92,22 @@ $islabeya_cab = static function ( $term_id ) {
 
 	<div class="islabeya-pe__table" tabindex="0" role="region" aria-label="<?php esc_attr_e( 'Provincias y su cabecera', 'temaislabeya' ); ?>">
 		<table>
-			<caption><?php esc_html_e( 'Todas las provincias, la cabecera donde se entregan las motos y los productos con entrega en cada una', 'temaislabeya' ); ?></caption>
+			<caption><?php esc_html_e( 'Todas las provincias: el nombre lleva a los productos con entrega allí; la cabecera de las motos solo se indica cuando no es la misma provincia', 'temaislabeya' ); ?></caption>
 			<thead>
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Provincia', 'temaislabeya' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Cabecera (motos)', 'temaislabeya' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Productos', 'temaislabeya' ); ?></th>
+					<?php if ( $islabeya_dif ) : ?>
+						<th scope="col"><?php esc_html_e( 'Cabecera (motos)', 'temaislabeya' ); ?></th>
+					<?php endif; ?>
 				</tr>
 			</thead>
 			<tbody>
-				<?php foreach ( $islabeya_provs as $islabeya_slug => $islabeya_name ) : ?>
-					<?php
-					$islabeya_t  = get_term_by( 'slug', $islabeya_slug, 'provincia' );
-					$islabeya_cn = $islabeya_t ? $islabeya_cab( $islabeya_t->term_id ) : '';
-					?>
+				<?php foreach ( $islabeya_filas as $islabeya_slug => $islabeya_f ) : ?>
 					<tr>
-						<th scope="row"><?php echo esc_html( $islabeya_name ); ?></th>
-						<td><?php echo esc_html( $islabeya_cn ? $islabeya_cn : __( 'La ves al elegir la provincia en el pago', 'temaislabeya' ) ); ?></td>
-						<td><a href="<?php echo esc_url( $islabeya_url( $islabeya_slug ) ); ?>"><?php echo esc_html( sprintf( /* translators: %s: provincia. */ __( 'Ver productos en %s', 'temaislabeya' ), $islabeya_name ) ); ?></a></td>
+						<th scope="row"><a href="<?php echo esc_url( $islabeya_url( $islabeya_slug ) ); ?>"><?php echo esc_html( $islabeya_f[0] ); ?></a></th>
+						<?php if ( $islabeya_dif ) : ?>
+							<td><?php echo esc_html( $islabeya_f[1] ); ?></td>
+						<?php endif; ?>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>

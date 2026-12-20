@@ -76,12 +76,12 @@ if ( 'top' === $islabeya_pos ) {
 	$islabeya_guia  = islabeya_pe_published( 'entrega-por-provincias' );
 	?>
 	<section class="islabeya-cp" aria-labelledby="islabeya-cp-h">
-		<h2 class="islabeya-cp__h" id="islabeya-cp-h">
+		<p class="islabeya-cp__h islabeya-cp__kicker" id="islabeya-cp-h">
 			<?php
 			/* translators: 1: categoría, 2: provincia. */
 			echo esc_html( sprintf( __( '%1$s con entrega en %2$s', 'temaislabeya' ), $islabeya_cat->name, $islabeya_prov->name ) );
 			?>
-		</h2>
+		</p>
 		<p class="islabeya-cp__lead">
 			<?php
 			if ( $islabeya_n ) {

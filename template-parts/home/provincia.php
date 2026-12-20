@@ -23,7 +23,7 @@ $islabeya_guide = function_exists( 'islabeya_pe_published' ) ? islabeya_pe_publi
 		<p class="islabeya-prov__p"><?php esc_html_e( 'Elige la provincia de quien recibe y te mostramos solo lo que llega allí.', 'temaislabeya' ); ?></p>
 	</div>
 	<form class="islabeya-prov__form" method="get" action="<?php echo esc_url( islabeya_url( 'shop' ) ); ?>">
-		<label class="islabeya-prov__label" for="islabeya-prov-sel"><?php esc_html_e( 'Provincia de entrega', 'temaislabeya' ); ?></label>
+		<label class="islabeya-sr-only" for="islabeya-prov-sel"><?php esc_html_e( 'Provincia de entrega', 'temaislabeya' ); ?></label>
 		<?php
 		echo islabeya_select_html( // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro.
 			array(

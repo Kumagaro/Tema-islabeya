@@ -26,8 +26,10 @@ foreach ( $islabeya_parts as $islabeya_p ) {
 $islabeya_chk( 'roles, precio y ficha', $islabeya_ok );
 $islabeya_bat5 = array_values( wp_list_pluck( array_filter( $islabeya_parts, static fn( $p ) => 'bat5' === $p['id'] ), 'e' ) );
 $islabeya_chk( 'precio de la batería = USD / factor', $islabeya_bat5 && abs( $islabeya_bat5[0] - islabeya_kits_usd_to_eur( 840 ) ) < 0.01 );
+$islabeya_chk( 'fotos con medidas', 20 === count( array_filter( $islabeya_parts, static fn( $p ) => '' !== $p['i'] && $p['iw'] > 0 && $p['ih'] > 0 ) ) );
+$islabeya_chk( 'img con width, height y lazy', false !== strpos( islabeya_armador_img( $islabeya_parts[0] ), 'loading="lazy"' ) );
 $islabeya_json = wp_json_encode( islabeya_armador_data() );
-$islabeya_chk( 'JSON pequeño', strlen( $islabeya_json ) < 8000 );
+$islabeya_chk( 'JSON pequeño', strlen( $islabeya_json ) < 10000 );
 $islabeya_chk( 'sin Offer ni carrito en los datos', false === strpos( $islabeya_json, 'Offer' ) );
 
 // Caché: la segunda lectura sale del transient y es igual.

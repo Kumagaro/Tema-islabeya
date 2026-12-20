@@ -3,7 +3,7 @@
  * Template Name: Armador de kits solares
  * Template Post Type: page
  *
- * Contenido indexable sin JS (intro, tabla de piezas con enlaces a sus fichas, qué falta, preguntas frecuentes) y, con JS,
+ * Contenido indexable sin JS (intro, lista de piezas con foto y enlace a su ficha, qué falta, preguntas frecuentes) y, con JS,
  * el armador interactivo (assets/js/armador.js). Todo el cálculo es orientativo.
  *
  * @package IslaBeya
@@ -29,6 +29,22 @@ $islabeya_money  = static function ( $eur ) {
 $islabeya_num    = static function ( $n, $dec ) {
 	return rtrim( rtrim( number_format( $n, $dec, ',', '' ), '0' ), ',' );
 };
+$islabeya_acts   = static function () use ( $islabeya_data ) {
+	?>
+	<div class="islabeya-armador__actions" data-armador-acts>
+		<?php if ( $islabeya_data['wa'] ) : ?>
+			<a class="islabeya-btn islabeya-btn--block" data-armador-wa href="#" target="_blank" rel="noopener nofollow" hidden><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar por WhatsApp', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
+		<?php else : ?>
+			<p class="islabeya-armador__help"><?php esc_html_e( 'Copia el resumen y envíalo por WhatsApp para consultar la disponibilidad.', 'temaislabeya' ); ?></p>
+		<?php endif; ?>
+		<div class="islabeya-armador__copy">
+			<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-copiar="resumen"><?php esc_html_e( 'Copiar resumen', 'temaislabeya' ); ?></button>
+			<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-copiar="enlace"><?php esc_html_e( 'Copiar enlace de este kit', 'temaislabeya' ); ?></button>
+		</div>
+		<p class="islabeya-armador__copied" aria-live="polite" data-armador-copied></p>
+	</div>
+	<?php
+};
 ?>
 <main class="site-main islabeya-armador" data-islabeya-armador>
 	<nav class="islabeya-armador__crumbs" aria-label="<?php esc_attr_e( 'Ruta', 'temaislabeya' ); ?>">
@@ -45,9 +61,9 @@ $islabeya_num    = static function ( $n, $dec ) {
 	</header>
 
 	<noscript>
-		<section class="islabeya-armador__card islabeya-armador__nojs">
+		<section class="islabeya-armador__nojs">
 			<h2><?php esc_html_e( 'El cálculo necesita JavaScript', 'temaislabeya' ); ?></h2>
-			<p><?php esc_html_e( 'Sin JavaScript no podemos calcular tu kit aquí. Mira la tabla de piezas más abajo o cuéntanos qué equipos quieres mantener encendidos y te ayudamos por WhatsApp.', 'temaislabeya' ); ?></p>
+			<p><?php esc_html_e( 'Sin JavaScript no podemos calcular tu kit aquí. Mira la lista de piezas más abajo o cuéntanos qué equipos quieres mantener encendidos y te ayudamos por WhatsApp.', 'temaislabeya' ); ?></p>
 			<?php if ( $islabeya_wa_gen ) : ?>
 				<p><a class="islabeya-btn" href="<?php echo esc_url( $islabeya_wa_gen ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar por WhatsApp', 'temaislabeya' ); ?></a></p>
 			<?php endif; ?>
@@ -55,66 +71,69 @@ $islabeya_num    = static function ( $n, $dec ) {
 	</noscript>
 
 	<div class="islabeya-armador__app" data-armador-app hidden>
-		<div class="islabeya-armador__main">
-			<section class="islabeya-armador__card" aria-labelledby="ab-h-eq">
-				<h2 id="ab-h-eq"><span class="islabeya-armador__n" aria-hidden="true">1</span> <?php esc_html_e( '¿Qué quieres mantener encendido?', 'temaislabeya' ); ?></h2>
-				<p class="islabeya-armador__help"><?php esc_html_e( 'Los vatios (W) y las horas son valores típicos, solo una estimación: cámbialos con los datos de la etiqueta de tu equipo.', 'temaislabeya' ); ?></p>
+		<p class="islabeya-sr-only" role="status" data-armador-status></p>
+
+		<ol class="islabeya-armador__ruta">
+			<li class="islabeya-armador__paso" aria-labelledby="ab-h-eq">
+				<p class="islabeya-armador__k"><?php esc_html_e( 'Paso 1 de 3', 'temaislabeya' ); ?></p>
+				<h2 id="ab-h-eq"><?php esc_html_e( '¿Qué quieres alimentar?', 'temaislabeya' ); ?></h2>
+				<p class="islabeya-armador__help"><?php esc_html_e( 'Toca + en cada equipo que quieras mantener encendido. Los vatios y las horas son valores típicos: puedes ajustarlos con la etiqueta de tu equipo.', 'temaislabeya' ); ?></p>
 				<div class="islabeya-armador__tools">
-					<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-tipica><?php esc_html_e( 'Probar con una casa típica', 'temaislabeya' ); ?></button>
+					<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-tipica><?php esc_html_e( 'Usar una casa típica', 'temaislabeya' ); ?></button>
 					<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-vaciar><?php esc_html_e( 'Empezar de cero', 'temaislabeya' ); ?></button>
 				</div>
 				<ul class="islabeya-armador__eq" data-armador-eq></ul>
-			</section>
+			</li>
 
-			<section class="islabeya-armador__card" aria-labelledby="ab-h-h">
-				<h2 id="ab-h-h"><span class="islabeya-armador__n" aria-hidden="true">2</span> <?php esc_html_e( '¿Cuántas horas sin corriente y qué paneles?', 'temaislabeya' ); ?></h2>
-				<div class="islabeya-armador__pair">
-					<div class="islabeya-armador__field">
-						<label for="ab-horas"><?php esc_html_e( 'Horas de apagón', 'temaislabeya' ); ?></label>
-						<input id="ab-horas" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="6" data-armador-horas>
-					</div>
-					<div class="islabeya-armador__field">
-						<label for="ab-panel"><?php esc_html_e( 'Paneles solares', 'temaislabeya' ); ?></label>
-						<select id="ab-panel" data-armador-panel>
-							<option value="no"><?php esc_html_e( 'Por ahora no', 'temaislabeya' ); ?></option>
-							<option value="ya"><?php esc_html_e( 'Ya los tengo o los conseguiré aparte', 'temaislabeya' ); ?></option>
-						</select>
-					</div>
+			<li class="islabeya-armador__paso" aria-labelledby="ab-h-h">
+				<p class="islabeya-armador__k"><?php esc_html_e( 'Paso 2 de 3', 'temaislabeya' ); ?></p>
+				<h2 id="ab-h-h"><?php esc_html_e( '¿Cuántas horas sin corriente?', 'temaislabeya' ); ?></h2>
+				<fieldset class="islabeya-armador__chips" data-armador-chips>
+					<legend><?php esc_html_e( 'Horas que quieres cubrir en un apagón', 'temaislabeya' ); ?></legend>
+					<?php foreach ( array( 2, 4, 6, 8, 12, 24 ) as $islabeya_h ) : ?>
+						<label class="islabeya-armador__chip"><input type="radio" name="ab-hr" value="<?php echo (int) $islabeya_h; ?>"><span><?php echo (int) $islabeya_h; ?> h</span></label>
+					<?php endforeach; ?>
+				</fieldset>
+				<div class="islabeya-armador__field">
+					<label for="ab-horas"><?php esc_html_e( 'Otro número de horas', 'temaislabeya' ); ?></label>
+					<input id="ab-horas" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="6" data-armador-horas>
 				</div>
-				<p class="islabeya-armador__help"><?php esc_html_e( 'Las horas son lo que quieres cubrir, no una garantía de duración. No vendemos paneles: lo de los paneles solo cambia el aviso y el mensaje que enviamos.', 'temaislabeya' ); ?></p>
-			</section>
+				<fieldset class="islabeya-armador__chips islabeya-armador__chips--wide">
+					<legend><?php esc_html_e( '¿Tendrás paneles solares?', 'temaislabeya' ); ?></legend>
+					<label class="islabeya-armador__chip"><input type="radio" name="ab-panel" value="no" checked data-armador-panel><span><?php esc_html_e( 'Aún no', 'temaislabeya' ); ?></span></label>
+					<label class="islabeya-armador__chip"><input type="radio" name="ab-panel" value="ya" data-armador-panel><span><?php esc_html_e( 'Ya los tengo o los consigo aparte', 'temaislabeya' ); ?></span></label>
+				</fieldset>
+				<p class="islabeya-armador__help"><?php esc_html_e( 'Las horas son lo que quieres cubrir, no una garantía de duración. No vendemos paneles: esto solo cambia el aviso y el mensaje que enviamos.', 'temaislabeya' ); ?></p>
+			</li>
 
-			<section class="islabeya-armador__card" aria-labelledby="ab-h-kit">
-				<h2 id="ab-h-kit"><span class="islabeya-armador__n" aria-hidden="true">3</span> <?php esc_html_e( 'Tu kit sugerido', 'temaislabeya' ); ?></h2>
+			<li class="islabeya-armador__paso" aria-labelledby="ab-h-kit">
+				<p class="islabeya-armador__k"><?php esc_html_e( 'Paso 3 de 3', 'temaislabeya' ); ?></p>
+				<h2 id="ab-h-kit"><?php esc_html_e( 'Tu kit recomendado', 'temaislabeya' ); ?></h2>
 				<div data-armador-kit></div>
-			</section>
-		</div>
+			</li>
+		</ol>
 
 		<aside class="islabeya-armador__side" aria-labelledby="ab-h-res">
-			<div class="islabeya-armador__card islabeya-armador__sticky">
-				<h2 id="ab-h-res"><?php esc_html_e( 'Tu resumen', 'temaislabeya' ); ?></h2>
-				<p class="islabeya-armador__status" role="status" data-armador-status></p>
-				<dl class="islabeya-armador__stats" data-armador-stats></dl>
-				<div data-armador-resumen></div>
-				<div class="islabeya-armador__actions">
-					<?php if ( $islabeya_data['wa'] ) : ?>
-						<a class="islabeya-btn islabeya-btn--block" data-armador-wa href="<?php echo esc_url( $islabeya_wa_gen ); ?>" target="_blank" rel="noopener nofollow" hidden><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar disponibilidad por WhatsApp', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
-					<?php else : ?>
-						<p class="islabeya-armador__help"><?php esc_html_e( 'Copia el resumen y envíalo por WhatsApp para consultar la disponibilidad.', 'temaislabeya' ); ?></p>
-					<?php endif; ?>
-					<button type="button" class="islabeya-btn islabeya-btn--light islabeya-btn--block" data-armador-copiar="resumen"><?php esc_html_e( 'Copiar resumen', 'temaislabeya' ); ?></button>
-					<button type="button" class="islabeya-btn islabeya-btn--light islabeya-btn--block" data-armador-copiar="enlace"><?php esc_html_e( 'Copiar enlace de este kit', 'temaislabeya' ); ?></button>
-					<p class="islabeya-armador__copied" role="status" data-armador-copied></p>
-				</div>
-			</div>
+			<h2 id="ab-h-res"><?php esc_html_e( 'Tu resumen', 'temaislabeya' ); ?></h2>
+			<div data-armador-res></div>
+			<?php $islabeya_acts(); ?>
 		</aside>
 
 		<?php if ( $islabeya_data['wa'] ) : ?>
 			<div class="islabeya-armador__bar" data-armador-bar hidden>
-				<p class="islabeya-armador__bar-total"><span data-armador-bar-total></span> <small><?php esc_html_e( '+ envío aparte', 'temaislabeya' ); ?></small></p>
-				<a class="islabeya-btn" data-armador-wa-bar href="<?php echo esc_url( $islabeya_wa_gen ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar por WhatsApp', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
+				<button type="button" class="islabeya-armador__bar-sum" data-armador-abrir aria-haspopup="dialog"><span data-armador-bar-total></span><small><?php esc_html_e( '+ envío aparte', 'temaislabeya' ); ?></small><span class="islabeya-sr-only"><?php esc_html_e( 'Ver resumen', 'temaislabeya' ); ?></span></button>
+				<a class="islabeya-btn" data-armador-wa href="<?php echo esc_url( $islabeya_wa_gen ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><span aria-hidden="true"><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span><span class="islabeya-sr-only"><?php esc_html_e( 'Consultar por WhatsApp (se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
 			</div>
 		<?php endif; ?>
+
+		<dialog class="islabeya-armador__sheet" data-armador-sheet aria-labelledby="ab-h-sheet">
+			<div class="islabeya-armador__sheet-head">
+				<h2 id="ab-h-sheet"><?php esc_html_e( 'Tu resumen', 'temaislabeya' ); ?></h2>
+				<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-cerrar><?php esc_html_e( 'Cerrar', 'temaislabeya' ); ?></button>
+			</div>
+			<div data-armador-res></div>
+			<?php $islabeya_acts(); ?>
+		</dialog>
 	</div>
 
 	<section class="islabeya-armador__section" aria-labelledby="ab-h-piezas">
@@ -135,22 +154,14 @@ $islabeya_num    = static function ( $n, $dec ) {
 				continue;
 			}
 			?>
-			<table class="islabeya-armador__table">
-				<caption><?php echo esc_html( $islabeya_title ); ?></caption>
-				<thead>
-					<tr>
-						<th scope="col"><?php esc_html_e( 'Pieza', 'temaislabeya' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Potencia o capacidad', 'temaislabeya' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Voltaje de batería', 'temaislabeya' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Precio de referencia', 'temaislabeya' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Envío aparte', 'temaislabeya' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $islabeya_rows as $islabeya_part ) : ?>
-						<tr>
-							<th scope="row" data-label="<?php esc_attr_e( 'Pieza', 'temaislabeya' ); ?>"><a href="<?php echo esc_url( $islabeya_part['u'] ); ?>"><?php echo esc_html( $islabeya_part['n'] ); ?></a></th>
-							<td data-label="<?php esc_attr_e( 'Potencia o capacidad', 'temaislabeya' ); ?>">
+			<h3><?php echo esc_html( $islabeya_title ); ?></h3>
+			<ul class="islabeya-armador__piezas">
+				<?php foreach ( $islabeya_rows as $islabeya_part ) : ?>
+					<li class="islabeya-armador__pieza">
+						<span class="islabeya-armador__foto"><?php echo islabeya_armador_img( $islabeya_part ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></span>
+						<div class="islabeya-armador__txt">
+							<a href="<?php echo esc_url( $islabeya_part['u'] ); ?>"><?php echo esc_html( $islabeya_part['n'] ); ?></a>
+							<dl class="islabeya-armador__datos">
 								<?php
 								$islabeya_spec = array();
 								if ( $islabeya_part['w'] ) {
@@ -159,16 +170,20 @@ $islabeya_num    = static function ( $n, $dec ) {
 								if ( $islabeya_part['wh'] ) {
 									$islabeya_spec[] = $islabeya_num( $islabeya_part['wh'] / 1000, 2 ) . ' kWh';
 								}
-								echo esc_html( $islabeya_spec ? implode( ' · ', $islabeya_spec ) : '—' );
-								?>
-							</td>
-							<td data-label="<?php esc_attr_e( 'Voltaje de batería', 'temaislabeya' ); ?>"><?php echo esc_html( $islabeya_part['v'] ? $islabeya_num( $islabeya_part['v'], 1 ) . ' V' : ( in_array( $islabeya_role, array( 'inv', 'bat' ), true ) ? __( 'Por confirmar', 'temaislabeya' ) : '—' ) ); ?></td>
-							<td data-label="<?php esc_attr_e( 'Precio de referencia', 'temaislabeya' ); ?>"><?php echo $islabeya_money( $islabeya_part['e'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- wp_kses_post. ?></td>
-							<td data-label="<?php esc_attr_e( 'Envío aparte', 'temaislabeya' ); ?>"><?php echo $islabeya_part['s'] ? $islabeya_money( $islabeya_part['s'] ) : esc_html__( 'Por confirmar', 'temaislabeya' ); // phpcs:ignore WordPress.Security.EscapeOutput -- wp_kses_post. ?></td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
+								if ( $islabeya_spec ) :
+									?>
+									<div><dt><?php esc_html_e( 'Potencia o capacidad', 'temaislabeya' ); ?></dt><dd><?php echo esc_html( implode( ' · ', $islabeya_spec ) ); ?></dd></div>
+								<?php endif; ?>
+								<?php if ( $islabeya_part['v'] || in_array( $islabeya_role, array( 'inv', 'bat' ), true ) ) : ?>
+									<div><dt><?php esc_html_e( 'Voltaje de batería', 'temaislabeya' ); ?></dt><dd><?php echo esc_html( $islabeya_part['v'] ? $islabeya_num( $islabeya_part['v'], 1 ) . ' V' : __( 'Por confirmar', 'temaislabeya' ) ); ?></dd></div>
+								<?php endif; ?>
+								<div><dt><?php esc_html_e( 'Precio de referencia', 'temaislabeya' ); ?></dt><dd><?php echo $islabeya_money( $islabeya_part['e'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- wp_kses_post. ?></dd></div>
+								<div><dt><?php esc_html_e( 'Envío aparte', 'temaislabeya' ); ?></dt><dd><?php echo $islabeya_part['s'] ? $islabeya_money( $islabeya_part['s'] ) : esc_html__( 'Por confirmar', 'temaislabeya' ); // phpcs:ignore WordPress.Security.EscapeOutput -- wp_kses_post. ?></dd></div>
+							</dl>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ul>
 		<?php endforeach; ?>
 	</section>
 

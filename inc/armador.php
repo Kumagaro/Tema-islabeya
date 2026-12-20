@@ -50,7 +50,7 @@ function islabeya_armador_url(): string {
  * @return array<int,array>
  */
 function islabeya_armador_parts(): array {
-	$key = 'islabeya_armador_' . md5( islabeya_catalog_version() . '|' . islabeya_kits_fx() . '|' . get_option( 'islabeya_kits_round' ) );
+	$key = 'islabeya_armador_' . md5( islabeya_catalog_version() . '|' . islabeya_kits_fx() . '|' . get_option( 'islabeya_kits_round' ) . '|img1' );
 	$hit = get_transient( $key );
 	if ( is_array( $hit ) ) {
 		return $hit;
@@ -75,6 +75,10 @@ function islabeya_armador_parts(): array {
 			continue;
 		}
 		$envio   = (float) get_post_meta( $id, '_islabeya_envio_usd', true );
+		$thumb   = get_post_thumbnail_id( $id );
+		$img     = $thumb ? wp_get_attachment_image_src( $thumb, 'medium' ) : false;
+		$base    = trailingslashit( wp_get_upload_dir()['baseurl'] );
+		$rel     = $img && 0 === strpos( $img[0], $base ) ? substr( $img[0], strlen( $base ) ) : '';
 		$parts[] = array(
 			'id' => sanitize_key( $kit['id'] ),
 			'n'  => $product->get_name(),
@@ -88,10 +92,38 @@ function islabeya_armador_parts(): array {
 			'e'  => (float) $product->get_price(),
 			's'  => $envio > 0 ? islabeya_kits_usd_to_eur( $envio ) : 0,
 			'u'  => get_permalink( $id ),
+			'i'  => $rel,
+			'iw' => $rel ? (int) $img[1] : 0,
+			'ih' => $rel ? (int) $img[2] : 0,
 		);
 	}
 	set_transient( $key, $parts, DAY_IN_SECONDS );
 	return $parts;
+}
+
+/**
+ * Foto de una pieza (object-fit: contain por CSS; width/height para no mover la página). '' si no hay foto.
+ *
+ * @param array $part Pieza de islabeya_armador_parts().
+ * @return string HTML.
+ */
+function islabeya_armador_img( array $part ): string {
+	if ( empty( $part['i'] ) ) {
+		return '';
+	}
+	$kinds = array(
+		'inv' => __( 'inversor', 'temaislabeya' ),
+		'bat' => __( 'batería de litio', 'temaislabeya' ),
+		'ess' => __( 'batería todo en uno con inversor', 'temaislabeya' ),
+		'acc' => __( 'accesorio de instalación', 'temaislabeya' ),
+	);
+	return sprintf(
+		'<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">',
+		esc_url( trailingslashit( wp_get_upload_dir()['baseurl'] ) . $part['i'] ),
+		esc_attr( ( $kinds[ $part['r'] ] ?? '' ) . ' ' . $part['n'] ),
+		(int) $part['iw'],
+		(int) $part['ih']
+	);
 }
 
 /**
@@ -103,6 +135,7 @@ function islabeya_armador_data(): array {
 	$n = islabeya_kits_wa_number();
 	return array(
 		'piezas' => islabeya_armador_parts(),
+		'ub'     => trailingslashit( wp_get_upload_dir()['baseurl'] ),
 		'wa'     => '' !== $n ? 'https://wa.me/' . $n : '',
 	);
 }

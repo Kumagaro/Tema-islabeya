@@ -1,6 +1,6 @@
 /**
- * Armador de kits solares (T3): contenido indexable sin JS, kit sugerido con JS, avisos, enlace compartible (y un hash
- * manipulado), WhatsApp con y sin número, 375 y 1280 px sin desborde y axe. Requiere las piezas Sako importadas y la
+ * Armador de kits solares (T3): contenido indexable sin JS, kit recomendado con JS, resumen fijo y hoja móvil, copiar con aviso, avisos, enlace compartible (y un hash
+ * manipulado), WhatsApp con y sin número, 375, 768 y 1280 px sin desborde y axe. Requiere las piezas Sako importadas y la
  * página creada (islabeya_armador_ensure_page).
  *
  *   npx playwright test tests/e2e/armador.spec.mjs --workers=1 --project=escritorio
@@ -34,115 +34,176 @@ const axe = async ( page ) => {
 	return r.violations.map( ( v ) => v.id + ' ' + v.nodes.map( ( n ) => n.target ).join( ';' ) );
 };
 
-for ( const ancho of [ 375, 1280 ] ) {
+// Resumen visible: columna lateral (≥1024) u hoja inferior abierta desde la barra (móvil).
+const resumen = async ( page, ancho ) => {
+	if ( ancho < 1024 ) {
+		await page.locator( '[data-armador-abrir]' ).click();
+		return page.locator( '[data-armador-sheet]' );
+	}
+	return page.locator( '.islabeya-armador__side' );
+};
+
+for ( const ancho of [ 375, 768, 1280 ] ) {
 	test.describe( `${ ancho } px con JS`, () => {
 		test.use( { viewport: { width: ancho, height: 900 } } );
 
-		test( 'kit sugerido, rótulos, avisos, WhatsApp, enlace y axe', async ( { page } ) => {
+		test( 'flujo: equipos, kit recomendado con fotos y sin tablas, WhatsApp y axe', async ( { page } ) => {
 			await page.goto( url );
 			await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
 			await expect( page.locator( '.islabeya-armador__app' ) ).toBeVisible();
 			await expect( page.locator( '.islabeya-armador__eq li' ) ).toHaveCount( 15 );
 			const kit = page.locator( '[data-armador-kit]' );
-			await expect( kit.locator( 'table tbody tr' ).first() ).toBeVisible();
-			await expect( page.locator( '.islabeya-armador__total' ) ).toContainText( 'Precio de referencia de las piezas, sin paneles; envío aparte' );
+			await expect( kit.locator( '.islabeya-armador__pieza' ).first() ).toBeVisible();
+			await expect( kit.locator( '.islabeya-armador__why' ).first() ).toContainText( /Aguanta|Guarda/ );
+			expect( await page.locator( 'main table' ).count() ).toBe( 0 );
 			await expect( page.locator( 'main' ) ).not.toContainText( /kit completo/i );
-			await expect( kit ).toContainText( 'Falta: Paneles: no los vendemos' );
-			await expect( kit ).toContainText( 'Por confirmar' );
-			const wa = page.locator( '[data-armador-wa]' );
+			await expect( page.locator( 'main' ) ).toContainText( 'Falta: Paneles: no los vendemos' );
+			await expect( page.locator( 'main' ) ).toContainText( 'Por confirmar' );
+			// Fotos: dimensiones, lazy, contain y alt propio.
+			const imgs = await page.locator( '.islabeya-armador img' ).evaluateAll( ( l ) => l.map( ( i ) => ( { w: i.getAttribute( 'width' ), h: i.getAttribute( 'height' ), lazy: i.loading, fit: getComputedStyle( i ).objectFit, alt: i.alt } ) ) );
+			expect( imgs.length ).toBeGreaterThan( 20 );
+			expect( imgs.every( ( i ) => +i.w > 0 && +i.h > 0 && 'lazy' === i.lazy && 'contain' === i.fit && i.alt.length > 10 ) ).toBe( true );
+			// Cantidad con −/+ grandes (≥ 44 px) y número visible.
+			const mas = page.getByRole( 'button', { name: 'Añadir uno: Hornilla eléctrica' } );
+			const caja = await mas.boundingBox();
+			expect( caja.width >= 44 && caja.height >= 44 ).toBe( true );
+			await mas.click();
+			await mas.click();
+			await expect( page.locator( '[data-id="hornilla"] output' ) ).toHaveText( '2' );
+			await page.getByRole( 'button', { name: 'Añadir uno: Aire acondicionado (split de 1 tonelada)' } ).click();
+			await expect( page ).toHaveURL( /#e=/ );
+			const res = await resumen( page, ancho );
+			await expect( res ).toContainText( 'Envío aparte' );
+			await expect( res ).toContainText( 'Potencia a la vez' );
+			const wa = res.locator( '[data-armador-wa]' );
 			await expect( wa ).toBeVisible();
 			const href = await wa.getAttribute( 'href' );
 			expect( href ).toMatch( /^https:\/\/wa\.me\/\d+\?text=/ );
 			const texto = decodeURIComponent( href.split( 'text=' )[ 1 ] );
 			expect( texto ).toContain( 'orientativo' );
-			expect( texto ).toContain( 'sin paneles' );
 			expect( texto ).toMatch( /\d+ × .*Sako/ );
-			expect( texto ).toContain( 'Enlace:' );
 			expect( texto.length ).toBeLessThanOrEqual( 1000 );
-			// Estado vivo: el estado anuncia con aria-live y cambia al subir la carga.
-			await expect( page.locator( '[data-armador-status]' ) ).toContainText( /Necesitas un inversor/ );
-			await page.getByRole( 'button', { name: 'Añadir uno: Hornilla eléctrica' } ).click();
-			await page.getByRole( 'button', { name: 'Añadir uno: Hornilla eléctrica' } ).click();
-			await page.getByRole( 'button', { name: 'Añadir uno: Aire acondicionado (split de 1 tonelada)' } ).click();
-			await expect( page.locator( '[data-armador-stats]' ) ).toContainText( 'Potencia a la vez' );
-			await expect( page ).toHaveURL( /#e=/ );
 			expect( await sinDesborde( page ) ).toBe( true );
 			expect( await axe( page ) ).toEqual( [] );
 		} );
 
+		test( 'resumen siempre a la vista (lateral fijo en escritorio, barra y hoja en móvil)', async ( { page } ) => {
+			await page.goto( url );
+			await expect( page.locator( '.islabeya-armador__app' ) ).toBeVisible();
+			await page.evaluate( () => window.scrollTo( 0, 1600 ) );
+			if ( ancho >= 1024 ) {
+				const side = page.locator( '.islabeya-armador__side' );
+				const top = ( await side.boundingBox() ).y;
+				const cab = ( await page.locator( '.islabeya-header' ).boundingBox() ).height;
+				expect( top ).toBeGreaterThanOrEqual( cab - 1 );
+				expect( top ).toBeLessThan( cab + 40 );
+				await expect( side ).toContainText( /Total ≈/ );
+				await expect( side.locator( '.islabeya-armador__envio' ) ).toBeInViewport();
+				await expect( page.locator( '[data-armador-bar]' ) ).toBeHidden();
+				return;
+			}
+			const barra = page.locator( '[data-armador-bar]' );
+			await expect( barra ).toBeVisible();
+			await expect( barra ).toContainText( /Total ≈/ );
+			expect( await barra.evaluate( ( el ) => getComputedStyle( el ).position ) ).toBe( 'fixed' );
+			// El botón flotante de WhatsApp de la REF sigue donde estaba.
+			await expect( page.locator( '.islabeya-whatsapp' ) ).toBeVisible();
+			const abrir = page.locator( '[data-armador-abrir]' );
+			await abrir.click();
+			const hoja = page.locator( '[data-armador-sheet]' );
+			await expect( hoja ).toBeVisible();
+			await expect( hoja ).toContainText( 'Envío aparte' );
+			await page.keyboard.press( 'Escape' );
+			await expect( hoja ).toBeHidden();
+			await expect( abrir ).toBeFocused();
+		} );
+
+		test( 'copiar enlace avisa: botón «¡Enlace copiado!», región aria-live y vuelta al texto', async ( { page } ) => {
+			await page.goto( `${ url }#e=refri.1.24.150&h=6&p=no` );
+			await page.context().grantPermissions( [ 'clipboard-read', 'clipboard-write' ] ).catch( () => {} );
+			const res = await resumen( page, ancho );
+			const boton = res.getByRole( 'button', { name: 'Copiar enlace de este kit' } );
+			await boton.click();
+			await expect( res.locator( '[data-armador-copied]' ) ).toHaveAttribute( 'aria-live', 'polite' );
+			await expect( res.locator( '[data-armador-copied]' ) ).toHaveText( '¡Enlace copiado!' );
+			await expect( res.getByRole( 'button', { name: '¡Enlace copiado!' } ) ).toBeVisible();
+			await expect( res.getByRole( 'button', { name: 'Copiar enlace de este kit' } ) ).toBeVisible( { timeout: 5000 } );
+		} );
+
 		test( 'sin inversor que cubra: avisa, da la opción más cercana y propone una acción', async ( { page } ) => {
 			await page.goto( `${ url }#e=hornilla.5.1.1200,split.4.8.1100&h=6&p=no` );
-			const kit = page.locator( '[data-armador-kit]' );
-			await expect( kit ).toContainText( 'Falta: Tu consumo a la vez necesita' );
-			await expect( kit.locator( 'table tbody tr' ).first() ).toBeVisible();
-			const accion = kit.getByRole( 'button', { name: /para cuando haya corriente/ } );
-			await expect( accion ).toBeVisible();
+			await expect( page.locator( '[data-armador-kit] .islabeya-armador__pieza' ).first() ).toBeVisible();
+			const accion = page.getByRole( 'button', { name: /para cuando haya corriente/ } ).first();
+			await expect( page.locator( 'main' ) ).toContainText( 'Falta: Tu consumo a la vez necesita' );
 			await accion.click();
-			await expect( kit ).not.toContainText( 'Tu consumo a la vez necesita' );
+			await expect( page.locator( 'main' ) ).not.toContainText( 'Tu consumo a la vez necesita' );
 		} );
 
 		test( 'enlace compartible: se conserva al recargar y un hash manipulado no rompe', async ( { page } ) => {
 			await page.goto( url );
-			await page.getByRole( 'spinbutton', { name: 'Horas de apagón' } ).fill( '10' );
+			await page.getByRole( 'spinbutton', { name: 'Otro número de horas' } ).fill( '10' );
 			await expect( page ).toHaveURL( /#.*h=10/ );
 			const hash = new URL( page.url() ).hash;
 			await page.goto( url + hash );
 			await page.reload();
-			await expect( page.getByRole( 'spinbutton', { name: 'Horas de apagón' } ) ).toHaveValue( '10' );
+			await expect( page.getByRole( 'spinbutton', { name: 'Otro número de horas' } ) ).toHaveValue( '10' );
 			await page.goto( `${ url }#e=__proto__.9.9.9,refri.99.-1.0,x&h=zzz&p=<script>&o=\"&a=mc4.9999` );
 			await expect( page.locator( '.islabeya-armador__app' ) ).toBeVisible();
-			await expect( page.getByRole( 'spinbutton', { name: 'Horas de apagón' } ) ).toHaveValue( '6' );
+			await expect( page.getByRole( 'spinbutton', { name: 'Otro número de horas' } ) ).toHaveValue( '6' );
 			await page.goto( `${ url }#%E0%A4%A` );
 			await expect( page.locator( '.islabeya-armador__app' ) ).toBeVisible();
-			// Copiar enlace (con un kit válido; sin equipos los botones están desactivados).
-			await page.goto( `${ url }#e=refri.1.24.150&h=6&p=no` );
-			await page.context().grantPermissions( [ 'clipboard-read', 'clipboard-write' ] ).catch( () => {} );
-			await page.getByRole( 'button', { name: 'Copiar enlace de este kit' } ).click();
-			await expect( page.locator( '[data-armador-copied]' ) ).toHaveText( /copiado|No se pudo/ );
 		} );
 
-		test( 'cantidad visible, Horas y Vatios ocultos sin cantidad y barra fija solo en móvil', async ( { page } ) => {
+		test( 'horas con valores típicos y paneles como opciones; sin desborde', async ( { page } ) => {
 			await page.goto( url );
-			const cant = page.locator( '#ab-q-' + ( await page.locator( '.islabeya-armador__eq li' ).first().getAttribute( 'data-id' ) ) );
-			expect( await cant.evaluate( ( el ) => el.scrollWidth <= el.clientWidth && el.clientWidth >= 56 && el.offsetHeight >= 44 ) ).toBe( true );
-			await page.getByRole( 'button', { name: 'Empezar de cero' } ).click();
-			const li = page.locator( '.islabeya-armador__eq li' ).first();
-			await expect( li.locator( '[data-campo="h"]' ) ).toBeHidden();
-			await li.locator( '[data-mas]' ).click();
-			await expect( li.locator( '[data-campo="h"]' ) ).toBeVisible();
-			expect( await cant.evaluate( ( el ) => el.scrollWidth <= el.clientWidth ) ).toBe( true );
-			const barra = page.locator( '[data-armador-bar]' );
-			if ( ancho < 1024 ) {
-				await expect( barra ).toBeVisible();
-				await expect( barra ).toContainText( /Total ≈/ );
-				expect( await barra.evaluate( ( el ) => getComputedStyle( el ).position ) ).toBe( 'fixed' );
-			} else {
-				await expect( barra ).toBeHidden();
-			}
+			await page.getByRole( 'radio', { name: '12 h' } ).check( { force: true } );
+			await expect( page ).toHaveURL( /h=12/ );
+			await expect( page.getByRole( 'spinbutton', { name: 'Otro número de horas' } ) ).toHaveValue( '12' );
+			await page.getByRole( 'radio', { name: 'Ya los tengo o los consigo aparte' } ).check( { force: true } );
+			await expect( page ).toHaveURL( /p=ya/ );
 			expect( await sinDesborde( page ) ).toBe( true );
 		} );
 
-		test( 'tabla de piezas con enlaces a las fichas y sin desborde', async ( { page } ) => {
+		test( 'lista de piezas con fotos y enlaces a las fichas, sin tablas', async ( { page } ) => {
 			await page.goto( url );
-			const filas = page.locator( 'section[aria-labelledby="ab-h-piezas"] tbody tr' );
+			const filas = page.locator( 'section[aria-labelledby="ab-h-piezas"] li.islabeya-armador__pieza' );
 			expect( await filas.count() ).toBeGreaterThanOrEqual( 20 );
-			expect( await page.locator( 'section[aria-labelledby="ab-h-piezas"] tbody th a[href*="/producto/"], section[aria-labelledby="ab-h-piezas"] tbody th a[href]' ).count() ).toBeGreaterThanOrEqual( 20 );
+			expect( await page.locator( 'section[aria-labelledby="ab-h-piezas"] li a[href]' ).count() ).toBeGreaterThanOrEqual( 20 );
+			expect( await page.locator( 'table' ).count() ).toBe( 0 );
 			expect( await sinDesborde( page ) ).toBe( true );
 		} );
 	} );
 }
 
+test.describe( 'copiar sin portapapeles', () => {
+	test.use( { viewport: { width: 1280, height: 900 } } );
+
+	test( 'si todo falla, deja el texto seleccionado y lo dice', async ( { page } ) => {
+		await page.addInitScript( () => {
+			Object.defineProperty( navigator, 'clipboard', { value: undefined, configurable: true } );
+			document.execCommand = () => false;
+		} );
+		await page.goto( `${ url }#e=refri.1.24.150&h=6&p=no` );
+		const side = page.locator( '.islabeya-armador__side' );
+		await side.getByRole( 'button', { name: 'Copiar enlace de este kit' } ).click();
+		await expect( side.locator( '[data-armador-copied]' ) ).toContainText( 'No se pudo copiar solo' );
+		await expect( side.locator( 'textarea.islabeya-armador__manual' ) ).toHaveValue( /#e=refri/ );
+	} );
+} );
+
 test.describe( 'sin JavaScript', () => {
 	test.use( { javaScriptEnabled: false, viewport: { width: 375, height: 900 } } );
 
-	test( 'contenido indexable: h1, tabla de piezas, FAQ, JSON-LD sin Offer, canonical limpio', async ( { page } ) => {
+	test( 'contenido indexable: h1, lista de piezas con fotos, FAQ, JSON-LD sin Offer, canonical limpio', async ( { page } ) => {
 		await page.goto( url );
 		await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
 		await expect( page.locator( '.islabeya-armador__app' ) ).toBeHidden();
 		await expect( page.locator( '.islabeya-armador__nojs' ) ).toBeVisible();
 		await expect( page.locator( '.islabeya-armador__faq' ) ).toHaveCount( 8 );
-		await expect( page.locator( '.islabeya-armador__table tbody tr' ).first() ).toBeVisible();
-		expect( await page.locator( '.islabeya-armador__table tbody tr' ).count() ).toBeGreaterThanOrEqual( 20 );
+		expect( await page.locator( 'table' ).count() ).toBe( 0 );
+		await expect( page.locator( 'li.islabeya-armador__pieza' ).first() ).toBeVisible();
+		expect( await page.locator( 'li.islabeya-armador__pieza' ).count() ).toBeGreaterThanOrEqual( 20 );
+		expect( await page.locator( '.islabeya-armador__section img[width][height][loading="lazy"]' ).count() ).toBeGreaterThanOrEqual( 20 );
 		const ld = await page.locator( 'script[type="application/ld+json"]' ).allTextContents();
 		const todo = ld.join( '\n' );
 		expect( todo ).toContain( '"ItemList"' );

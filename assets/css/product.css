@@ -586,6 +586,33 @@
 	margin-bottom: 0;
 }
 
+/* Bloques de la descripción guiada (wp islabeya fichas): títulos, listas y preguntas. */
+.islabeya-pdesc h3 {
+	margin: 20px 0 6px;
+	font-size: 16px;
+	color: var(--islabeya-color-text-primary);
+}
+
+.islabeya-pdesc ul {
+	margin: 0;
+	padding-left: 20px;
+}
+
+.islabeya-pdesc li {
+	margin: 4px 0;
+}
+
+.islabeya-pdesc details {
+	border-top: 1px solid var(--islabeya-color-border, #e3e8e5);
+	padding: 10px 0;
+}
+
+.islabeya-pdesc summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--islabeya-color-text-primary);
+}
+
 .islabeya-pcard-box--desc {
 	gap: 12px;
 }

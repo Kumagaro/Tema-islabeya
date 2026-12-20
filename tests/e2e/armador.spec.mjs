@@ -101,6 +101,27 @@ for ( const ancho of [ 375, 1280 ] ) {
 			await expect( page.locator( '[data-armador-copied]' ) ).toHaveText( /copiado|No se pudo/ );
 		} );
 
+		test( 'cantidad visible, Horas y Vatios ocultos sin cantidad y barra fija solo en móvil', async ( { page } ) => {
+			await page.goto( url );
+			const cant = page.locator( '#ab-q-' + ( await page.locator( '.islabeya-armador__eq li' ).first().getAttribute( 'data-id' ) ) );
+			expect( await cant.evaluate( ( el ) => el.scrollWidth <= el.clientWidth && el.clientWidth >= 56 && el.offsetHeight >= 44 ) ).toBe( true );
+			await page.getByRole( 'button', { name: 'Empezar de cero' } ).click();
+			const li = page.locator( '.islabeya-armador__eq li' ).first();
+			await expect( li.locator( '[data-campo="h"]' ) ).toBeHidden();
+			await li.locator( '[data-mas]' ).click();
+			await expect( li.locator( '[data-campo="h"]' ) ).toBeVisible();
+			expect( await cant.evaluate( ( el ) => el.scrollWidth <= el.clientWidth ) ).toBe( true );
+			const barra = page.locator( '[data-armador-bar]' );
+			if ( ancho < 1024 ) {
+				await expect( barra ).toBeVisible();
+				await expect( barra ).toContainText( /Total ≈/ );
+				expect( await barra.evaluate( ( el ) => getComputedStyle( el ).position ) ).toBe( 'fixed' );
+			} else {
+				await expect( barra ).toBeHidden();
+			}
+			expect( await sinDesborde( page ) ).toBe( true );
+		} );
+
 		test( 'tabla de piezas con enlaces a las fichas y sin desborde', async ( { page } ) => {
 			await page.goto( url );
 			const filas = page.locator( 'section[aria-labelledby="ab-h-piezas"] tbody tr' );

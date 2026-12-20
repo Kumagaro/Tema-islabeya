@@ -67,28 +67,25 @@ $islabeya_num    = static function ( $n, $dec ) {
 			</section>
 
 			<section class="islabeya-armador__card" aria-labelledby="ab-h-h">
-				<h2 id="ab-h-h"><span class="islabeya-armador__n" aria-hidden="true">2</span> <?php esc_html_e( '¿Cuántas horas sin corriente quieres cubrir?', 'temaislabeya' ); ?></h2>
-				<div class="islabeya-armador__field">
-					<label for="ab-horas"><?php esc_html_e( 'Horas de apagón', 'temaislabeya' ); ?></label>
-					<input id="ab-horas" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="6" data-armador-horas>
+				<h2 id="ab-h-h"><span class="islabeya-armador__n" aria-hidden="true">2</span> <?php esc_html_e( '¿Cuántas horas sin corriente y qué paneles?', 'temaislabeya' ); ?></h2>
+				<div class="islabeya-armador__pair">
+					<div class="islabeya-armador__field">
+						<label for="ab-horas"><?php esc_html_e( 'Horas de apagón', 'temaislabeya' ); ?></label>
+						<input id="ab-horas" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="6" data-armador-horas>
+					</div>
+					<div class="islabeya-armador__field">
+						<label for="ab-panel"><?php esc_html_e( 'Paneles solares', 'temaislabeya' ); ?></label>
+						<select id="ab-panel" data-armador-panel>
+							<option value="no"><?php esc_html_e( 'Por ahora no', 'temaislabeya' ); ?></option>
+							<option value="ya"><?php esc_html_e( 'Ya los tengo o los conseguiré aparte', 'temaislabeya' ); ?></option>
+						</select>
+					</div>
 				</div>
-				<p class="islabeya-armador__help"><?php esc_html_e( 'Es lo que quieres cubrir, no una garantía de duración.', 'temaislabeya' ); ?></p>
-			</section>
-
-			<section class="islabeya-armador__card" aria-labelledby="ab-h-p">
-				<h2 id="ab-h-p"><span class="islabeya-armador__n" aria-hidden="true">3</span> <?php esc_html_e( '¿Tendrás paneles solares?', 'temaislabeya' ); ?></h2>
-				<div class="islabeya-armador__field">
-					<label for="ab-panel"><?php esc_html_e( 'Paneles', 'temaislabeya' ); ?></label>
-					<select id="ab-panel" data-armador-panel>
-						<option value="no"><?php esc_html_e( 'Por ahora no', 'temaislabeya' ); ?></option>
-						<option value="ya"><?php esc_html_e( 'Ya los tengo o los conseguiré aparte', 'temaislabeya' ); ?></option>
-					</select>
-				</div>
-				<p class="islabeya-armador__help"><?php esc_html_e( 'No vendemos paneles. Esto solo cambia el aviso y el mensaje que enviamos.', 'temaislabeya' ); ?></p>
+				<p class="islabeya-armador__help"><?php esc_html_e( 'Las horas son lo que quieres cubrir, no una garantía de duración. No vendemos paneles: lo de los paneles solo cambia el aviso y el mensaje que enviamos.', 'temaislabeya' ); ?></p>
 			</section>
 
 			<section class="islabeya-armador__card" aria-labelledby="ab-h-kit">
-				<h2 id="ab-h-kit"><span class="islabeya-armador__n" aria-hidden="true">4</span> <?php esc_html_e( 'Tu kit sugerido', 'temaislabeya' ); ?></h2>
+				<h2 id="ab-h-kit"><span class="islabeya-armador__n" aria-hidden="true">3</span> <?php esc_html_e( 'Tu kit sugerido', 'temaislabeya' ); ?></h2>
 				<div data-armador-kit></div>
 			</section>
 		</div>
@@ -111,6 +108,13 @@ $islabeya_num    = static function ( $n, $dec ) {
 				</div>
 			</div>
 		</aside>
+
+		<?php if ( $islabeya_data['wa'] ) : ?>
+			<div class="islabeya-armador__bar" data-armador-bar hidden>
+				<p class="islabeya-armador__bar-total"><span data-armador-bar-total></span> <small><?php esc_html_e( '+ envío aparte', 'temaislabeya' ); ?></small></p>
+				<a class="islabeya-btn" data-armador-wa-bar href="<?php echo esc_url( $islabeya_wa_gen ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar por WhatsApp', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
+			</div>
+		<?php endif; ?>
 	</div>
 
 	<section class="islabeya-armador__section" aria-labelledby="ab-h-piezas">

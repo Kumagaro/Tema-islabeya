@@ -267,6 +267,10 @@
 		const res = q('[data-armador-resumen]');
 		const wa = q('[data-armador-wa]');
 		const botones = root.querySelectorAll('[data-armador-copiar]');
+		const bar = q('[data-armador-bar]');
+		if (bar) {
+			bar.hidden = !o || kit.vacio;
+		}
 		if (!o || kit.vacio) {
 			res.innerHTML = '';
 			botones.forEach((b) => {
@@ -301,6 +305,11 @@
 				data.wa +
 				'?text=' +
 				encodeURIComponent(A.resumen(state, kit, enlace(), 1000));
+			if (bar) {
+				q('[data-armador-bar-total]').textContent =
+					'Total ≈ ' + A.eur(kit.total);
+				q('[data-armador-wa-bar]').href = wa.href;
+			}
 		}
 	}
 

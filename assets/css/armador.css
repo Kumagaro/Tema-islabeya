@@ -188,6 +188,10 @@
 	max-width: 320px;
 }
 
+.islabeya-armador__pair .islabeya-armador__field {
+	max-width: none;
+}
+
 /* Lista de equipos */
 .islabeya-armador__eq {
 	display: grid;
@@ -234,10 +238,34 @@
 	max-width: 220px;
 }
 
-.islabeya-armador__step input {
+.islabeya-armador__step input[type="number"] {
 	flex: 1;
-	min-width: 0;
+	min-width: 56px;
+	width: 56px;
+	min-height: var(--islabeya-touch-target);
+	padding: 0;
+	font-size: 18px;
+	font-weight: 700;
 	text-align: center;
+	-moz-appearance: textfield;
+	appearance: textfield;
+	font-variant-numeric: tabular-nums;
+}
+
+.islabeya-armador__step input[type="number"]::-webkit-inner-spin-button,
+.islabeya-armador__step input[type="number"]::-webkit-outer-spin-button {
+	margin: 0;
+	-webkit-appearance: none;
+}
+
+/* Sin cantidad, Horas y Vatios no pintan nada: se ocultan (siguen en el DOM, deshabilitados). */
+.islabeya-armador__item.is-off .islabeya-armador__ctl + .islabeya-armador__ctl {
+	display: none;
+}
+
+.islabeya-armador__pair {
+	display: grid;
+	gap: 14px;
 }
 
 .islabeya-armador__step button {
@@ -393,6 +421,17 @@
 	font-size: 15px;
 }
 
+.islabeya-armador__total strong,
+.islabeya-armador__envio strong,
+.islabeya-armador__bar-total {
+	font-variant-numeric: tabular-nums;
+}
+
+.islabeya-armador__total strong,
+.islabeya-armador__envio strong {
+	white-space: nowrap;
+}
+
 .islabeya-armador__total strong {
 	color: var(--islabeya-color-brand-dark);
 	font-family: var(--islabeya-font-heading);
@@ -483,6 +522,50 @@
 	padding: 0 16px 14px;
 }
 
+/* Barra fija de total y WhatsApp (solo <1024 px; el resumen lateral cubre el escritorio) */
+.islabeya-armador__bar {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 40;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 6px 12px;
+	/* A la derecha queda el hueco del botón flotante de WhatsApp (no se mueve ni se oculta). */
+	padding: 10px 96px calc(10px + env(safe-area-inset-bottom)) var(--islabeya-gutter);
+	border-top: 1px solid var(--islabeya-color-border-strong);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-armador__bar[hidden] {
+	display: none;
+}
+
+.islabeya-armador__bar > .islabeya-btn {
+	flex: 1 1 auto;
+}
+
+.islabeya-armador__bar-total {
+	margin: 0;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.islabeya-armador__bar-total small {
+	display: block;
+	color: var(--islabeya-color-text-secondary);
+	font-weight: 400;
+}
+
+@media (max-width: 1023px) {
+	.islabeya-armador {
+		padding-bottom: 152px; /* la barra fija no tapa el final */
+	}
+}
+
 /* ---------- Móvil: las tablas pasan a tarjetas ---------- */
 @media (max-width: 699px) {
 	.islabeya-armador__table,
@@ -536,7 +619,17 @@
 	}
 }
 
+@media (min-width: 560px) {
+	.islabeya-armador__pair {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+}
+
 @media (min-width: 1024px) {
+	.islabeya-armador__bar {
+		display: none;
+	}
+
 	.islabeya-armador__app {
 		grid-template-columns: minmax(0, 1fr) 360px;
 		align-items: start;

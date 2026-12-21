@@ -286,11 +286,11 @@ try {
 	foreach ( $islabeya_db_values( $islabeya_rot->get_id() ) as $islabeya_v ) {
 		$islabeya_ok = $islabeya_ok && ISLABEYA_T_CARD === islabeya_decrypt_carnet( $islabeya_v, $islabeya_cur );
 	}
-	$islabeya_chk( 'rotación: re-cifra con la clave actual (ya no hace falta la anterior)', $islabeya_ok && $islabeya_rr['changed'] >= 1 && 0 === $islabeya_rr['failed'] );
+	$islabeya_chk( 'rotación: re-cifra con la clave actual (ya no hace falta la anterior)', $islabeya_ok && $islabeya_rr['changed'] >= 1 && $islabeya_rdry['failed'] === $islabeya_rr['failed'] ); // Fallos ajenos (pedidos reales con otra clave) no cuentan.
 	$islabeya_chk( 'rotación: idempotente', 0 === islabeya_carnet_sweep( 'rotate', false )['changed'] );
 	$islabeya_force_value( $islabeya_rot->get_id(), islabeya_encrypt_carnet( ISLABEYA_T_CARD, $islabeya_k3 ) );
 	$islabeya_rf = islabeya_carnet_sweep( 'rotate', false );
-	$islabeya_chk( 'rotación: valor que ninguna clave abre se cuenta como fallo y no se toca', $islabeya_rf['failed'] >= 1 && false === islabeya_decrypt_carnet( $islabeya_db_values( $islabeya_rot->get_id() )[0] ) );
+	$islabeya_chk( 'rotación: valor que ninguna clave abre se cuenta como fallo y no se toca', $islabeya_rf['failed'] > $islabeya_rr['failed'] && false === islabeya_decrypt_carnet( $islabeya_db_values( $islabeya_rot->get_id() )[0] ) );
 	remove_filter( 'islabeya_data_key', $islabeya_old_cb, 10 );
 
 	// ---- Visibilidad por rol ------------------------------------------------------------------------------------

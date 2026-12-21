@@ -63,7 +63,7 @@ $islabeya_alt = $product->get_name();
 		<div class="islabeya-dialog__backdrop islabeya-zoom__backdrop" data-islabeya-dialog-close></div>
 		<div class="islabeya-zoom__box" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( $islabeya_alt ); ?>" tabindex="-1" data-islabeya-dialog-box>
 			<button type="button" class="islabeya-zoom__close" data-islabeya-dialog-close aria-label="<?php esc_attr_e( 'Cerrar', 'temaislabeya' ); ?>"><?php islabeya_icon( 'xmark' ); ?></button>
-			<img class="islabeya-zoom__img" src="" alt="<?php echo esc_attr( $islabeya_alt ); ?>">
+			<img class="islabeya-zoom__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="<?php echo esc_attr( $islabeya_alt ); ?>">
 			<?php if ( count( $islabeya_ids ) > 1 ) : ?>
 				<button type="button" class="islabeya-zoom__nav islabeya-zoom__nav--prev" data-islabeya-zoom-step="-1" aria-label="<?php esc_attr_e( 'Foto anterior', 'temaislabeya' ); ?>"><?php islabeya_icon( 'chevron-left' ); ?></button>
 				<button type="button" class="islabeya-zoom__nav islabeya-zoom__nav--next" data-islabeya-zoom-step="1" aria-label="<?php esc_attr_e( 'Foto siguiente', 'temaislabeya' ); ?>"><?php islabeya_icon( 'chevron-right' ); ?></button>

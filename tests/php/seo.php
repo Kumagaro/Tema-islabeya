@@ -293,7 +293,8 @@
 	$chk( 'Yoast: wpseo_schema_organization', 'IslaBeya' === $org['name'] && home_url( '/#/schema/logo/image/' ) === $org['logo']['@id'] && $org['logo']['width'] >= 112 );
 	$web = apply_filters( 'wpseo_schema_website', array( '@id' => home_url( '/#website' ) ) );
 	$chk( 'Yoast: wpseo_schema_website', 'IslaBeya' === $web['name'] && false !== strpos( apply_filters( 'wpseo_json_ld_search_url', '' ), 'post_type=product' ) );
-	$wp = apply_filters( 'wpseo_schema_webpage', array( '@type' => 'WebPage' ) );
+	$ctx = function_exists( 'YoastSEO' ) ? YoastSEO()->meta->for_current_page()->context : null; // Yoast 27 pasa 4 argumentos a este filtro.
+	$wp  = apply_filters( 'wpseo_schema_webpage', array( '@type' => 'WebPage' ), $ctx, null, array() );
 	$chk( 'Yoast: webpage enlaza el Product', false !== strpos( wp_json_encode( $wp ), '#product' ) );
 	$chk( 'Yoast: excluye páginas y categorías de sitemaps', in_array( $vacia, apply_filters( 'wpseo_exclude_from_sitemap_by_post_ids', array() ), true ) && in_array( (int) $empty_id, apply_filters( 'wpseo_exclude_from_sitemap_by_term_ids', array() ), true ) );
 	$chk( 'Yoast: autores fuera del sitemap', array() === apply_filters( 'wpseo_sitemap_exclude_author', array( 1 ) ) );

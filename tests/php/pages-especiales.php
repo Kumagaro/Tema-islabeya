@@ -53,7 +53,12 @@
 	};
 	$jsons  = static function () {
 		ob_start();
-		islabeya_seo_print_jsonld();
+		if ( defined( 'WPSEO_VERSION' ) ) { // Con Yoast real el grafo lo emite Yoast.
+			YoastSEO()->classes->get( \Yoast\WP\SEO\Memoizers\Meta_Tags_Context_Memoizer::class )->clear();
+			do_action( 'wpseo_head' );
+		} else {
+			islabeya_seo_print_jsonld();
+		}
 		$html = ob_get_clean();
 		$out  = array();
 		preg_match_all( '#<script[^>]*application/ld\+json[^>]*>(.*?)</script>#s', $html, $m );

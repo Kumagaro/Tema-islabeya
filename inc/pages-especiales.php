@@ -625,17 +625,18 @@ function islabeya_pe_graph( $graph, $p ) {
 	if ( ! $data || ! is_array( $graph ) ) {
 		return $graph;
 	}
-	$have = array_filter( wp_list_pluck( $graph, '@id' ) );
+	$have  = array_filter( wp_list_pluck( $graph, '@id' ) );
+	$types = array_merge( array(), ...array_map( static fn( $piece ) => (array) ( $piece['@type'] ?? array() ), $graph ) );
 	$url  = $p['canonical'];
 	$page = get_queried_object();
 	if ( 'sobre-nosotros' === $data['tipo'] ) {
 		foreach ( $graph as $i => $piece ) {
-			if ( isset( $piece['@type'] ) && 'WebPage' === $piece['@type'] ) {
+			if ( isset( $piece['@type'] ) && in_array( 'WebPage', (array) $piece['@type'], true ) ) {
 				$graph[ $i ]['@type'] = 'AboutPage';
 			}
 		}
 	}
-	if ( in_array( $data['tipo'], array( 'guia', 'guia-entrega' ), true ) && ! in_array( $url . '#article', $have, true ) ) {
+	if ( in_array( $data['tipo'], array( 'guia', 'guia-entrega' ), true ) && ! in_array( $url . '#article', $have, true ) && ! in_array( 'Article', $types, true ) ) {
 		$modified = islabeya_pe_scan( $data['revisado'] ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $data['revisado'] ) ? get_post_modified_time( 'c', true, $page ) : $data['revisado'];
 		$graph[]  = array(
 			'@type'            => 'Article',
@@ -651,7 +652,7 @@ function islabeya_pe_graph( $graph, $p ) {
 		);
 	}
 	$faq = islabeya_pe_faq_items( $data );
-	if ( $faq && ! in_array( $url . '#faq', $have, true ) ) {
+	if ( $faq && ! in_array( $url . '#faq', $have, true ) && ! in_array( 'FAQPage', $types, true ) ) {
 		$qs = array();
 		foreach ( $faq as $it ) {
 			$qs[] = array(
@@ -675,6 +676,16 @@ function islabeya_pe_graph( $graph, $p ) {
 	return $graph;
 }
 add_filter( 'islabeya_seo_graph_pieces', 'islabeya_pe_graph', 20, 2 );
+
+// Con Yoast el grafo lo emite Yoast: se le añaden las mismas piezas (Article, FAQPage, AboutPage).
+add_filter(
+	'wpseo_schema_graph',
+	static function ( $graph ) {
+		$p = islabeya_seo_page();
+		return $p ? islabeya_pe_graph( $graph, $p ) : $graph;
+	},
+	20
+);
 
 /**
  * Preguntas visibles al público de la página (las mismas que pinta el HTML).

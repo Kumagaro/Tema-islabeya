@@ -348,6 +348,18 @@ function islabeya_seo_wpseo_canonical( $canonical ) {
 }
 add_filter( 'wpseo_canonical', 'islabeya_seo_wpseo_canonical', 20 );
 
+/**
+ * Yoast no imprime canonical en páginas noindex; el filtro de entrega y la combinación vacía de categoría × provincia
+ * lo necesitan (auto-referente limpio, sin `?entrega=`).
+ */
+function islabeya_seo_noindex_canonical() {
+	$p = islabeya_seo_has_yoast() ? islabeya_seo_page() : null;
+	if ( $p && $p['canonical'] && ( ( function_exists( 'islabeya_listing_noindex' ) && islabeya_listing_noindex() ) || ( function_exists( 'islabeya_cp_noindex' ) && islabeya_cp_noindex() ) ) ) {
+		printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $p['canonical'] ) );
+	}
+}
+add_action( 'wp_head', 'islabeya_seo_noindex_canonical', 2 );
+
 /*
  * ---------- Sin Yoast: título, descripción, canonical, Open Graph y Twitter ----------
  */

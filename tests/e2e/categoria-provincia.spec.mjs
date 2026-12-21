@@ -121,10 +121,12 @@ for ( const [ ancho, alto ] of [ [ 375, 812 ], [ 1280, 800 ] ] ) {
 		test( 'por debajo del umbral y vacía: noindex, estado útil y fuera del mapa', async ( { page, request } ) => {
 			await page.goto( '/comprar/zz-t5-e2e-poco/holguin/' );
 			expect( await robots( page ) ).toMatch( /noindex,\s*follow/ );
+			await expect( page.locator( 'link[rel="canonical"]' ) ).toHaveCount( 1 );
 			await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
 			await expect( page.getByRole( 'heading', { name: 'También en otras provincias' } ) ).toBeVisible();
 			await page.goto( '/comprar/zz-t5-e2e-vacia/holguin/' );
 			expect( await robots( page ) ).toMatch( /noindex,\s*follow/ );
+			await expect( page.locator( 'link[rel="canonical"]' ) ).toHaveAttribute( 'href', /\/comprar\/zz-t5-e2e-vacia\/holguin\/$/ );
 			await expect( page.locator( '.islabeya-cp__lead' ) ).toContainText( 'Todavía no hay productos' );
 			await expect( page.locator( '.islabeya-empty' ) ).toBeVisible();
 			let xml = '';

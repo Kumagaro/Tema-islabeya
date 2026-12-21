@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ISLABEYA_DB_VERSION = '2.0.8'; // 2.0.8: páginas categoría × provincia (T5, reglas de reescritura); 2.0.7: página del armador de kits solares (T3); 2.0.6: pasos vacíos de piezas solares (T1, T2, T5); 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
+const ISLABEYA_DB_VERSION = '2.0.9'; // 2.0.9: repara la página del carrito si falta; 2.0.8: páginas categoría × provincia (T5, reglas de reescritura); 2.0.7: página del armador de kits solares (T3); 2.0.6: pasos vacíos de piezas solares (T1, T2, T5); 2.0.5: cabeceras de provincia (entrega v2); 2.0.1: _islabeya_discount_pct (T035); 2.0.2: destacados del vendedor (T037); 2.0.3: endpoint `seguridad` (T054); 2.0.4: endpoint `vender` (WP-V).
 
 /**
  * Pasos de la versión 2.0.0, en orden. Las tareas de F2 y F4 añaden aquí los suyos
@@ -33,6 +33,7 @@ function islabeya_migration_steps() {
 		'kits_index'      => 'islabeya_migrate_kits_index',
 		'kits_t5'         => 'islabeya_migrate_kits_t5',
 		'armador_page'    => 'islabeya_migrate_armador_page',
+		'cart_page'       => 'islabeya_migrate_cart_page',
 	);
 }
 
@@ -55,6 +56,27 @@ function islabeya_migrate_kits_index() {
 /** Crea la página del armador de kits solares (T3; idempotente). */
 function islabeya_migrate_armador_page() {
 	return ! function_exists( 'islabeya_armador_page_step' ) || islabeya_armador_page_step();
+}
+
+/** Repara la página del carrito: si la opción apunta a una página que no existe, usa la de slug `carrito` o crea una con el shortcode. Idempotente. */
+function islabeya_migrate_cart_page() {
+	if ( ! function_exists( 'WC' ) || 'publish' === get_post_status( (int) get_option( 'woocommerce_cart_page_id' ) ) ) {
+		return true;
+	}
+	$page = get_page_by_path( 'carrito' );
+	$id   = $page ? $page->ID : wp_insert_post(
+		array(
+			'post_title'   => __( 'Carrito', 'temaislabeya' ),
+			'post_name'    => 'carrito',
+			'post_status'  => 'publish',
+			'post_type'    => 'page',
+			'post_content' => '<!-- wp:shortcode -->[woocommerce_cart]<!-- /wp:shortcode -->',
+		)
+	);
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_option( 'woocommerce_cart_page_id', (int) $id );
+	}
+	return true;
 }
 
 /** Paso de índice de piezas solares (T5). */

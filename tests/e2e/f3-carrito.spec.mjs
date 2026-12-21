@@ -22,7 +22,9 @@ async function abrir( page, url ) {
 }
 
 async function añadirPrimero( page ) {
-	const tarjeta = page.locator( '.islabeya-pcard' ).first();
+	// Primera tarjeta comprable (las piezas de consulta/Sako no llevan botón de añadir); se marca para no perderla al cambiar su estado.
+	await page.locator( '.islabeya-pcard:has(.add_to_cart_button)' ).first().evaluate( ( el ) => el.setAttribute( 'data-t-card', '1' ) );
+	const tarjeta = page.locator( '[data-t-card]' );
 	await tarjeta.locator( '.add_to_cart_button' ).click();
 	await expect( tarjeta.locator( '.islabeya-pcard__incart' ) ).toBeVisible();
 	return tarjeta;
@@ -98,7 +100,8 @@ test( 'P-073: el HTML de la página no lleva datos del carrito', async ( { page,
 } );
 
 test( 'ficha: "Ir al carrito" y papelera sin depender del HTML cacheado', async ( { page } ) => {
-	await abrir( page, '/product/moto-torvan-raptor-180cc-fibra-de-carbono/' );
+	await abrir( page, CATEGORIA );
+	await abrir( page, await page.locator( '.islabeya-pcard:has(.add_to_cart_button) .islabeya-pcard__link' ).first().getAttribute( 'href' ) );
 	const compra = page.locator( 'form.islabeya-buy' );
 	const añadir = compra.getByRole( 'button', { name: 'Añadir al carrito' } );
 	await añadir.click();
@@ -118,9 +121,17 @@ test.describe( 'página del carrito sin JS', () => {
 	test( 'P-074 y P-075: cantidades, eliminación, un solo h1 y noindex', async ( { page, isMobile } ) => {
 		test.skip( isMobile, 'Basta con escritorio' );
 		// Sin JS, "Añadir al carrito" de la tarjeta es un enlace ?add-to-cart= que añade y vuelve.
+		// Se prueba con las primeras piezas comprables hasta dar con una de cantidad editable (las vendidas individualmente no la tienen).
 		await page.goto( CATEGORIA );
-		await page.locator( '.islabeya-pcard .add_to_cart_button' ).first().click();
-		await page.goto( '/carrito/' );
+		const enlaces = await page.locator( '.add_to_cart_button' ).evaluateAll( ( els ) => els.slice( 0, 6 ).map( ( e ) => e.getAttribute( 'href' ) ) );
+		for ( const enlace of enlaces ) {
+			await page.goto( enlace );
+			await page.goto( '/carrito/' );
+			if ( await page.locator( 'input.qty' ).count() ) {
+				break;
+			}
+			await page.getByRole( 'link', { name: /^Eliminar .* del carrito$/ } ).first().click();
+		}
 		await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
 		await expect( page.locator( 'h1' ) ).toHaveText( 'Tu carrito (1)' );
 		expect( await page.locator( 'meta[name="robots"]' ).getAttribute( 'content' ) ).toMatch( /noindex/ );

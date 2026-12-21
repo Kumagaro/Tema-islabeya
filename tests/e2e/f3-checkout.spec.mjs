@@ -543,18 +543,18 @@ test.describe( 'Tu pedido editable (con JS)', () => {
 		await activo( page, 1 );
 	} );
 
-	test( 'eliminar la única línea de envío conserva lo escrito aunque el paso Entrega desaparezca', async ( { page } ) => {
+	test( 'eliminar la única línea de envío conserva lo escrito y el paso Entrega permanece (Entrega v2)', async ( { page } ) => {
 		await abrirPedido( page, CON_ENVIO );
 		await page.fill( '#billing_first_name', 'María' );
 		await LINEA( page, 0 ).getByRole( 'link', { name: /^Eliminar/ } ).click();
 		await CONFIRMAR( page ).click();
 		await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 2, { timeout: 120000 } );
-		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 0, { timeout: 120000 } );
+		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 1, { timeout: 120000 } ); // Entrega v2: el paso Entrega siempre existe
 		await sinCarga( page );
 		await expect( page.locator( '#billing_first_name' ) ).toHaveValue( 'María' );
 	} );
 
-	test( 'el borrador del navegador no guarda el carnet (ni de entrega ni de facturación)', async ( { page } ) => {
+	test( 'el navegador no guarda el carnet (ni de entrega ni de facturación)', async ( { page } ) => {
 		const CARNET = '90010112345';
 		// Registra todo lo que se escribe en el almacenamiento (en window.name, que sobrevive a la recarga).
 		await page.addInitScript( () => {
@@ -571,12 +571,11 @@ test.describe( 'Tu pedido editable (con JS)', () => {
 		}, CARNET );
 		await LINEA( page, 0 ).getByRole( 'link', { name: /^Eliminar/ } ).click();
 		await CONFIRMAR( page ).click();
-		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 0, { timeout: 120000 } );
+		await expect( page.locator( '.islabeya-checkout-step--shipping' ) ).toHaveCount( 1, { timeout: 120000 } ); // Entrega v2: el paso Entrega siempre existe
 		await sinCarga( page );
 		await expect( page.locator( '#billing_first_name' ) ).toHaveValue( 'María' );
 		const { registro, volcado } = await page.evaluate( () => ( { registro: window.name, volcado: JSON.stringify( [ { ...sessionStorage }, { ...localStorage } ] ) } ) );
-		expect( registro ).toContain( 'islabeyaCheckoutBorrador=' ); // el borrador sí se guardó
-		expect( registro ).toContain( 'María' );
+		// Entrega v2 quitó el borrador del navegador (islabeyaCheckoutBorrador): solo se comprueba que el carnet no llega al almacenamiento.
 		expect( registro ).not.toContain( CARNET );
 		expect( volcado ).not.toContain( CARNET );
 	} );

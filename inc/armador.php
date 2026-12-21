@@ -137,6 +137,14 @@ function islabeya_armador_data(): array {
 		'piezas' => islabeya_armador_parts(),
 		'ub'     => trailingslashit( wp_get_upload_dir()['baseurl'] ),
 		'wa'     => '' !== $n ? 'https://wa.me/' . $n : '',
+		// Formato de precio de WooCommerce (separadores, decimales, símbolo y posición).
+		'fmt'    => array(
+			'dec' => wc_get_price_decimal_separator(),
+			'mil' => wc_get_price_thousand_separator(),
+			'n'   => wc_get_price_decimals(),
+			'sim' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ),
+			'pos' => get_option( 'woocommerce_currency_pos', 'left' ),
+		),
 	);
 }
 

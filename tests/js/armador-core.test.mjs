@@ -173,3 +173,12 @@ test( 'casa vacía: no inventa un kit', () => {
 	assert.equal( k.vacio, true );
 	assert.equal( k.lineas.length, 0 );
 } );
+
+test( 'eur respeta el formato de WooCommerce y el cálculo no cambia', () => {
+	assert.equal( A.eur( 1086.954 ), '1086,95 €' );
+	A.setFormat( { dec: '.', mil: ',', n: 2, sim: '€', pos: 'left' } );
+	assert.equal( A.eur( 1086.954 ), '€1,086.95' );
+	assert.equal( A.eur( 730.43 ), '€730.43' );
+	assert.equal( eur( 840 ), 730.43 );
+	A.setFormat( { dec: ',', mil: '', pos: 'right_space' } );
+} );

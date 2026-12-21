@@ -484,8 +484,15 @@
 	function kwh(wh) {
 		return coma(wh / 1000, 2) + ' kWh';
 	}
+	// Formato de precio del sitio (WooCommerce); por defecto el español clásico. Lo fija armador.js con setFormat().
+	let fmt = { dec: ',', mil: '', n: 2, sim: '€', pos: 'right_space' };
+	function setFormat(f) {
+		fmt = Object.assign({}, fmt, f);
+	}
 	function eur(n) {
-		return coma(n, 2) + ' €';
+		const p = (Math.round(n * Math.pow(10, fmt.n)) / Math.pow(10, fmt.n)).toFixed(fmt.n).split('.');
+		const num = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, fmt.mil) + (p[1] ? fmt.dec + p[1] : '');
+		return { left: fmt.sim + num, right: num + fmt.sim, left_space: fmt.sim + ' ' + num, right_space: num + ' ' + fmt.sim }[fmt.pos] || num;
 	}
 
 	// ---------- Enlace compartible: #e=refri.1.24.150,...&h=6&p=no&o=sep&a=mc4.4 ----------
@@ -609,6 +616,7 @@
 		kw,
 		kwh,
 		eur,
+		setFormat,
 		coma,
 	};
 	if (typeof module !== 'undefined' && module.exports) {

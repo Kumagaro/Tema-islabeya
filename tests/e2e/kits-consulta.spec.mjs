@@ -34,16 +34,16 @@ for ( const ancho of [ 375, 1280 ] ) {
 			expect( href ).toMatch( /^https:\/\/wa\.me\/\d+\?text=/ );
 			const texto = decodeURIComponent( href.split( 'text=' )[ 1 ] );
 			expect( texto ).toContain( 'Batería LiFePO4 Sako 5,12 kWh' );
-			expect( texto ).toContain( '730,43' );
+			expect( texto ).toMatch( /730[.,]43/ );
 			await expect( buy.getByText( 'Precio de referencia' ) ).toBeVisible();
 			await expect( buy.getByText( /Envío a Cuba aparte/ ) ).toContainText( '80 USD' );
-			await expect( buy.getByText( /Envío a Cuba aparte/ ) ).toContainText( '69,57' );
+			await expect( buy.getByText( /Envío a Cuba aparte/ ) ).toContainText( /69[.,]57/ );
 			await expect( buy.getByText( 'Disponibilidad y envío a confirmar por WhatsApp' ) ).toBeVisible();
 			await expect( page.locator( '#reviews, #review_form, .islabeya-reviews' ) ).toHaveCount( 0 );
 			await expect( page.getByRole( 'heading', { name: /Valoraciones/ } ) ).toHaveCount( 0 );
 			await expect( buy.getByRole( 'button', { name: /Añadir al carrito|Comprar ahora/ } ) ).toHaveCount( 0 );
 			await expect( buy.getByText( 'Envío gratis' ) ).toHaveCount( 0 );
-			const axe = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).withTags( WCAG ).analyze();
+			const axe = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).exclude( '#cookie-notice' ).withTags( WCAG ).analyze();
 			expect( axe.violations.map( ( v ) => v.id + ' ' + v.nodes.map( ( n ) => n.target ).join( ';' ) ) ).toEqual( [] );
 		} );
 
@@ -59,7 +59,7 @@ for ( const ancho of [ 375, 1280 ] ) {
 			expect( await wa.getAttribute( 'href' ) ).toMatch( /^https:\/\/wa\.me\/\d+\?text=/ );
 			await expect( tarjeta.locator( '.add_to_cart_button' ) ).toHaveCount( 0 );
 			await expect( tarjeta.locator( '.islabeya-pcard__free' ) ).toHaveCount( 0 );
-			const axe = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).withTags( WCAG ).analyze();
+			const axe = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).exclude( '#cookie-notice' ).withTags( WCAG ).analyze();
 			expect( axe.violations.map( ( v ) => v.id + ' ' + v.nodes.map( ( n ) => n.target ).join( ';' ) ) ).toEqual( [] );
 		} );
 

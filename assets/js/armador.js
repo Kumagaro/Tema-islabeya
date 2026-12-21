@@ -18,6 +18,9 @@
 	} catch {
 		return;
 	}
+	if (data.fmt) {
+		A.setFormat(data.fmt);
+	}
 	const piezas = Array.isArray(data.piezas) ? data.piezas : [];
 	const accIds = piezas.filter((p) => p.r === 'acc').map((p) => p.id);
 	const q = (s, r = root) => r.querySelector(s);

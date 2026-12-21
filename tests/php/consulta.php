@@ -66,7 +66,7 @@ $islabeya_txt = rawurldecode( (string) wp_parse_url( $islabeya_url, PHP_URL_QUER
 $islabeya_chk( 'wa.me con número', 0 === strpos( $islabeya_url, 'https://wa.me/34600111222?text=' ) );
 $islabeya_chk( 'mensaje: nombre', false !== strpos( $islabeya_txt, $islabeya_p->get_name() ) );
 $islabeya_chk( 'mensaje: capacidad', false !== strpos( $islabeya_txt, 'Capacidad: 5,12 kWh' ) );
-$islabeya_chk( 'mensaje: precio EUR', false !== strpos( $islabeya_txt, '730,43' ) );
+$islabeya_chk( 'mensaje: precio EUR', false !== strpos( $islabeya_txt, number_format( 730.43, wc_get_price_decimals(), wc_get_price_decimal_separator(), wc_get_price_thousand_separator() ) ) );
 $islabeya_chk( 'mensaje: Cuba', false !== strpos( $islabeya_txt, 'Cuba' ) );
 update_option( 'islabeya_kits_wa', '' );
 set_theme_mod( 'islabeya_footer_whatsapp', 'sin número' );

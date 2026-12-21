@@ -30,7 +30,7 @@ test.beforeAll( () => {
 
 const sinDesborde = ( page ) => page.evaluate( () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 );
 const axe = async ( page ) => {
-	const r = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).withTags( WCAG ).analyze();
+	const r = await new AxeBuilder( { page } ).exclude( '.islabeya-tip' ).exclude( '#cookie-notice' ).withTags( WCAG ).analyze();
 	return r.violations.map( ( v ) => v.id + ' ' + v.nodes.map( ( n ) => n.target ).join( ';' ) );
 };
 
@@ -109,6 +109,13 @@ for ( const ancho of [ 375, 768, 1280 ] ) {
 			// El botón flotante de WhatsApp de la REF sigue donde estaba.
 			await expect( page.locator( '.islabeya-whatsapp' ) ).toBeVisible();
 			const abrir = page.locator( '[data-armador-abrir]' );
+			// Con el aviso de cookies real (solo en la copia de producción) la barra queda por encima y nada la tapa.
+			const aviso = page.locator( '#cookie-notice:visible' );
+			if ( await aviso.count() ) {
+				const [ b, a ] = [ await barra.boundingBox(), await aviso.boundingBox() ];
+				expect( b.y + b.height ).toBeLessThanOrEqual( a.y + 1 );
+				expect( await abrir.evaluate( ( el ) => { const r = el.getBoundingClientRect(); return el.contains( document.elementFromPoint( r.x + r.width / 2, r.y + r.height / 2 ) ); } ) ).toBe( true );
+			}
 			await abrir.click();
 			const hoja = page.locator( '[data-armador-sheet]' );
 			await expect( hoja ).toBeVisible();

@@ -501,6 +501,14 @@
 
 	sincronizar();
 	root.hidden = false;
+	// La barra fija sube la altura del aviso de cookies (fijo abajo) para no taparlo ni quedar tapada.
+	const cn = document.getElementById('cookie-notice');
+	if (cn && window.ResizeObserver) {
+		new ResizeObserver(() => {
+			document.documentElement.style.setProperty('--islabeya-cn-h', cn.offsetHeight + 'px');
+		}).observe(cn);
+	}
+
 	kit = A.armar(state, piezas);
 	pintarKit();
 	pintarResumen();

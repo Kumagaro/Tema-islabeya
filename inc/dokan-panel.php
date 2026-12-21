@@ -74,14 +74,45 @@ add_action( 'wp_enqueue_scripts', 'islabeya_dokan_panel_isolate', 100 );
 // Mapa de plantillas y huecos: docs/pasos-wph1-panel.md.
 
 /**
- * ¿El panel usa la estructura del tema? Sí, salvo que el administrador haya elegido el diseño «latest» (React) de
- * Dokan en Dokan > Apariencia: entonces Dokan pinta su propia plantilla a pantalla completa y no se toca.
+ * ¿El panel usa la estructura del tema? Siempre: en el panel se fuerza el diseño «legacy» de Dokan (ver
+ * islabeya_dokan_force_legacy()), sea cual sea lo guardado en Dokan > Apariencia (en producción vale «latest»).
  *
  * @return bool
  */
 function islabeya_dokan_shell_enabled() {
-	return islabeya_is_dokan_panel() && 'latest' !== dokan_get_option( 'vendor_layout_style', 'dokan_appearance', 'legacy' );
+	return islabeya_is_dokan_panel();
 }
+
+/**
+ * Solo en el panel y sin tocar la BD: diseño y editor de producto «legacy» (pantallas PHP que rediseña el tema).
+ * Actúa tras `wp` (is_page necesita la consulta); fuera del panel la opción queda como está.
+ *
+ * @param mixed $value Opción dokan_appearance.
+ * @return mixed
+ */
+function islabeya_dokan_force_legacy( $value ) {
+	if ( did_action( 'wp' ) && islabeya_is_dokan_panel() ) {
+		$value                          = is_array( $value ) ? $value : array();
+		$value['vendor_layout_style']   = 'legacy';
+		$value['vendor_product_editor'] = 'legacy';
+	}
+	return $value;
+}
+add_filter( 'option_dokan_appearance', 'islabeya_dokan_force_legacy' );
+
+/**
+ * Con «latest» Dokan engancha (en init, antes de saber la página) su plantilla React y sus scripts: se quitan en el
+ * panel, donde manda el diseño del tema.
+ */
+function islabeya_dokan_drop_react_layout() {
+	if ( ! islabeya_is_dokan_panel() || ! function_exists( 'dokan_get_container' ) ) {
+		return;
+	}
+	$layout = dokan_get_container()->get( \WeDevs\Dokan\Shortcodes\FullWidthVendorLayout::class );
+	remove_action( 'wp_enqueue_scripts', array( $layout, 'enqueue_vendor_dashboard_assets' ) );
+	remove_filter( 'template_include', array( $layout, 'rewrite_vendor_dashboard_template' ) );
+}
+add_action( 'wp', 'islabeya_dokan_drop_react_layout' );
 
 /**
  * Dokan 5 manda los ítems del menú (productos, pedidos, retiros) a su panel React (/dashboard/new/#products). El

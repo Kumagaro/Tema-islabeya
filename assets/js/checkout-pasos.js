@@ -114,8 +114,10 @@
 				paso.classList.toggle('is-active', n === this.actual);
 				paso.classList.toggle('is-completed', hecho);
 				paso.classList.toggle('is-pending', n > this.actual);
-				paso.querySelector('.islabeya-checkout-step__body').id =
-					`islabeya-step-${n}-body`;
+				const cuerpo = paso.querySelector('.islabeya-checkout-step__body');
+				if (cuerpo) {
+					cuerpo.id = `islabeya-step-${n}-body`;
+				}
 				pintarResumen(paso, hecho);
 			});
 			// Barra de pasos: el actual con aria-current; los completados son enlaces; los pendientes, no.
@@ -124,6 +126,9 @@
 				.forEach((enlace) => {
 					const n = Number(enlace.dataset.step);
 					const item = enlace.closest('li');
+					if (!item) {
+						return;
+					}
 					item.classList.toggle('is-current', n === this.actual);
 					item.classList.toggle('is-done', n < this.actual);
 					if (n === this.actual) {
@@ -462,10 +467,12 @@
 			}
 			grupo.remove();
 			const campos = Errores.mostrar(errores);
-			const paso = campos.length
-				? campos[0].closest(STEP)
-				: pasos()[total() - 1];
-			Pasos.ir(Number(paso.dataset.step), false);
+			const paso =
+				(campos.length && campos[0].closest(STEP)) ||
+				pasos()[total() - 1];
+			if (paso) {
+				Pasos.ir(Number(paso.dataset.step), false);
+			}
 			Errores.enfocar(campos);
 		},
 	};

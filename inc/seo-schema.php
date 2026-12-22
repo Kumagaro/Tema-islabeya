@@ -538,6 +538,10 @@ function islabeya_seo_product_markup( $markup, $product ) {
 	if ( '' !== $gtin ) {
 		$markup['gtin'] = $gtin;
 	}
+	$videos = function_exists( 'islabeya_videos_schema' ) ? islabeya_videos_schema( $product ) : array();
+	if ( $videos ) {
+		$markup['video'] = $videos;
+	}
 	$markup['name']             = islabeya_seo_product_name( $product->get_name() );
 	$markup['mainEntityOfPage'] = array( '@id' => get_permalink( $id ) . '#webpage' );
 	return islabeya_seo_prune( $markup );

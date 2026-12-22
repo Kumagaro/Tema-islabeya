@@ -297,6 +297,8 @@ do_action( 'dokan_dashboard_wrap_start' );
 								<?php do_action( 'dokan_product_gallery_image_count' ); ?>
 							</section>
 
+							<?php islabeya_prod_videos_card( $post_id ); ?>
+
 							<section class="islabeya-prod-card" aria-labelledby="islabeya-prod-class-title">
 								<h2 class="islabeya-prod-card__title" id="islabeya-prod-class-title"><?php esc_html_e( 'Categoría y etiquetas', 'temaislabeya' ); ?></h2>
 

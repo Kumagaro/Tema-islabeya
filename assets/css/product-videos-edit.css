@@ -1,0 +1,91 @@
+/* Campo «Vídeos del producto» (editor de WooCommerce y formulario de Dokan). Sin tokens del tema: también carga en el admin. */
+.islabeya-vid-edit {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	max-width: 640px;
+}
+
+.islabeya-vid-edit p {
+	margin: 0;
+}
+
+.islabeya-vid-edit__help {
+	color: #4a4f4d;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.islabeya-vid-edit__files {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-vid-edit__files:empty {
+	display: none;
+}
+
+.islabeya-vid-edit__files li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px;
+	border: 1px solid #d5dbd8;
+	border-radius: 8px;
+	background: #fff;
+	font-size: 14px;
+}
+
+.islabeya-vid-edit__files li span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-vid-edit__rm {
+	flex-shrink: 0;
+	min-height: 32px;
+	padding: 0 8px;
+	border: 0;
+	background: none;
+	color: #8f1b12;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.islabeya-vid-edit__url {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.islabeya-vid-edit__url label {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.islabeya-vid-edit__url input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid #8a9590;
+	border-radius: 8px;
+	font: inherit;
+}
+
+.islabeya-vid-edit__msg {
+	color: #8f1b12;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.islabeya-vid-edit__msg:empty {
+	display: none;
+}

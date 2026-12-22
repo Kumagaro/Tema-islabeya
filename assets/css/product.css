@@ -1082,3 +1082,14 @@
 .islabeya-pbuy__wa {
 	margin-bottom: 72px;
 }
+
+/* Productos con transportista (motos): mismo bloque, en el azul de «cabecera». */
+.islabeya-pickup--cabecera {
+	border-color: var(--islabeya-color-cabecera-border);
+	background: var(--islabeya-color-cabecera-soft);
+}
+
+.islabeya-pickup--cabecera .islabeya-pickup__title,
+.islabeya-pickup--cabecera .islabeya-icon {
+	color: var(--islabeya-color-cabecera);
+}

@@ -288,7 +288,7 @@
 	align-self: flex-start;
 }
 
-/* Sin JS no hay chip; con JS su sitio está reservado para que no salte el panel al mostrarlo. */
+/* Sin JS no hay chip; con JS solo ocupa sitio cuando hay provincia recordada (sin hueco bajo el selector). */
 .islabeya-entrega-chip {
 	display: none;
 	flex-wrap: wrap;
@@ -297,15 +297,10 @@
 	min-height: 32px;
 	margin: 0;
 	font-size: 14px;
-	visibility: hidden;
 }
 
-.islabeya-js .islabeya-entrega-chip {
+.islabeya-js .islabeya-entrega-chip.is-on {
 	display: flex;
-}
-
-.islabeya-entrega-chip.is-on {
-	visibility: visible;
 }
 
 .islabeya-js .islabeya-filters__apply {
@@ -768,10 +763,49 @@
 	text-decoration: underline;
 }
 
-.islabeya-fbtn__n {
+/* Globo con el número de filtros activos: el mismo del carrito y favoritos (.islabeya-hbadge), en la esquina del botón. */
+.islabeya-fbtn {
+	position: relative;
+}
+
+.islabeya-fbtn .islabeya-hbadge {
+	top: -7px;
+	right: -7px;
+}
+
+/* Filtros activos: chips con × arriba del panel. */
+.islabeya-fchips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.islabeya-fchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	box-sizing: border-box;
+	padding: 0 10px;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: 16px;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
 	font-size: 13px;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.islabeya-fchip:hover {
+	border-color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-fchip__x {
+	font-size: 16px;
+	line-height: 1;
 }
 
 @media (max-width: 699px) {
@@ -787,11 +821,6 @@
 		font-size: 13px;
 	}
 
-	.islabeya-js .islabeya-fbtn.islabeya-fbtn--n {
-		width: auto;
-		gap: 6px;
-		padding: 0 10px;
-	}
 }
 
 @media (max-width: 699px) {

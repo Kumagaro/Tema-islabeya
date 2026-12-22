@@ -25,9 +25,9 @@ test('tarjetas en el listado', async ({ page }, info) => {
 	const items = page.locator('.islabeya-pcard');
 	await expect(items.first()).toBeVisible();
 	const esperado = {
-		'E3 Recogida sola': 'Recogida en Villa Clara',
-		'E3 Recogida y domicilio local': 'Recogida en Villa Clara',
-		'E3 Recogida y domicilio a otras': 'Recogida en Villa Clara · Domicilio a otras provincias',
+		'E3 Recogida sola': 'Recoger: Villa Clara',
+		'E3 Recogida y domicilio local': 'Recoger: Villa Clara',
+		'E3 Recogida y domicilio a otras': 'Recoger: Villa Clara · Domicilio a otras provincias',
 		'E3 Envio gratis': 'Envío gratis',
 		'E3 Gratis a provincia': 'Envío gratis',
 	};
@@ -75,7 +75,7 @@ for (const [id, e] of Object.entries(FICHAS)) {
 			for (const t of ['Tienda Prueba E3', 'Calle 1 n.º 2 entre A y B', 'Santa Clara, Villa Clara', '+5355550000']) await expect(box).toContainText(t);
 			await expect(page.locator('.islabeya-pbuy')).not.toContainText(/Envío gratis|Recogida gratis|gratis en tienda/i);
 			await expect(page.locator('.islabeya-pbuy__ship')).toHaveCount(0);
-			await expect(spec).toHaveText(id === 'otras' ? 'Recogida en Villa Clara · Domicilio a otras provincias' : 'Recogida en Villa Clara');
+			await expect(spec).toHaveText(id === 'otras' ? 'Recoger: Villa Clara · Domicilio a otras provincias' : 'Recoger: Villa Clara');
 			if (e.dom) {
 				await expect(box.locator('h3')).toHaveText('Domicilio disponible en:');
 				for (const t of e.txt) await expect(box).toContainText(t);

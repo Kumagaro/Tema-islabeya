@@ -138,6 +138,9 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 		<?php elseif ( $islabeya_delivery['free_pill'] ) : ?>
 			<span class="islabeya-pcard__free"><?php islabeya_icon( 'truck-fast' ); ?><?php esc_html_e( 'Envío gratis', 'temaislabeya' ); ?></span>
 		<?php endif; ?>
+		<?php if ( $islabeya_delivery['cabecera'] ) : ?>
+			<span class="islabeya-pcard__free islabeya-pcard__free--cabecera"><?php islabeya_icon( 'location-dot' ); ?><span><?php esc_html_e( 'Recoger en cabecera', 'temaislabeya' ); ?></span><span class="islabeya-sr-only">. <?php esc_html_e( 'Se entrega en la cabecera de tu provincia', 'temaislabeya' ); ?></span></span>
+		<?php endif; ?>
 
 		<?php if ( $islabeya_before ) : ?>
 			<del class="islabeya-pcard__before"><span class="islabeya-sr-only"><?php esc_html_e( 'Precio anterior:', 'temaislabeya' ); ?></span><?php echo wp_kses_post( $islabeya_before ); ?></del>

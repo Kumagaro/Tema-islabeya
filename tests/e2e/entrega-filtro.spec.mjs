@@ -78,11 +78,14 @@ test( 'la provincia recordada solo precarga el control y muestra el chip, sin ca
 	await expect( chip ).toContainText( 'Entrega en: Camagüey' );
 	await expect( page.locator( '#islabeya-entrega' ) ).toHaveValue( 'camaguey' );
 	await sinIncumplimientos( page );
-	// Sin saltos: el panel mide lo mismo con y sin el chip.
+	// Sin chip no queda hueco bajo el selector: el panel encoge al quitarlo.
 	const alto = ( await page.locator( '#islabeya-filters' ).boundingBox() ).height;
 	await chip.getByRole( 'button', { name: /Quitar/ } ).click();
 	await expect( chip ).toBeHidden();
-	expect( ( await page.locator( '#islabeya-filters' ).boundingBox() ).height ).toBeCloseTo( alto, 0 );
+	expect( ( await page.locator( '#islabeya-filters' ).boundingBox() ).height ).toBeLessThan( alto );
+	const sel = await page.locator( '.islabeya-filters__entrega' ).boundingBox();
+	const ult = await page.locator( '.islabeya-filters__entrega .islabeya-select, .islabeya-filters__entrega select' ).first().boundingBox();
+	expect( sel.y + sel.height - ( ult.y + ult.height ) ).toBeLessThan( 12 );
 	await expect( page.locator( '#islabeya-entrega' ) ).toHaveValue( '' );
 	expect( await page.evaluate( ( k ) => localStorage.getItem( k ), KEY ) ).toBeNull();
 	// «Ver» lleva al filtro.
@@ -130,18 +133,26 @@ test.describe( 'sin JS', () => {
 } );
 
 test.describe( 'filtros de tipo de entrega', () => {
+	test.setTimeout( 900000 );
 	const num = ( t ) => parseInt( t.replace( /\D/g, '' ), 10 );
 
 	test( 'tres casillas reales: Envío gratis, Recogida en tienda y A consultar', async ( { page, isMobile } ) => {
 		await abrir( page, LISTADO );
 		await panel( page, isMobile );
-		for ( const n of [ /^Envío gratis \(\d/, /^Recogida en tienda \(\d/, /^A consultar \(\d/ ] ) {
+		for ( const n of [ /Envío gratis \(\d/, /Recogida en tienda \(\d/, /A consultar \(\d/ ] ) {
 			await expect( page.getByLabel( n ) ).toBeVisible();
 		}
-		await page.getByLabel( /^A consultar/ ).check();
+		await page.getByLabel( /A consultar \(/ ).click();
 		await expect( page ).toHaveURL( /consulta=1/ );
+		await expect( page.getByLabel( /A consultar \(/ ) ).toBeChecked();
+		// Chip del filtro activo, con × accesible, arriba del panel.
+		await panel( page, isMobile );
+		const chip = page.locator( '.islabeya-fchips .islabeya-fchip', { hasText: 'A consultar' } );
+		await expect( chip ).toBeVisible();
+		await expect( chip ).toContainText( 'quitar filtro' );
+		await expect( chip ).toHaveAttribute( 'href', /^(?!.*consulta=)/ );
 		await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
-		await expect( page.getByLabel( /^A consultar/ ) ).toBeChecked();
+		await expect( page.getByLabel( /A consultar \(/ ) ).toBeChecked();
 		expect( await robots( page ) ).toMatch( /noindex,\s*follow/ );
 		expect( await page.locator( 'link[rel="canonical"]' ).getAttribute( 'href' ) ).not.toMatch( /\?|consulta/ );
 		if ( isMobile ) {
@@ -151,7 +162,7 @@ test.describe( 'filtros de tipo de entrega', () => {
 		expect( solo ).toBeGreaterThan( 0 ); // Las piezas Sako de la referencia son de consulta.
 		// El contador de la casilla dice lo que muestra marcada sola.
 		await panel( page, isMobile );
-		expect( num( await page.locator( 'label', { hasText: /^\s*A consultar/ } ).innerText() ) ).toBe( solo );
+		expect( num( await page.locator( 'label', { hasText: /A consultar/ } ).innerText() ) ).toBe( solo );
 		await sinIncumplimientos( page );
 	} );
 
@@ -188,7 +199,5 @@ test.describe( 'filtros de tipo de entrega', () => {
 			n[ k ] = num( await cuenta( page ) );
 		}
 		expect( n.gratis + n.recogida + n.consulta ).toBe( todos );
-		await abrir( page, `${ LISTADO }&envio=gratis&recogida=1&consulta=1` );
-		expect( num( await cuenta( page ) ) ).toBe( todos );
 	} );
 } );

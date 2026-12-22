@@ -132,9 +132,36 @@ $islabeya_price_labels = array(
 	'500-1000' => __( '500 – 1.000 EUR', 'temaislabeya' ),
 	'1000-'    => __( 'Más de 1.000 EUR', 'temaislabeya' ),
 );
+
+// Filtros activos como chips con × (arriba del panel).
+$islabeya_chips = array();
+if ( $islabeya_f['entrega'] && isset( islabeya_disp_provincias()[ $islabeya_f['entrega'] ] ) ) {
+	/* translators: %s: provincia. */
+	$islabeya_chips[] = array( sprintf( __( 'Entrega en %s', 'temaislabeya' ), islabeya_disp_provincias()[ $islabeya_f['entrega'] ] ), islabeya_listing_url( array( 'entrega' => '' ) ) );
+}
+foreach ( array(
+	'envio'    => __( 'Envío gratis', 'temaislabeya' ),
+	'recogida' => __( 'Recogida en tienda', 'temaislabeya' ),
+	'consulta' => __( 'A consultar', 'temaislabeya' ),
+	'oferta'   => __( 'Con descuento', 'temaislabeya' ),
+) as $islabeya_key => $islabeya_label ) {
+	if ( $islabeya_f[ $islabeya_key ] ) {
+		$islabeya_chips[] = array( $islabeya_label, islabeya_listing_url( array( $islabeya_key => false ) ) );
+	}
+}
+if ( $islabeya_f['precio'] && isset( $islabeya_price_labels[ $islabeya_f['precio'] ] ) ) {
+	$islabeya_chips[] = array( $islabeya_price_labels[ $islabeya_f['precio'] ], islabeya_listing_url( array( 'precio' => '' ) ) );
+}
 ?>
 <div class="islabeya-fback" data-islabeya-filters-back hidden></div>
 <aside id="islabeya-filters" class="islabeya-filters" aria-label="<?php esc_attr_e( 'Filtros', 'temaislabeya' ); ?>" data-islabeya-filters>
+	<?php if ( $islabeya_chips ) : ?>
+		<ul class="islabeya-fchips" aria-label="<?php esc_attr_e( 'Filtros activos', 'temaislabeya' ); ?>">
+			<?php foreach ( $islabeya_chips as $islabeya_chip ) : ?>
+				<li><a class="islabeya-fchip" href="<?php echo esc_url( $islabeya_chip[1] ); ?>"><span><?php echo esc_html( $islabeya_chip[0] ); ?></span><span class="islabeya-fchip__x" aria-hidden="true">×</span><span class="islabeya-sr-only"> <?php esc_html_e( '(quitar filtro)', 'temaislabeya' ); ?></span></a></li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
 	<form class="islabeya-filters__group" method="get" action="<?php echo esc_url( strtok( $islabeya_action, '?' ) ); ?>" data-islabeya-filters-form>
 		<fieldset class="islabeya-filters__set">
 			<legend class="islabeya-filters__title"><?php esc_html_e( 'Filtrar', 'temaislabeya' ); ?></legend>

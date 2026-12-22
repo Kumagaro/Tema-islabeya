@@ -112,7 +112,7 @@ test( 'tarjeta: el badge de recogida lleva title y texto accesible con dónde se
 	await page.goto( '/?s=F1&post_type=product' );
 	const badge = page.locator( '.islabeya-pcard', { hasText: 'F1 Solo recogida' } ).locator( '.islabeya-pcard__free--pickup' ).first();
 	await expect( badge ).toBeVisible();
-	await expect( badge ).toContainText( 'Recogida en Villa Clara' );
+	await expect( badge ).toContainText( 'Recoger: Villa Clara' );
 	await expect( badge ).toHaveAttribute( 'title', TEXTO_FICHA );
 	await expect( badge.locator( '.islabeya-sr-only' ) ).toHaveText( '. ' + TEXTO_FICHA );
 	await cap( page, 'tarjeta' );

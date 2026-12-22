@@ -607,7 +607,7 @@ function islabeya_delivery_info_recogida( array $info, $product, $province, $mun
 	}
 	$base = $pk['provincia']
 		/* translators: %s: provincia de la tienda */
-		? sprintf( __( 'Recogida en %s', 'temaislabeya' ), $pk['provincia'] )
+		? sprintf( __( 'Recoger: %s', 'temaislabeya' ), $pk['provincia'] )
 		: __( 'Recogida en tienda', 'temaislabeya' );
 
 	$info['pickup']         = $pk;

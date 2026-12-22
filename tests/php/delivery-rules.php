@@ -81,6 +81,7 @@ try {
 	}
 	$islabeya_chk( 'R2 sin E', 'R2' === $islabeya_inf( $islabeya_r2 )['rule'] && 'envio' === $islabeya_inf( $islabeya_r2 )['mode'] );
 	$islabeya_chk( 'R2 E incluida', 'R2' === $islabeya_inf( $islabeya_r2, $islabeya_a )['rule'] );
+	$islabeya_chk( 'R2 (motos): indicador de cabecera; los demás tipos no', true === $islabeya_inf( $islabeya_r2 )['cabecera'] && false === islabeya_delivery_info( 0 )['cabecera'] );
 	$islabeya_chk( 'R2b E excluida', 'R2b' === $islabeya_inf( $islabeya_r2, $islabeya_c )['rule'] && 'recogida' === $islabeya_inf( $islabeya_r2, $islabeya_c )['mode'] && ! $islabeya_inf( $islabeya_r2, $islabeya_c )['free_pill'] );
 	foreach ( array( 0, $islabeya_a, $islabeya_c ) as $islabeya_e ) {
 		$islabeya_chk( "R3 E=$islabeya_e", 'R3' === $islabeya_inf( $islabeya_r3, $islabeya_e )['rule'] && 'envio' === $islabeya_inf( $islabeya_r3, $islabeya_e )['mode'] );

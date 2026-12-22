@@ -113,7 +113,7 @@ foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) {
 				<?php islabeya_icon( 'filter', 'islabeya-fbtn__icon' ); ?>
 				<span class="islabeya-sr-only"><?php esc_html_e( 'Filtros', 'temaislabeya' ); ?></span>
 				<?php if ( $islabeya_nf ) : ?>
-					<span class="islabeya-fbtn__n" aria-hidden="true"><?php echo (int) $islabeya_nf; ?></span><span class="islabeya-sr-only"><?php echo esc_html( sprintf( /* translators: %d: filtros activos. */ _n( '(%d activo)', '(%d activos)', $islabeya_nf, 'temaislabeya' ), $islabeya_nf ) ); ?></span>
+					<span class="islabeya-hbadge islabeya-fbtn__n" aria-hidden="true"><?php echo (int) $islabeya_nf; ?></span><span class="islabeya-sr-only"><?php echo esc_html( sprintf( /* translators: %d: filtros activos. */ _n( '(%d activo)', '(%d activos)', $islabeya_nf, 'temaislabeya' ), $islabeya_nf ) ); ?></span>
 				<?php endif; ?>
 			</button>
 			<?php

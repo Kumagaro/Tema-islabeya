@@ -144,6 +144,7 @@ if ( $product->is_type( 'variable' ) ) {
 				<?php endif; ?>
 				<?php echo islabeya_delivery_eta_html( $islabeya_delivery['days'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 			</div>
+			<?php if ( $islabeya_delivery['cabecera'] ) { get_template_part( 'template-parts/product/cabecera-box' ); } ?>
 			<?php endif; ?>
 
 			<?php

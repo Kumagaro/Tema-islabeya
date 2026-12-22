@@ -66,6 +66,7 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 		// Entrega v2 (solo R1 los rellena; en el resto quedan vacíos).
 		'badge'          => '',
 		'card'           => '',
+		'cabecera'       => false, // R2 (motos): se entrega en la cabecera de la provincia del cliente; la tarjeta y la ficha lo dicen.
 		'cost'           => 0.0,
 		'pickup'         => array(),
 		'delivery_zones' => array(),
@@ -140,6 +141,7 @@ function islabeya_delivery_info( $product, $province = 0, $municipio = 0, $choic
 			return $pickup( 'R2b' );
 		}
 		$info['rule']         = 'R2';
+		$info['cabecera']     = true;
 		$info['ship']['text'] = sprintf(
 			/* translators: %s: nombre del transportista */
 			__( 'Envío gratis a través de %s', 'temaislabeya' ),

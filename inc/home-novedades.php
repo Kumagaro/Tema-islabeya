@@ -66,7 +66,7 @@ function islabeya_home_guides() {
  * @return array{products:WC_Product[],cats:array<int,array{name:string,url:string}>}
  */
 function islabeya_home_solar_pieces() {
-	$root = get_term_by( 'slug', 'energia-solar', 'product_cat' );
+	$root = islabeya_energia_term();
 	$out  = array(
 		'products' => array(),
 		'cats'     => array(),

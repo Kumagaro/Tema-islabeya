@@ -345,7 +345,7 @@ function islabeya_armador_is_solar_term( $term ): bool {
 	if ( ! $term instanceof WP_Term || 'product_cat' !== $term->taxonomy ) {
 		return false;
 	}
-	$solar = get_term_by( 'slug', 'energia-solar', 'product_cat' );
+	$solar = islabeya_energia_term();
 	return $solar && ( (int) $solar->term_id === (int) $term->term_id || term_is_ancestor_of( $solar, $term, 'product_cat' ) );
 }
 

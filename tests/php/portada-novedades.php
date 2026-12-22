@@ -91,12 +91,13 @@
 	}
 
 	// Piezas solares: oculto sin la categoría.
-	$root = get_term_by( 'slug', 'energia-solar', 'product_cat' );
+	$root = islabeya_energia_term();
 	if ( $root ) {
 		$chk( 'piezas: máximo 4 tarjetas', substr_count( $part( 'solar-piezas' ), 'islabeya-pcard' ) >= 1 && count( islabeya_home_solar_pieces()['products'] ) <= 4 );
-		wp_update_term( $root->term_id, 'product_cat', array( 'slug' => 'energia-solar-tmp' ) );
+		$orig = array( $root->name, $root->slug );
+		wp_update_term( $root->term_id, 'product_cat', array( 'name' => 'zz tmp', 'slug' => 'zz-tmp-energia' ) );
 		$chk( 'piezas: oculto sin la categoría', '' === trim( $part( 'solar-piezas' ) ) );
-		wp_update_term( $root->term_id, 'product_cat', array( 'slug' => 'energia-solar' ) );
+		wp_update_term( $root->term_id, 'product_cat', array( 'name' => $orig[0], 'slug' => $orig[1] ) );
 	}
 
 	echo $fail ? "FALLAN:\n - " . implode( "\n - ", $fail ) . "\n" : "OK: $n comprobaciones\n";

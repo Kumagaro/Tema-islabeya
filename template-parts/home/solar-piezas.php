@@ -12,7 +12,7 @@ $islabeya_pieces = islabeya_home_solar_pieces();
 if ( ! $islabeya_pieces['products'] ) {
 	return;
 }
-$islabeya_root = get_term_by( 'slug', 'energia-solar', 'product_cat' );
+$islabeya_root = islabeya_energia_term();
 ?>
 <section class="islabeya-pieces" aria-labelledby="islabeya-h-pieces">
 	<div class="islabeya-home-head">

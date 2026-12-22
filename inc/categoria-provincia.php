@@ -350,9 +350,11 @@ function islabeya_cp_ctx() {
  * @return string[] Párrafos.
  */
 function islabeya_cp_text( WP_Term $cat, WP_Term $prov ) {
-	$file = get_template_directory() . '/content/categoria-provincia/' . sanitize_file_name( $cat->slug ) . '.php';
-	$raw  = is_readable( $file ) ? ( static fn( $f ) => include $f )( $file ) : null;
-	$list = is_array( $raw ) && ! empty( $raw['parrafos'] ) ? (array) $raw['parrafos'] : array();
+	$solar = islabeya_energia_term();
+	$slug  = $solar && (int) $solar->term_id === (int) $cat->term_id ? 'energia' : $cat->slug; // El texto es de la categoría de energía, cualquiera sea su slug.
+	$file  = get_template_directory() . '/content/categoria-provincia/' . sanitize_file_name( $slug ) . '.php';
+	$raw   = is_readable( $file ) ? ( static fn( $f ) => include $f )( $file ) : null;
+	$list  = is_array( $raw ) && ! empty( $raw['parrafos'] ) ? (array) $raw['parrafos'] : array();
 	if ( ! $list || islabeya_pe_scan( $list ) ) {
 		return array();
 	}

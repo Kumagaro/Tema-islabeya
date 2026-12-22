@@ -151,7 +151,7 @@ function islabeya_pe_link_url( $item ) {
 		return $page ? get_permalink( $page ) : '';
 	}
 	if ( ! empty( $item['categoria'] ) ) {
-		$term = get_term_by( 'slug', $item['categoria'], 'product_cat' );
+		$term = 'energia' === $item['categoria'] ? islabeya_energia_term() : get_term_by( 'slug', $item['categoria'], 'product_cat' );
 		$link = $term instanceof WP_Term ? get_term_link( $term ) : '';
 		return is_string( $link ) ? $link : '';
 	}

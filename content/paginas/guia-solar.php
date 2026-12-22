@@ -125,7 +125,7 @@ return array(
 				array(
 					'titulo'    => 'Energía solar y baterías',
 					'texto'     => 'Mira las piezas disponibles.',
-					'categoria' => 'energia-solar',
+					'categoria' => 'energia',
 				),
 				array(
 					'titulo' => 'Cómo se entrega tu pedido',

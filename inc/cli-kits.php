@@ -87,6 +87,103 @@ function islabeya_kits_term( string $name, int $padre, bool $dry ): int {
 }
 
 /**
+ * Categoría raíz de energía (la solar): la que ya existe, buscada por slug «energia» o por nombre «Energía»/«Energia»,
+ * sea cual sea su slug real. Si solo existe «Energía solar» (slug energia-solar, creada por el importador antiguo), esa.
+ *
+ * @param bool $legada Incluir la «Energía solar» antigua como último recurso.
+ * @return WP_Term|null
+ */
+function islabeya_energia_term( bool $legada = true ) {
+	$term = get_term_by( 'slug', 'energia', 'product_cat' );
+	if ( $term instanceof WP_Term ) {
+		return $term;
+	}
+	foreach ( array( 'Energía', 'Energia' ) as $name ) {
+		$found = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'name'       => $name,
+				'parent'     => 0,
+				'hide_empty' => false,
+				'number'     => 1,
+			)
+		);
+		if ( $found && ! is_wp_error( $found ) ) {
+			return $found[0];
+		}
+	}
+	$term = $legada ? get_term_by( 'slug', 'energia-solar', 'product_cat' ) : null;
+	return $term instanceof WP_Term ? $term : null;
+}
+
+/**
+ * Corrige la categoría «Energía solar» duplicada que creó el importador (idempotente, sin tocar productos reales):
+ * si existe «Energía», le pasa las subcategorías y piezas Sako y borra la duplicada vacía; si no, renombra «Energía solar»
+ * a «Energía». Si la duplicada tiene algún producto que no sea Sako, no cambia nada.
+ *
+ * @return bool Siempre true (un solo lote).
+ */
+function islabeya_kits_unify_energia(): bool {
+	$dup = get_term_by( 'slug', 'energia-solar', 'product_cat' );
+	if ( ! $dup instanceof WP_Term || 0 !== (int) $dup->parent ) {
+		return true;
+	}
+	$real = islabeya_energia_term( false );
+	if ( ! $real ) {
+		wp_update_term(
+			$dup->term_id,
+			'product_cat',
+			array(
+				'name' => 'Energía',
+				'slug' => 'energia',
+			)
+		);
+		return true;
+	}
+	$kids = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'parent'     => $dup->term_id,
+			'hide_empty' => false,
+		)
+	);
+	$kids = is_wp_error( $kids ) ? array() : $kids;
+	$ids  = array();
+	foreach ( array_merge( array( $dup ), $kids ) as $t ) {
+		foreach ( get_objects_in_term( $t->term_id, 'product_cat' ) as $pid ) {
+			if ( '' === (string) get_post_meta( (int) $pid, '_islabeya_kit_id', true ) ) {
+				return true; // Producto real: no se toca nada.
+			}
+			$ids[ (int) $t->term_id ][] = (int) $pid;
+		}
+	}
+	foreach ( $kids as $kid ) {
+		$twin = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'name'       => $kid->name,
+				'parent'     => $real->term_id,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+			)
+		);
+		if ( $twin && ! is_wp_error( $twin ) ) {
+			foreach ( $ids[ (int) $kid->term_id ] ?? array() as $pid ) {
+				wp_set_object_terms( $pid, (int) $twin[0], 'product_cat', true );
+			}
+			wp_delete_term( $kid->term_id, 'product_cat' );
+		} else {
+			wp_update_term( $kid->term_id, 'product_cat', array( 'parent' => $real->term_id ) );
+		}
+	}
+	foreach ( $ids[ (int) $dup->term_id ] ?? array() as $pid ) {
+		wp_set_object_terms( $pid, (int) $real->term_id, 'product_cat', true );
+	}
+	wp_delete_term( $dup->term_id, 'product_cat' );
+	return true;
+}
+
+/**
  * Adjunto de la imagen (una sola copia por archivo, compartida entre piezas que usan la misma foto).
  *
  * @param string $file Nombre en assets/import/sako.
@@ -145,17 +242,18 @@ function islabeya_kits_import( array $opts = array() ): array {
 	if ( ! $author ) {
 		throw new RuntimeException( 'No hay usuario vendedor (ni «islabeya» ni administrador).' );
 	}
-	$all = islabeya_kits_items();
-	$out = array(
+	$all  = islabeya_kits_items();
+	$out  = array(
 		'created' => 0,
 		'updated' => 0,
 		'skipped' => 0,
 		'total'   => count( $all ),
 		'log'     => array(),
 	);
-	$set = $opts['limit'] ?? 0 ? array_slice( $all, (int) ( $opts['offset'] ?? 0 ), (int) $opts['limit'] ) : $all;
-	$cat = islabeya_kits_term( 'Energía solar', 0, $dry );
-	$sub = array();
+	$set  = $opts['limit'] ?? 0 ? array_slice( $all, (int) ( $opts['offset'] ?? 0 ), (int) $opts['limit'] ) : $all;
+	$root = islabeya_energia_term( false );
+	$cat  = $root ? (int) $root->term_id : islabeya_kits_term( 'Energía', 0, $dry ); // Nunca una segunda categoría de energía.
+	$sub  = array();
 	foreach ( array( 'Inversores', 'Baterías', 'Accesorios' ) as $name ) {
 		$sub[ $name ] = islabeya_kits_term( $name, $cat, $dry );
 	}

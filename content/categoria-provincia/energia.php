@@ -1,6 +1,6 @@
 <?php
 /**
- * Texto de introducción para «Energía solar en <provincia>» (páginas categoría × provincia). Lo revisa el dueño.
+ * Texto de introducción para «Energía en <provincia>» (páginas categoría × provincia). Lo revisa el dueño.
  * Marcadores: {categoria} y {provincia}. Cualquier `[VERIFICAR: nota]` oculta todo el bloque hasta resolverlo.
  *
  * @package IslaBeya

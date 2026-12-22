@@ -140,8 +140,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		}
 
 		/**
-		 * Siembra la cabecera de las 15 provincias de Cuba. Idempotente: no toca las que ya tienen. Lo dudoso (La Habana)
-		 * o lo que no coincide por nombre se deja sin marcar y se lista.
+		 * Siembra la cabecera de las 15 provincias de Cuba. Idempotente: no toca las que ya tienen. La Habana = La Habana Vieja.
+		 * Lo que no coincide por nombre se deja sin marcar y se lista.
 		 *
 		 * ## OPTIONS
 		 *

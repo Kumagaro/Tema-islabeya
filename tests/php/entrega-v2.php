@@ -50,7 +50,8 @@
 		}
 		$islabeya_chk( 'cabecera de Villa Clara = Santa Clara', islabeya_provincia_cabecera( $vc ) === $sc );
 		$islabeya_chk( 'cabecera de Camagüey = municipio Camagüey', islabeya_provincia_cabecera( $cam ) === $cam_m );
-		$islabeya_chk( 'La Habana sin marcar (por decidir)', 0 === islabeya_provincia_cabecera( $hab ) );
+		$hab_v = $islabeya_term( 'Habana Vieja', $hab );
+		$islabeya_chk( 'cabecera de La Habana = La Habana Vieja', $hab_v && islabeya_provincia_cabecera( $hab ) === $hab_v );
 		$dry = islabeya_cabeceras_seed( true );
 		$islabeya_chk( 'seed idempotente: nada nuevo por marcar', ! $dry['marcadas'] );
 		$islabeya_chk( 'una sola cabecera por provincia', true === islabeya_provincia_set_cabecera( $vc, $sc ) && 1 === count( array_filter( array_keys( islabeya_domicilio_arbol(), $vc, true ), static fn( $c ) => get_term_meta( $c, '_cabecera', true ) ) ) );

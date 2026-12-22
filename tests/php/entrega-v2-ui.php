@@ -24,8 +24,17 @@
 	$pids  = array();
 	$old   = get_current_user_id();
 	$post  = $_POST;
+	$hab_cab = 0;
+	$hab_id  = 0;
 
 	try {
+		// La Habana = La Habana Vieja (dueño); aquí se quita para probar la provincia sin cabecera, y se restaura al acabar.
+		$hab_term = get_term_by( 'name', 'La Habana', 'provincia' );
+		$hab_id   = $hab_term ? (int) $hab_term->term_id : 0;
+		$hab_cab  = $hab_id ? islabeya_provincia_cabecera( $hab_id ) : 0;
+		if ( $hab_id ) {
+			islabeya_provincia_set_cabecera( $hab_id, 0 );
+		}
 		$geo = islabeya_ent_geo();
 		$by  = array();
 		foreach ( $geo as $p ) {
@@ -360,6 +369,9 @@
 		$html_s = ob_get_clean();
 		$chk( 'tarjeta de la tienda', false !== strpos( $html_s, 'Domicilio: tarifas y plazos de mi tienda' ) && false !== strpos( $html_s, 'islabeya-ent-row-tpl' ) );
 	} finally {
+		if ( $hab_id ) {
+			islabeya_provincia_set_cabecera( $hab_id, $hab_cab );
+		}
 		$_POST = $post;
 		wp_set_current_user( $old );
 		foreach ( $pids as $id ) {

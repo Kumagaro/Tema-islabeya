@@ -23,12 +23,67 @@
 		srcset: main.srcset,
 		full: zoomLink.href,
 	};
-	let photos = thumbs.length
-		? thumbs.map((t) => t.dataset.full)
-		: [zoomLink && zoomLink.href].filter(Boolean);
+	// Las miniaturas de vídeo no tienen foto grande: la ampliación solo recorre las fotos.
+	const basePhotos = () => {
+		const full = thumbs.map((t) => t.dataset.full).filter(Boolean);
+		return full.length ? full : [original && original.full].filter(Boolean);
+	};
+	let photos = basePhotos();
 	let current = 0;
 
+	// ---------- Vídeos (archivos con preload="none"; YouTube/Vimeo con fachada: nada de terceros hasta pulsar) ----------
+	const panels = gallery
+		? [...gallery.querySelectorAll('[data-islabeya-video]')]
+		: [];
+	const stage = gallery && gallery.querySelector('.islabeya-gallery__main');
+	const stop = (panel) => {
+		const v = panel.querySelector('video');
+		if (v) {
+			v.pause();
+		}
+		const f = panel.querySelector('iframe');
+		if (f && panel._facade) {
+			f.replaceWith(panel._facade); // Quitar el iframe corta el sonido y deja de hablar con el tercero.
+		}
+	};
+	const leaveVideo = () => {
+		if (!stage || !stage.classList.contains('is-video')) {
+			return;
+		}
+		stage.classList.remove('is-video');
+		panels.forEach((p) => {
+			stop(p);
+			p.hidden = true;
+		});
+	};
+	const showVideo = (i) => {
+		leaveVideo();
+		stage.classList.add('is-video');
+		panels.forEach((p) => {
+			p.hidden = Number(p.dataset.islabeyaVideo) !== i;
+		});
+	};
+	panels.forEach((p) => {
+		const face = p.querySelector('.islabeya-vfacade');
+		if (!face) {
+			return;
+		}
+		face.addEventListener('click', () => {
+			const f = document.createElement('iframe');
+			f.src = face.dataset.embed;
+			f.title = face.dataset.title;
+			f.allow =
+				'autoplay; fullscreen; picture-in-picture; encrypted-media';
+			f.allowFullscreen = true;
+			f.referrerPolicy = 'strict-origin-when-cross-origin';
+			p._facade = face;
+			face.replaceWith(f);
+			f.focus();
+		});
+	});
+
 	const show = (src, srcset, full) => {
+		leaveVideo();
 		main.src = src;
 		if (srcset) {
 			main.srcset = srcset;
@@ -38,16 +93,46 @@
 		zoomLink.href = full;
 	};
 
-	thumbs.forEach((t, i) =>
+	const pick = (t, i) => {
+		thumbs.forEach((o) =>
+			o.setAttribute('aria-pressed', o === t ? 'true' : 'false')
+		);
+		if (t.dataset.video !== undefined) {
+			showVideo(Number(t.dataset.video));
+			return;
+		}
+		current = i;
+		if (main) {
+			show(t.dataset.src, t.dataset.srcset, t.dataset.full);
+		}
+	};
+	thumbs.forEach((t, i) => {
 		t.addEventListener('click', (e) => {
 			e.preventDefault();
-			current = i;
-			thumbs.forEach((o) =>
-				o.setAttribute('aria-pressed', o === t ? 'true' : 'false')
-			);
-			show(t.dataset.src, t.dataset.srcset, t.dataset.full);
-		})
-	);
+			pick(t, i);
+		});
+		// Flechas, Inicio y Fin mueven el foco entre miniaturas; Intro o Espacio eligen (CA4).
+		t.addEventListener('keydown', (e) => {
+			const to = {
+				ArrowRight: i + 1,
+				ArrowDown: i + 1,
+				ArrowLeft: i - 1,
+				ArrowUp: i - 1,
+				Home: 0,
+				End: thumbs.length - 1,
+			}[e.key];
+			if (to !== undefined) {
+				e.preventDefault();
+				thumbs[(to + thumbs.length) % thumbs.length].focus();
+			} else if (e.key === ' ') {
+				e.preventDefault();
+				t.click();
+			}
+		});
+	});
+	if (!main && thumbs.length) {
+		pick(thumbs[0], 0); // Producto sin fotos: se abre el primer vídeo.
+	}
 
 	// ---------- Ampliación (diálogo de core.js) ----------
 	const zoom = document.getElementById('islabeya-zoom');
@@ -89,6 +174,18 @@
 				step(e.key === 'ArrowLeft' ? -1 : 1);
 			}
 		});
+	}
+
+	// Altura real de la barra de migas (también pegajosa): la tarjeta del vendedor se pega justo debajo de ella.
+	const pbar = document.querySelector('.islabeya-pbar');
+	if (pbar) {
+		const setBar = () =>
+			document.documentElement.style.setProperty(
+				'--islabeya-pbar-h',
+				pbar.offsetHeight + 'px'
+			);
+		setBar();
+		window.addEventListener('resize', setBar);
 	}
 
 	// ---------- Cantidad ----------
@@ -240,9 +337,7 @@
 			}
 			if (main && original) {
 				show(original.src, original.srcset, original.full);
-				photos = thumbs.length
-					? thumbs.map((t) => t.dataset.full)
-					: [original.full];
+				photos = basePhotos();
 				thumbs.forEach((t, i) =>
 					t.setAttribute('aria-pressed', i === 0 ? 'true' : 'false')
 				);

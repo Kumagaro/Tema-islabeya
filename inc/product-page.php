@@ -180,3 +180,55 @@ function islabeya_pickup_customer_zone( $product ) {
 		'dias'  => $res['dias'],
 	);
 }
+
+/**
+ * Datos de la tarjeta «Información del vendedor» de la ficha. Solo datos reales de Dokan y del tema; lo que falta
+ * se omite (la plantilla no pinta filas vacías). Sin teléfono, correo ni dirección exacta.
+ *
+ * @param array $store    Resultado de islabeya_product_store().
+ * @param array $delivery Resultado de islabeya_delivery_info() del producto.
+ * @return array{type:string,place:string,rating:float,reviews:int,products:int,since:string,bio:string,pickup:bool,cabecera:bool,home:string}
+ */
+function islabeya_store_card_data( array $store, array $delivery ) {
+	$id     = (int) $store['id'];
+	$info   = dokan_get_store_info( $id );
+	$info   = is_array( $info ) ? $info : array();
+	$state  = ! empty( $info['address']['state'] ) ? (string) $info['address']['state'] : '';
+	$rating = function_exists( 'dokan_get_seller_rating' ) ? dokan_get_seller_rating( $id ) : array();
+	$user   = get_userdata( $id );
+	$count  = 0;
+	foreach ( islabeya_header_stores() as $row ) { // Lista cacheada: tiendas con productos disponibles.
+		if ( (int) $row['id'] === $id ) {
+			$count = (int) $row['count'];
+			break;
+		}
+	}
+	$home = '';
+	if ( ! empty( $delivery['badge'] ) ) { // Los costos de la tienda solo cuentan en los productos de recogida (domicilio por viaje).
+		$rates = islabeya_domicilio_tienda_get( $id );
+		$costs = array();
+		foreach ( array_merge( array( $rates['general'] ), array_values( $rates['provincias'] ), array_values( $rates['municipios'] ) ) as $rate ) {
+			if ( null !== $rate['costo'] ) {
+				$costs[] = (float) $rate['costo'];
+			}
+		}
+		if ( $costs ) {
+			$min  = min( $costs );
+			$cost = $min > 0 ? wp_strip_all_tags( wc_price( $min ) ) : __( 'Gratis', 'temaislabeya' );
+			/* translators: 1: costo (o «Gratis»), 2: nombre de la tienda. */
+			$home = sprintf( count( array_unique( $costs ) ) > 1 ? __( 'Domicilio desde %1$s por viaje de %2$s', 'temaislabeya' ) : __( 'Domicilio: %1$s por viaje de %2$s', 'temaislabeya' ), html_entity_decode( $cost, ENT_QUOTES, 'UTF-8' ), $store['name'] );
+		}
+	}
+	return array(
+		'type'     => islabeya_store_type( $id ),
+		'place'    => implode( ', ', array_filter( array( $store['city'], $state ) ) ),
+		'rating'   => ! empty( $rating['rating'] ) && is_numeric( $rating['rating'] ) ? (float) $rating['rating'] : 0.0,
+		'reviews'  => (int) ( $rating['count'] ?? 0 ),
+		'products' => $count,
+		'since'    => $user && $user->user_registered ? date_i18n( 'F Y', strtotime( $user->user_registered ) ) : '',
+		'bio'      => ! empty( $info['vendor_biography'] ) ? wp_strip_all_tags( (string) $info['vendor_biography'] ) : '',
+		'pickup'   => ! empty( $delivery['badge'] ),
+		'cabecera' => ! empty( $delivery['cabecera'] ),
+		'home'     => $home,
+	);
+}

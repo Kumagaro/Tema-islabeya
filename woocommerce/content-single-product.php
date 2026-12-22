@@ -120,7 +120,7 @@ if ( $product->is_type( 'variable' ) ) {
 					<span><?php islabeya_icon( 'circle-exclamation' ); ?><?php echo esc_html( $islabeya_consulta['aviso'] ); ?></span>
 				</div>
 				<?php if ( $islabeya_consulta['wa'] ) : ?>
-					<a class="islabeya-btn islabeya-btn--block islabeya-pbuy__wa" href="<?php echo esc_url( $islabeya_consulta['wa'] ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><?php esc_html_e( 'Consultar disponibilidad por WhatsApp', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
+					<a class="islabeya-btn islabeya-btn--block islabeya-pbuy__wa" href="<?php echo esc_url( $islabeya_consulta['wa'] ); ?>" target="_blank" rel="noopener nofollow" aria-label="<?php esc_attr_e( 'Consultar disponibilidad por WhatsApp (se abre en una pestaña nueva)', 'temaislabeya' ); ?>"><?php islabeya_icon( 'whatsapp' ); ?><span><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span></a>
 				<?php endif; ?>
 			<?php elseif ( $islabeya_delivery['badge'] ) : ?>
 				<?php
@@ -189,30 +189,7 @@ if ( $product->is_type( 'variable' ) ) {
 		</div>
 
 		<?php if ( $islabeya_store ) : ?>
-			<?php $islabeya_rating = function_exists( 'dokan_get_seller_rating' ) ? dokan_get_seller_rating( $islabeya_store['id'] ) : array( 'rating' => 0 ); ?>
-			<aside class="islabeya-pcard-box islabeya-pvendor" aria-labelledby="islabeya-h-vend">
-				<h2 id="islabeya-h-vend" class="islabeya-pvendor__title"><?php esc_html_e( 'Información del vendedor', 'temaislabeya' ); ?></h2>
-				<div class="islabeya-pvendor__head">
-					<span class="islabeya-pvendor__avatar" aria-hidden="true">
-						<?php if ( $islabeya_store['logo'] ) : ?>
-							<img src="<?php echo esc_url( $islabeya_store['logo'] ); ?>" alt="">
-						<?php else : ?>
-							<span><?php echo esc_html( mb_strtoupper( mb_substr( $islabeya_store['name'], 0, 1 ) ) ); ?></span>
-						<?php endif; ?>
-					</span>
-					<span class="islabeya-pvendor__info">
-						<span class="islabeya-pvendor__name"><?php echo esc_html( $islabeya_store['name'] ); ?></span>
-						<?php if ( $islabeya_store['city'] ) : ?>
-							<span class="islabeya-pvendor__city"><?php echo esc_html( $islabeya_store['city'] ); ?></span>
-						<?php endif; ?>
-						<?php if ( ! empty( $islabeya_rating['rating'] ) && is_numeric( $islabeya_rating['rating'] ) ) : ?>
-							<?php // DV-12: valoración media de la tienda. ?>
-							<span class="islabeya-pvendor__rating"><?php echo wc_get_rating_html( (float) $islabeya_rating['rating'], (int) ( $islabeya_rating['count'] ?? 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce. ?></span>
-						<?php endif; ?>
-					</span>
-				</div>
-				<a class="islabeya-btn islabeya-btn--secondary islabeya-pvendor__more" href="<?php echo esc_url( $islabeya_store['url'] ); ?>"><?php esc_html_e( 'Ver más productos de la tienda', 'temaislabeya' ); ?></a>
-			</aside>
+			<?php get_template_part( 'template-parts/product/vendor-card', null, array( 'store' => $islabeya_store, 'delivery' => $islabeya_delivery, 'product' => $product ) ); ?>
 		<?php endif; ?>
 	</div>
 

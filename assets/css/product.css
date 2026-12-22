@@ -1080,6 +1080,7 @@
 
 /* El flotante de WhatsApp (REF) no se mueve: el CTA de consulta deja hueco debajo para poder subirlo por encima. */
 .islabeya-pbuy__wa {
+	min-height: 44px;
 	margin-bottom: 72px;
 }
 
@@ -1092,4 +1093,208 @@
 .islabeya-pickup--cabecera .islabeya-pickup__title,
 .islabeya-pickup--cabecera .islabeya-icon {
 	color: var(--islabeya-color-cabecera);
+}
+
+/* ---------- Vídeos en la galería ---------- */
+.islabeya-gallery__play {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	pointer-events: none;
+}
+
+.islabeya-gallery__play .islabeya-icon {
+	width: 10px;
+	height: 10px;
+	margin-left: 1px;
+}
+
+.islabeya-gallery__video {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.islabeya-gallery__video[hidden] {
+	display: none;
+}
+
+.islabeya-gallery__video video,
+.islabeya-gallery__video iframe,
+.islabeya-vfacade {
+	box-sizing: border-box;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	max-height: 100%;
+	border: 0;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-ink);
+}
+
+.islabeya-gallery__main.is-video .islabeya-gallery__zoom,
+.islabeya-gallery__main.is-video .islabeya-gallery__off {
+	display: none;
+}
+
+/* Fachada de YouTube/Vimeo: no se carga nada del tercero hasta pulsar. */
+.islabeya-vfacade {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 12px;
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+	cursor: pointer;
+	text-align: center;
+}
+
+.islabeya-vfacade__play {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: var(--islabeya-color-on-brand);
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-vfacade__play .islabeya-icon {
+	width: 20px;
+	height: 20px;
+	margin-left: 3px;
+}
+
+.islabeya-vfacade:hover .islabeya-vfacade__play {
+	background: var(--islabeya-color-brand-pale);
+}
+
+.islabeya-vfacade__text {
+	font-family: var(--islabeya-font-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.islabeya-vfacade__note {
+	max-width: 30ch;
+	color: var(--islabeya-color-brand-pale);
+	font-size: 12px;
+	line-height: 1.35;
+}
+
+.islabeya-vfacade:focus-visible {
+	outline: 2px solid var(--islabeya-color-on-brand);
+	outline-offset: -5px;
+}
+
+/* ---------- Tarjeta del vendedor: datos de la tienda ---------- */
+.islabeya-pvendor__rating {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 8px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+}
+
+.islabeya-pvendor__bio {
+	display: -webkit-box;
+	margin: 0;
+	overflow: hidden;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+	line-height: 1.45;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+.islabeya-pvendor__ways {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 12px 0;
+	border-top: 1px solid var(--islabeya-color-border);
+	border-bottom: 1px solid var(--islabeya-color-border);
+	list-style: none;
+	font-size: 14px;
+}
+
+.islabeya-pvendor__ways li {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-pvendor__ways .islabeya-icon {
+	flex-shrink: 0;
+	width: 16px;
+	height: 14px;
+	margin-top: 3px;
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pvendor__facts {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	font-size: 14px;
+}
+
+.islabeya-pvendor__facts div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.islabeya-pvendor__facts dt {
+	color: var(--islabeya-color-text-secondary);
+}
+
+.islabeya-pvendor__facts dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+}
+
+/* Escritorio: contenido y tarjeta en dos columnas; la tarjeta se queda pegada bajo las barras pegajosas mientras
+   se recorren Características, Descripción y Valoraciones, y se suelta al acabar el bloque. */
+@media (min-width: 1024px) {
+	.islabeya-pdetails {
+		flex-wrap: nowrap;
+	}
+
+	.islabeya-pdetails__main {
+		flex: 1 1 0;
+	}
+
+	.islabeya-pvendor {
+		position: sticky;
+		top: calc(var(--islabeya-header-h, 124px) + var(--islabeya-pbar-h, 60px) + 16px);
+		flex: 0 0 320px;
+		align-self: flex-start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-vfacade,
+	.islabeya-vfacade__play {
+		transition: none;
+	}
 }

@@ -350,7 +350,7 @@ function islabeya_provincia_set_cabecera( $provincia_id, $municipio_id ) {
 
 /**
  * Siembra la cabecera de cada provincia leyendo la taxonomía. Idempotente: no toca las que ya tienen una. No adivina:
- * si el nombre no coincide con exactamente un municipio, o la cabecera está por decidir (La Habana), la deja sin marcar.
+ * si el nombre no coincide con exactamente un municipio, la deja sin marcar. La Habana = municipio «Habana Vieja», La Habana Vieja (decisión del dueño, 2026-12-22).
  *
  * @param bool $dry Solo calcular.
  * @return array{marcadas:array<string,string>,ya:array<string,string>,pendientes:array<string,string>} Por nombre de provincia.
@@ -359,7 +359,7 @@ function islabeya_cabeceras_seed( $dry = false ) {
 	$norm = static function ( $s ) {
 		return strtolower( remove_accents( trim( (string) $s ) ) );
 	};
-	// Capital de cada provincia (null = por decidir). Mayabeque: San José de las Lajas; Granma: Bayamo; Villa Clara: Santa Clara.
+	// Capital de cada provincia (null = por decidir; hoy ninguna). Mayabeque: San José de las Lajas; Granma: Bayamo; Villa Clara: Santa Clara.
 	$map   = array(
 		'artemisa'         => 'artemisa',
 		'camaguey'         => 'camaguey',
@@ -368,7 +368,7 @@ function islabeya_cabeceras_seed( $dry = false ) {
 		'granma'           => 'bayamo',
 		'guantanamo'       => 'guantanamo',
 		'holguin'          => 'holguin',
-		'la habana'        => null,
+		'la habana'        => 'habana vieja',
 		'las tunas'        => 'las tunas',
 		'matanzas'         => 'matanzas',
 		'mayabeque'        => 'san jose de las lajas',
@@ -656,19 +656,71 @@ function islabeya_delivery_info_recogida( array $info, $product, $province, $mun
 }
 
 /**
+ * Reparto del domicilio en «viajes»: una tienda cobra UN solo viaje por pedido, sean 1 o 10 productos o unidades. Una línea
+ * cuyo costo viene del propio producto (origen `producto*`) no entra en el viaje: paga su costo una sola vez por producto
+ * (no por unidad) y se suma. Las demás comparten el viaje (costo de la tienda o del tema; si difieren, el mayor), que se
+ * asigna a la primera de ellas.
+ *
+ * @param array[] $rows Líneas de domicilio: key, vendor_id, product_id, costo, origen.
+ * @return array<int,array{viaje:float,amount:float,lines:array<string,array{propio:bool,primero:bool,cobro:float}>}> Por vendedor.
+ */
+function islabeya_domicilio_viajes( array $rows ) {
+	$out  = array();
+	$seen = array();
+	foreach ( $rows as $r ) {
+		$v      = (int) $r['vendor_id'];
+		$propio = 0 === strpos( (string) $r['origen'], 'producto' );
+		$out[ $v ] = $out[ $v ] ?? array(
+			'viaje'  => 0.0,
+			'amount' => 0.0,
+			'lines'  => array(),
+		);
+		if ( $propio ) {
+			$primero = empty( $seen[ $v ]['p'][ $r['product_id'] ] );
+			$seen[ $v ]['p'][ $r['product_id'] ] = true;
+			$cobro   = $primero ? (float) $r['costo'] : 0.0;
+		} else {
+			$primero = empty( $seen[ $v ]['viaje'] );
+			if ( $primero ) {
+				$seen[ $v ]['viaje'] = (string) $r['key'];
+			}
+			$out[ $v ]['viaje'] = max( $out[ $v ]['viaje'], (float) $r['costo'] );
+			$cobro   = 0.0;
+		}
+		$out[ $v ]['lines'][ $r['key'] ] = array(
+			'propio'  => $propio,
+			'primero' => $primero,
+			'cobro'   => $cobro,
+		);
+	}
+	foreach ( $out as $v => $t ) {
+		$total = $t['viaje']; // 0 si ninguna línea comparte viaje.
+		if ( ! empty( $seen[ $v ]['viaje'] ) ) {
+			$out[ $v ]['lines'][ $seen[ $v ]['viaje'] ]['cobro'] = $t['viaje'];
+		}
+		foreach ( $t['lines'] as $l ) {
+			$total += $l['cobro'];
+		}
+		$out[ $v ]['amount'] = round( $total, 2 );
+	}
+	return $out;
+}
+
+/**
  * Cargos de domicilio por tienda para un carrito, listos para `WC()->cart->add_fee()` (no los aplica). Solo cuentan las
- * líneas de recogida que el cliente eligió «domicilio» y cuya zona lo admite. Importe de la tienda = suma del costo de
- * cada línea (no se multiplica por la cantidad); plazo de la tienda = el más largo de sus líneas. Esa convención (por
- * confirmar con el usuario) vive solo aquí: para cobrar por unidad o un máximo por tienda, filtro `islabeya_domicilio_cart_fees`.
+ * líneas de recogida que el cliente eligió «domicilio» y cuya zona lo admite. Regla del viaje (ver
+ * islabeya_domicilio_viajes()): un cargo por tienda y pedido, sin importar productos ni unidades; el producto con costo
+ * propio se cobra aparte, una vez. Plazo de la tienda = el más largo de sus líneas.
  *
  * @param array[]  $items        Líneas con `product_id` (y `variation_id`) o `data` (WC_Product), como `WC()->cart->get_cart()`.
  * @param int      $provincia_id Provincia de envío.
  * @param int      $municipio_id Municipio de envío (0 = cabecera).
  * @param string[] $choices      Por clave de línea: `domicilio` o `recogida` (por defecto).
- * @return array[] Cada una: vendor_id, store, label, amount (float; puede ser 0), dias {min,max}, lines (key, product_id, costo, dias, origen, ambito).
+ * @return array[] Cada una: vendor_id, store, label, amount (float; puede ser 0), viaje (float), dias {min,max}, lines (key, product_id, costo, dias, origen, ambito, propio, primero, cobro).
  */
 function islabeya_domicilio_cart_fees( array $items, $provincia_id, $municipio_id, array $choices ) {
 	$fees = array();
+	$rows = array();
 	foreach ( $items as $key => $item ) {
 		if ( 'domicilio' !== ( $choices[ $key ] ?? 'recogida' ) ) {
 			continue;
@@ -691,6 +743,7 @@ function islabeya_domicilio_cart_fees( array $items, $provincia_id, $municipio_i
 				/* translators: %s: nombre de la tienda */
 				'label'     => sprintf( __( 'Domicilio – %s', 'temaislabeya' ), $store ),
 				'amount'    => 0.0,
+				'viaje'     => 0.0,
 				'dias'      => array(
 					'min' => 0,
 					'max' => 0,
@@ -698,7 +751,6 @@ function islabeya_domicilio_cart_fees( array $items, $provincia_id, $municipio_i
 				'lines'     => array(),
 			);
 		}
-		$fees[ $vendor ]['amount']      = round( $fees[ $vendor ]['amount'] + $r['costo'], 2 );
 		$fees[ $vendor ]['dias']['min'] = max( $fees[ $vendor ]['dias']['min'], $r['dias']['min'] );
 		$fees[ $vendor ]['dias']['max'] = max( $fees[ $vendor ]['dias']['max'], $r['dias']['max'] );
 		$fees[ $vendor ]['lines'][]     = array(
@@ -709,9 +761,23 @@ function islabeya_domicilio_cart_fees( array $items, $provincia_id, $municipio_i
 			'origen'     => $r['origen'],
 			'ambito'     => $r['ambito'],
 		);
+		$rows[]                         = array(
+			'key'        => (string) $key,
+			'vendor_id'  => $vendor,
+			'product_id' => $id,
+			'costo'      => $r['costo'],
+			'origen'     => $r['origen'],
+		);
+	}
+	foreach ( islabeya_domicilio_viajes( $rows ) as $vendor => $t ) {
+		$fees[ $vendor ]['amount'] = $t['amount'];
+		$fees[ $vendor ]['viaje']  = $t['viaje'];
+		foreach ( $fees[ $vendor ]['lines'] as $i => $l ) {
+			$fees[ $vendor ]['lines'][ $i ] += $t['lines'][ (string) $l['key'] ];
+		}
 	}
 	/**
-	 * Cargos por tienda ya calculados: permite cambiar la convención (por unidad, máximo por tienda…) sin tocar el checkout.
+	 * Cargos por tienda ya calculados: permite cambiar la convención sin tocar el checkout.
 	 *
 	 * @param array[] $fees         Cargos (ver el retorno de la función).
 	 * @param array[] $items        Líneas del carrito.

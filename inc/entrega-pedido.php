@@ -99,7 +99,7 @@ function islabeya_entrega_linea_vista( $item, $order ) {
 				$rows[] = $d['destino']['municipio'] ? sprintf( /* translators: %s: municipio */ __( 'Se entrega en %s', 'temaislabeya' ), $d['destino']['municipio'] ) : '';
 				$rows[] = $d['nota'];
 			} else {
-				$rows[] = $d['etiqueta'] . ( $r1d ? ' · ' . wp_strip_all_tags( html_entity_decode( islabeya_entrega_precio( $d['costo'], $order->get_currency() ), ENT_QUOTES, 'UTF-8' ) ) : '' );
+				$rows[] = $d['etiqueta'] . ( $r1d ? ' · ' . wp_strip_all_tags( html_entity_decode( islabeya_entrega_costo_html( $d, $order->get_currency() ), ENT_QUOTES, 'UTF-8' ) ) : '' );
 				$rows[] = $r1d ? $place : '';
 				$rows[] = $d['nota'];
 			}

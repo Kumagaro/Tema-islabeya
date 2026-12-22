@@ -229,6 +229,25 @@ function islabeya_checkout_estado( $province = null, $municipio = null, $choices
 		++$estado['formas'][ $line['forma'] ];
 		$estado['lineas'][ $key ] = $line;
 	}
+	// Domicilio por viaje: un cargo por tienda; las líneas llevan su parte para pintarlo igual en todas partes.
+	$rows = array();
+	foreach ( $estado['lineas'] as $key => $l ) {
+		if ( 'R1' === $l['rule'] && 'domicilio' === $l['forma'] && $l['valida'] ) {
+			$rows[] = array(
+				'key'        => (string) $key,
+				'vendor_id'  => $l['vendor_id'],
+				'product_id' => $l['product_id'],
+				'costo'      => $l['costo'],
+				'origen'     => $l['origen'],
+			);
+		}
+	}
+	foreach ( islabeya_domicilio_viajes( $rows ) as $t ) {
+		foreach ( $t['lines'] as $key => $v ) {
+			$estado['lineas'][ $key ]['viaje'] = $v;
+			$estado['lineas'][ $key ]['costo'] = $v['cobro'];
+		}
+	}
 	$estado['n_formas'] = count( array_filter( $estado['formas'] ) );
 	$estado['recogida'] = $estado['formas']['recogida'] > 0;
 
@@ -332,6 +351,11 @@ function islabeya_checkout_guardar_entrega_linea( $item, $key ) {
 		'origen'   => $l['origen'],
 		'nota'     => $l['nota'],
 		'destino'  => $l['destino'],
+		'viaje'    => isset( $l['viaje'] ) ? array(
+			'tienda'  => $l['tienda'],
+			'propio'  => $l['viaje']['propio'],
+			'primero' => $l['viaje']['primero'],
+		) : null,
 		'tienda'   => 'recogida' === $l['forma'] && $pk ? array(
 			'vendor_id' => $pk['vendor_id'],
 			'nombre'    => $pk['tienda'],
@@ -388,6 +412,11 @@ function islabeya_order_line_delivery( $item ) {
 			'municipio'    => '',
 		),
 		'tienda'   => (array) ( $d['tienda'] ?? array() ),
+		'viaje'    => isset( $d['viaje']['primero'] ) ? array(
+			'tienda'  => (string) ( $d['viaje']['tienda'] ?? '' ),
+			'propio'  => ! empty( $d['viaje']['propio'] ),
+			'primero' => ! empty( $d['viaje']['primero'] ),
+		) : null, // Pedidos anteriores: costo por línea, sin «viaje».
 	);
 }
 
@@ -415,6 +444,7 @@ function islabeya_order_entrega_lineas( $order ) {
 			'costo'    => $d['costo'],
 			'dias'     => $d['dias'],
 			'destino'  => $d['destino'],
+			'viaje'    => $d['viaje'],
 			'pickup'   => $d['tienda'] ? array(
 				'tienda'    => $d['tienda']['nombre'] ?? '',
 				'direccion' => $d['tienda']['direccion'] ?? '',

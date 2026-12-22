@@ -48,6 +48,32 @@ function islabeya_entrega_precio( $costo, $moneda = '' ) {
 }
 
 /**
+ * Costo del domicilio de una línea (HTML). Por viaje: la primera línea de la tienda lleva el costo del viaje y las demás
+ * «Incluido en el viaje»; el producto con costo propio lo lleva él. Líneas sin `viaje` (pedidos antiguos): su costo.
+ *
+ * @param array  $l      Línea (carrito, o pedido con `viaje`).
+ * @param string $moneda Moneda del pedido.
+ * @return string
+ */
+function islabeya_entrega_costo_html( array $l, $moneda = '' ) {
+	$v      = $l['viaje'] ?? null;
+	$tienda = is_array( $v ) ? (string) ( $v['tienda'] ?? ( $l['tienda'] ?? '' ) ) : '';
+	$precio = '<strong>' . wp_kses_post( islabeya_entrega_precio( $l['costo'], $moneda ) ) . '</strong>';
+	if ( ! is_array( $v ) ) {
+		return $precio;
+	}
+	if ( $v['propio'] ) {
+		return $v['primero'] ? $precio : esc_html__( 'Incluido en el costo de este producto', 'temaislabeya' );
+	}
+	if ( ! $v['primero'] ) {
+		/* translators: %s: tienda */
+		return esc_html( $tienda ? sprintf( __( 'Incluido en el viaje de %s', 'temaislabeya' ), $tienda ) : __( 'Incluido en el viaje', 'temaislabeya' ) );
+	}
+	/* translators: %s: tienda */
+	return $precio . ' ' . esc_html( $tienda ? sprintf( __( 'por viaje de %s', 'temaislabeya' ), $tienda ) : __( 'por viaje', 'temaislabeya' ) );
+}
+
+/**
  * Plazo en días: «a a b días».
  *
  * @param array{min:int,max:int} $dias Días.
@@ -111,7 +137,7 @@ function islabeya_entrega_detalle_html( array $l, array $args ) {
 	if ( 'domicilio' === $l['forma'] ) {
 		$out .= '<span class="islabeya-entrega__dato">' . esc_html( $l['etiqueta'] );
 		if ( $r1d ) {
-			$out .= ' · <strong>' . wp_kses_post( islabeya_entrega_precio( $l['costo'], $args['moneda'] ) ) . '</strong>';
+			$out .= ' · ' . islabeya_entrega_costo_html( $l, $args['moneda'] );
 		}
 		$out  .= '</span>';
 		$lugar = implode( ', ', array_filter( array( $l['destino']['municipio'] ?? '', $l['destino']['provincia'] ?? '' ) ) );
@@ -175,7 +201,7 @@ function islabeya_entrega_eleccion_html( array $l ) {
 					<span>
 						<?php
 						echo ( $op['desde'] ? esc_html__( 'Desde', 'temaislabeya' ) . ' ' : '' ) . wp_kses_post( islabeya_entrega_precio( $op['costo'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce.
-						echo esc_html( ' · ' . islabeya_entrega_dias( $op['dias'] ) );
+						echo esc_html( ( 0 === strpos( (string) $op['origen'], 'producto' ) ? '' : ' ' . __( 'por viaje', 'temaislabeya' ) ) . ' · ' . islabeya_entrega_dias( $op['dias'] ) );
 						?>
 					</span>
 					<span>
@@ -445,7 +471,7 @@ function islabeya_cart_entrega_html( $l ) {
 			}
 		}
 		$desde  = count( array_unique( $todos ) ) > 1 ? esc_html__( 'Domicilio desde', 'temaislabeya' ) : esc_html__( 'Domicilio', 'temaislabeya' );
-		$extra .= '<span class="islabeya-entrega__dato">' . $desde . ' <strong>' . wp_kses_post( islabeya_entrega_precio( (float) $min ) ) . '</strong>'
+		$extra .= '<span class="islabeya-entrega__dato">' . $desde . ' <strong>' . wp_kses_post( islabeya_entrega_precio( (float) $min ) ) . '</strong> ' . esc_html__( 'por viaje', 'temaislabeya' )
 			. ( $dias[1] ? ' · <strong class="islabeya-entrega__plazo">' . esc_html(
 				islabeya_entrega_dias(
 					array(

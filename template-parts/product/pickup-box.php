@@ -85,5 +85,6 @@ $islabeya_days  = static function ( $d ) {
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		<p class="islabeya-pickup__nota"><?php esc_html_e( 'El domicilio se cobra una sola vez por pedido y tienda (por viaje), sean 1 o más productos.', 'temaislabeya' ); ?></p>
 	<?php endif; ?>
 </section>

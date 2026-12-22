@@ -1011,6 +1011,11 @@
 	gap: 8px;
 }
 
+.islabeya-pickup__nota {
+	margin: 0;
+	font-size: 13px;
+}
+
 .islabeya-pickup__you {
 	margin: 0;
 	padding: 8px 10px;

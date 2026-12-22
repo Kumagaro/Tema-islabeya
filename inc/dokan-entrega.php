@@ -795,6 +795,7 @@ function islabeya_ent_product_block( $post_id, $current ) {
 			);
 			?>
 			<p class="islabeya-ent-help"><?php esc_html_e( 'Manda el más específico: el municipio sobre la provincia, la provincia sobre el costo general del producto, y el producto sobre las tarifas de tu tienda. Lo que dejes vacío se hereda del siguiente nivel.', 'temaislabeya' ); ?>
+				<?php esc_html_e( 'Si no pones un costo propio aquí, este producto va en el viaje de tu tienda (se cobra una sola vez por pedido, sean 1 o 10 productos). Si lo pones, el producto se cobra aparte: su costo, una sola vez por pedido y no por unidad.', 'temaislabeya' ); ?>
 				<?php if ( function_exists( 'dokan_get_navigation_url' ) ) : ?>
 					<a href="<?php echo esc_url( dokan_get_navigation_url( 'settings/store' ) ); ?>#islabeya-set-dom-title" target="_blank" rel="noopener"><?php esc_html_e( 'Tarifas de mi tienda', 'temaislabeya' ); ?><span class="islabeya-sr-only"> <?php esc_html_e( '(se abre en una pestaña nueva)', 'temaislabeya' ); ?></span></a>
 				<?php endif; ?>
@@ -935,6 +936,7 @@ function islabeya_ent_store_card( $vendor_id ) {
 				<ol class="islabeya-ent-order">
 					<li><?php esc_html_e( 'Lo que pongas en el propio producto manda sobre tu tienda.', 'temaislabeya' ); ?></li>
 					<li><?php esc_html_e( 'El municipio manda sobre la provincia, y la provincia sobre la tarifa general.', 'temaislabeya' ); ?></li>
+					<li><?php esc_html_e( 'El costo de tu tienda es el costo por viaje: se cobra una sola vez por pedido, sean 1 o 10 productos o unidades. Los productos con costo propio se cobran aparte.', 'temaislabeya' ); ?></li>
 				</ol>
 				<p>
 					<?php

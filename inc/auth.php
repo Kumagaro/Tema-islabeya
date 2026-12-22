@@ -853,3 +853,12 @@ function islabeya_auth_meta_description() {
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $texts[ $screen ] ?? $texts['login'] ) );
 }
 add_action( 'wp_head', 'islabeya_auth_meta_description', 1 );
+
+/** La página antigua /olvide-mi-contrasena/ (shortcode de otro plugin, con cabecera y pie) lleva a la pantalla de recuperar. */
+function islabeya_legacy_lost_password_redirect() {
+	if ( is_page( 'olvide-mi-contrasena' ) ) {
+		wp_safe_redirect( islabeya_page_url( 'lost-password' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'islabeya_legacy_lost_password_redirect', 1 );

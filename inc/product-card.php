@@ -128,7 +128,7 @@ function islabeya_enqueue_product_card() {
 				'favOne'  => _n( 'Favoritos, %d guardado', 'Favoritos, %d guardados', 1, 'temaislabeya' ),
 				/* translators: %d: número de favoritos. */
 				'favMany' => _n( 'Favoritos, %d guardado', 'Favoritos, %d guardados', 2, 'temaislabeya' ),
-				'error'   => __( 'No se pudo actualizar tus favoritos. Inténtalo de nuevo.', 'temaislabeya' ),
+				'error'   => __( 'No se pudo actualizar favoritos', 'temaislabeya' ),
 			)
 		);
 	}

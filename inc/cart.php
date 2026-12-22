@@ -169,7 +169,7 @@ function islabeya_enqueue_cart() {
 			'cartUrl' => wc_get_cart_url(),
 			'removed' => __( 'Quitado del carrito', 'temaislabeya' ),
 			'deleted' => __( 'Producto eliminado del carrito', 'temaislabeya' ),
-			'error'   => __( 'No hemos podido actualizar tu carrito. Inténtalo de nuevo.', 'temaislabeya' ),
+			'error'   => __( 'No se pudo actualizar el carrito', 'temaislabeya' ),
 			/* translators: 1: producto, 2: unidades. */
 			'qtyNow'  => __( 'Cantidad de %1$s: %2$s', 'temaislabeya' ),
 		)

@@ -153,7 +153,10 @@
 		if (icon) {
 			box.appendChild(icon.content.cloneNode(true));
 		}
-		box.appendChild(document.createTextNode(message));
+		const text = document.createElement('span');
+		text.className = 'islabeya-toast__text';
+		text.textContent = message;
+		box.appendChild(text);
 		region.replaceChildren(box);
 		toastTimer = setTimeout(() => region.replaceChildren(), TOAST_MS);
 	}

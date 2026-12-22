@@ -111,15 +111,25 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	box-sizing: border-box;
+	width: max-content;
 	max-width: calc(100% - 32px);
 	padding: 12px 18px;
 	border-radius: var(--islabeya-radius-md);
 	background: var(--islabeya-color-brand-strong); /* DV-01 C1 */
 	color: var(--islabeya-color-on-brand);
 	box-shadow: var(--islabeya-shadow-toast);
-	font-size: 14px;
+	/* Una sola línea: la letra baja en pantallas estrechas (320 px) y, como último recurso, se recorta. */
+	font-size: clamp(12px, 3.6vw, 14px);
 	font-weight: 600;
+	white-space: nowrap;
 	transform: translateX(-50%);
+}
+
+.islabeya-toast__text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .islabeya-toast .islabeya-icon {

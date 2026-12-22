@@ -237,6 +237,12 @@
 			$redir = $e->getMessage();
 		}
 		$chk( 'about: 301 al publicar sobre-nosotros', 0 === strpos( $redir, get_permalink( $about->ID ) . '|301' ), $redir );
+		$foot = static function () {
+			ob_start();
+			get_footer();
+			return ob_get_clean();
+		};
+		$chk( 'pie: enlaza Sobre nosotros al publicarla', false !== strpos( $foot(), 'href="' . get_permalink( $about->ID ) . '"' ) );
 		$_SERVER['REQUEST_URI'] = '/otra/';
 		$redir                  = '';
 		try {
@@ -252,6 +258,7 @@
 			)
 		);
 		remove_filter( 'wp_redirect', $thrower, 1 );
+		$chk( 'pie: sin enlace con la página en borrador', false === strpos( $foot(), '>Sobre nosotros<' ) );
 	} finally {
 		$cleanup();
 	}

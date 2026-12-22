@@ -250,6 +250,34 @@
 		);
 	}
 
+	// El resumen no tiene scroll: si no cabe en la pantalla, primero se compacta (los avisos pasan al paso 3, donde ya están)
+	// y, si aun así no cabe en escritorio, deja de ser fijo y baja con la página.
+	function ajustarLateral() {
+		const side = q('.islabeya-armador__side');
+		if (!side) {
+			return;
+		}
+		const lim = () => window.innerHeight - (parseFloat(window.getComputedStyle(side).top) || 0) - 16;
+		side.classList.remove('is-compacto', 'is-alto');
+		root.classList.remove('is-compacto');
+		if (side.offsetHeight > lim()) {
+			side.classList.add('is-compacto');
+			root.classList.add('is-compacto');
+			side.classList.toggle('is-alto', side.offsetHeight > lim());
+		}
+	}
+	// Hoja móvil: misma idea; solo si de verdad no cabe en la pantalla (el desplazamiento queda como red de seguridad).
+	function ajustarHoja() {
+		sheet.classList.remove('is-compacto');
+		if (sheet.open && sheet.scrollHeight > sheet.clientHeight) {
+			sheet.classList.add('is-compacto');
+		}
+	}
+	window.addEventListener('resize', () => {
+		ajustarLateral();
+		ajustarHoja();
+	});
+
 	function pintarResumen() {
 		const ok = !kit.vacio && !!kit.elegida;
 		qa('[data-armador-res]').forEach((el) => {
@@ -258,6 +286,8 @@
 		qa('[data-armador-copiar]').forEach((b) => {
 			b.disabled = !ok;
 		});
+		ajustarLateral();
+		ajustarHoja();
 		const bar = q('[data-armador-bar]');
 		if (bar) {
 			bar.hidden = !ok;
@@ -414,6 +444,7 @@
 			opener = b;
 			sheet.showModal();
 			document.documentElement.style.overflow = 'hidden';
+			ajustarHoja();
 		} else if (b.hasAttribute('data-armador-cerrar')) {
 			cerrar();
 		}
@@ -431,23 +462,19 @@
 		}
 	});
 
-	// Copiar con aviso: el botón cambia de texto ~2 s y la región aria-live lo dice; sin portapapeles se prueba
+	// Copiar con aviso: sale como toast (región aria-live del tema); sin portapapeles se prueba
 	// execCommand y, si tampoco, se deja el texto seleccionado para copiarlo a mano.
 	function copiar(texto, b) {
 		const box = b.closest('[data-armador-acts]');
 		const msg = q('[data-armador-copied]', box);
-		const orig = b.dataset.t || (b.dataset.t = b.textContent);
 		const aviso = b.dataset.armadorCopiar === 'enlace' ? '¡Enlace copiado!' : '¡Resumen copiado!';
 		const ok = () => {
-			b.textContent = aviso;
-			b.classList.add('is-ok');
-			msg.textContent = aviso;
-			window.clearTimeout(b.tm);
-			b.tm = window.setTimeout(() => {
-				b.textContent = orig;
-				b.classList.remove('is-ok');
-				msg.textContent = '';
-			}, 2000);
+			msg.textContent = '';
+			if (window.islabeyaCore) {
+				window.islabeyaCore.toast(aviso);
+			} else {
+				msg.textContent = aviso; // sin el componente de toasts, el aviso queda en la región aria-live
+			}
 		};
 		const manual = () => {
 			msg.textContent = 'No se pudo copiar solo. Selecciona este texto y cópialo (mantén pulsado o Ctrl+C):';

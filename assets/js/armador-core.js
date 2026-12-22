@@ -12,7 +12,7 @@
 	// Equipos típicos: vatios en marcha, fracción del tiempo que consume, horas al día y pico de arranque.
 	const EQUIPOS = [
 		{ id: 'refri', n: 'Refrigerador', w: 150, d: 0.4, h: 24, s: 600 },
-		{ id: 'cong', n: 'Congelador', w: 120, d: 0.45, h: 24, s: 500 },
+		{ id: 'cong', n: 'Nevera', w: 120, d: 0.45, h: 24, s: 500 },
 		{ id: 'vent', n: 'Ventilador', w: 60, d: 1, h: 10 },
 		{ id: 'luz', n: 'Bombillo LED', w: 10, d: 1, h: 6 },
 		{ id: 'tv', n: 'Televisor', w: 60, d: 1, h: 4 },
@@ -37,7 +37,7 @@
 			h: 8,
 			s: 2500,
 		},
-		{ id: 'motor', n: 'Motor del agua', w: 750, d: 1, h: 0.5, s: 2200 },
+		{ id: 'motor', n: 'Turbina de agua', w: 750, d: 1, h: 0.5, s: 2200 },
 		{ id: 'otro', n: 'Otro equipo', w: 100, d: 1, h: 4 },
 	];
 	const TIPICA = {

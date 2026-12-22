@@ -39,7 +39,7 @@ $islabeya_acts   = static function () use ( $islabeya_data ) {
 		<?php endif; ?>
 		<div class="islabeya-armador__copy">
 			<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-copiar="resumen"><?php esc_html_e( 'Copiar resumen', 'temaislabeya' ); ?></button>
-			<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-copiar="enlace"><?php esc_html_e( 'Copiar enlace de este kit', 'temaislabeya' ); ?></button>
+			<button type="button" class="islabeya-btn islabeya-btn--light" data-armador-copiar="enlace"><?php esc_html_e( 'Copiar enlace', 'temaislabeya' ); ?></button>
 		</div>
 		<p class="islabeya-armador__copied" aria-live="polite" data-armador-copied></p>
 	</div>

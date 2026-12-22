@@ -106,8 +106,10 @@ for ( const ancho of [ 375, 768, 1280 ] ) {
 			await expect( barra ).toBeVisible();
 			await expect( barra ).toContainText( /Total ≈/ );
 			expect( await barra.evaluate( ( el ) => getComputedStyle( el ).position ) ).toBe( 'fixed' );
-			// El botón flotante de WhatsApp de la REF sigue donde estaba.
-			await expect( page.locator( '.islabeya-whatsapp' ) ).toBeVisible();
+			// En el armador no hay botón flotante de WhatsApp (decisión del dueño): «Consultar» de la barra queda libre.
+			await expect( page.locator( '.islabeya-whatsapp' ) ).toHaveCount( 0 );
+			const consultar = await barra.locator( '.islabeya-btn' ).boundingBox();
+			expect( consultar.x + consultar.width ).toBeGreaterThan( ancho - 24 - 1 );
 			const abrir = page.locator( '[data-armador-abrir]' );
 			// Con el aviso de cookies real (solo en la copia de producción) la barra queda por encima y nada la tapa.
 			const aviso = page.locator( '#cookie-notice:visible' );
@@ -125,16 +127,19 @@ for ( const ancho of [ 375, 768, 1280 ] ) {
 			await expect( abrir ).toBeFocused();
 		} );
 
-		test( 'copiar enlace avisa: botón «¡Enlace copiado!», región aria-live y vuelta al texto', async ( { page } ) => {
+		test( 'copiar enlace avisa con un toast de una línea; el botón no cambia de texto', async ( { page } ) => {
 			await page.goto( `${ url }#e=refri.1.24.150&h=6&p=no` );
 			await page.context().grantPermissions( [ 'clipboard-read', 'clipboard-write' ] ).catch( () => {} );
 			const res = await resumen( page, ancho );
-			const boton = res.getByRole( 'button', { name: 'Copiar enlace de este kit' } );
+			const boton = res.getByRole( 'button', { name: 'Copiar enlace', exact: true } );
 			await boton.click();
 			await expect( res.locator( '[data-armador-copied]' ) ).toHaveAttribute( 'aria-live', 'polite' );
-			await expect( res.locator( '[data-armador-copied]' ) ).toHaveText( '¡Enlace copiado!' );
-			await expect( res.getByRole( 'button', { name: '¡Enlace copiado!' } ) ).toBeVisible();
-			await expect( res.getByRole( 'button', { name: 'Copiar enlace de este kit' } ) ).toBeVisible( { timeout: 5000 } );
+			const toast = page.locator( '#islabeya-toast-region[role="status"] .islabeya-toast' );
+			await expect( toast ).toHaveText( '¡Enlace copiado!' );
+			expect( await toast.evaluate( ( el ) => el.getBoundingClientRect().height < 56 ) ).toBe( true );
+			await expect( boton ).toHaveText( 'Copiar enlace' );
+			await res.getByRole( 'button', { name: 'Copiar resumen' } ).click();
+			await expect( toast ).toHaveText( '¡Resumen copiado!' );
 		} );
 
 		test( 'sin inversor que cubra: avisa, da la opción más cercana y propone una acción', async ( { page } ) => {
@@ -192,7 +197,7 @@ test.describe( 'copiar sin portapapeles', () => {
 		} );
 		await page.goto( `${ url }#e=refri.1.24.150&h=6&p=no` );
 		const side = page.locator( '.islabeya-armador__side' );
-		await side.getByRole( 'button', { name: 'Copiar enlace de este kit' } ).click();
+		await side.getByRole( 'button', { name: 'Copiar enlace', exact: true } ).click();
 		await expect( side.locator( '[data-armador-copied]' ) ).toContainText( 'No se pudo copiar solo' );
 		await expect( side.locator( 'textarea.islabeya-armador__manual' ) ).toHaveValue( /#e=refri/ );
 	} );
@@ -240,9 +245,35 @@ test( 'sin número de WhatsApp no hay botón y queda el resumen copiable', async
 	}
 } );
 
+// Resumen completo, sin scroll (ni de la columna ni interno), con la casa típica a 1280×720, 1366×768 y 375×667.
+for ( const [ w, h ] of [ [ 1280, 720 ], [ 1366, 768 ], [ 375, 667 ] ] ) {
+	test( `resumen sin scroll a ${ w }×${ h }`, async ( { page } ) => {
+		await page.setViewportSize( { width: w, height: h } );
+		await page.goto( url );
+		await page.getByRole( 'button', { name: 'Usar una casa típica' } ).click();
+		if ( w >= 1024 ) {
+			await page.evaluate( () => window.scrollTo( 0, 900 ) ); // con la columna ya fija bajo la cabecera
+		}
+		const res = await resumen( page, w );
+		await expect( res ).toContainText( /Total ≈/ );
+		const m = await res.evaluate( ( el ) => {
+			const r = el.getBoundingClientRect();
+			return { oy: getComputedStyle( el ).overflowY, sh: el.scrollHeight, ch: el.clientHeight, top: r.top, bottom: r.bottom, vh: innerHeight };
+		} );
+		expect( m.sh ).toBeLessThanOrEqual( m.ch + 1 );
+		if ( w >= 1024 ) {
+			expect( m.oy ).toBe( 'visible' );
+			expect( m.bottom ).toBeLessThanOrEqual( m.vh + 1 );
+		} else {
+			expect( m.top ).toBeGreaterThanOrEqual( 0 );
+		}
+		await page.screenshot( { path: `tests/tmp-ui/armador-resumen-${ w }x${ h }.png` } );
+	} );
+}
+
 test( 'enlaces al armador en la categoría Energía solar y en una ficha Sako', async ( { page } ) => {
 	test.skip( ESTATICO );
-	const r = wp( 'eval', 'echo json_encode([get_term_link(get_term_by("slug","energia-solar","product_cat")), get_permalink(wc_get_product_id_by_sku("SAKO-bat5"))]);' );
+	const r = wp( 'eval', 'echo json_encode([get_term_link(islabeya_energia_term()), get_permalink(wc_get_product_id_by_sku("SAKO-bat5"))]);' );
 	const [ cat, ficha ] = JSON.parse( r.slice( r.indexOf( '[' ) ) );
 	await page.goto( cat );
 	await expect( page.locator( '.islabeya-armador-nudge a' ).first() ).toHaveAttribute( 'href', new RegExp( url ) );

@@ -73,7 +73,8 @@ $islabeya_whatsapp = islabeya_contact( 'whatsapp' );
 	</div>
 </footer>
 
-<?php if ( $islabeya_whatsapp ) : ?>
+<?php // Solo en el armador se quita el botón flotante (decisión del dueño): deja libre el botón «Consultar» de la barra. ?>
+<?php if ( $islabeya_whatsapp && ! is_page_template( 'page-templates/armador-kits.php' ) ) : ?>
 	<?php /* translators: %s: teléfono de contacto. */ ?>
 	<a class="islabeya-whatsapp" href="<?php echo esc_url( 'https://wa.me/' . $islabeya_whatsapp . '?text=' . rawurlencode( islabeya_contact( 'whatsapp_text' ) ) ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( sprintf( __( 'Escríbenos por WhatsApp al %s', 'temaislabeya' ), $islabeya_phone ) ); ?>">
 		<?php islabeya_icon( 'whatsapp' ); ?>

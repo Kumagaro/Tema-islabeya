@@ -32,7 +32,7 @@ return array(
 				),
 				array(
 					'p' => '¿Puedo comprar desde fuera de Cuba?',
-					'r' => 'Sí; el pedido se entrega siempre en Cuba. [VERIFICAR: restricciones por país o método de pago.]',
+					'r' => 'Sí; el pedido se entrega siempre en Cuba. Puedes comprar desde cualquier país, salvo los sujetos a sanciones internacionales, con Visa, Mastercard, Google Pay o Apple Pay.',
 				),
 				array(
 					'p' => '¿Qué datos necesita quien recibe?',
@@ -55,27 +55,27 @@ return array(
 			'items'  => array(
 				array(
 					'p' => '¿Cuánto cuesta el domicilio?',
-					'r' => 'Cada tienda fija su costo. Si es gratis lo ves en la ficha y, si tiene costo, se suma al total antes de pagar. [VERIFICAR: quién cobra el domicilio.]',
+					'r' => 'Cada tienda fija su costo y lo cobra; IslaBeya no añade comisión. El costo es por viaje: si pides varios productos de la misma tienda pagas un solo domicilio, salvo que la tienda indique otra cosa en un producto concreto. Si es gratis lo ves en la ficha y, si tiene costo, se suma al total antes de pagar.',
 				),
 				array(
 					'p' => '¿Cuánto tarda?',
-					'r' => 'Cada ficha muestra el plazo de su entrega. [VERIFICAR: plazo general que se declara.]',
+					'r' => 'Cada vendedor fija su plazo de entrega y lo ves en la ficha del producto antes de comprar.',
 				),
 				array(
 					'p' => '¿Cómo pago?',
-					'r' => '[VERIFICAR: métodos y moneda.] No se envía dinero ni remesas.',
+					'r' => 'Con tarjeta Visa o Mastercard, Google Pay o Apple Pay, a través de MONEI. Se cobra solo en euros (EUR).',
 				),
 				array(
 					'p' => '¿Puedo devolver un producto?',
-					'r' => 'Mira la política de devoluciones. [VERIFICAR: condiciones y plazos.]',
+					'r' => 'Sí: puedes pedir la devolución dentro de los 7 días hábiles siguientes a la entrega, con el producto en perfecto estado. Todo el detalle está en la <a href="{pagina:politica-de-devoluciones}">política de devoluciones</a>.',
 				),
 				array(
 					'p' => '¿Tienen garantía las motos, baterías y electrodomésticos?',
-					'r' => 'Depende de la tienda y del producto; pídela por escrito si es importante. [VERIFICAR: política propia.]',
+					'r' => 'IslaBeya no ofrece garantía propia por ahora. Cada vendedor puede indicar la suya en la ficha del producto; si es importante para ti, pídela por escrito.',
 				),
 				array(
 					'p' => '¿Cómo sigo mi pedido?',
-					'r' => 'Desde «Mi cuenta» y en la página de seguimiento, y recibes correos con cada paso. [VERIFICAR: canales de aviso.]',
+					'r' => 'Desde «Mi cuenta» y en la página de seguimiento, y recibes un correo con cada paso.',
 				),
 			),
 		),

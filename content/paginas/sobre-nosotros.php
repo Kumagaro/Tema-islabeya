@@ -1,6 +1,6 @@
 <?php
 /**
- * «Sobre nosotros». Borrador hasta tener los datos de la empresa (razón social, NIF, dirección, contacto, pagos).
+ * «Sobre nosotros». Datos del operador rellenados el 2026-12-22; solo falta la fecha de revisión.
  * Sustituye al Lorem ipsum de /about/ (301 cuando esta página esté publicada).
  *
  * @package IslaBeya
@@ -31,7 +31,7 @@ return array(
 			'id'       => 'la-empresa',
 			'titulo'   => 'La empresa',
 			'parrafos' => array(
-				'IslaBeya está operada por [VERIFICAR: razón social y forma jurídica], con NIF [VERIFICAR: NIF/CIF] y domicilio en [VERIFICAR: dirección completa]. Puedes escribirnos a [VERIFICAR: correo de atención] o por WhatsApp al [VERIFICAR: teléfono].',
+				'IslaBeya está operada por Carmendia Export, SLU, con NIF B70844949, inscrita en el Registro Mercantil (certificación n.º 24027209) y con domicilio en Jauregi Bailara 76, Hernani, Gipuzkoa, España. Puedes escribirnos a info@islabeya.com o por WhatsApp; el teléfono de la empresa es +34 602 483 604.',
 			),
 		),
 		array(
@@ -59,7 +59,7 @@ return array(
 			'id'       => 'pagos',
 			'titulo'   => 'Pagos',
 			'parrafos' => array(
-				'Puedes pagar con [VERIFICAR: métodos activos hoy]. El importe y la moneda se muestran en el carrito antes de confirmar: [VERIFICAR: moneda de cobro y recargos]. IslaBeya no ofrece envío de dinero ni remesas: vendemos productos que se entregan en Cuba.',
+				'Puedes pagar con tarjeta Visa o Mastercard, Google Pay y Apple Pay, a través de MONEI. Todos los cobros se hacen en euros (EUR) y el importe se muestra en el carrito antes de confirmar. Se puede comprar desde cualquier país, salvo los sujetos a sanciones internacionales. Vendemos productos que se entregan en Cuba.',
 			),
 		),
 		array(
@@ -67,7 +67,7 @@ return array(
 			'id'       => 'atencion',
 			'titulo'   => 'Atención al cliente',
 			'parrafos' => array(
-				'Atendemos por [VERIFICAR: canales] en horario [VERIFICAR: horario y zona horaria]. Puedes seguir tu pedido desde «Mi cuenta» y en la página de seguimiento.',
+				'Atendemos por WhatsApp y por correo (info@islabeya.com); no tenemos formulario de contacto. Nuestro horario es de 9:00 a 18:00, hora de España, pero puedes escribirnos a cualquier hora: te respondemos en cuanto veamos tu mensaje. Puedes seguir tu pedido desde «Mi cuenta» y en la página de seguimiento.',
 			),
 		),
 		array(

@@ -1,7 +1,7 @@
 <?php
 /**
- * Guía «Cómo dimensionar un sistema solar para una casa en Cuba». Borrador: faltan las horas de sol de Cuba, los factores
- * de pérdida y la firma. Método genérico con supuestos explícitos; sin cifras inventadas.
+ * Guía «Cómo dimensionar un sistema solar para una casa en Cuba». Borrador: horas de sol (NASA POWER) y baterías integradas el 2026-12-22; falta la fecha de revisión y confirmar el
+ * factor de pérdidas en la fuente oficial de NREL. Sin cifras inventadas.
  *
  * @package IslaBeya
  */
@@ -15,7 +15,7 @@ return array(
 	'meta_desc'    => 'Calcula qué batería, qué inversor y cuánta potencia solar necesitas para mantener encendidos tus equipos en Cuba, con un método sencillo paso a paso.',
 	'resumen'      => 'Comprar «un kit» sin calcular cuánto consumes es la forma más común de gastar de más o de quedarte corto. Aquí tienes el método de los instaladores, con una libreta y las etiquetas de tus equipos.',
 	'revisado'     => '[VERIFICAR: fecha de revisión]',
-	'autor'        => '[VERIFICAR: quién firma y revisa la guía]',
+	'autor'        => 'Equipo IslaBeya',
 	'relacionadas' => array( 'entrega-por-provincias', 'que-puedes-enviar-a-cuba-aduana' ),
 	'bloques'      => array(
 		array(
@@ -43,7 +43,7 @@ return array(
 				),
 				array(
 					'titulo' => 'Calcula tu consumo diario',
-					'texto'  => 'Para cada equipo: consumo diario (Wh) = potencia (W) × horas de uso. Suma todos. Ese total es lo que tu sistema debe producir y guardar cada día. Ejemplo inventado solo para explicar la cuenta: un ventilador de 50 W que funciona 8 horas gasta 50 × 8 = 400 Wh. Usa siempre los datos de tus etiquetas.',
+					'texto'  => 'Para cada equipo: consumo diario (Wh) = potencia (W) × horas de uso. Suma todos. Ese total es lo que tu sistema debe producir y guardar cada día. Ejemplo para explicar la cuenta: un ventilador de 50 W que funciona 8 horas gasta 50 × 8 = 400 Wh al día. Usa siempre los datos de tus etiquetas.',
 				),
 				array(
 					'titulo' => 'Dimensiona la batería según tus horas de apagón',
@@ -64,15 +64,19 @@ return array(
 			'id'       => 'horas-de-sol',
 			'titulo'   => 'Horas de sol en Cuba',
 			'parrafos' => array(
-				'Las horas de sol pico en Cuba son [VERIFICAR: cifra y rango por estación con su fuente: Global Solar Atlas o NREL PVWatts, citando fecha de consulta].',
+				'Una «hora de sol pico» equivale a 1 kWh de energía solar por metro cuadrado. En Cuba, de media anual, hay unas 5,2 o 5,3 al día en todo el país: la diferencia entre provincias es menor de 0,15. Lo que cambia de verdad es la estación.',
+				'En La Habana, la media de diciembre a febrero ronda 3,9 horas (diciembre, el peor mes, 3,5; enero, 3,7); de marzo a mayo, 6,2; de junio a agosto, 6,2; y de septiembre a noviembre, 4,7. Santiago de Cuba, Pinar del Río y el centro del país dan cifras muy parecidas (en diciembre, entre 3,8 y 4,0).',
+				'<strong>Dimensiona con el mes malo</strong> (unas 3,5 horas), no con la media: si el sistema te basta en diciembre, te sobra el resto del año.',
 			),
+			'despues'  => array( 'Datos: NASA POWER, climatología 2001–2025, irradiación sobre superficie horizontal con cielo real, en puntos de referencia de cada zona; consultados el 21 de diciembre de 2026. Un panel inclinado hacia el sur recibe algo más. Son cifras orientativas, no mediciones de tu tejado.' ),
 		),
 		array(
 			'tipo'     => 'texto',
 			'id'       => 'rendimiento',
 			'titulo'   => 'Pérdidas del sistema',
 			'parrafos' => array(
-				'Para el rendimiento del sistema usa [VERIFICAR: factor de pérdidas recomendado y fuente técnica].',
+				'Los paneles no rinden el 100 % de su placa: se pierde energía por suciedad, sombras, cableado, calor y conversión. Como rendimiento del sistema puedes usar 0,86 (pérdidas del 14 %). [VERIFICAR: confirmar el 14 % por defecto de PVWatts en la documentación oficial de NREL, https://developer.nrel.gov/docs/solar/pvwatts/v8/]',
+				'Con el ejemplo del ventilador (400 Wh al día): con el mes malo (3,5 horas), 400 ÷ 3,5 ÷ 0,86 ≈ 133 W de paneles; con la media anual (5,26 horas), ≈ 88 W.',
 			),
 		),
 		array(
@@ -81,8 +85,13 @@ return array(
 			'titulo'   => 'Qué batería elegir',
 			'parrafos' => array(
 				'Hay baterías de litio (LiFePO4) y de plomo. Se diferencian sobre todo en la profundidad de descarga permitida y en los ciclos de carga que soportan. Compara siempre esos dos datos en la ficha del fabricante y no los des por hechos.',
-				'Detalle por tipo: [VERIFICAR: profundidad de descarga y ciclos de cada tecnología según fabricantes del catálogo].',
+				'Las baterías LiFePO4 Sako del catálogo (de 5,12 a 32 kWh, 51,2 V) declaran, según el fabricante, <strong>más de 6000 ciclos (10 años)</strong> y <strong>5 años de garantía</strong>.',
 			),
+			'lista'    => array(
+				'El <a href="{armador}">armador de kits</a> calcula la batería contando solo el 90 % de su capacidad (más margen de seguridad) y el inversor con un margen de 1,25 sobre lo que enciendes. Son supuestos del armador, no datos del fabricante.',
+				'Profundidad de descarga recomendada por el fabricante: [VERIFICAR: pedir al proveedor; las fichas del catálogo no la declaran].',
+			),
+			'despues'  => array( 'Ejemplo con el ventilador (400 Wh al día): 400 ÷ 0,9 ≈ 445 Wh de batería; cualquier batería del catálogo lo cubre.' ),
 		),
 		array(
 			'tipo'     => 'texto',
@@ -136,5 +145,9 @@ return array(
 			'url'   => 'https://pvwatts.nrel.gov/',
 		),
 		array( 'texto' => 'Fichas técnicas del fabricante de cada inversor y batería' ),
+		array(
+			'texto' => 'NASA POWER: datos de irradiación solar (climatología 2001–2025)',
+			'url'   => 'https://power.larc.nasa.gov/',
+		),
 	),
 );

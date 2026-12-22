@@ -1,6 +1,6 @@
 <?php
 /**
- * «Comprar para Cuba desde España». Borrador: faltan pagos, moneda, factura/IVA, atención y datos de empresa.
+ * «Comprar para Cuba desde España». Datos del operador rellenados el 2026-12-22; solo falta la fecha de revisión.
  *
  * @package IslaBeya
  */
@@ -49,7 +49,7 @@ return array(
 			'id'       => 'pagos-espana',
 			'titulo'   => 'Pagos desde España',
 			'parrafos' => array(
-				'Pagos aceptados: [VERIFICAR: métodos y moneda]. Factura, IVA y recargos por tarjeta extranjera: [VERIFICAR].',
+				'Pagas con tarjeta Visa o Mastercard, Google Pay o Apple Pay, a través de MONEI, siempre en euros (EUR). El total, en euros, se muestra antes de confirmar.',
 			),
 		),
 		array(
@@ -57,7 +57,7 @@ return array(
 			'id'       => 'atencion-espana',
 			'titulo'   => 'Atención desde España',
 			'parrafos' => array(
-				'Atendemos por [VERIFICAR: canal] en horario [VERIFICAR: horario en hora de España]. Nuestra dirección: [VERIFICAR: dirección de la empresa].',
+				'Atendemos por WhatsApp y por correo (info@islabeya.com), de 9:00 a 18:00 hora de España; fuera de ese horario puedes escribirnos y te respondemos en cuanto veamos el mensaje. Nuestra dirección: Carmendia Export, SLU, Jauregi Bailara 76, Hernani, Gipuzkoa, España. Teléfono: +34 602 483 604.',
 			),
 		),
 	),

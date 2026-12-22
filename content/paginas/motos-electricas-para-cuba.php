@@ -1,7 +1,7 @@
 <?php
 /**
- * Guía «Motos eléctricas para Cuba: batería, autonomía, garantía y repuestos». Borrador: faltan garantía propia, repuestos,
- * documentación en Cuba y la firma.
+ * Guía «Motos eléctricas para Cuba: batería, autonomía, garantía y repuestos». Borrador: garantía y repuestos rellenados el 2026-12-22; faltan
+ * documentación de circulación en Cuba (fuente oficial) y fecha de revisión.
  *
  * @package IslaBeya
  */
@@ -15,7 +15,7 @@ return array(
 	'meta_desc'    => 'Guía para elegir una moto eléctrica para Cuba: batería, autonomía real, garantía, repuestos y cómo se entrega en la cabecera de tu provincia.',
 	'resumen'      => 'Elegir una moto eléctrica es más que mirar el precio: la batería, la garantía y la facilidad de conseguir repuestos pesan más que la potencia del motor.',
 	'revisado'     => '[VERIFICAR: fecha de revisión]',
-	'autor'        => '[VERIFICAR: quién firma y revisa la guía]',
+	'autor'        => 'Equipo IslaBeya',
 	'relacionadas' => array( 'entrega-por-provincias', 'guia-solar' ),
 	'bloques'      => array(
 		array(
@@ -54,7 +54,7 @@ return array(
 			'id'       => 'garantia',
 			'titulo'   => 'Garantía: qué pedir por escrito',
 			'parrafos' => array(
-				'Pide a la tienda que te indique por escrito qué cubre la garantía, cuánto dura y quién responde si hay un problema. Las condiciones de IslaBeya son: [VERIFICAR: política de garantía propia para motos y baterías].',
+				'Pide a la tienda que te indique por escrito qué cubre la garantía, cuánto dura y quién responde si hay un problema. IslaBeya no ofrece garantía propia por ahora: lo que cubra la garantía de cada moto y de su batería lo indica el vendedor en la ficha.',
 			),
 		),
 		array(
@@ -62,7 +62,7 @@ return array(
 			'id'       => 'repuestos',
 			'titulo'   => 'Repuestos y taller',
 			'parrafos' => array(
-				'Antes de comprar, pregunta qué repuestos hay y dónde conseguirlos: [VERIFICAR: disponibilidad de repuestos y talleres con el proveedor].',
+				'Hoy no hay talleres ni repuestos de estas motos disponibles en Cuba a través de IslaBeya. Si hay que reenviarte una pieza o una moto, esperas de nuevo el plazo de envío. Antes de comprar, pregunta al vendedor qué repuestos básicos conviene guardar.',
 			),
 		),
 		array(
@@ -82,29 +82,19 @@ return array(
 			),
 		),
 		array(
-			'tipo'      => 'tabla',
-			'id'        => 'comparativa',
-			'titulo'    => 'Comparativa de modelos',
-			'caption'   => 'Modelos disponibles en IslaBeya, con los datos que declara cada ficha',
-			'cabeceras' => array( 'Modelo', 'Batería', 'Autonomía declarada', 'Garantía' ),
-			'filas'     => array(
-				array( '[VERIFICAR: modelos del catálogo]', '[VERIFICAR]', '[VERIFICAR]', '[VERIFICAR]' ),
-			),
-		),
-		array(
 			'tipo'   => 'enlaces',
 			'id'     => 'ver-motos',
 			'titulo' => 'Ver las motos',
 			'items'  => array(
 				array(
 					'titulo'    => 'Motos eléctricas',
-					'texto'     => 'Modelos disponibles y su entrega.',
+					'texto'     => 'Todos los modelos publicados, con batería, autonomía declarada y entrega en cada ficha.',
 					'categoria' => 'motos-electricas',
 				),
 			),
 		),
 	),
 	'fuentes'      => array(
-		array( 'texto' => 'Fichas técnicas del fabricante de cada modelo [VERIFICAR: documentos del proveedor]' ),
+		array( 'texto' => 'Fichas técnicas del fabricante de cada modelo' ),
 	),
 );

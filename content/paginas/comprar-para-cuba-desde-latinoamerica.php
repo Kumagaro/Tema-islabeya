@@ -1,6 +1,6 @@
 <?php
 /**
- * «Comprar para Cuba desde Latinoamérica». Borrador: faltan pagos, moneda, normas por país y atención.
+ * «Comprar para Cuba desde Latinoamérica». Pagos y atención rellenados el 2026-12-22; solo falta la fecha de revisión.
  *
  * @package IslaBeya
  */
@@ -49,7 +49,7 @@ return array(
 			'id'       => 'pagos-latam',
 			'titulo'   => 'Pagos desde Latinoamérica',
 			'parrafos' => array(
-				'Pagas con [VERIFICAR: métodos y moneda por país]. Si tu país tiene normas sobre pagos a Cuba, revísalas: [VERIFICAR + fuente oficial por país].',
+				'Pagas con tarjeta Visa o Mastercard, Google Pay o Apple Pay, a través de MONEI. El cobro es siempre en euros (EUR); tu banco hará la conversión desde tu moneda. Ante cualquier duda sobre pagos al exterior, consulta con tu banco.',
 			),
 		),
 		array(
@@ -57,7 +57,7 @@ return array(
 			'id'       => 'atencion-latam',
 			'titulo'   => 'Atención',
 			'parrafos' => array(
-				'Canales y horario: [VERIFICAR: canales, horario y husos horarios].',
+				'Atendemos por WhatsApp y por correo (info@islabeya.com), de 9:00 a 18:00 hora de España (consulta la diferencia con tu hora local). Puedes escribirnos a cualquier hora y te respondemos en cuanto veamos el mensaje.',
 			),
 		),
 	),

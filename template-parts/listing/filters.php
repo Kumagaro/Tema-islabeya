@@ -20,9 +20,11 @@ $islabeya_counts = islabeya_listing_counts();
 // Formulario de las casillas: la URL del listado sin sus dos parámetros; el resto viaja en campos ocultos.
 $islabeya_action = islabeya_listing_url(
 	array(
-		'envio'   => false,
-		'oferta'  => false,
-		'entrega' => false,
+		'envio'    => false,
+		'recogida' => false,
+		'consulta' => false,
+		'oferta'   => false,
+		'entrega'  => false,
 	)
 );
 $islabeya_hidden = array();
@@ -141,7 +143,16 @@ $islabeya_price_labels = array(
 					<input type="hidden" name="<?php echo esc_attr( $islabeya_name ); ?>" value="<?php echo esc_attr( $islabeya_value ); ?>">
 				<?php endif; ?>
 			<?php endforeach; ?>
-			<label class="islabeya-filters__check"><input type="checkbox" name="envio" value="gratis"<?php checked( $islabeya_f['envio'] ); ?>> <?php esc_html_e( 'Envío gratis', 'temaislabeya' ); ?></label>
+				<?php
+				$islabeya_tipos = array(
+					'envio'    => array( 'gratis', __( 'Envío gratis', 'temaislabeya' ) ),
+					'recogida' => array( '1', __( 'Recogida en tienda', 'temaislabeya' ) ),
+					'consulta' => array( '1', __( 'A consultar', 'temaislabeya' ) ),
+				);
+				foreach ( $islabeya_tipos as $islabeya_tipo => $islabeya_def ) :
+					?>
+					<label class="islabeya-filters__check"><input type="checkbox" name="<?php echo esc_attr( $islabeya_tipo ); ?>" value="<?php echo esc_attr( $islabeya_def[0] ); ?>"<?php checked( $islabeya_f[ $islabeya_tipo ] ); ?>> <?php echo esc_html( sprintf( '%s (%s)', $islabeya_def[1], number_format_i18n( $islabeya_counts['tipos'][ $islabeya_tipo ] ?? 0 ) ) ); ?></label>
+				<?php endforeach; ?>
 			<label class="islabeya-filters__check"><input type="checkbox" name="oferta" value="1"<?php checked( $islabeya_f['oferta'] ); ?>> <?php esc_html_e( 'Con descuento', 'temaislabeya' ); ?></label>
 			<div class="islabeya-filters__entrega">
 				<label class="islabeya-filters__label" for="islabeya-entrega"><?php esc_html_e( 'Entrega en', 'temaislabeya' ); ?></label>

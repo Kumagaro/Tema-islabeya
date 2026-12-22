@@ -5,7 +5,7 @@
  * (`?entrega=`) con un solo JOIN indexado. La regla de dónde se puede comprar sigue en inc/delivery-info.php.
  *
  * - `todas`: sin restricción. Provincias: solo esas. `consultar`: producto de consulta (`_islabeya_consulta` = yes), que
- *   no se compra por entrega y por eso no aparece al filtrar por provincia (ver docs/pasos-entrega-filtro.md).
+ *   no se compra por entrega: no aparece al filtrar por provincia salvo con el filtro «A consultar» (`?consulta=1`).
  *
  * @see docs/seo/estudio-tecnico-armador-filtro.md §3
  *
@@ -65,16 +65,18 @@ function islabeya_disp_provincias() {
 }
 
 /**
- * Criterio del filtro: la provincia o `todas`.
+ * Criterio del filtro: la provincia o `todas`; con «A consultar» marcado también `consultar` (su entrega se coordina por
+ * WhatsApp y no depende de la provincia).
  *
- * @param string $slug Slug de la provincia.
+ * @param string $slug      Slug de la provincia.
+ * @param bool   $consultar Incluir las piezas de consulta.
  * @return array
  */
-function islabeya_disp_tax_query( $slug ) {
+function islabeya_disp_tax_query( $slug, $consultar = false ) {
 	return array(
 		'taxonomy' => 'entrega_en',
 		'field'    => 'slug',
-		'terms'    => array( $slug, 'todas' ),
+		'terms'    => $consultar ? array( $slug, 'todas', 'consultar' ) : array( $slug, 'todas' ),
 	);
 }
 

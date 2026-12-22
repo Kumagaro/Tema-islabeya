@@ -2,7 +2,7 @@
  * T2: filtro «Entrega en» del listado (`?entrega=`). Selección, URL, recarga, chip de la provincia recordada
  * (localStorage; el HTML del servidor no varía por cookie), estado vacío, sin JS, noindex + canonical limpio y axe.
  *
- * @see docs/pasos-entrega-filtro.md
+ * @see docs/producto/entrega.md
  */
 import { test, expect as baseExpect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -126,5 +126,69 @@ test.describe( 'sin JS', () => {
 		await page.getByRole( 'button', { name: 'Aplicar' } ).click();
 		await expect( page ).toHaveURL( /entrega=camaguey/ );
 		await expect( page.locator( '#islabeya-entrega' ) ).toHaveValue( 'camaguey' );
+	} );
+} );
+
+test.describe( 'filtros de tipo de entrega', () => {
+	const num = ( t ) => parseInt( t.replace( /\D/g, '' ), 10 );
+
+	test( 'tres casillas reales: Envío gratis, Recogida en tienda y A consultar', async ( { page, isMobile } ) => {
+		await abrir( page, LISTADO );
+		await panel( page, isMobile );
+		for ( const n of [ /^Envío gratis \(\d/, /^Recogida en tienda \(\d/, /^A consultar \(\d/ ] ) {
+			await expect( page.getByLabel( n ) ).toBeVisible();
+		}
+		await page.getByLabel( /^A consultar/ ).check();
+		await expect( page ).toHaveURL( /consulta=1/ );
+		await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+		await expect( page.getByLabel( /^A consultar/ ) ).toBeChecked();
+		expect( await robots( page ) ).toMatch( /noindex,\s*follow/ );
+		expect( await page.locator( 'link[rel="canonical"]' ).getAttribute( 'href' ) ).not.toMatch( /\?|consulta/ );
+		if ( isMobile ) {
+			await expect( page.locator( '.islabeya-fbtn__n' ) ).toHaveText( '1' );
+		}
+		const solo = num( await cuenta( page ) );
+		expect( solo ).toBeGreaterThan( 0 ); // Las piezas Sako de la referencia son de consulta.
+		// El contador de la casilla dice lo que muestra marcada sola.
+		await panel( page, isMobile );
+		expect( num( await page.locator( 'label', { hasText: /^\s*A consultar/ } ).innerText() ) ).toBe( solo );
+		await sinIncumplimientos( page );
+	} );
+
+	test( 'A consultar ignora la provincia; sin él, la provincia las deja fuera', async ( { page, isMobile } ) => {
+		await abrir( page, `${ LISTADO }&consulta=1` );
+		const solo = num( await cuenta( page ) );
+		await abrir( page, `${ LISTADO }&consulta=1&entrega=villa-clara` );
+		expect( num( await cuenta( page ) ) ).toBe( solo );
+		if ( isMobile ) {
+			await expect( page.locator( '.islabeya-fbtn__n' ) ).toHaveText( '2' );
+		}
+		await abrir( page, `${ LISTADO }&entrega=villa-clara` );
+		const prov = num( await cuenta( page ) );
+		await abrir( page, LISTADO );
+		expect( prov ).toBeLessThanOrEqual( num( await cuenta( page ) ) - solo );
+	} );
+
+	test( 'sin resultados con esos filtros: estado vacío con el texto de Cuba y salida', async ( { page } ) => {
+		await abrir( page, '/?s=zzzzqq&post_type=product&recogida=1' );
+		await expect( page.locator( '.islabeya-empty__title' ) ).toHaveText( 'No hay productos con esos filtros' );
+		await expect( page.locator( '.islabeya-empty__text' ) ).toContainText( 'Todos los productos llegan a Cuba; cada vendedor indica si ya están en Cuba o se envían a Cuba' );
+		await expect( page.getByRole( 'link', { name: 'Quitar filtros de entrega' } ) ).toBeVisible();
+		await abrir( page, '/?s=zzzzqq&post_type=product&entrega=villa-clara' );
+		await expect( page.locator( '.islabeya-empty__text' ) ).toContainText( 'Todos los productos llegan a Cuba' );
+		await expect( page.locator( '.islabeya-empty__text' ) ).not.toContainText( 'muchos productos' );
+	} );
+
+	test( 'Envío gratis y Recogida en tienda no se solapan', async ( { page } ) => {
+		await abrir( page, LISTADO );
+		const todos = num( await cuenta( page ) );
+		const n = {};
+		for ( const [ k, q ] of [ [ 'gratis', 'envio=gratis' ], [ 'recogida', 'recogida=1' ], [ 'consulta', 'consulta=1' ] ] ) {
+			await abrir( page, `${ LISTADO }&${ q }` );
+			n[ k ] = num( await cuenta( page ) );
+		}
+		expect( n.gratis + n.recogida + n.consulta ).toBe( todos );
+		await abrir( page, `${ LISTADO }&envio=gratis&recogida=1&consulta=1` );
+		expect( num( await cuenta( page ) ) ).toBe( todos );
 	} );
 } );

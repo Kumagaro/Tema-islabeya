@@ -19,9 +19,20 @@ if ( isset( $args['title'] ) ) { // Favoritos: textos propios (args title, text,
 } elseif ( $islabeya_prov instanceof WP_Term ) {
 	/* translators: %s: provincia. */
 	$islabeya_title = sprintf( __( 'No hay productos con entrega en %s', 'temaislabeya' ), $islabeya_prov->name );
-	$islabeya_text  = __( 'Prueba a quitar el filtro de entrega o a mirar otras categorías: muchos productos se envían a toda Cuba.', 'temaislabeya' );
+	$islabeya_text  = __( 'Prueba a quitar el filtro de entrega o a mirar otras categorías. Todos los productos llegan a Cuba; cada vendedor indica si ya están en Cuba o se envían a Cuba.', 'temaislabeya' );
 	$islabeya_url   = islabeya_listing_url( array( 'entrega' => '' ) );
 	$islabeya_cta   = __( 'Quitar filtro de entrega', 'temaislabeya' );
+} elseif ( islabeya_is_listing() && ( islabeya_listing_filters()['envio'] || islabeya_listing_filters()['recogida'] || islabeya_listing_filters()['consulta'] ) ) {
+	$islabeya_title = __( 'No hay productos con esos filtros', 'temaislabeya' );
+	$islabeya_text  = __( 'Prueba a quitar alguno de los filtros de entrega. Todos los productos llegan a Cuba; cada vendedor indica si ya están en Cuba o se envían a Cuba.', 'temaislabeya' );
+	$islabeya_url   = islabeya_listing_url(
+		array(
+			'envio'    => false,
+			'recogida' => false,
+			'consulta' => false,
+		)
+	);
+	$islabeya_cta   = __( 'Quitar filtros de entrega', 'temaislabeya' );
 } elseif ( is_search() ) {
 	$islabeya_title = __( 'No encontramos resultados', 'temaislabeya' );
 	$islabeya_text  = __( 'Revisa la ortografía o prueba con palabras más generales.', 'temaislabeya' );

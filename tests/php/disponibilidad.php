@@ -342,6 +342,24 @@
 		$chk( '15 consulta -> consultar', array( 'consultar' ) === $slugs( $p15 ) );
 		$chk( '15 consulta no sale al filtrar por provincia pero sí en el listado completo', ! in_array( $p15, $ids( array( 'entrega' => $vc->slug ) ), true ) && in_array( $p15, $ids( array() ), true ) );
 
+		// 16. Filtros de tipo: Envío gratis, Recogida en tienda y A consultar (se suman con O; consulta ignora la provincia).
+		$in = static fn( $id, $f ) => in_array( $id, $ids( $f ), true );
+		$chk( '16 envío gratis: el gratuito sí; recogida y consulta no', $in( $p1, array( 'envio' => true ) ) && ! $in( $p2, array( 'envio' => true ) ) && ! $in( $p15, array( 'envio' => true ) ) );
+		$chk( '16 recogida: la de tienda sí; gratuito y consulta no', $in( $p2, array( 'recogida' => true ) ) && ! $in( $p1, array( 'recogida' => true ) ) && ! $in( $p15, array( 'recogida' => true ) ) );
+		$chk( '16 a consultar: solo las piezas de consulta', $in( $p15, array( 'consulta' => true ) ) && ! $in( $p1, array( 'consulta' => true ) ) && ! $in( $p2, array( 'consulta' => true ) ) );
+		$chk( '16 envío gratis + a consultar = unión', $in( $p1, array( 'envio' => true, 'consulta' => true ) ) && $in( $p15, array( 'envio' => true, 'consulta' => true ) ) && ! $in( $p2, array( 'envio' => true, 'consulta' => true ) ) );
+		$chk( '16 a consultar + provincia: la consulta no depende de la provincia', $in( $p15, array( 'consulta' => true, 'entrega' => $vc->slug ) ) && ! $in( $p15, array( 'entrega' => $vc->slug ) ) );
+		$chk( '16 recogida + provincia: solo la recogida de esa provincia', $in( $p2, array( 'recogida' => true, 'entrega' => $cam->slug ) ) && ! $in( $p2, array( 'recogida' => true, 'entrega' => $vc->slug ) ) );
+		$tipos = islabeya_tipo_counts( $ctx, array() );
+		$chk( '16 los números de cada tipo coinciden con el listado', count( $ids( array( 'envio' => true ) ) ) === $tipos['envio'] && count( $ids( array( 'recogida' => true ) ) ) === $tipos['recogida'] && count( $ids( array( 'consulta' => true ) ) ) === $tipos['consulta'] );
+		$_GET['consulta'] = '1';
+		$_GET['recogida'] = '1';
+		$_GET['envio']    = 'gratis';
+		$fl               = islabeya_listing_filters();
+		$url              = islabeya_listing_url( array() );
+		unset( $_GET['consulta'], $_GET['recogida'], $_GET['envio'] );
+		$chk( '16 parámetros: se leen y viajan en la URL; son parámetros de listado (noindex)', $fl['consulta'] && $fl['recogida'] && $fl['envio'] && false !== strpos( $url, 'consulta=1' ) && false !== strpos( $url, 'recogida=1' ) && false !== strpos( $url, 'envio=gratis' ) && in_array( 'recogida', ISLABEYA_LISTING_PARAMS, true ) && in_array( 'consulta', ISLABEYA_LISTING_PARAMS, true ) );
+
 		// Equivalencia: el filtro devuelve lo mismo que islabeya_delivery_disponible() producto a producto.
 		$all = $ids( array() );
 		$bad = array();

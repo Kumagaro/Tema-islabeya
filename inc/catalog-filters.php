@@ -119,7 +119,7 @@ function islabeya_migrate_discount_pct() {
  */
 
 const ISLABEYA_LISTING_SORTS  = array( 'rel', 'price', 'price-desc', 'discount' );
-const ISLABEYA_LISTING_PARAMS = array( 'envio', 'oferta', 'entrega', 'marca', 'precio', 'categoria', 'orderby', 'min_price', 'max_price', 'rating_filter', 'paged' );
+const ISLABEYA_LISTING_PARAMS = array( 'envio', 'recogida', 'consulta', 'oferta', 'entrega', 'marca', 'precio', 'categoria', 'orderby', 'min_price', 'max_price', 'rating_filter', 'paged' );
 // Tramos de DV-21: mínimo incluido y máximo excluido (0 = sin máximo), sobre min_price.
 const ISLABEYA_PRICE_RANGES = array(
 	'0-50'     => array( 0, 50 ),
@@ -200,6 +200,8 @@ function islabeya_listing_filters() {
 	};
 	$f   = array(
 		'envio'     => 'gratis' === $get( 'envio' ),
+		'recogida'  => '1' === $get( 'recogida' ),
+		'consulta'  => '1' === $get( 'consulta' ),
 		'oferta'    => '1' === $get( 'oferta' ),
 		'marca'     => sanitize_title( $get( 'marca' ) ),
 		'precio'    => isset( ISLABEYA_PRICE_RANGES[ $get( 'precio' ) ] ) ? $get( 'precio' ) : '',
@@ -253,15 +255,29 @@ function islabeya_apply_listing_filters( $q, $f ) {
 		);
 	}
 	if ( ! empty( $f['entrega'] ) ) {
-		$tax[] = islabeya_disp_tax_query( $f['entrega'] );
+		$tax[] = islabeya_disp_tax_query( $f['entrega'], ! empty( $f['consulta'] ) );
 	}
 	if ( $tax ) {
 		$q->set( 'tax_query', $tax ); // phpcs:ignore WordPress.DB.SlowDBQuery -- filtro de listado (DT-10).
 	}
+	// «Envío gratis», «Recogida en tienda» y «A consultar» son tipos excluyentes entre sí: marcados varios, se suman (O).
+	$tipos = array();
 	if ( ! empty( $f['envio'] ) ) {
+		$tipos[] = islabeya_free_shipping_meta_query();
+	}
+	if ( ! empty( $f['recogida'] ) ) {
+		$tipos[] = islabeya_pickup_meta_query();
+	}
+	if ( ! empty( $f['consulta'] ) ) {
+		$tipos[] = array(
+			'key'   => '_islabeya_consulta',
+			'value' => 'yes',
+		);
+	}
+	if ( $tipos ) {
 		$meta   = array_filter( (array) $q->get( 'meta_query' ) );
-		$meta[] = islabeya_free_shipping_meta_query();
-		$q->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery -- filtro "Envío gratis" (DT-10).
+		$meta[] = array_merge( array( 'relation' => 'OR' ), $tipos );
+		$q->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery -- filtros de entrega del listado (DT-10).
 	}
 	if ( ! empty( $f['oferta'] ) ) {
 		$ids = wc_get_product_ids_on_sale();
@@ -580,10 +596,31 @@ function islabeya_entrega_counts( $ids ) {
 }
 
 /**
+ * Productos por tipo de entrega (envio, recogida, consulta) en el listado actual sin los filtros de tipo: cada uno cuenta
+ * lo que mostraría marcado solo.
+ *
+ * @param array $ctx Contexto.
+ * @param array $f   Filtros.
+ * @return array<string,int>
+ */
+function islabeya_tipo_counts( $ctx, $f ) {
+	$off = array(
+		'envio'    => false,
+		'recogida' => false,
+		'consulta' => false,
+	);
+	$out = array();
+	foreach ( array_keys( $off ) as $tipo ) {
+		$out[ $tipo ] = count( islabeya_listing_ids( $ctx, array_merge( $f, $off, array( $tipo => true ) ) ) );
+	}
+	return $out;
+}
+
+/**
  * Números de los bloques del panel para el listado actual, con caché por versión del catálogo.
  * Las búsquedas no se guardan: cada texto daría una entrada nueva en la tabla de opciones.
  *
- * @return array{all:int,entrega:array<string,int>,cats:array<int,int>,brands:array<int,int>,prices:array<string,int>}
+ * @return array{all:int,entrega:array<string,int>,tipos:array<string,int>,cats:array<int,int>,brands:array<int,int>,prices:array<string,int>}
  */
 function islabeya_listing_counts() {
 	$ctx = islabeya_listing_context();
@@ -611,6 +648,7 @@ function islabeya_listing_counts() {
 	$counts    = array(
 		'all'     => count( $cat_ids ),
 		'entrega' => islabeya_entrega_counts( $ent_ids ),
+		'tipos'   => islabeya_tipo_counts( $ctx, $f ),
 		'cats'    => islabeya_term_counts( $cat_ids, 'product_cat' ),
 		'brands'  => islabeya_term_counts( $brand_ids, 'product_brand' ),
 		'prices'  => islabeya_price_counts( islabeya_listing_ids( $ctx, array_merge( $f, array( 'precio' => '' ) ) ) ),
@@ -661,6 +699,8 @@ function islabeya_listing_url( $set = array() ) {
 function islabeya_listing_add_params( $base, $f ) {
 	$args = array(
 		'envio'     => ! empty( $f['envio'] ) ? 'gratis' : false,
+		'recogida'  => ! empty( $f['recogida'] ) ? '1' : false,
+		'consulta'  => ! empty( $f['consulta'] ) ? '1' : false,
 		'oferta'    => ! empty( $f['oferta'] ) ? '1' : false,
 		'marca'     => ! empty( $f['marca'] ) ? $f['marca'] : false,
 		'precio'    => ! empty( $f['precio'] ) ? $f['precio'] : false,

@@ -63,6 +63,8 @@ if ( $islabeya_f['entrega'] && ! islabeya_cp_ctx() ) {
 	}
 }
 
+// Filtros activos del botón «Filtros» (móvil): provincia, tipos de entrega, descuento y precio.
+$islabeya_nf           = (int) (bool) $islabeya_ent_name + count( array_filter( array( $islabeya_f['envio'], $islabeya_f['recogida'], $islabeya_f['consulta'], $islabeya_f['oferta'], $islabeya_f['precio'] ) ) );
 $islabeya_total        = (int) $wp_query->found_posts;
 $islabeya_sorts        = array(
 	'rel'        => __( 'Más relevantes', 'temaislabeya' ),
@@ -107,11 +109,11 @@ foreach ( $islabeya_sorts as $islabeya_key => $islabeya_label ) {
 			<?php endif; ?>
 		</div>
 		<div class="islabeya-listbar__tools">
-			<button type="button" class="islabeya-fbtn<?php echo $islabeya_ent_name ? ' islabeya-fbtn--n' : ''; ?>" aria-expanded="false" aria-controls="islabeya-filters" data-islabeya-filters-toggle>
+			<button type="button" class="islabeya-fbtn<?php echo $islabeya_nf ? ' islabeya-fbtn--n' : ''; ?>" aria-expanded="false" aria-controls="islabeya-filters" data-islabeya-filters-toggle>
 				<?php islabeya_icon( 'filter', 'islabeya-fbtn__icon' ); ?>
 				<span class="islabeya-sr-only"><?php esc_html_e( 'Filtros', 'temaislabeya' ); ?></span>
-				<?php if ( $islabeya_ent_name ) : ?>
-					<span class="islabeya-fbtn__n" aria-hidden="true">1</span><span class="islabeya-sr-only"><?php esc_html_e( '(1 activo)', 'temaislabeya' ); ?></span>
+				<?php if ( $islabeya_nf ) : ?>
+					<span class="islabeya-fbtn__n" aria-hidden="true"><?php echo (int) $islabeya_nf; ?></span><span class="islabeya-sr-only"><?php echo esc_html( sprintf( /* translators: %d: filtros activos. */ _n( '(%d activo)', '(%d activos)', $islabeya_nf, 'temaislabeya' ), $islabeya_nf ) ); ?></span>
 				<?php endif; ?>
 			</button>
 			<?php

@@ -344,3 +344,31 @@ function islabeya_free_shipping_meta_query() {
 		),
 	);
 }
+
+/**
+ * Criterio del filtro «Recogida en tienda»: tipo de envío `recogida` (con o sin domicilio opcional) y no de solo consulta.
+ * Es el complemento de islabeya_free_shipping_meta_query() entre los productos que no son de consulta.
+ *
+ * @return array
+ */
+function islabeya_pickup_meta_query() {
+	return array(
+		'relation' => 'AND',
+		array(
+			'key'   => '_shipping_type',
+			'value' => 'recogida',
+		),
+		array(
+			'relation' => 'OR',
+			array(
+				'key'     => '_islabeya_consulta',
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => '_islabeya_consulta',
+				'value'   => 'yes',
+				'compare' => '!=',
+			),
+		),
+	);
+}

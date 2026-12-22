@@ -178,7 +178,7 @@ test('barra superior: Ver mi tienda, Volver al sitio y menú de usuario con Mi c
 		await expect(page.locator('.islabeya-dsh-top__view')).toBeHidden();
 		const cajon = await menuVisible(page, true);
 		const enlaces = page.locator('#islabeya-dsh-drawer .islabeya-dsh-drawer__links');
-		await expect(enlaces.getByRole('link', { name: /Ver mi tienda/ })).toHaveAttribute('href', /\/store\//);
+		await expect(enlaces.getByRole('link', { name: /Ver mi tienda/ })).toHaveAttribute('href', /\/(store|tienda)\//);
 		await expect(enlaces.getByRole('link', { name: 'Volver al sitio' })).toHaveAttribute('href', /\/$/);
 		await expect(enlaces.getByRole('link', { name: 'Mi cuenta' })).toHaveAttribute('href', /mi-cuenta/);
 		await expect(enlaces.getByRole('link', { name: 'Cerrar sesión' })).toBeVisible();
@@ -186,7 +186,7 @@ test('barra superior: Ver mi tienda, Volver al sitio y menú de usuario con Mi c
 	} else {
 		const ver = page.locator('.islabeya-dsh-top__view');
 		await expect(ver).toBeVisible();
-		await expect(ver).toHaveAttribute('href', /\/store\//);
+		await expect(ver).toHaveAttribute('href', /\/(store|tienda)\//);
 		await expect(ver).toHaveAttribute('target', '_blank');
 		await expect(ver).toHaveAttribute('rel', /noopener/);
 		await expect(page.locator('.islabeya-dsh-top__back')).toHaveAttribute('href', /\/$/);

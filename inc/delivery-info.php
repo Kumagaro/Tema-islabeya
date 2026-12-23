@@ -312,65 +312,24 @@ function islabeya_cart_line_aviso_html( $product ) {
 }
 
 /**
- * Criterio de la píldora "Envío gratis" como `meta_query`, para el filtro de los listados (RF-213.CA2).
- * Debe coincidir con `free_pill` de islabeya_delivery_info(): hoy solo la quita R1 (`recogida`).
+ * IDs de producto de un tipo de listado: `consulta` (meta `_islabeya_consulta` = yes), `recogida` (`_shipping_type` =
+ * recogida y no consulta) o `gratis` (el resto; debe coincidir con `free_pill` de islabeya_delivery_info()).
+ * Igualdad sobre meta_key con subselects: sin los LEFT JOIN de WP_Meta_Query con `!=`/NOT EXISTS, que al combinar
+ * casillas daban un producto cartesiano.
  *
- * @return array
+ * @param string $tipo gratis|recogida|consulta.
+ * @return int[]
  */
-function islabeya_free_shipping_meta_query() {
-	return array(
-		'relation' => 'AND',
-		array(
-			'relation' => 'OR',
-			array(
-				'key'     => '_shipping_type',
-				'compare' => 'NOT EXISTS',
-			),
-			array(
-				'key'     => '_shipping_type',
-				'value'   => 'recogida',
-				'compare' => '!=',
-			),
-		),
-		array( // Los de solo consulta nunca llevan la píldora.
-			'relation' => 'OR',
-			array(
-				'key'     => '_islabeya_consulta',
-				'compare' => 'NOT EXISTS',
-			),
-			array(
-				'key'     => '_islabeya_consulta',
-				'value'   => 'yes',
-				'compare' => '!=',
-			),
-		),
-	);
-}
-
-/**
- * Criterio del filtro «Recogida en tienda»: tipo de envío `recogida` (con o sin domicilio opcional) y no de solo consulta.
- * Es el complemento de islabeya_free_shipping_meta_query() entre los productos que no son de consulta.
- *
- * @return array
- */
-function islabeya_pickup_meta_query() {
-	return array(
-		'relation' => 'AND',
-		array(
-			'key'   => '_shipping_type',
-			'value' => 'recogida',
-		),
-		array(
-			'relation' => 'OR',
-			array(
-				'key'     => '_islabeya_consulta',
-				'compare' => 'NOT EXISTS',
-			),
-			array(
-				'key'     => '_islabeya_consulta',
-				'value'   => 'yes',
-				'compare' => '!=',
-			),
-		),
-	);
+function islabeya_delivery_type_ids( $tipo ) {
+	global $wpdb;
+	$consulta = "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_islabeya_consulta' AND meta_value = 'yes'";
+	$recogida = "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_shipping_type' AND meta_value = 'recogida'";
+	if ( 'consulta' === $tipo ) {
+		$sql = $consulta;
+	} elseif ( 'recogida' === $tipo ) {
+		$sql = "$recogida AND post_id NOT IN ($consulta)";
+	} else {
+		$sql = "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'product' AND ID NOT IN ($recogida) AND ID NOT IN ($consulta)";
+	}
+	return array_map( 'intval', $wpdb->get_col( $sql ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL -- SQL fija, sin entrada del usuario.
 }

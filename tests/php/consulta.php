@@ -77,8 +77,7 @@ $islabeya_d = islabeya_delivery_info( $islabeya_p );
 $islabeya_chk( 'entrega: consulta', 'consulta' === $islabeya_d['mode'] && 'consulta' === $islabeya_d['rule'] );
 $islabeya_chk( 'entrega: sin «Envío gratis»', ! $islabeya_d['free_pill'] && false === stripos( $islabeya_d['ship']['text'], 'gratis' ) );
 $islabeya_chk( 'entrega: aviso', '' !== $islabeya_d['disponibilidad']['texto'] );
-$islabeya_mq = wp_json_encode( islabeya_free_shipping_meta_query() );
-$islabeya_chk( 'filtro envío gratis excluye consulta', false !== strpos( $islabeya_mq, '_islabeya_consulta' ) );
+$islabeya_chk( 'filtro envío gratis excluye consulta', ! in_array( $islabeya_p->get_id(), islabeya_delivery_type_ids( 'gratis' ), true ) && in_array( $islabeya_p->get_id(), islabeya_delivery_type_ids( 'consulta' ), true ) );
 
 // Envío aparte: 80 USD = 69,57 EUR.
 $islabeya_i = islabeya_consulta_info( $islabeya_p );

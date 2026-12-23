@@ -262,22 +262,21 @@ function islabeya_apply_listing_filters( $q, $f ) {
 	}
 	// «Envío gratis», «Recogida en tienda» y «A consultar» son tipos excluyentes entre sí: marcados varios, se suman (O).
 	$tipos = array();
-	if ( ! empty( $f['envio'] ) ) {
-		$tipos[] = islabeya_free_shipping_meta_query();
+	$hay   = false;
+	foreach ( array(
+		'envio'    => 'gratis',
+		'recogida' => 'recogida',
+		'consulta' => 'consulta',
+	) as $param => $tipo ) {
+		if ( ! empty( $f[ $param ] ) ) {
+			$hay   = true;
+			$tipos = array_merge( $tipos, islabeya_delivery_type_ids( $tipo ) );
+		}
 	}
-	if ( ! empty( $f['recogida'] ) ) {
-		$tipos[] = islabeya_pickup_meta_query();
-	}
-	if ( ! empty( $f['consulta'] ) ) {
-		$tipos[] = array(
-			'key'   => '_islabeya_consulta',
-			'value' => 'yes',
-		);
-	}
-	if ( $tipos ) {
-		$meta   = array_filter( (array) $q->get( 'meta_query' ) );
-		$meta[] = array_merge( array( 'relation' => 'OR' ), $tipos );
-		$q->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery -- filtros de entrega del listado (DT-10).
+	if ( $hay ) { // post__in en vez de meta_query: los `!=`/NOT EXISTS combinados no escalan.
+		$in    = array_filter( (array) $q->get( 'post__in' ) );
+		$tipos = $in ? array_intersect( $in, $tipos ) : $tipos;
+		$q->set( 'post__in', $tipos ? array_values( array_unique( $tipos ) ) : array( 0 ) );
 	}
 	if ( ! empty( $f['oferta'] ) ) {
 		$ids = wc_get_product_ids_on_sale();

@@ -137,12 +137,12 @@
 		$faq     = islabeya_pe_load( 'preguntas-frecuentes' );
 		$pub     = islabeya_pe_blocks( $faq );
 		$visible = islabeya_pe_faq_items( $faq );
-		$chk( 'faq: solo preguntas limpias', 5 === count( $visible ), (string) count( $visible ) );
-		$chk( 'faq: bloque sin ninguna limpia se oculta', 1 === count( $pub ) );
+		$chk( 'faq: solo preguntas limpias', 12 === count( $visible ), (string) count( $visible ) );
+		$chk( 'faq: los dos bloques públicos tienen preguntas limpias', 2 === count( $pub ) );
 		$chk( 'sin VERIFICAR en lo público', false === strpos( wp_json_encode( $pub ), 'VERIFICAR' ) );
 		$chk( 'dump sin VERIFICAR', false === strpos( islabeya_pe_dump( $faq ), 'VERIFICAR' ) );
 		$chk( 'admin ve todos los bloques', 2 === count( islabeya_pe_blocks( $faq, true ) ) );
-		$chk( 'lista de huecos con nota', count( islabeya_pe_gaps( $faq ) ) >= 6 );
+		$chk( 'lista de huecos con nota', 1 === count( islabeya_pe_gaps( $faq ) ) && 'fecha de revisión' === islabeya_pe_gaps( $faq )[0]['nota'] );
 
 		// Contenido corto: noindex; largo: indexable; fuera del mapa.
 		$chk( 'ok corto: menos de 120 palabras', islabeya_pe_words( islabeya_pe_load( 'zz-prueba-ok' ) ) < ISLABEYA_PE_MIN_WORDS );
@@ -204,7 +204,7 @@
 				}
 			)
 		);
-		$chk( 'FAQ: FAQPage solo con preguntas limpias', 1 === count( $q ) && 5 === count( $q[0]['mainEntity'] ) );
+		$chk( 'FAQ: FAQPage solo con preguntas limpias', 1 === count( $q ) && 12 === count( $q[0]['mainEntity'] ) );
 		$chk( 'FAQ: sin VERIFICAR en el JSON-LD', false === strpos( wp_json_encode( $q ), 'VERIFICAR' ) );
 		$about = $page( 'sobre-nosotros' );
 		$go( '/?page_id=' . $about->ID );

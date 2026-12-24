@@ -27,13 +27,17 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BOTON = 'a.islabeya-auth__social';
 const SHOTS = process.env.ISLABEYA_SHOTS;
 
-// Decisión del aprobador (2026-12-01): Google queda fuera del lanzamiento. El sitio de referencia lo deja con el
-// plugin inactivo; el botón solo existe con `define( 'ISLABEYA_GOOGLE_LOGIN', true )` en wp-config.php. Para probar el
-// flujo completo: ISLABEYA_GOOGLE_LOGIN=1 con esa constante definida en el sitio.
-const GOOGLE_ON = !!process.env.ISLABEYA_GOOGLE_LOGIN;
+// Decisión del dueño (2026-12-24): Google se activa con `define( 'ISLABEYA_GOOGLE_LOGIN', true )` en wp-config.php
+// (puesta en la REF y en la copia de producción). Sin la constante solo corren las pruebas de «sin botón».
+const GOOGLE_ON =
+	wp('eval', "echo defined('ISLABEYA_GOOGLE_LOGIN') ? 1 : 0;") === '1';
 
 test.afterAll(() => {
-	wp('plugin', 'deactivate', 'nextend-facebook-connect');
+	wp(
+		'plugin',
+		GOOGLE_ON ? 'activate' : 'deactivate',
+		'nextend-facebook-connect'
+	);
 });
 
 test('sin la constante de activación no hay botón de Google aunque el plugin esté activo', async ({
@@ -93,6 +97,62 @@ test('un administrador que llega por Google ve el aviso y sigue sin sesión (P-0
 	await expect(page.locator('#login_email')).toBeVisible();
 	const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
 	expect(axe.violations).toEqual([]);
+});
+
+// Avisos de vuelta de Google (rol, cuenta existente, correo sin verificar, permiso cancelado): el tema los pinta con su
+// alerta y la ventana flotante de Nextend (`nsl-notice=1`) no aparece.
+const AVISOS = {
+	rol: 'Esta cuenta debe entrar con su correo y contraseña.',
+	existe: 'Ya tienes una cuenta con ese correo.',
+	correo: 'Google no nos ha dado un correo verificado.',
+	cancelado: 'No has dado permiso a Google.',
+};
+for (const [codigo, titulo] of Object.entries(AVISOS)) {
+	test(`aviso «${codigo}» en el acceso`, async ({ page }, info) => {
+		test.skip(!GOOGLE_ON, 'Google desactivado.');
+		wp('plugin', 'activate', 'nextend-facebook-connect');
+		const errores = [];
+		page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+		page.on('pageerror', (e) => errores.push(String(e)));
+		await page.goto(`/mi-cuenta/?google=${codigo}&nsl-notice=1`);
+		await expect(page.locator('.islabeya-auth__alert-title')).toHaveText(
+			titulo
+		);
+		await expect(page.locator('h1')).toHaveCount(1);
+		await expect(page.locator('#nsl-notices-fallback')).toHaveCount(0);
+		await expect(page.locator(BOTON)).toHaveCount(1);
+		if (SHOTS) {
+			await page.screenshot({
+				path: `${SHOTS}/cg-aviso-${codigo}-${info.project.name}.png`,
+			});
+		}
+		const axe = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+		expect(axe.violations).toEqual([]);
+		expect(errores).toEqual([]);
+	});
+}
+
+test('con Google activo, ni el CSS ni el JS de Nextend ni el script de Google se cargan en páginas públicas', async ({
+	page,
+}) => {
+	test.skip(!GOOGLE_ON, 'Google desactivado.');
+	wp('plugin', 'activate', 'nextend-facebook-connect');
+	const pedidos = [];
+	page.on('request', (r) => pedidos.push(r.url()));
+	for (const ruta of ['/', '/mi-cuenta/', '/registro/', '/tienda/']) {
+		await page.goto(ruta);
+		await expect(page.locator('h1')).toHaveCount(1);
+		await expect(
+			page.locator('style#nsl-style, script#nsl-js, #nsl-notices-fallback')
+		).toHaveCount(0);
+	}
+	expect(
+		pedidos.filter((u) =>
+			/nextend-facebook-connect|accounts\.google\.com\/gsi|gstatic\.com\/.*\/gsi/.test(
+				u
+			)
+		)
+	).toEqual([]);
 });
 
 test('sin el plugin no hay botón', async ({ page }) => {

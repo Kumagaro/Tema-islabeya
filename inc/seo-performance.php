@@ -85,11 +85,16 @@ function islabeya_seo_trim_assets() {
 			}
 		}
 	};
+	// Dokan encola jQuery UI sortable en ficha y listado; sus dependencias (mouse, core) caen con él si nadie más las pide.
+	$drop = array( 'backbone', 'wp-backbone', 'customize-base', 'customize-models', 'customize-views', 'imgareaselect', 'moment', 'jquery-ui-datepicker', 'jquery-ui-sortable', 'jquery-ui-mouse', 'jquery-ui-core' );
+	$trim = ! in_array( 'panel', $ctx, true ) && ! is_user_logged_in();
 	foreach ( $scripts->queue as $handle ) {
-		$walk( $handle );
+		if ( ! $trim || ! in_array( $handle, $drop, true ) ) {
+			$walk( $handle );
+		}
 	}
-	if ( ! in_array( 'panel', $ctx, true ) && ! is_user_logged_in() ) {
-		foreach ( array( 'backbone', 'wp-backbone', 'customize-base', 'customize-models', 'customize-views', 'imgareaselect', 'moment', 'jquery-ui-datepicker' ) as $handle ) {
+	if ( $trim ) {
+		foreach ( $drop as $handle ) {
 			if ( ! isset( $needed[ $handle ] ) ) {
 				$scripts->dequeue( $handle );
 			}
@@ -116,9 +121,14 @@ function islabeya_perf_trim_public() {
 			$jquery->deps = array_diff( $jquery->deps, array( 'jquery-migrate' ) );
 		}
 	}
-	if ( is_front_page() ) {
+	// La ficha conserva woocommerce-general: la fuente de las estrellas de las reseñas sale de ahí.
+	$is_listing = function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() );
+	$is_single  = function_exists( 'is_product' ) && is_product();
+	if ( is_front_page() || $is_listing || $is_single ) {
 		foreach ( array( 'wc-blocks-style', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-general' ) as $handle ) {
-			wp_styles()->dequeue( $handle );
+			if ( ! $is_single || 'woocommerce-general' !== $handle ) {
+				wp_styles()->dequeue( $handle );
+			}
 		}
 	}
 }

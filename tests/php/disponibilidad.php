@@ -350,6 +350,9 @@
 		$chk( '16 envío gratis + a consultar = unión', $in( $p1, array( 'envio' => true, 'consulta' => true ) ) && $in( $p15, array( 'envio' => true, 'consulta' => true ) ) && ! $in( $p2, array( 'envio' => true, 'consulta' => true ) ) );
 		$todas = array( 'envio' => true, 'recogida' => true, 'consulta' => true );
 		$chk( '16 las tres casillas juntas = unión de las tres', $in( $p1, $todas ) && $in( $p2, $todas ) && $in( $p15, $todas ) );
+		$t0 = microtime( true );
+		$ids( $todas + array( 'entrega' => $vc->slug ) );
+		$chk( '16 las tres casillas + provincia responden en menos de 5 s (regresión del timeout con meta_query !=/NOT EXISTS)', ( microtime( true ) - $t0 ) < 5 );
 		$chk( '16 a consultar + provincia: la consulta no depende de la provincia', $in( $p15, array( 'consulta' => true, 'entrega' => $vc->slug ) ) && ! $in( $p15, array( 'entrega' => $vc->slug ) ) );
 		$chk( '16 recogida + provincia: solo la recogida de esa provincia', $in( $p2, array( 'recogida' => true, 'entrega' => $cam->slug ) ) && ! $in( $p2, array( 'recogida' => true, 'entrega' => $vc->slug ) ) );
 		$tipos = islabeya_tipo_counts( $ctx, array() );

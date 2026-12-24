@@ -44,8 +44,11 @@ for ( const tam of TAMAÑOS ) {
 			const desborde = await page.evaluate( () => document.documentElement.scrollWidth > document.documentElement.clientWidth );
 			expect( desborde ).toBe( false );
 			const toc = page.getByRole( 'navigation', { name: 'En esta página' } );
-			await expect( toc.getByRole( 'link' ).first() ).toBeVisible();
 			await cerrarAviso( page );
+			if ( ! ( await toc.getByRole( 'link' ).first().isVisible() ) ) {
+				await toc.locator( 'summary' ).click(); // En móvil el índice nace plegado.
+			}
+			await expect( toc.getByRole( 'link' ).first() ).toBeVisible();
 			await toc.getByRole( 'link', { name: 'Quién recibe el pedido' } ).click();
 			await expect( page ).toHaveURL( /#quien-recibe$/ );
 			await sinIncumplimientos( page, '.islabeya-pe' );
@@ -94,3 +97,49 @@ test( 'los visitantes no ven los borradores', async ( { page } ) => {
 		expect( r.status(), slug ).toBe( 404 );
 	}
 } );
+
+for ( const tam of TAMAÑOS ) {
+	test.describe( `lectura e índice de guías a ${ tam.width } px`, () => {
+		test.use( { viewport: tam } );
+
+		test( 'índice «En esta página»: plegable en móvil, abierto en escritorio, sin desborde ni axe', async ( { page } ) => {
+			await page.goto( '/entrega-por-provincias/' );
+			await cerrarAviso( page );
+			const det = page.locator( '.islabeya-pe__toc details' );
+			if ( tam.width < 1000 ) {
+				await expect( det ).not.toHaveAttribute( 'open', '' );
+				await det.locator( 'summary' ).click();
+				await expect( det ).toHaveAttribute( 'open', '' );
+			} else {
+				await expect( det ).toHaveAttribute( 'open', '' );
+			}
+			// Línea de ~68 caracteres: un párrafo de la guía no pasa de 68ch (≈ 0,55 em por carácter).
+			const ancho = await page.evaluate( () => {
+				const p = document.querySelector( '.islabeya-pe__sec p' );
+				return p.getBoundingClientRect().width / parseFloat( getComputedStyle( p ).fontSize );
+			} );
+			expect( ancho ).toBeLessThanOrEqual( 68 * 0.62 );
+			expect( await page.evaluate( () => document.documentElement.scrollWidth > document.documentElement.clientWidth ) ).toBe( false );
+			await sinIncumplimientos( page, '.islabeya-pe' );
+		} );
+
+		test( 'índice de guías: solo guías publicadas, un h1, enlace desde el pie y miga en las guías', async ( { page } ) => {
+			const r = await page.goto( '/guias/' );
+			test.skip( r.status() === 404, 'El índice está en borrador en este sitio' );
+			await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+			await expect( page.locator( 'body' ) ).not.toContainText( 'VERIFICAR' );
+			const hrefs = await page.locator( '.islabeya-pe__cards a' ).evaluateAll( ( a ) => a.map( ( x ) => new URL( x.href ).pathname ) );
+			expect( hrefs ).toContain( '/entrega-por-provincias/' );
+			for ( const slug of BORRADORES ) {
+				expect( hrefs, slug ).not.toContain( `/${ slug }/` );
+			}
+			expect( await page.evaluate( () => document.documentElement.scrollWidth > document.documentElement.clientWidth ) ).toBe( false );
+			await expect( page.locator( 'footer' ).getByRole( 'link', { name: 'Guías', exact: true } ) ).toHaveCount( 1 );
+			await cerrarAviso( page );
+			await sinIncumplimientos( page, '.islabeya-pe' );
+			await page.goto( '/entrega-por-provincias/' );
+			await expect( page.locator( '.islabeya-pe__crumbs' ).getByRole( 'link', { name: 'Guías' } ) ).toBeVisible();
+			await expect( page.getByRole( 'link', { name: 'Todas las guías' } ) ).toBeVisible();
+		} );
+	} );
+}

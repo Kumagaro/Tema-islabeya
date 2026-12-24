@@ -20,6 +20,7 @@ return array(
 		array(
 			'tipo'   => 'enlaces',
 			'id'     => 'entrega',
+			'tema'   => 'entrega',
 			'titulo' => 'Entrega',
 			'items'  => array(
 				array(
@@ -37,6 +38,7 @@ return array(
 		array(
 			'tipo'   => 'enlaces',
 			'id'     => 'comprar-desde-fuera',
+			'tema'   => 'comprar',
 			'titulo' => 'Comprar desde fuera de Cuba',
 			'items'  => array(
 				array(
@@ -59,6 +61,7 @@ return array(
 		array(
 			'tipo'   => 'enlaces',
 			'id'     => 'energia-solar',
+			'tema'   => 'solar',
 			'titulo' => 'Energía solar',
 			'items'  => array(
 				array(
@@ -76,6 +79,7 @@ return array(
 		array(
 			'tipo'   => 'enlaces',
 			'id'     => 'motos',
+			'tema'   => 'motos',
 			'titulo' => 'Motos eléctricas',
 			'items'  => array(
 				array(
@@ -88,6 +92,7 @@ return array(
 		array(
 			'tipo'   => 'enlaces',
 			'id'     => 'ayuda',
+			'tema'   => 'ayuda',
 			'titulo' => 'Ayuda y sobre IslaBeya',
 			'items'  => array(
 				array(

@@ -722,3 +722,579 @@
 		font-weight: 600;
 	}
 }
+
+/* =====================================================================
+   Ronda 2: imágenes y diseño (estudio UX 2026-12-24).
+   Fotos reales de productos de la tienda sobre fondos suaves, mapa esquemático de provincias, ruta de pasos y cierre.
+   ===================================================================== */
+.islabeya-pe__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* ---------- Cabecera ---------- */
+.islabeya-pe__hero {
+	max-width: none;
+	margin-bottom: 40px;
+}
+
+.islabeya-pe__hero-txt {
+	max-width: 680px;
+}
+
+.islabeya-pe__hero h1 {
+	font-size: 30px;
+	letter-spacing: -0.01em;
+}
+
+.islabeya-pe__lede {
+	font-size: 18px;
+}
+
+.islabeya-pe__hero.has-visual {
+	display: grid;
+	gap: 24px;
+}
+
+.islabeya-pe__visual {
+	position: relative;
+	box-sizing: border-box;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-pe__route {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.islabeya-pe__route path {
+	stroke: var(--islabeya-color-brand-deep);
+}
+
+.islabeya-pe__route circle {
+	fill: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pe__ph {
+	position: absolute;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 6%;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+	box-shadow: var(--islabeya-shadow-float);
+	aspect-ratio: 1;
+}
+
+.islabeya-pe__ph--a {
+	top: 12%;
+	left: 7%;
+	width: 48%;
+}
+
+.islabeya-pe__ph--b {
+	top: 8%;
+	right: 8%;
+	width: 28%;
+}
+
+.islabeya-pe__ph--c {
+	right: 10%;
+	bottom: 8%;
+	width: 24%;
+}
+
+/* La foto llena su caja sin empujarla (evita saltos de maquetación). */
+.islabeya-pe__ph .islabeya-pe__img,
+.islabeya-pe__card-img .islabeya-pe__img {
+	position: absolute;
+	inset: 6%;
+	width: 88%;
+	height: 88%;
+}
+
+.islabeya-pe__card-img {
+	position: relative;
+}
+
+.islabeya-pe__card-img .islabeya-pe__img {
+	inset: 12px;
+	width: calc(100% - 24px);
+	height: calc(100% - 24px);
+}
+
+@media (min-width: 900px) {
+	.islabeya-pe__hero.has-visual {
+		grid-template-columns: minmax(0, 1fr) 380px;
+		gap: 56px;
+		align-items: center;
+	}
+
+	.islabeya-pe__visual {
+		aspect-ratio: 5 / 4;
+	}
+
+	.islabeya-pe__ph--b {
+		width: 33%;
+	}
+
+	.islabeya-pe__ph--c {
+		right: 12%;
+		width: 30%;
+	}
+
+	.islabeya-pe__hero h1 {
+		font-size: 40px;
+	}
+}
+
+.islabeya-pe__stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 32px;
+	margin: 18px 0 0;
+	padding: 14px 0 0;
+	border-top: 1px solid var(--islabeya-color-border-strong);
+	color: var(--islabeya-color-text-secondary);
+	font-size: 15px;
+	list-style: none;
+}
+
+.islabeya-pe__stats strong {
+	margin-right: 4px;
+	color: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 32px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	line-height: 1;
+}
+
+/* ---------- Mapa de provincias ---------- */
+.islabeya-pe__map {
+	margin: 0 0 48px;
+	padding: 16px 12px 12px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-pe__mapsvg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.islabeya-pe__land {
+	fill: var(--islabeya-color-surface);
+	stroke: var(--islabeya-color-home-border);
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+.islabeya-pe__dot circle {
+	r: 8px;
+	fill: var(--islabeya-color-brand-strong);
+}
+
+.islabeya-pe__dot.is-sel circle {
+	fill: var(--islabeya-color-pickup);
+	stroke: var(--islabeya-color-pickup-border);
+	stroke-width: 6;
+}
+
+.islabeya-pe__dot text {
+	display: none;
+	fill: var(--islabeya-color-brand-dark);
+	font-family: var(--islabeya-font-heading);
+	font-size: 9.5px;
+	font-weight: 700;
+}
+
+.islabeya-pe__map figcaption {
+	margin-top: 8px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	text-align: center;
+}
+
+@media (min-width: 700px) {
+	.islabeya-pe__map {
+		padding: 24px 24px 14px;
+	}
+
+	.islabeya-pe__dot circle {
+		r: 5px;
+	}
+
+	.islabeya-pe__dot text {
+		display: block;
+	}
+}
+
+/* ---------- Texto y secciones ---------- */
+.islabeya-pe__sec {
+	margin-bottom: 56px;
+}
+
+.islabeya-pe__sec h2 {
+	margin-bottom: 14px;
+	font-size: 26px;
+	letter-spacing: -0.005em;
+}
+
+.islabeya-pe__intro p:first-child {
+	color: var(--islabeya-color-text);
+	font-size: 19px;
+	line-height: 1.6;
+}
+
+@media (max-width: 699px) {
+	.islabeya-pe__sec h2 {
+		font-size: 22px;
+	}
+
+	.islabeya-pe__sec {
+		margin-bottom: 44px;
+	}
+}
+
+/* ---------- Pasos: una ruta con paradas ---------- */
+.islabeya-pe__sec--panel {
+	padding: 28px 22px 14px;
+	border: 1px solid var(--islabeya-color-border);
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-pe__sec .islabeya-pe__steps li {
+	margin: 0;
+	padding: 0 0 26px 58px;
+}
+
+.islabeya-pe__steps li::before {
+	top: 0;
+	box-sizing: border-box;
+	width: 38px;
+	height: 38px;
+	border: 2px solid var(--islabeya-color-brand-strong);
+	border-radius: 50%;
+	background: var(--islabeya-color-surface);
+	font-size: 17px;
+	line-height: 34px;
+	text-align: center;
+}
+
+.islabeya-pe__steps li::after {
+	content: "";
+	position: absolute;
+	top: 44px;
+	bottom: 6px;
+	left: 18px;
+	width: 2px;
+	background: repeating-linear-gradient(to bottom, var(--islabeya-color-brand-pale) 0 6px, transparent 6px 11px);
+}
+
+.islabeya-pe__steps li:last-child::after {
+	content: none;
+}
+
+.islabeya-pe__sec .islabeya-pe__steps h3 {
+	padding-top: 6px;
+	font-size: 18px;
+}
+
+/* ---------- Avisos ---------- */
+.islabeya-pe__callout {
+	padding: 18px 20px;
+	border-width: 1px 1px 1px 5px;
+	border-radius: var(--islabeya-radius-lg);
+}
+
+.islabeya-pe__callout .islabeya-icon {
+	width: 22px;
+}
+
+/* ---------- Preguntas frecuentes ---------- */
+.islabeya-pe__faq details {
+	margin-bottom: 10px;
+	border-radius: var(--islabeya-radius-xl);
+}
+
+.islabeya-pe__faq summary {
+	min-height: 56px;
+	padding: 14px 20px;
+	font-size: 17px;
+}
+
+.islabeya-pe__faq details[open] {
+	border-color: var(--islabeya-color-home-border);
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-pe__faq summary:hover {
+	color: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-pe__answer {
+	padding: 0 20px 10px;
+}
+
+/* ---------- Tablas ---------- */
+.islabeya-pe__table tbody tr:nth-child(even) {
+	background: var(--islabeya-color-surface-alt);
+}
+
+.islabeya-pe__table thead th {
+	background: var(--islabeya-color-brand-soft);
+}
+
+/* ---------- Tarjetas ---------- */
+.islabeya-pe__cards li {
+	border-radius: var(--islabeya-radius-xl);
+	transition: transform 0.2s var(--islabeya-ease), box-shadow 0.2s var(--islabeya-ease);
+}
+
+.islabeya-pe__cards li:hover {
+	box-shadow: var(--islabeya-shadow-card-hover);
+	transform: translateY(-2px);
+}
+
+.islabeya-pe__cards li.has-img {
+	padding: 0;
+	overflow: hidden;
+}
+
+.islabeya-pe__card-img {
+	box-sizing: border-box;
+	aspect-ratio: 16 / 10;
+	padding: 12px;
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-pe__card-b {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 14px 18px 18px;
+}
+
+.islabeya-pe__cards li:not(.has-img) .islabeya-pe__card-b {
+	padding: 0;
+}
+
+@media (min-width: 700px) {
+	.islabeya-pe--indice .islabeya-pe__cards li:only-child,
+	.islabeya-pe--indice .islabeya-pe__blk:first-of-type .islabeya-pe__cards li:first-child {
+		grid-column: 1 / -1;
+		flex-direction: row;
+		align-items: stretch;
+	}
+
+	.islabeya-pe--indice .islabeya-pe__cards li:only-child .islabeya-pe__card-img,
+	.islabeya-pe--indice .islabeya-pe__blk:first-of-type .islabeya-pe__cards li:first-child .islabeya-pe__card-img {
+		flex: 0 0 44%;
+		aspect-ratio: auto;
+		min-height: 220px;
+	}
+
+	.islabeya-pe--indice .islabeya-pe__cards li:only-child .islabeya-pe__card-b,
+	.islabeya-pe--indice .islabeya-pe__blk:first-of-type .islabeya-pe__cards li:first-child .islabeya-pe__card-b {
+		justify-content: center;
+		padding: 24px 28px;
+	}
+
+	.islabeya-pe--indice .islabeya-pe__cards li:only-child a,
+	.islabeya-pe--indice .islabeya-pe__blk:first-of-type .islabeya-pe__cards li:first-child a {
+		font-size: 22px;
+	}
+}
+
+.islabeya-pe--indice .islabeya-pe__cards li[hidden],
+.islabeya-pe--indice .islabeya-pe__blk[hidden] {
+	display: none;
+}
+
+/* Índice de guías: buscador. */
+.islabeya-pe__search {
+	max-width: 480px;
+	margin: 0 0 36px;
+}
+
+.islabeya-pe__search label {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.islabeya-pe__search input {
+	box-sizing: border-box;
+	width: 100%;
+	height: var(--islabeya-control-height);
+	padding: 0 14px;
+	border: 1.5px solid var(--islabeya-color-field-border);
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-text);
+	font: inherit;
+	font-size: 15px;
+}
+
+.islabeya-pe__search-n {
+	min-height: 1.4em;
+	margin: 6px 0 0;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 14px;
+}
+
+/* ---------- Sobre nosotros: texto y foto alternados ---------- */
+.islabeya-pe--sobre-nosotros .islabeya-pe__body {
+	max-width: none;
+}
+
+.islabeya-pe__fig {
+	margin: 0 0 44px;
+	padding: 14px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-brand-soft);
+}
+
+.islabeya-pe__fig .islabeya-pe__img {
+	height: auto;
+	max-height: 260px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-pe__fig figcaption {
+	margin-top: 8px;
+	color: var(--islabeya-color-text-secondary);
+	font-size: 13px;
+	text-align: center;
+}
+
+@media (min-width: 800px) {
+	.islabeya-pe__blk.has-fig {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 260px;
+		gap: 48px;
+		align-items: center;
+	}
+
+	.islabeya-pe__blk.has-fig:nth-child(4n+3) {
+		grid-template-columns: 260px minmax(0, 1fr);
+	}
+
+	.islabeya-pe__blk.has-fig:nth-child(4n+3) > .islabeya-pe__fig {
+		order: -1;
+	}
+
+	.islabeya-pe__fig {
+		margin: 0 0 44px;
+	}
+
+	.islabeya-pe__fig .islabeya-pe__img {
+		height: auto;
+		max-height: none;
+		aspect-ratio: 1;
+	}
+}
+
+/* ---------- Cierre ---------- */
+.islabeya-pe__cta {
+	display: flex;
+	gap: 24px;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 0 56px;
+	padding: 28px 24px;
+	border-radius: var(--islabeya-radius-xl);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-pe__cta h2 {
+	margin: 0 0 8px;
+	color: var(--islabeya-color-on-brand);
+	font-family: var(--islabeya-font-heading);
+	font-size: 26px;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.islabeya-pe__cta p {
+	max-width: 44ch;
+	margin: 0 0 20px;
+	color: var(--islabeya-color-brand-pale);
+	font-size: 16px;
+}
+
+.islabeya-pe__cta-btn {
+	display: inline-flex;
+	white-space: nowrap;
+	align-items: center;
+	min-height: var(--islabeya-touch-target);
+	box-sizing: border-box;
+	padding: 0 24px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-accent);
+	color: var(--islabeya-color-ink);
+	font-family: var(--islabeya-font-heading);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.islabeya-pe__cta-btn:hover {
+	background: var(--islabeya-color-brand-hover);
+}
+
+.islabeya-pe__cta-ph {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: 104px;
+	height: 104px;
+	margin: 0;
+	padding: 10px;
+	border-radius: var(--islabeya-radius-lg);
+	background: var(--islabeya-color-surface);
+}
+
+@media (max-width: 699px) {
+	.islabeya-pe__cta {
+		flex-direction: column-reverse;
+		align-items: flex-start;
+	}
+
+	.islabeya-pe__cta h2 {
+		font-size: 24px;
+	}
+}
+
+@media (min-width: 700px) {
+	.islabeya-pe__cta {
+		padding: 36px 40px;
+	}
+
+	.islabeya-pe__cta-ph {
+		width: 200px;
+		height: 200px;
+		padding: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-pe__cards li {
+		transition: none;
+	}
+
+	.islabeya-pe__cards li:hover {
+		transform: none;
+	}
+}

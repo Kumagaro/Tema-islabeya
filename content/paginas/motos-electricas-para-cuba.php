@@ -70,7 +70,7 @@ return array(
 			'id'       => 'documentacion',
 			'titulo'   => 'Documentación y circulación en Cuba',
 			'parrafos' => array(
-				'Licencia, matrícula y seguro: [VERIFICAR con fuente oficial: Ministerio del Transporte o Gaceta Oficial].',
+				'Licencia, matrícula y seguro: [VERIFICAR: con fuente oficial, Ministerio del Transporte o Gaceta Oficial].',
 			),
 		),
 		array(

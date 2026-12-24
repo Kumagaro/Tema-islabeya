@@ -26,6 +26,22 @@ if ( $islabeya_data ) {
 		}
 	}
 }
+$islabeya_tema  = $islabeya_data ? islabeya_pe_tema( $islabeya_data ) : '';
+$islabeya_stats = array();
+if ( 'guia-entrega' === $islabeya_variante && function_exists( 'islabeya_disp_provincias' ) ) {
+	$islabeya_np = count( islabeya_disp_provincias() );
+	foreach ( $islabeya_blocks as $islabeya_b ) {
+		if ( 'formas' === ( $islabeya_b['tipo'] ?? '' ) ) {
+			$islabeya_nf = count( $islabeya_b['items'] );
+		}
+	}
+	if ( $islabeya_np ) {
+		$islabeya_stats[] = array( $islabeya_np, _n( 'provincia', 'provincias', $islabeya_np, 'temaislabeya' ) );
+	}
+	if ( ! empty( $islabeya_nf ) ) {
+		$islabeya_stats[] = array( $islabeya_nf, _n( 'forma de entrega', 'formas de entrega', $islabeya_nf, 'temaislabeya' ) );
+	}
+}
 $islabeya_toc = array();
 if ( ! empty( $args['toc'] ) ) {
 	foreach ( $islabeya_blocks as $islabeya_b ) {
@@ -54,7 +70,8 @@ if ( ! empty( $args['toc'] ) ) {
 			<span aria-current="page"><?php echo esc_html( get_the_title() ); ?></span>
 		</nav>
 
-		<header class="islabeya-pe__hero">
+		<header class="islabeya-pe__hero<?php echo $islabeya_data && 'guia-entrega' !== $islabeya_variante ? ' has-visual' : ''; ?>">
+			<div class="islabeya-pe__hero-txt">
 			<h1><?php echo esc_html( $islabeya_h1 ); ?></h1>
 			<?php if ( $islabeya_resumen ) : ?>
 				<p class="islabeya-pe__lede"><?php echo wp_kses_post( islabeya_pe_text( $islabeya_resumen ) ); ?></p>
@@ -76,7 +93,37 @@ if ( ! empty( $args['toc'] ) ) {
 					?>
 				</p>
 			<?php endif; ?>
+			<?php if ( $islabeya_stats ) : ?>
+				<ul class="islabeya-pe__stats">
+					<?php foreach ( $islabeya_stats as $islabeya_s ) : ?>
+						<li><strong><?php echo esc_html( $islabeya_s[0] ); ?></strong> <?php echo esc_html( $islabeya_s[1] ); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			</div>
+			<?php
+			if ( $islabeya_data && 'guia-entrega' !== $islabeya_variante ) {
+				get_template_part( 'template-parts/pages/hero-visual', null, array( 'data' => $islabeya_data ) );
+			}
+			?>
 		</header>
+		<?php
+		if ( 'guia-entrega' === $islabeya_variante ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lectura pública, solo resalta una provincia.
+			$islabeya_msel = isset( $_GET['provincia'] ) ? sanitize_title( wp_unslash( $_GET['provincia'] ) ) : '';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG construido y escapado en islabeya_pe_mapa().
+			echo '<figure class="islabeya-pe__map">' . islabeya_pe_mapa( $islabeya_msel ) . '<figcaption>' . esc_html__( 'Esquema de las provincias de Cuba. No está a escala.', 'temaislabeya' ) . '</figcaption></figure>';
+		}
+		?>
+
+		<?php if ( 'indice' === $islabeya_variante ) : ?>
+			<?php // Buscador del índice: lo muestra el JS (sin JS no sirve de nada y se queda oculto). ?>
+			<div class="islabeya-pe__search" hidden>
+				<label for="islabeya-pe-q"><?php esc_html_e( 'Buscar una guía', 'temaislabeya' ); ?></label>
+				<input type="search" id="islabeya-pe-q" autocomplete="off" placeholder="<?php esc_attr_e( 'Por ejemplo: provincia, solar, motos', 'temaislabeya' ); ?>">
+				<p class="islabeya-pe__search-n" role="status" aria-live="polite"></p>
+			</div>
+		<?php endif; ?>
 
 		<?php
 		if ( $islabeya_admin ) {
@@ -108,13 +155,20 @@ if ( ! empty( $args['toc'] ) ) {
 					the_content();
 					echo '</div>';
 				}
-				foreach ( $islabeya_blocks as $islabeya_b ) {
+				// Sobre nosotros: composición escalonada, una foto real de producto cada dos bloques de texto.
+				$islabeya_figs = 'sobre-nosotros' === $islabeya_variante && $islabeya_data ? islabeya_pe_fotos( 'ayuda', 4, islabeya_pe_offset( $islabeya_data ) ) : array();
+				foreach ( $islabeya_blocks as $islabeya_n => $islabeya_b ) {
 					$islabeya_gaps = $islabeya_b['_huecos'] ?? array();
-					echo '<div class="islabeya-pe__blk' . ( $islabeya_gaps ? ' is-hueco' : '' ) . '">';
+					$islabeya_fig  = 'texto' === ( $islabeya_b['tipo'] ?? '' ) && 0 === $islabeya_n % 2 ? array_shift( $islabeya_figs ) : null;
+					echo '<div class="islabeya-pe__blk' . ( $islabeya_gaps ? ' is-hueco' : '' ) . ( $islabeya_fig ? ' has-fig' : '' ) . '">';
 					if ( $islabeya_gaps ) {
 						echo '<p class="islabeya-pe__hueco" role="note"><strong>' . esc_html__( 'Solo administradores: bloque oculto a los visitantes.', 'temaislabeya' ) . '</strong> ' . esc_html( implode( ' · ', $islabeya_gaps ) ) . '</p>';
 					}
 					get_template_part( 'template-parts/pages/bloque', $islabeya_b['tipo'] ?? 'texto', $islabeya_b );
+					if ( $islabeya_fig ) {
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de wp_get_attachment_image().
+						echo '<figure class="islabeya-pe__fig">' . islabeya_pe_img( $islabeya_fig, '(min-width: 800px) 320px, 90vw' ) . '<figcaption>' . esc_html( $islabeya_fig['alt'] ) . '</figcaption></figure>';
+					}
 					echo '</div>';
 				}
 				if ( $islabeya_fuentes ) :
@@ -137,6 +191,16 @@ if ( ! empty( $args['toc'] ) ) {
 				endif;
 				if ( 'guia-entrega' === $islabeya_variante ) {
 					get_template_part( 'template-parts/listing/categoria-provincia', null, array( 'pos' => 'guia' ) );
+				}
+				if ( $islabeya_data && 'indice' !== $islabeya_variante ) {
+					get_template_part(
+						'template-parts/pages/cta-final',
+						null,
+						array(
+							'tema' => $islabeya_tema,
+							'data' => $islabeya_data,
+						)
+					);
 				}
 				get_template_part( 'template-parts/pages/relacionadas', null, array( 'data' => $islabeya_data ) );
 				if ( $islabeya_gcrumb ) {

@@ -109,7 +109,7 @@ function islabeya_pe_strings( $value ) {
 	}
 	if ( is_array( $value ) ) {
 		foreach ( $value as $k => $v ) {
-			if ( is_string( $k ) && in_array( $k, array( 'tipo', 'variante', 'icono', 'id', 'pagina', 'url', 'categoria', 'armador' ), true ) ) {
+			if ( is_string( $k ) && in_array( $k, array( 'tipo', 'variante', 'icono', 'id', 'pagina', 'url', 'categoria', 'armador', 'tema' ), true ) ) {
 				continue;
 			}
 			$out = array_merge( $out, islabeya_pe_strings( $v ) );

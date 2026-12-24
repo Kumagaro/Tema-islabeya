@@ -26,9 +26,39 @@ function islabeya_google_role_alert() {
 	);
 }
 
-/** Dirección de acceso con el aviso de rol (la pantalla lo pinta en `wp`, más abajo). */
-function islabeya_google_role_url() {
-	return add_query_arg( 'google', 'rol', islabeya_url( 'account' ) );
+/**
+ * Aviso de la pantalla de acceso según el código de `?google=` (array vacío si no es uno nuestro).
+ *
+ * @param string $code rol, existe, correo o cancelado.
+ * @return array
+ */
+function islabeya_google_alert( $code ) {
+	$alerts = array(
+		'rol'       => islabeya_google_role_alert(),
+		'existe'    => array(
+			'title' => 'Ya tienes una cuenta con ese correo.',
+			'text'  => 'Entra con tu correo y contraseña. Si no la recuerdas, recupérala desde «¿Olvidaste tu contraseña?».',
+		),
+		'correo'    => array(
+			'title' => 'Google no nos ha dado un correo verificado.',
+			'text'  => 'Crea tu cuenta con tu correo y contraseña.',
+		),
+		'cancelado' => array(
+			'title' => 'No has dado permiso a Google.',
+			'text'  => 'Puedes intentarlo de nuevo o entrar con tu correo y contraseña.',
+		),
+	);
+	return $alerts[ $code ] ?? array();
+}
+
+/**
+ * Dirección de acceso con el aviso elegido (la pantalla lo pinta en `wp`, más abajo).
+ *
+ * @param string $code Código de `?google=`.
+ * @return string
+ */
+function islabeya_google_url( $code = 'rol' ) {
+	return add_query_arg( 'google', $code, islabeya_url( 'account' ) );
 }
 
 /**
@@ -51,12 +81,14 @@ add_filter( 'nsl_google_is_login_allowed', 'islabeya_google_is_login_allowed', 1
  * @return string
  */
 function islabeya_google_disabled_redirect( $url ) {
-	return '' === $url ? islabeya_google_role_url() : $url;
+	return '' === $url ? islabeya_google_url() : $url;
 }
 add_filter( 'nsl_disabled_login_redirect_url', 'islabeya_google_disabled_redirect' );
 
 /**
- * Una cuenta existente de otro rol no se enlaza sola por el correo (RF-217.CA3).
+ * Una cuenta existente nunca se enlaza sola por el correo, sea del rol que sea: el plugin gratuito siempre enlaza por
+ * correo verificado y no tiene ajuste para evitarlo. Quien tenga cuenta entra con su contraseña. Las cuentas creadas con
+ * Google ya están enlazadas y no pasan por aquí. Rol no permitido: aviso de rol (RF-217.CA3); si no, «ya tienes cuenta».
  *
  * @param bool        $allowed  Lo que ya decide el plugin.
  * @param object|null $provider Proveedor (no se usa).
@@ -64,24 +96,42 @@ add_filter( 'nsl_disabled_login_redirect_url', 'islabeya_google_disabled_redirec
  * @return bool
  */
 function islabeya_google_auto_link_allowed( $allowed, $provider = null, $user_id = 0 ) {
-	if ( $allowed && ! islabeya_google_role_allowed( $user_id ) ) {
-		$GLOBALS['islabeya_google_blocked'] = true;
-		return false;
+	if ( $allowed ) {
+		$GLOBALS['islabeya_google_blocked'] = islabeya_google_role_allowed( $user_id ) ? 'existe' : 'rol';
 	}
-	return $allowed;
+	return false;
 }
 add_filter( 'nsl_google_auto_link_allowed', 'islabeya_google_auto_link_allowed', 10, 3 );
 
 /**
- * Tras un enlace bloqueado por rol, al aviso del tema.
+ * Tras un enlace bloqueado, al aviso del tema.
  *
  * @param string $url Dirección del plugin.
  * @return string
  */
 function islabeya_google_autolink_redirect( $url ) {
-	return empty( $GLOBALS['islabeya_google_blocked'] ) ? $url : islabeya_google_role_url();
+	return empty( $GLOBALS['islabeya_google_blocked'] ) ? $url : islabeya_google_url( $GLOBALS['islabeya_google_blocked'] );
 }
 add_filter( 'nsl_autolink_error_redirect_url', 'islabeya_google_autolink_redirect' );
+
+// Registro rechazado (sin correo verificado): aviso del tema en lugar del de Nextend.
+add_filter(
+	'nsl_disabled_register_redirect_url',
+	static function () {
+		return islabeya_google_url( 'correo' );
+	}
+);
+
+// Permiso cancelado en Google (vuelve con `error` y sin `code`): aviso del tema en vez de pedirlo otra vez.
+add_action(
+	'google_login_action_before',
+	static function () {
+		if ( isset( $_GET['error'] ) && ! isset( $_GET['code'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo redirige a un aviso.
+			wp_safe_redirect( islabeya_google_url( 'cancelado' ) );
+			exit;
+		}
+	}
+);
 
 /**
  * Cuenta nueva: siempre `customer`, aunque cambie el rol por defecto del sitio.
@@ -124,9 +174,9 @@ add_action(
 );
 
 /**
- * ¿Hay acceso con Google? Decisión del aprobador (2026-12-01): **fuera del lanzamiento**; se activa después con
- * `define( 'ISLABEYA_GOOGLE_LOGIN', true );` en wp-config.php. Además exige el plugin activo con Google habilitado
- * y probado (sin red). Sin la constante no hay botón y el formulario de correo y contraseña es la única vía.
+ * ¿Hay acceso con Google? Decisión del dueño (2026-12-24, revierte la del 2026-12-01): se activa con
+ * `define( 'ISLABEYA_GOOGLE_LOGIN', true );` en wp-config.php y exige el plugin activo con Google habilitado y
+ * probado. Sin la constante no hay botón y el formulario de correo y contraseña es la única vía.
  */
 add_filter(
 	'islabeya_social_login_enabled',
@@ -148,8 +198,17 @@ add_action(
 		// RA-9: ni el CSS ni el JS del plugin en las páginas públicas; el botón es del tema.
 		remove_action( 'wp_head', 'NextendSocialLogin::styles', 100 );
 		remove_action( 'wp_print_footer_scripts', 'NextendSocialLogin::scripts', 100 );
-		if ( isset( $_GET['google'] ) && 'rol' === $_GET['google'] && function_exists( 'islabeya_auth_state' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo elige un aviso.
-			islabeya_auth_state( array( 'alert' => islabeya_google_role_alert() ) );
+		// El aviso lo pinta el tema, no la ventana flotante de Nextend (con CSS y JS en línea).
+		foreach ( $GLOBALS['wp_filter']['wp_print_footer_scripts']->callbacks ?? array() as $islabeya_callbacks ) {
+			foreach ( $islabeya_callbacks as $islabeya_cb ) {
+				if ( is_array( $islabeya_cb['function'] ) && $islabeya_cb['function'][0] instanceof NSL\Notices ) {
+					remove_action( 'wp_print_footer_scripts', $islabeya_cb['function'], 10 );
+				}
+			}
+		}
+		$islabeya_alert = isset( $_GET['google'] ) ? islabeya_google_alert( sanitize_key( wp_unslash( $_GET['google'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo elige un aviso.
+		if ( $islabeya_alert && function_exists( 'islabeya_auth_state' ) ) {
+			islabeya_auth_state( array( 'alert' => $islabeya_alert ) );
 		}
 	},
 	1

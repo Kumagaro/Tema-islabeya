@@ -143,3 +143,60 @@ for ( const tam of TAMAÑOS ) {
 		} );
 	} );
 }
+
+// Ronda 2 (imágenes y diseño): en cada página publicada, fotos con alt, dimensiones y carga diferida (salvo la de cabecera),
+// sin desborde, un h1, sin errores de consola y axe limpio. Las páginas en borrador (404) se saltan.
+const PAGINAS = [ 'entrega-por-provincias', 'guias', ...BORRADORES, 'preguntas-frecuentes' ];
+for ( const tam of TAMAÑOS ) {
+	test.describe( `imágenes y diseño a ${ tam.width } px`, () => {
+		test.use( { viewport: tam } );
+
+		for ( const slug of [ ...new Set( PAGINAS ) ] ) {
+			test( slug, async ( { page } ) => {
+				const errores = [];
+				page.on( 'console', ( m ) => m.type() === 'error' && errores.push( m.text() ) );
+				page.on( 'pageerror', ( e ) => errores.push( e.message ) );
+				const r = await page.goto( `/${ slug }/` );
+				test.skip( r.status() === 404, 'En borrador en este sitio' );
+				await cerrarAviso( page );
+				await expect( page.locator( 'h1' ) ).toHaveCount( 1 );
+				await page.evaluate( async () => {
+					for ( let y = 0; y < document.body.scrollHeight; y += 600 ) {
+						scrollTo( 0, y );
+						await new Promise( ( ok ) => setTimeout( ok, 80 ) );
+					}
+					scrollTo( 0, 0 );
+				} );
+				const imgs = await page.locator( '.islabeya-pe img' ).evaluateAll( ( l ) => l.map( ( i ) => ( {
+					alt: i.getAttribute( 'alt' ), w: i.getAttribute( 'width' ), h: i.getAttribute( 'height' ),
+					lazy: i.loading === 'lazy', prio: i.getAttribute( 'fetchpriority' ), ok: i.naturalWidth > 0, src: i.currentSrc,
+				} ) ) );
+				for ( const i of imgs ) {
+					expect( i.alt, i.src ).toBeTruthy();
+					expect( Number( i.w ) > 0 && Number( i.h ) > 0, i.src ).toBe( true );
+					expect( i.ok, i.src ).toBe( true );
+				}
+				expect( imgs.filter( ( i ) => i.prio === 'high' ).length ).toBeLessThanOrEqual( 1 );
+				expect( imgs.filter( ( i ) => ! i.lazy ).length ).toBeLessThanOrEqual( 1 );
+				expect( await page.evaluate( () => document.documentElement.scrollWidth > document.documentElement.clientWidth ) ).toBe( false );
+				expect( errores ).toEqual( [] );
+				await sinIncumplimientos( page, '.islabeya-pe' );
+			} );
+		}
+	} );
+}
+
+test( 'índice de guías: el buscador filtra las tarjetas y avisa del resultado', async ( { page } ) => {
+	const r = await page.goto( '/guias/' );
+	test.skip( r.status() === 404, 'El índice está en borrador en este sitio' );
+	const q = page.getByLabel( 'Buscar una guía' );
+	await expect( q ).toBeVisible();
+	const total = await page.locator( '.islabeya-pe__cards li' ).count();
+	await q.fill( 'solar' );
+	await expect( page.locator( '.islabeya-pe__cards li:visible' ) ).not.toHaveCount( total );
+	await expect( page.locator( '.islabeya-pe__search-n' ) ).toContainText( 'encontrada' );
+	await q.fill( 'zzzz' );
+	await expect( page.locator( '.islabeya-pe__cards li:visible' ) ).toHaveCount( 0 );
+	await q.fill( '' );
+	await expect( page.locator( '.islabeya-pe__cards li:visible' ) ).toHaveCount( total );
+} );

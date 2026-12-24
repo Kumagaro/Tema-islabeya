@@ -31,6 +31,7 @@ function islabeya_pe_templates() {
 		'sobre-nosotros' => 'page-templates/sobre-nosotros.php',
 		'faq'            => 'page-templates/faq.php',
 		'simple'         => 'page-templates/pagina-simple.php',
+		'indice'         => 'page-templates/guias-indice.php',
 	);
 }
 
@@ -83,6 +84,7 @@ function islabeya_pe_load( $key ) {
 			'revisado'         => '',
 			'autor'            => '',
 			'siempre_borrador' => false,
+			'borrador_inicial' => false, // Nace en borrador, pero se publica sin --forzar (índice de guías).
 			'bloques'          => array(),
 			'fuentes'          => array(),
 			'relacionadas'     => array(),
@@ -441,7 +443,7 @@ function islabeya_pe_sync() {
 		$dump  = islabeya_pe_dump( $data );
 		$hash  = md5( $dump . '|' . $tpl . '|' . $data['titulo'] );
 		$found = islabeya_pe_find( $data );
-		$draft = $data['siempre_borrador'] || islabeya_pe_gaps( $data );
+		$draft = $data['siempre_borrador'] || $data['borrador_inicial'] || islabeya_pe_gaps( $data );
 		$post  = $found['post'];
 		if ( $post && ! $found['propia'] ) {
 			$res[ $key ] = 'conflicto';
@@ -517,8 +519,64 @@ function islabeya_pe_enqueue() {
 	}
 	wp_dequeue_style( 'islabeya-legal' );
 	wp_enqueue_style( 'islabeya-pages-especiales', get_template_directory_uri() . '/assets/css/pages-especiales.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/pages-especiales.css' ) );
+	wp_enqueue_script( 'islabeya-pages-especiales', get_template_directory_uri() . '/assets/js/pages-especiales.js', array(), islabeya_asset_version( 'assets/js/pages-especiales.js' ), array( 'strategy' => 'defer' ) );
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_pe_enqueue', 30 );
+
+/**
+ * Índice de guías (clave `guias`) si está publicado; null si no.
+ *
+ * @return WP_Post|null
+ */
+function islabeya_pe_guides_index() {
+	$page = islabeya_pe_published( 'guias' );
+	return $page && 'guias' === get_post_meta( $page->ID, ISLABEYA_PE_META, true ) ? $page : null;
+}
+
+/**
+ * Miga «Guías» [texto, url] para las guías de la página actual si el índice está publicado; null si no aplica.
+ *
+ * @return array|null
+ */
+function islabeya_pe_guides_crumb() {
+	$data  = islabeya_pe_current();
+	$index = $data && in_array( $data['tipo'], array( 'guia', 'guia-entrega', 'comprar-desde' ), true ) ? islabeya_pe_guides_index() : null;
+	return $index ? array( get_the_title( $index ), get_permalink( $index ) ) : null;
+}
+
+// Migas del JSON-LD y de Yoast con «Guías» antes de la página, como las visibles.
+add_filter(
+	'islabeya_seo_crumbs',
+	static function ( $crumbs ) {
+		$g = islabeya_pe_guides_crumb();
+		if ( $g && $crumbs ) {
+			array_splice( $crumbs, -1, 0, array( $g ) );
+		}
+		return $crumbs;
+	},
+	20
+);
+add_filter(
+	'wpseo_breadcrumb_links',
+	static function ( $links ) {
+		$g = islabeya_pe_guides_crumb();
+		if ( $g && $links ) {
+			array_splice(
+				$links,
+				-1,
+				0,
+				array(
+					array(
+						'url'  => $g[1],
+						'text' => $g[0],
+					),
+				)
+			);
+		}
+		return $links;
+	},
+	20
+);
 
 /**
  * Datos de una página especial para el administrador: estado, huecos y si es sensible.
@@ -627,8 +685,8 @@ function islabeya_pe_graph( $graph, $p ) {
 	}
 	$have  = array_filter( wp_list_pluck( $graph, '@id' ) );
 	$types = array_merge( array(), ...array_map( static fn( $piece ) => (array) ( $piece['@type'] ?? array() ), $graph ) );
-	$url  = $p['canonical'];
-	$page = get_queried_object();
+	$url   = $p['canonical'];
+	$page  = get_queried_object();
 	if ( 'sobre-nosotros' === $data['tipo'] ) {
 		foreach ( $graph as $i => $piece ) {
 			if ( isset( $piece['@type'] ) && in_array( 'WebPage', (array) $piece['@type'], true ) ) {

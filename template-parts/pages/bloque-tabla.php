@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php foreach ( $args['filas'] as $islabeya_row ) : ?>
 					<tr>
 						<?php foreach ( (array) $islabeya_row as $islabeya_i => $islabeya_c ) : ?>
-							<?php echo 0 === $islabeya_i ? '<th scope="row">' : '<td>'; ?><?php echo wp_kses_post( islabeya_pe_text( $islabeya_c ) ); ?><?php echo 0 === $islabeya_i ? '</th>' : '</td>'; ?>
+							<?php echo 0 === $islabeya_i ? '<th scope="row">' : '<td data-label="' . esc_attr( wp_strip_all_tags( (string) ( $args['cabeceras'][ $islabeya_i ] ?? '' ) ) ) . '">'; ?><?php echo wp_kses_post( islabeya_pe_text( $islabeya_c ) ); ?><?php echo 0 === $islabeya_i ? '</th>' : '</td>'; ?>
 						<?php endforeach; ?>
 					</tr>
 				<?php endforeach; ?>

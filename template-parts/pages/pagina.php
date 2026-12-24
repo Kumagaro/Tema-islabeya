@@ -46,6 +46,11 @@ if ( ! empty( $args['toc'] ) ) {
 		<nav class="islabeya-pe__crumbs" aria-label="<?php esc_attr_e( 'Ruta', 'temaislabeya' ); ?>">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'temaislabeya' ); ?></a>
 			<span aria-hidden="true">›</span>
+			<?php $islabeya_gcrumb = islabeya_pe_guides_crumb(); ?>
+			<?php if ( $islabeya_gcrumb ) : ?>
+				<a href="<?php echo esc_url( $islabeya_gcrumb[1] ); ?>"><?php echo esc_html( $islabeya_gcrumb[0] ); ?></a>
+				<span aria-hidden="true">›</span>
+			<?php endif; ?>
 			<span aria-current="page"><?php echo esc_html( get_the_title() ); ?></span>
 		</nav>
 
@@ -85,12 +90,14 @@ if ( ! empty( $args['toc'] ) ) {
 		<div class="islabeya-pe__layout<?php echo $islabeya_toc ? ' has-toc' : ''; ?>">
 			<?php if ( $islabeya_toc ) : ?>
 				<nav class="islabeya-pe__toc" aria-labelledby="islabeya-pe-toc-h">
-					<p class="islabeya-pe__toc-h" id="islabeya-pe-toc-h"><?php esc_html_e( 'En esta página', 'temaislabeya' ); ?></p>
+					<details open>
+					<summary class="islabeya-pe__toc-h" id="islabeya-pe-toc-h"><?php esc_html_e( 'En esta página', 'temaislabeya' ); ?></summary>
 					<ol>
 						<?php foreach ( $islabeya_toc as $islabeya_id => $islabeya_t ) : ?>
 							<li><a href="#<?php echo esc_attr( $islabeya_id ); ?>"><?php echo esc_html( wp_strip_all_tags( $islabeya_t ) ); ?></a></li>
 						<?php endforeach; ?>
 					</ol>
+					</details>
 				</nav>
 			<?php endif; ?>
 
@@ -132,6 +139,9 @@ if ( ! empty( $args['toc'] ) ) {
 					get_template_part( 'template-parts/listing/categoria-provincia', null, array( 'pos' => 'guia' ) );
 				}
 				get_template_part( 'template-parts/pages/relacionadas', null, array( 'data' => $islabeya_data ) );
+				if ( $islabeya_gcrumb ) {
+					echo '<p class="islabeya-pe__all"><a href="' . esc_url( $islabeya_gcrumb[1] ) . '">' . esc_html__( 'Todas las guías', 'temaislabeya' ) . '</a></p>';
+				}
 				?>
 			</article>
 		</div>

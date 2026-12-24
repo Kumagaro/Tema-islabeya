@@ -189,7 +189,7 @@
 				}
 			)
 		);
-		$chk( 'FAQPage con las preguntas visibles', 1 === count( $faq_piece ) && 3 === count( $faq_piece[0]['mainEntity'] ) && 3 === substr_count( $html, '<summary' ) );
+		$chk( 'FAQPage con las preguntas visibles', 1 === count( $faq_piece ) && 3 === count( $faq_piece[0]['mainEntity'] ) && 3 === substr_count( $html, '<summary>' ) );
 
 		// FAQ: el FAQPage coincide con lo visible (como administrador, página en borrador, con huecos ocultos al JSON-LD).
 		$faq_page = $page( 'preguntas-frecuentes' );
@@ -239,7 +239,7 @@
 		$chk( 'about: 301 al publicar sobre-nosotros', 0 === strpos( $redir, get_permalink( $about->ID ) . '|301' ), $redir );
 		$foot = static function () {
 			ob_start();
-			get_footer();
+			load_template( locate_template( 'footer.php' ), false ); // get_footer() usa require_once: solo pinta la primera vez.
 			return ob_get_clean();
 		};
 		$chk( 'pie: enlaza Sobre nosotros al publicarla', false !== strpos( $foot(), 'href="' . get_permalink( $about->ID ) . '"' ) );
@@ -259,6 +259,65 @@
 		);
 		remove_filter( 'wp_redirect', $thrower, 1 );
 		$chk( 'pie: sin enlace con la página en borrador', false === strpos( $foot(), '>Sobre nosotros<' ) );
+
+		// Índice de guías: nace en borrador, solo lista las guías publicadas y aparece en pie y migas al publicarlo.
+		$idx = $page( 'guias' );
+		$chk( 'índice: existe y nace en borrador', $idx && 'draft' === $idx->post_status && 'page-templates/guias-indice.php' === get_post_meta( $idx->ID, '_wp_page_template', true ) );
+		$chk( 'índice: publicar no exige --forzar', ! islabeya_pe_gaps( islabeya_pe_load( 'guias' ) ) && ! islabeya_pe_load( 'guias' )['siempre_borrador'] );
+		$links = static function () {
+			$urls = array();
+			foreach ( islabeya_pe_blocks( islabeya_pe_load( 'guias' ) ) as $b ) {
+				foreach ( $b['items'] as $it ) {
+					if ( empty( $it['armador'] ) ) { // El armador (si está publicado) no es una guía.
+						$urls[] = islabeya_pe_link_url( $it );
+					}
+				}
+			}
+			return $urls;
+		};
+		$urls  = $links();
+		$chk( 'índice: solo la guía publicada (entrega)', array( get_permalink( $entrega->ID ) ) === $urls, wp_json_encode( $urls ) );
+		$chk( 'índice: oculta los grupos sin guías publicadas', ( islabeya_pe_published( 'armador-solar' ) ? 2 : 1 ) === count( islabeya_pe_blocks( islabeya_pe_load( 'guias' ) ) ) );
+		$chk( 'pie: sin enlace a Guías con el índice en borrador', false === strpos( $foot(), '>Guías<' ) );
+		$go( '/?page_id=' . $entrega->ID );
+		$chk( 'miga: sin «Guías» con el índice en borrador', null === islabeya_pe_guides_crumb() );
+		wp_update_post(
+			array(
+				'ID'          => $idx->ID,
+				'post_status' => 'publish',
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $page( 'guia-solar' )->ID,
+				'post_status' => 'publish',
+			)
+		);
+		$urls = $links();
+		$chk( 'índice: suma la guía solar al publicarla', 2 === count( $urls ) && in_array( get_permalink( $page( 'guia-solar' )->ID ), $urls, true ), wp_json_encode( $urls ) );
+		$chk( 'pie: enlaza Guías con el índice publicado', false !== strpos( $foot(), 'href="' . get_permalink( $idx->ID ) . '"' ) );
+		$go( '/?page_id=' . $entrega->ID );
+		$crumb = islabeya_pe_guides_crumb();
+		$chk( 'miga: «Guías» en las guías', $crumb && get_permalink( $idx->ID ) === $crumb[1] );
+		$html = $body();
+		$chk( 'guía: miga y «Todas las guías» visibles', false !== strpos( $html, 'islabeya-pe__all' ) && 2 === substr_count( $html, 'href="' . get_permalink( $idx->ID ) . '"' ) );
+		$crumbs = islabeya_seo_crumbs( islabeya_seo_page() );
+		$chk( 'JSON-LD: BreadcrumbList Inicio › Guías › guía', 3 === count( $crumbs ) && get_permalink( $idx->ID ) === $crumbs[1][1], wp_json_encode( $crumbs ) );
+		$go( '/?page_id=' . $idx->ID );
+		$chk( 'índice: sin miga «Guías» en sí mismo', null === islabeya_pe_guides_crumb() );
+		$chk( 'índice: un solo h1', 1 === substr_count( $body(), '<h1' ) );
+		wp_update_post(
+			array(
+				'ID'          => $idx->ID,
+				'post_status' => 'draft',
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $page( 'guia-solar' )->ID,
+				'post_status' => 'draft',
+			)
+		);
 	} finally {
 		$cleanup();
 	}

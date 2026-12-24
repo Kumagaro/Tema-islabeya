@@ -571,3 +571,154 @@
 .islabeya-pe__sec ul:not([class]) {
 	list-style: disc !important;
 }
+
+/* ---------- Lectura (estudio UX 2026-12-24) ---------- */
+/* Línea de ~68 caracteres: solo el texto; tablas, tarjetas y avisos usan todo el ancho de la columna. */
+.islabeya-pe__sec p,
+.islabeya-pe__sec li {
+	max-width: 68ch;
+}
+
+.islabeya-pe__cards li,
+.islabeya-pe__steps li,
+.islabeya-pe__forms li {
+	max-width: none;
+}
+
+.islabeya-pe__sec {
+	margin-bottom: 44px;
+}
+
+/* Índice: el enlace en bloque deja el número junto a la primera línea. */
+.islabeya-pe__toc a {
+	display: block;
+}
+
+.islabeya-pe__toc summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	margin: -8px 0 0;
+	cursor: pointer;
+	list-style: none;
+}
+
+.islabeya-pe__toc summary::-webkit-details-marker {
+	display: none;
+}
+
+.islabeya-pe__toc summary::after {
+	content: "+";
+	color: var(--islabeya-color-brand-dark);
+	font-size: 20px;
+	line-height: 1;
+}
+
+.islabeya-pe__toc details[open] summary::after {
+	content: "\2212";
+}
+
+.islabeya-pe__toc details[open] summary {
+	margin-bottom: 4px;
+}
+
+@media (min-width: 1000px) {
+	.islabeya-pe__toc summary {
+		pointer-events: none;
+	}
+
+	.islabeya-pe__toc summary::after {
+		content: none;
+	}
+}
+
+.islabeya-pe__all {
+	margin: 0 0 32px;
+}
+
+/* Índice de guías: una tarjeta por guía, el título entero es el enlace. */
+.islabeya-pe--indice .islabeya-pe__cards li {
+	position: relative;
+}
+
+.islabeya-pe--indice .islabeya-pe__cards a {
+	font-family: var(--islabeya-font-heading);
+	font-size: 17px;
+	text-decoration: none;
+}
+
+.islabeya-pe--indice .islabeya-pe__cards a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.islabeya-pe--indice .islabeya-pe__cards li:hover a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.islabeya-pe--indice .islabeya-pe__cards li:focus-within {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
+}
+
+.islabeya-pe--indice .islabeya-pe__cards a:focus {
+	outline: none;
+}
+
+.islabeya-pe--indice .islabeya-pe__body,
+.islabeya-pe--indice .islabeya-pe__hero {
+	max-width: 900px;
+}
+
+/* Tablas en móvil: cada fila es una tarjeta apilada con la cabecera de columna como etiqueta. */
+@media (max-width: 599px) {
+	.islabeya-pe__table table,
+	.islabeya-pe__table tbody,
+	.islabeya-pe__table tr,
+	.islabeya-pe__table th,
+	.islabeya-pe__table td {
+		display: block;
+	}
+
+	.islabeya-pe__table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.islabeya-pe__table tbody tr {
+		border-top: 1px solid var(--islabeya-color-border);
+	}
+
+	.islabeya-pe__table tbody tr:first-child {
+		border-top: 0;
+	}
+
+	.islabeya-pe__table th,
+	.islabeya-pe__table td {
+		border-top: 0;
+		padding: 6px 14px;
+	}
+
+	.islabeya-pe__table tbody th {
+		padding-top: 12px;
+		font-size: 16px;
+	}
+
+	.islabeya-pe__table td {
+		padding-bottom: 8px;
+	}
+
+	.islabeya-pe__table td::before {
+		content: attr(data-label);
+		display: block;
+		color: var(--islabeya-color-text-muted);
+		font-size: 13px;
+		font-weight: 600;
+	}
+}

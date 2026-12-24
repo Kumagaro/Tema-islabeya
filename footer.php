@@ -54,6 +54,10 @@ $islabeya_whatsapp = islabeya_contact( 'whatsapp' );
 				<?php if ( $islabeya_about ) : ?>
 					<a href="<?php echo esc_url( get_permalink( $islabeya_about ) ); ?>"><?php esc_html_e( 'Sobre nosotros', 'temaislabeya' ); ?></a>
 				<?php endif; ?>
+				<?php $islabeya_guides = islabeya_pe_guides_index(); ?>
+				<?php if ( $islabeya_guides ) : ?>
+					<a href="<?php echo esc_url( get_permalink( $islabeya_guides ) ); ?>"><?php echo esc_html( get_the_title( $islabeya_guides ) ); ?></a>
+				<?php endif; ?>
 				<a href="<?php echo esc_url( islabeya_url( 'returns' ) ); ?>"><?php esc_html_e( 'Política de devoluciones', 'temaislabeya' ); ?></a>
 				<a href="<?php echo esc_url( islabeya_url( 'privacy' ) ); ?>"><?php esc_html_e( 'Política de privacidad', 'temaislabeya' ); ?></a>
 				<a href="<?php echo esc_url( islabeya_url( 'terms' ) ); ?>"><?php esc_html_e( 'Términos y condiciones', 'temaislabeya' ); ?></a>

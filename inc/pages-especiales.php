@@ -32,6 +32,7 @@ function islabeya_pe_templates() {
 		'faq'            => 'page-templates/faq.php',
 		'simple'         => 'page-templates/pagina-simple.php',
 		'indice'         => 'page-templates/guias-indice.php',
+		'harina'         => 'page-templates/harina.php',
 	);
 }
 

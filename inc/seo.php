@@ -285,6 +285,9 @@ function islabeya_seo_page() {
  * @return string URL.
  */
 function islabeya_seo_image_url( $p ) {
+	if ( ! empty( $p['image_url'] ) ) { // Imagen del tema (no es un adjunto).
+		return $p['image_url'];
+	}
 	$url = $p['image'] ? wp_get_attachment_image_url( (int) $p['image'], 'large' ) : '';
 	return $url ? $url : get_template_directory_uri() . '/assets/img/Open%20graph.png';
 }

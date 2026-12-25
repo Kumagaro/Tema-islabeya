@@ -72,6 +72,8 @@
 	--islabeya-color-mist-2: #dde3e0;
 	--islabeya-color-mist-3: #e1e7e4;
 	--islabeya-color-brand-deep: #0a6b47;
+	--islabeya-color-flour: #f6f1e4;              /* celda de precio de la página de harina */
+	--islabeya-color-flour-border: #e6dcc0;
 	--islabeya-color-border-hover: #c9d1cd;
 
 	/* Componentes RGB para transparencias de la REF: rgba(var(--islabeya-rgb-…), alfa) */

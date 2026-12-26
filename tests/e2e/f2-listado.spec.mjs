@@ -131,7 +131,7 @@ test( 'P-042: una tienda inexistente devuelve 404', async ( { page } ) => {
 	expect( r.status() ).toBe( 404 );
 } );
 
-test( 'RF-058: las tiendas de SD Express redirigen con 301 a motos', async ( { request } ) => {
+test( 'RF-058: las tiendas retiradas redirigen con 301 a motos', async ( { request } ) => {
 	for ( const u of [ '/store/sdexpress/', '/tienda/sdexpress/', '/store/sddosel/', '/tienda/sddosel/' ] ) {
 		const r = await request.get( u, { maxRedirects: 0 } );
 		expect( r.status(), u ).toBe( 301 );

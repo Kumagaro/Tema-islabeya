@@ -130,7 +130,7 @@ function islabeya_icon_viewbox( $name ) {
 	return $boxes[ $name ] ?? '0 0 512 512';
 }
 
-/** Páginas que no pintan nada de WooCommerce: textos (plantilla por defecto sin shortcode), Nosotros, Contacto, FAQ y Bonoli. */
+/** Páginas que no pintan nada de WooCommerce: textos (plantilla por defecto sin shortcode), Nosotros, Contacto y FAQ. */
 function islabeya_es_pagina_informativa() {
 	if ( ! is_page() || is_cart() || is_checkout() || is_account_page() || is_page( 'registro' ) ) { // El registro pinta avisos de WooCommerce.
 		return false;
@@ -139,7 +139,7 @@ function islabeya_es_pagina_informativa() {
 	if ( '' === $plantilla ) {
 		return false === strpos( (string) get_post_field( 'post_content', get_queried_object_id() ), '[' );
 	}
-	return in_array( $plantilla, array( 'template-about-us.php', 'template-contact.php', 'template-faq.php', 'page-templates/harina.php' ), true );
+	return in_array( $plantilla, array( 'template-about-us.php', 'template-contact.php', 'template-faq.php' ), true );
 }
 
 /** Fuera lo que la página no usa: emojis (toda la web), selectWoo (acceso sin sesión) y estilos de WooCommerce (informativas). */

@@ -23,7 +23,7 @@ get_template_part( 'template-parts/home/hero' );
 
 	// Bloques tras cada carrusel; kit, solar-piezas, how, guides y provincia son adiciones y se ocultan solos.
 	$islabeya_inserts = array(
-		1 => array( 'promos', 'harina' ),
+		1 => array( 'promos' ),
 		2 => array( 'featured-cards', 'how' ),
 		4 => array( 'solar', 'kit', 'solar-piezas' ),
 		5 => array( 'guides' ),

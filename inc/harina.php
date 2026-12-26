@@ -33,6 +33,16 @@ function islabeya_harina_num( $n ) {
 }
 
 /**
+ * Importe en euros (aproximado, sin céntimos) con el mismo cambio que las piezas solares.
+ *
+ * @param float $usd Dólares.
+ * @return string
+ */
+function islabeya_harina_eur( $usd ) {
+	return islabeya_harina_num( round( $usd / islabeya_kits_fx() ) ) . ' €';
+}
+
+/**
  * URL de una imagen de assets/img/harina/.
  *
  * @param string $file Archivo.
@@ -173,6 +183,20 @@ function islabeya_harina_graph( $graph ) {
 			'seller'             => array( '@id' => home_url( '/#organization' ) ),
 		),
 	);
+	$bloques = array_column( islabeya_pe_blocks( islabeya_pe_current() ), null, 'id' );
+	foreach ( $bloques['cargamentos']['items'] ?? array() as $it ) {
+		if ( ! empty( $it['video'] ) ) {
+			$graph[] = array(
+				'@type'        => 'VideoObject',
+				'@id'          => $p['canonical'] . '#' . $it['id'],
+				'name'         => $it['titulo'] . ' · Harina Bonoli',
+				'description'  => $it['alt'],
+				'thumbnailUrl' => islabeya_harina_url( $it['id'] . '-1080.webp' ),
+				'contentUrl'   => islabeya_harina_url( $it['video'] ),
+				'uploadDate'   => '2026-12-25',
+			);
+		}
+	}
 	return $graph;
 }
 add_filter( 'islabeya_seo_graph_pieces', 'islabeya_harina_graph', 25 );

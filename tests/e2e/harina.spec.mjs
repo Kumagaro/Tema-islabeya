@@ -72,7 +72,7 @@ test('calculadora, galería, imágenes, barra, desborde y accesibilidad', async 
 				.filter(
 					(i) =>
 						!i.closest('dialog') &&
-						(!i.alt ||
+						(!i.hasAttribute('alt') || // alt="" es válido: fondos decorativos.
 							!i.getAttribute('width') ||
 							!i.getAttribute('height'))
 				)

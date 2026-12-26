@@ -94,10 +94,10 @@ return array(
 			'parrafos' => array( 'Fotos de cargamentos reales de Bonoli.' ),
 			'items'    => array(
 				array(
-					'id'     => 'harina-descarga-puerto',
+					'id'     => 'harina-puerto-grua',
 					'titulo' => 'Llega al puerto',
-					'texto'  => 'La grúa descarga los big bags del barco.',
-					'alt'    => 'Grúa descargando big bags de harina Bonoli en el puerto',
+					'texto'  => 'La grúa baja los big bags del barco al camión.',
+					'alt'    => 'Grúa cargando big bags de harina Bonoli en un camión en el puerto',
 				),
 				array(
 					'id'     => 'harina-carga-montacargas',
@@ -122,39 +122,41 @@ return array(
 		array(
 			'id'       => 'cargamentos',
 			'titulo'   => 'Nuestros cargamentos',
-			'parrafos' => array( 'Toca una foto para verla grande.' ),
+			'parrafos' => array( 'Lo que ves es lo que movemos: vídeos y fotos de nuestros propios cargamentos de Harina Bonoli. Antes de pedir, pregúntanos lo que necesites sobre tu envío y te respondemos por WhatsApp.' ),
 			'items'    => array(
 				array(
-					'id'  => 'harina-camion-puerto',
-					'alt' => 'Camión cargado de big bags de harina Bonoli en el puerto',
+					'id'     => 'harina-video-apilado',
+					'titulo' => 'Apilando big bags',
+					'alt'    => 'Vídeo: un montacargas apila big bags de harina en el almacén',
+					'video'  => 'harina-video-apilado.mp4',
 				),
 				array(
-					'id'  => 'harina-camion-barco-noche',
-					'alt' => 'Camión con harina Bonoli junto al barco, de noche',
+					'id'     => 'harina-video-almacen',
+					'titulo' => 'Recorrido por el almacén',
+					'alt'    => 'Vídeo: recorrido por el almacén con big bags de harina',
+					'video'  => 'harina-video-almacen.mp4',
 				),
 				array(
-					'id'  => 'harina-camion-big-bags',
-					'alt' => 'Remolque con big bags de harina Bonoli',
+					'id'     => 'harina-video-pilas',
+					'titulo' => 'Listas para salir',
+					'alt'    => 'Vídeo: pilas de big bags de harina en el almacén',
+					'video'  => 'harina-video-pilas.mp4',
 				),
 				array(
-					'id'  => 'harina-remolque-noche',
-					'alt' => 'Remolque cargado de big bags de noche',
+					'id'     => 'harina-video-reserva',
+					'titulo' => 'En almacén',
+					'alt'    => 'Vídeo: big bags de harina almacenadas sobre lonas',
+					'video'  => 'harina-video-reserva.mp4',
 				),
 				array(
-					'id'  => 'harina-descarga-puerto',
-					'alt' => 'Descarga de big bags de un barco en el puerto',
+					'id'     => 'harina-camion-barco-noche',
+					'titulo' => 'Junto al barco',
+					'alt'    => 'Camión con harina Bonoli junto al barco, de noche',
 				),
 				array(
-					'id'  => 'harina-camion-noche',
-					'alt' => 'Camión cargado de harina circulando de noche',
-				),
-				array(
-					'id'  => 'harina-remolque-puerto',
-					'alt' => 'Remolque de big bags estacionado en el puerto',
-				),
-				array(
-					'id'  => 'harina-camion-muelle',
-					'alt' => 'Camión de big bags en el muelle',
+					'id'     => 'harina-remolque-noche',
+					'titulo' => 'Carga nocturna',
+					'alt'    => 'Remolque cargado de big bags de noche',
 				),
 			),
 		),
@@ -168,12 +170,16 @@ return array(
 					'r' => 'No. Se vende por contenedor, con un mínimo de 10 toneladas.',
 				),
 				array(
+					'p' => '¿Hay un máximo de toneladas?',
+					'r' => 'No. Desde 10 toneladas puedes pedir la cantidad que necesites.',
+				),
+				array(
 					'p' => '¿Cuántos sacos son 10 toneladas?',
 					'r' => '400 sacos de 25 kg, que equivalen a 10 big bags.',
 				),
 				array(
 					'p' => '¿Cuánto cuesta la tonelada de harina Bonoli?',
-					'r' => '680 USD por tonelada. Un pedido de 10 toneladas son 6.800 USD.',
+					'r' => '680 USD por tonelada. Un pedido de 10 toneladas son 6.800 USD. En esta página ves también el importe aproximado en euros.',
 				),
 				array(
 					'p' => '¿De dónde es la harina Bonoli?',

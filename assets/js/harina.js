@@ -11,6 +11,8 @@
 	}
 	const all = (s) => root.querySelectorAll(s);
 	const range = root.querySelector('#hb-t');
+	const numero = root.querySelector('.hb-num');
+	const min = Number(range.min);
 	const canvas = root.querySelector('canvas');
 	const ctx = canvas.getContext('2d');
 	const porT = Number(root.dataset.sacos);
@@ -24,9 +26,11 @@
 		css.getPropertyValue(`--islabeya-color-brand${c ? `-${c}` : ''}`).trim()
 	);
 	let gramos = 80;
+	let toneladas = min;
 
 	// 1 cuadro = 1 saco; cada grupo de 8×5 = 1 big bag.
-	const dibuja = (t) => {
+	const dibuja = (total) => {
+		const t = Math.min(total, 100); // Más de 100 big bags no se distinguen.
 		const cols = Math.ceil(Math.sqrt(t * 2));
 		const ancho = canvas.width / cols;
 		const lado = (ancho - 10) / 8;
@@ -47,11 +51,19 @@
 	// Cálculo orientativo: 1 kg de harina ≈ 1,6 kg de masa.
 	const panes = () => {
 		root.querySelector('[data-piezas]').textContent = num(
-			(range.value * 1600000) / gramos
+			(toneladas * 1600000) / gramos
 		);
 	};
 	const pinta = (t) => {
+		toneladas = t;
 		range.value = t;
+		if (Number(numero.value) !== t && document.activeElement !== numero) {
+			numero.value = t;
+		}
+		all('[data-eur]').forEach(
+			(e) =>
+				(e.textContent = `${num((t * root.dataset.precio) / root.dataset.fx)} €`)
+		);
 		all('[data-t]').forEach((e) => (e.textContent = t));
 		all('[data-s]').forEach((e) => (e.textContent = num(t * porT)));
 		all('[data-usd]').forEach(
@@ -76,6 +88,16 @@
 
 	canvas.hidden = false;
 	range.addEventListener('input', () => pinta(Number(range.value)));
+	// Sin máximo; mientras se escribe solo se aplica un número válido.
+	numero.addEventListener('input', () => {
+		const t = Math.floor(Number(numero.value));
+		if (t >= min && t <= 100000) {
+			pinta(t);
+		}
+	});
+	numero.addEventListener('change', () => {
+		numero.value = toneladas;
+	});
 	all('[data-v]').forEach((b) =>
 		b.addEventListener('click', () => pinta(Number(b.dataset.v)))
 	);
@@ -88,7 +110,7 @@
 			panes();
 		})
 	);
-	pinta(Number(range.value));
+	pinta(Number(numero.value) || min);
 
 	// Galería: sin JS cada enlace abre la foto; con JS, en un diálogo (Esc y foco los da <dialog>).
 	const dlg = root.querySelector('.hb-dialog');
@@ -97,16 +119,25 @@
 			a.addEventListener('click', (e) => {
 				e.preventDefault();
 				const img = dlg.querySelector('img');
-				img.src = a.href;
-				img.alt = a.querySelector('img').alt;
+				const video = dlg.querySelector('video');
+				const esVideo = a.hasAttribute('data-video');
+				img.hidden = esVideo;
+				video.hidden = !esVideo;
+				if (esVideo) {
+					video.src = a.href;
+				} else {
+					img.src = a.href;
+					img.alt = a.querySelector('img').alt;
+				}
 				dlg.showModal();
 			})
 		);
 		dlg.addEventListener('click', (e) => {
-			if (e.target.tagName !== 'IMG') {
+			if (!['IMG', 'VIDEO'].includes(e.target.tagName)) {
 				dlg.close();
 			}
 		});
+		dlg.addEventListener('close', () => dlg.querySelector('video').pause());
 	}
 
 	const quieto = window.matchMedia(

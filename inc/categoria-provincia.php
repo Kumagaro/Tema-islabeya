@@ -250,10 +250,13 @@ function islabeya_cp_combos( $min = null ) {
 	$min   = null === $min ? islabeya_cp_min() : max( 1, (int) $min );
 	$provs = islabeya_disp_provincias();
 	$out   = array();
+	// Todas las categorías de una vez: preguntar por cada slug eran decenas de consultas.
+	$terms    = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+	$por_slug = is_array( $terms ) ? array_column( $terms, 'term_id', 'slug' ) : array();
 	foreach ( islabeya_cp_matrix() as $cat_id => $row ) {
 		$term = get_term( $cat_id, 'product_cat' );
 		// Sin categoría por defecto ni slugs repetidos entre ramas (la URL solo lleva el slug).
-		if ( ! $term instanceof WP_Term || (int) get_option( 'default_product_cat' ) === $cat_id || get_term_by( 'slug', $term->slug, 'product_cat' )->term_id !== $cat_id ) {
+		if ( ! $term instanceof WP_Term || (int) get_option( 'default_product_cat' ) === $cat_id || ( $por_slug[ $term->slug ] ?? 0 ) !== $cat_id ) {
 			continue;
 		}
 		foreach ( $row['prov'] as $slug => $s ) {

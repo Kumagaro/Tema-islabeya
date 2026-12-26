@@ -70,8 +70,8 @@ function islabeya_carrier_rule( $product ) {
 		return null;
 	}
 	$id   = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
-	$cats = wp_get_post_terms( $id, 'product_cat', array( 'fields' => 'ids' ) );
-	$all  = is_wp_error( $cats ) ? array() : $cats;
+	$terms = get_the_terms( $id, 'product_cat' ); // Con caché: wp_get_post_terms consultaba en cada tarjeta.
+	$all   = is_array( $terms ) ? wp_list_pluck( $terms, 'term_id' ) : array();
 	foreach ( $all as $cat ) {
 		$all = array_merge( $all, get_ancestors( $cat, 'product_cat' ) );
 	}

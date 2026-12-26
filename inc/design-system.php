@@ -132,7 +132,7 @@ function islabeya_icon_viewbox( $name ) {
 
 /** Páginas que no pintan nada de WooCommerce: textos (plantilla por defecto sin shortcode), Nosotros, Contacto, FAQ y Bonoli. */
 function islabeya_es_pagina_informativa() {
-	if ( ! is_page() || is_cart() || is_checkout() || is_account_page() ) {
+	if ( ! is_page() || is_cart() || is_checkout() || is_account_page() || is_page( 'registro' ) ) { // El registro pinta avisos de WooCommerce.
 		return false;
 	}
 	$plantilla = (string) get_page_template_slug();

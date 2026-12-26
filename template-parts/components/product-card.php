@@ -183,9 +183,9 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 				<?php if ( $islabeya_consulta['wa'] ) : ?>
 					<a class="islabeya-btn islabeya-pcard__cta islabeya-pcard__wa" href="<?php echo esc_url( $islabeya_consulta['wa'] ); ?>" target="_blank" rel="noopener nofollow">
 						<?php islabeya_icon( 'whatsapp' ); ?>
-						<span class="islabeya-pcard__ctal"><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span> <span class="islabeya-pcard__ctax"><?php esc_html_e( 'por WhatsApp', 'temaislabeya' ); ?></span>
+						<span class="islabeya-pcard__ctal"><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span>
 						<?php /* translators: %s: producto. */ ?>
-						<span class="islabeya-sr-only"><?php echo esc_html( sprintf( __( ': disponibilidad de %s (se abre en una pestaña nueva)', 'temaislabeya' ), $islabeya_name ) ); ?></span>
+						<span class="islabeya-sr-only"><?php echo esc_html( sprintf( __( 'por WhatsApp: disponibilidad de %s (se abre en una pestaña nueva)', 'temaislabeya' ), $islabeya_name ) ); ?></span>
 					</a>
 				<?php endif; ?>
 			<?php elseif ( $islabeya_sold_out ) : ?>

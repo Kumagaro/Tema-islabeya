@@ -136,6 +136,13 @@ test('portada: la sección enlaza a la calculadora', async ({ page }) => {
 	expect(violations.map((v) => v.id)).toEqual([]);
 });
 
+test('ficha del saco: muestra el banner mayorista', async ({ page }) => {
+	await abrir(page, '/product/harina-de-trigo-bonoli-25kg/');
+	const banner = page.locator('.islabeya-harina-home');
+	await expect(banner).toBeVisible();
+	await expect(banner.locator('img').first()).toHaveCSS('object-fit', 'cover');
+});
+
 test('robots: la página no es más restrictiva que la portada', async ({
 	page,
 }) => {

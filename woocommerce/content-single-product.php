@@ -194,6 +194,10 @@ if ( $product->is_type( 'variable' ) ) {
 	</div>
 
 	<?php
+	if ( islabeya_harina_is_producto() ) {
+		get_template_part( 'template-parts/home/harina' ); // Venta por contenedor, como en la portada.
+	}
+
 	$islabeya_related = array_filter( array_map( 'wc_get_product', wc_get_related_products( $islabeya_id, 10 ) ) );
 	if ( $islabeya_related ) :
 		?>

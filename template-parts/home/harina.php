@@ -1,6 +1,6 @@
 <?php
 /**
- * Portada: sección de la Harina Bonoli. Solo con la página publicada.
+ * Portada y ficha del saco: banner de venta mayorista de la Harina Bonoli. Solo con la página publicada.
  *
  * @package IslaBeya
  */

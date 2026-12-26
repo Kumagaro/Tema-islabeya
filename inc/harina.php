@@ -87,6 +87,23 @@ function islabeya_harina_wa( $t = ISLABEYA_HARINA_MIN_T ) {
 	return $n ? 'https://wa.me/' . $n . '?text=' . rawurlencode( $msg ) : '';
 }
 
+/**
+ * ¿Es la ficha del saco de harina Bonoli (o su versión por contenedor)?
+ *
+ * @return bool
+ */
+function islabeya_harina_is_producto() {
+	return is_singular( 'product' ) && 0 === strpos( (string) get_post_field( 'post_name', get_queried_object_id() ), 'harina-de-trigo-bonoli' );
+}
+
+/** Estilos del banner: portada y ficha del saco. */
+function islabeya_harina_banner_enqueue() {
+	if ( is_front_page() || islabeya_harina_is_producto() ) {
+		wp_enqueue_style( 'islabeya-harina-home', get_template_directory_uri() . '/assets/css/harina-home.css', array( 'islabeya-base' ), islabeya_asset_version( 'assets/css/harina-home.css' ) );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'islabeya_harina_banner_enqueue', 31 );
+
 /** Estilos y script de la página. */
 function islabeya_harina_enqueue() {
 	if ( ! islabeya_harina_is_page() ) {

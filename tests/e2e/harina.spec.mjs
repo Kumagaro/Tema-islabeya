@@ -137,7 +137,12 @@ test('portada: la sección enlaza a la calculadora', async ({ page }) => {
 });
 
 test('ficha del saco: muestra el banner mayorista', async ({ page }) => {
-	await abrir(page, '/product/harina-de-trigo-bonoli-25kg/');
+	const url = '/product/harina-de-trigo-bonoli-25kg/';
+	test.skip(
+		(await page.request.head(url)).status() === 404,
+		'el producto del saco no existe en este entorno'
+	);
+	await abrir(page, url);
 	const banner = page.locator('.islabeya-harina-home');
 	await expect(banner).toBeVisible();
 	await expect(banner.locator('img').first()).toHaveCSS('object-fit', 'cover');

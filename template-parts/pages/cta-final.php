@@ -1,6 +1,6 @@
 <?php
 /**
- * Cierre de una guía: llamada a la tienda, el armador o la categoría relacionada, con una foto real de producto.
+ * Cierre de una guía: llamada a la tienda, el armador o la categoría relacionada, con una foto de la página.
  * Si el destino no está disponible, no se pinta.
  *
  * @param array $args { tema, data }
@@ -28,7 +28,7 @@ if ( ! $islabeya_url && 'solar' === $islabeya_tema ) {
 if ( ! $islabeya_url ) {
 	return;
 }
-$islabeya_foto = islabeya_pe_fotos( $islabeya_tema, 1, 1 + islabeya_pe_offset( $args['data'] ?? array() ) );
+$islabeya_foto = islabeya_pe_fotos( (string) ( $args['data']['slug'] ?? '' ), 1, 3 );
 ?>
 <aside class="islabeya-pe__cta" aria-labelledby="cta-h">
 	<div class="islabeya-pe__cta-txt">
@@ -39,7 +39,7 @@ $islabeya_foto = islabeya_pe_fotos( $islabeya_tema, 1, 1 + islabeya_pe_offset( $
 	<?php if ( $islabeya_foto ) : ?>
 		<figure class="islabeya-pe__cta-ph">
 			<?php
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de wp_get_attachment_image().
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de islabeya_pe_img().
 			echo islabeya_pe_img( $islabeya_foto[0], '(min-width: 700px) 220px, 40vw' );
 			?>
 		</figure>

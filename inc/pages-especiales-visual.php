@@ -1,15 +1,17 @@
 <?php
 /**
- * Imagen de las páginas especiales: fotos reales de productos de la tienda elegidas al pintar (por categoría, con
- * respaldo) y el mapa esquemático de Cuba por provincias. Nada apunta a un ID fijo ni a una URL externa.
+ * Imagen de las páginas especiales: fotos de Cuba y de los países de origen incluidas en el tema (nunca de productos)
+ * y el mapa esquemático de Cuba por provincias.
  *
  * @package IslaBeya
  */
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/pages-especiales-fotos.php';
+
 /**
- * Tema visual de una página: define sus categorías de fotos y el destino del cierre.
+ * Tema visual de una página: define el destino del cierre.
  *
  * @param array|null $data Contenido de la página.
  * @return string entrega|comprar|solar|motos|aduana|ayuda
@@ -29,145 +31,50 @@ function islabeya_pe_tema( $data ) {
 }
 
 /**
- * Categorías de producto de las que salen las fotos de un tema (en orden de preferencia).
+ * Fotos de cada página (claves de islabeya_pe_catalogo()): las 3 primeras van en la cabecera, la 4.ª en el cierre y el
+ * resto intercaladas en el texto. `ayuda` es el juego por defecto.
  *
- * @param string $tema Tema.
- * @return string[] Slugs de product_cat; `energia` se resuelve con islabeya_energia_term().
+ * @return array<string, string[]>
  */
-function islabeya_pe_tema_cats( $tema ) {
-	$cats = array(
-		'entrega' => array( 'despensa', 'hogar' ),
-		'comprar' => array( 'hogar', 'despensa' ),
-		'solar'   => array( 'energia', 'baterias' ),
-		'motos'   => array( 'motos' ),
-		'aduana'  => array( 'materiales-de-construccion', 'hogar', 'despensa' ),
-		'ayuda'   => array( 'motos', 'energia', 'hogar' ),
+function islabeya_pe_juegos() {
+	return array(
+		'comprar-para-cuba-desde-espana'         => array( 'madrid', 'malecon-auto', 'auto-amarillo', 'vinales' ),
+		'comprar-para-cuba-desde-estados-unidos' => array( 'miami', 'malecon', 'capitolio-autos', 'palmas' ),
+		'comprar-para-cuba-desde-latinoamerica'  => array( 'panama', 'letrero-cuba', 'auto-verde', 'cuba-cielo' ),
+		'entrega-por-provincias'                 => array( 'vinales', 'calle-habana', 'malecon-calle', 'bohio' ),
+		'guia-solar'                             => array( 'casa-solar', 'instalador', 'paneles', 'valle' ),
+		'motos-electricas-para-cuba'             => array( 'moto-capitolio', 'motos-mural', 'motos-calle', 'barrio-chino' ),
+		'que-puedes-enviar-a-cuba-aduana'        => array( 'carguero', 'muelle', 'puerto-autos', 'oleaje' ),
+		'preguntas-frecuentes'                   => array( 'camioneta', 'barrio-chino', 'palmas', 'malecon-auto' ),
+		'sobre-nosotros'                         => array( 'cuba-cielo', 'capitolio', 'bohio', 'calle-habana', 'taxi', 'valle', 'camioneta' ),
+		'ayuda'                                  => array( 'valle', 'taxi', 'oleaje', 'capitolio' ),
 	);
-	return $cats[ $tema ] ?? $cats['ayuda'];
 }
 
 /**
- * Productos con foto de buena calidad en una categoría (o en toda la tienda si $slug es vacío).
+ * Fotos de una página.
  *
- * @param string $slug Slug de product_cat, `energia` o ''.
- * @return array[] { id: adjunto, alt, size, url: ficha }
- */
-function islabeya_pe_fotos_cat( $slug ) {
-	static $cache = array();
-	if ( isset( $cache[ $slug ] ) ) {
-		return $cache[ $slug ];
-	}
-	$args = array(
-		'post_type'           => 'product',
-		'post_status'         => 'publish',
-		'posts_per_page'      => 12,
-		'fields'              => 'ids',
-		'no_found_rows'       => true,
-		'ignore_sticky_posts' => true,
-		'orderby'             => array(
-			'menu_order' => 'ASC',
-			'ID'         => 'ASC',
-		),
-		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- 12 productos como máximo, con caché por petición.
-		'meta_query'          => array(
-			array(
-				'key'     => '_thumbnail_id',
-				'compare' => 'EXISTS',
-			),
-		),
-		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- ídem.
-		'tax_query'           => array(
-			array(
-				'taxonomy' => 'product_visibility',
-				'field'    => 'name',
-				'terms'    => array( 'exclude-from-catalog', 'outofstock' ),
-				'operator' => 'NOT IN',
-			),
-		),
-	);
-	if ( $slug ) {
-		$term = 'energia' === $slug && function_exists( 'islabeya_energia_term' ) ? islabeya_energia_term() : get_term_by( 'slug', $slug, 'product_cat' );
-		if ( ! $term instanceof WP_Term ) {
-			$cache[ $slug ] = array();
-			return array();
-		}
-		$args['tax_query'][] = array(
-			'taxonomy' => 'product_cat',
-			'field'    => 'term_id',
-			'terms'    => array( $term->term_id ),
-		);
-	}
-	$out = array();
-	foreach ( get_posts( $args ) as $pid ) {
-		$aid  = (int) get_post_thumbnail_id( $pid );
-		$meta = $aid ? wp_get_attachment_metadata( $aid ) : array();
-		// Solo fotos con tamaño suficiente y con versión intermedia (nunca el original de miles de píxeles).
-		// Casi cuadradas: las muy apaisadas o altas quedan diminutas dentro de la caja.
-		if ( empty( $meta['width'] ) || empty( $meta['height'] ) || (int) $meta['width'] < 500 || $meta['width'] / $meta['height'] < 0.8 || $meta['width'] / $meta['height'] > 1.25 ) {
-			continue;
-		}
-		$size = isset( $meta['sizes']['medium_large'] ) ? 'medium_large' : ( isset( $meta['sizes']['medium'] ) ? 'medium' : '' );
-		if ( ! $size ) {
-			continue;
-		}
-		$out[ $aid ] = array(
-			'id'   => $aid,
-			'alt'  => html_entity_decode( wp_strip_all_tags( get_the_title( $pid ) ), ENT_QUOTES, 'UTF-8' ),
-			'size' => $size,
-			'url'  => get_permalink( $pid ),
-		);
-	}
-	$cache[ $slug ] = array_values( $out );
-	return $cache[ $slug ];
-}
-
-/**
- * Fotos de un tema, repartidas entre sus categorías (una de cada una por turno); sin categorías con fotos, de toda la tienda.
- *
- * @param string $tema   Tema.
+ * @param string $clave  Slug de la página (o `ayuda`).
  * @param int    $n      Cuántas.
- * @param int    $offset Desplaza la elección para variar entre páginas.
- * @return array[]
+ * @param int    $offset Desde cuál del juego.
+ * @return array[] { id: clave del catálogo, alt }
  */
-function islabeya_pe_fotos( $tema, $n, $offset = 0 ) {
-	$lists = array();
-	foreach ( islabeya_pe_tema_cats( $tema ) as $slug ) {
-		$list = islabeya_pe_fotos_cat( $slug );
-		if ( $list ) {
-			$lists[] = $list;
-		}
-	}
-	if ( ! $lists ) {
-		$lists = array_filter( array( islabeya_pe_fotos_cat( '' ) ) );
-	}
-	$out  = array();
-	$seen = array();
-	$i    = 0;
-	while ( $lists && $i < 12 && isset( $out[ $n - 1 ] ) === false ) {
-		foreach ( $lists as $list ) {
-			$f = $list[ ( $i + $offset ) % count( $list ) ];
-			if ( empty( $seen[ $f['id'] ] ) && count( $out ) < $n ) {
-				$seen[ $f['id'] ] = true;
-				$out[]            = $f;
-			}
-		}
-		++$i;
+function islabeya_pe_fotos( $clave, $n, $offset = 0 ) {
+	$juegos = islabeya_pe_juegos();
+	$cat    = islabeya_pe_catalogo();
+	$out    = array();
+	foreach ( array_slice( $juegos[ $clave ] ?? $juegos['ayuda'], $offset, $n ) as $id ) {
+		$out[] = array(
+			'id'  => $id,
+			'alt' => $cat[ $id ][0],
+		);
 	}
 	return $out;
 }
 
 /**
- * Desplazamiento estable por página (para que dos guías del mismo tema no repitan fotos).
- *
- * @param array|null $data Contenido.
- * @return int
- */
-function islabeya_pe_offset( $data ) {
-	return (int) ( crc32( (string) ( $data['slug'] ?? '' ) ) % 5 );
-}
-
-/**
- * <img> de una foto con srcset del tema, dimensiones y alt. Solo la de cabecera va con carga prioritaria.
+ * <img> de una foto del catálogo con srcset, dimensiones y alt. Solo la de cabecera va con carga prioritaria.
+ * Apunta la foto para los créditos del pie.
  *
  * @param array  $f     Foto de islabeya_pe_fotos().
  * @param string $sizes Atributo sizes.
@@ -175,17 +82,49 @@ function islabeya_pe_offset( $data ) {
  * @return string
  */
 function islabeya_pe_img( array $f, $sizes, $first = false ) {
-	$attr = array(
-		'alt'      => $f['alt'],
-		'sizes'    => $sizes,
-		'class'    => 'islabeya-pe__img',
-		'decoding' => 'async',
-		'loading'  => $first ? 'eager' : 'lazy',
+	islabeya_pe_usadas( $f['id'] );
+	$base = get_template_directory_uri() . '/assets/img/guias/' . $f['id'];
+	return sprintf(
+		'<img class="islabeya-pe__img" src="%1$s" srcset="%2$s" sizes="%3$s" width="960" height="%4$d" alt="%5$s" decoding="async" %6$s>',
+		esc_url( $base . '-960.webp' ),
+		esc_attr( esc_url( $base . '-480.webp' ) . ' 480w, ' . esc_url( $base . '-960.webp' ) . ' 960w' ),
+		esc_attr( $sizes ),
+		(int) islabeya_pe_catalogo()[ $f['id'] ][4],
+		esc_attr( $f['alt'] ),
+		$first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'
 	);
-	if ( $first ) {
-		$attr['fetchpriority'] = 'high';
+}
+
+/**
+ * Fotos pintadas en la petición.
+ *
+ * @param string $id Clave a apuntar; vacía, solo consulta.
+ * @return string[]
+ */
+function islabeya_pe_usadas( $id = '' ) {
+	static $ids = array();
+	if ( $id ) {
+		$ids[ $id ] = $id;
 	}
-	return wp_get_attachment_image( $f['id'], $f['size'], false, $attr );
+	return array_values( $ids );
+}
+
+/**
+ * Atribución de las fotos pintadas (la exigen las licencias CC BY y CC BY-SA). Llamar después de pintarlas.
+ *
+ * @return string HTML.
+ */
+function islabeya_pe_creditos() {
+	$cat   = islabeya_pe_catalogo();
+	$items = array();
+	foreach ( islabeya_pe_usadas() as $id ) {
+		list( $alt, $autor, $licencia, $url ) = $cat[ $id ];
+		$items[] = sprintf( '<li><a href="%1$s" rel="noopener nofollow" target="_blank">%2$s</a>: %3$s, %4$s</li>', esc_url( $url ), esc_html( $alt ), esc_html( $autor ), esc_html( $licencia ) );
+	}
+	if ( ! $items ) {
+		return '';
+	}
+	return '<details class="islabeya-pe__creditos"><summary class="islabeya-pe__creditos-t">' . esc_html__( 'Créditos de las fotografías (Wikimedia Commons, recortadas)', 'temaislabeya' ) . '</summary><ul>' . implode( '', $items ) . '</ul></details>';
 }
 
 /**

@@ -155,8 +155,8 @@ if ( ! empty( $args['toc'] ) ) {
 					the_content();
 					echo '</div>';
 				}
-				// Sobre nosotros: composición escalonada, una foto real de producto cada dos bloques de texto.
-				$islabeya_figs = 'sobre-nosotros' === $islabeya_variante && $islabeya_data ? islabeya_pe_fotos( 'ayuda', 4, islabeya_pe_offset( $islabeya_data ) ) : array();
+				// Sobre nosotros: composición escalonada, una foto cada dos bloques de texto.
+				$islabeya_figs = 'sobre-nosotros' === $islabeya_variante && $islabeya_data ? islabeya_pe_fotos( 'sobre-nosotros', 3, 4 ) : array();
 				foreach ( $islabeya_blocks as $islabeya_n => $islabeya_b ) {
 					$islabeya_gaps = $islabeya_b['_huecos'] ?? array();
 					$islabeya_fig  = 'texto' === ( $islabeya_b['tipo'] ?? '' ) && 0 === $islabeya_n % 2 ? array_shift( $islabeya_figs ) : null;
@@ -166,7 +166,7 @@ if ( ! empty( $args['toc'] ) ) {
 					}
 					get_template_part( 'template-parts/pages/bloque', $islabeya_b['tipo'] ?? 'texto', $islabeya_b );
 					if ( $islabeya_fig ) {
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de wp_get_attachment_image().
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de islabeya_pe_img().
 						echo '<figure class="islabeya-pe__fig">' . islabeya_pe_img( $islabeya_fig, '(min-width: 800px) 320px, 90vw' ) . '<figcaption>' . esc_html( $islabeya_fig['alt'] ) . '</figcaption></figure>';
 					}
 					echo '</div>';
@@ -206,6 +206,8 @@ if ( ! empty( $args['toc'] ) ) {
 				if ( $islabeya_gcrumb ) {
 					echo '<p class="islabeya-pe__all"><a href="' . esc_url( $islabeya_gcrumb[1] ) . '">' . esc_html__( 'Todas las guías', 'temaislabeya' ) . '</a></p>';
 				}
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML escapado en islabeya_pe_creditos().
+				echo islabeya_pe_creditos();
 				?>
 			</article>
 		</div>

@@ -318,14 +318,25 @@
 				'post_status' => 'draft',
 			)
 		);
-		// Imágenes (ronda 2): fotos reales de la tienda con alt, dimensiones y srcset; solo la de cabecera es prioritaria.
+		// Imágenes (ronda 3): fotos propias de las guías (sin productos) con alt, dimensiones y srcset; solo la de cabecera es prioritaria.
 		$chk( 'tema: la guía solar usa el tema solar y las páginas «comprar desde» el suyo', 'solar' === islabeya_pe_tema( array( 'slug' => 'guia-solar' ) ) && 'comprar' === islabeya_pe_tema( array( 'tipo' => 'comprar-desde' ) ) && 'ayuda' === islabeya_pe_tema( array( 'tipo' => 'faq' ) ) );
 		$fotos = islabeya_pe_fotos( 'ayuda', 3 );
-		$chk( 'fotos: hay al menos una foto de producto con alt', $fotos && '' !== $fotos[0]['alt'] );
+		$chk( 'fotos: cada página tiene al menos 4 con alt y su archivo', $fotos && '' !== $fotos[0]['alt'] && ! array_filter(
+			islabeya_pe_juegos(),
+			static function ( $j ) {
+				return count( $j ) < 4 || array_filter(
+					$j,
+					static function ( $id ) {
+						return ! isset( islabeya_pe_catalogo()[ $id ] ) || ! is_file( get_template_directory() . "/assets/img/guias/$id-960.webp" ) || ! is_file( get_template_directory() . "/assets/img/guias/$id-480.webp" );
+					}
+				);
+			}
+		) );
 		$chk( 'fotos: sin repetir imagen', count( $fotos ) === count( array_unique( wp_list_pluck( $fotos, 'id' ) ) ) );
 		if ( $fotos ) {
 			$img1 = islabeya_pe_img( $fotos[0], '100vw', true );
 			$img2 = islabeya_pe_img( $fotos[0], '100vw' );
+			$chk( 'créditos: la foto pintada lleva autor y licencia', false !== strpos( islabeya_pe_creditos(), islabeya_pe_catalogo()[ $fotos[0]['id'] ][2] ) );
 			$chk( 'img: width, height, alt y srcset', false !== strpos( $img1, 'width=' ) && false !== strpos( $img1, 'height=' ) && false !== strpos( $img1, 'alt="' ) && false !== strpos( $img1, 'srcset=' ) );
 			$chk( 'img: cabecera eager con fetchpriority alto, el resto lazy', false !== strpos( $img1, 'fetchpriority="high"' ) && false === strpos( $img1, 'loading="lazy"' ) && false !== strpos( $img2, 'loading="lazy"' ) && false === strpos( $img2, 'fetchpriority' ) );
 		}

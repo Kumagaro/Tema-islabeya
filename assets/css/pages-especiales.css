@@ -816,19 +816,38 @@
 .islabeya-pe__ph .islabeya-pe__img,
 .islabeya-pe__card-img .islabeya-pe__img {
 	position: absolute;
-	inset: 6%;
-	width: 88%;
-	height: 88%;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.islabeya-pe__ph {
+	overflow: hidden;
+	padding: 0;
 }
 
 .islabeya-pe__card-img {
 	position: relative;
+	overflow: hidden;
 }
 
-.islabeya-pe__card-img .islabeya-pe__img {
-	inset: 12px;
-	width: calc(100% - 24px);
-	height: calc(100% - 24px);
+.islabeya-pe__cta-ph .islabeya-pe__img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: var(--islabeya-radius-lg);
+}
+
+.islabeya-pe__creditos {
+	margin: 32px 0 0;
+	font-size: 0.8125rem;
+	color: var(--islabeya-color-text-muted);
+}
+
+.islabeya-pe__creditos summary {
+	min-height: 44px;
+	cursor: pointer;
 }
 
 @media (min-width: 900px) {
@@ -1167,8 +1186,10 @@
 }
 
 .islabeya-pe__fig .islabeya-pe__img {
+	width: 100%;
 	height: auto;
 	max-height: 260px;
+	object-fit: cover;
 	border-radius: var(--islabeya-radius-lg);
 	background: var(--islabeya-color-surface);
 }
@@ -1261,7 +1282,7 @@
 	width: 104px;
 	height: 104px;
 	margin: 0;
-	padding: 10px;
+	padding: 0;
 	border-radius: var(--islabeya-radius-lg);
 	background: var(--islabeya-color-surface);
 }
@@ -1285,7 +1306,6 @@
 	.islabeya-pe__cta-ph {
 		width: 200px;
 		height: 200px;
-		padding: 14px;
 	}
 }
 

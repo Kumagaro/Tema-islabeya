@@ -1,6 +1,6 @@
 <?php
 /**
- * Imagen de la cabecera de una guía: tres fotos reales de productos de la tienda (según el tema de la página) sobre una
+ * Imagen de la cabecera de una guía: tres fotos de la página sobre una
  * ruta dibujada. La primera es la imagen principal de la página (carga prioritaria); las otras, diferidas.
  *
  * @param array $args { data: contenido de la página }
@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $islabeya_data  = $args['data'] ?? array();
-$islabeya_fotos = islabeya_pe_fotos( islabeya_pe_tema( $islabeya_data ), 3, islabeya_pe_offset( $islabeya_data ) );
+$islabeya_fotos = islabeya_pe_fotos( (string) ( $islabeya_data['slug'] ?? '' ), 3 );
 if ( ! $islabeya_fotos ) {
 	return;
 }
@@ -25,7 +25,7 @@ if ( ! $islabeya_fotos ) {
 	<?php foreach ( $islabeya_fotos as $islabeya_i => $islabeya_f ) : ?>
 		<figure class="islabeya-pe__ph islabeya-pe__ph--<?php echo esc_attr( array( 'a', 'b', 'c' )[ $islabeya_i ] ); ?>">
 			<?php
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de wp_get_attachment_image().
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <img> de islabeya_pe_img().
 			echo islabeya_pe_img( $islabeya_f, 0 === $islabeya_i ? '(min-width: 900px) 300px, 70vw' : '(min-width: 900px) 160px, 38vw', 0 === $islabeya_i );
 			?>
 		</figure>

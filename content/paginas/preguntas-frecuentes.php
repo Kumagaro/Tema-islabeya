@@ -9,6 +9,7 @@
 return array(
 	'slug'         => 'preguntas-frecuentes',
 	'tipo'         => 'faq',
+	'borrador_inicial' => true, // Retirada del sitio (2026-12-25).
 	'titulo'       => 'Preguntas frecuentes',
 	'h1'           => 'Preguntas frecuentes',
 	'meta_title'   => 'Preguntas frecuentes sobre comprar para Cuba',

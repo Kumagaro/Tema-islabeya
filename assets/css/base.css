@@ -427,3 +427,51 @@ body {
 	color: var(--islabeya-color-text);
 	font-weight: 700;
 }
+
+/* Regla del sitio: los controles deslizantes son solo una línea, sin bola. `--p` rellena hasta el valor (lo pone el JS). */
+input[type="range"] {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+	height: 8px;
+	border-radius: var(--islabeya-radius-pill);
+	background: linear-gradient(90deg, var(--islabeya-color-brand-strong) var(--p, 0%), var(--islabeya-color-border-strong) var(--p, 0%));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 1px;
+	height: 8px;
+	opacity: 0;
+}
+
+input[type="range"]::-moz-range-track {
+	height: 8px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-border-strong);
+}
+
+input[type="range"]::-moz-range-progress {
+	height: 8px;
+	border-radius: var(--islabeya-radius-pill);
+	background: var(--islabeya-color-brand-strong);
+}
+
+input[type="range"]::-moz-range-thumb {
+	width: 1px;
+	height: 8px;
+	border: 0;
+	opacity: 0;
+}
+
+input[type="range"]:focus-visible {
+	outline: 2px solid var(--islabeya-color-brand-accent);
+	outline-offset: 2px;
+}

@@ -126,13 +126,13 @@ return array(
 			'items'    => array(
 				array(
 					'id'     => 'harina-video-apilado',
-					'titulo' => 'Apilando big bags',
+					'titulo' => 'Apilado',
 					'alt'    => 'Vídeo: un montacargas apila big bags de harina en el almacén',
 					'video'  => 'harina-video-apilado.mp4',
 				),
 				array(
 					'id'     => 'harina-video-almacen',
-					'titulo' => 'Recorrido por el almacén',
+					'titulo' => 'Recorrido',
 					'alt'    => 'Vídeo: recorrido por el almacén con big bags de harina',
 					'video'  => 'harina-video-almacen.mp4',
 				),

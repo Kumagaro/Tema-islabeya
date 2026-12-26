@@ -9,6 +9,7 @@
 return array(
 	'slug'         => 'sobre-nosotros',
 	'tipo'         => 'sobre-nosotros',
+	'borrador_inicial' => true, // Retirada del sitio (2026-12-25).
 	'titulo'       => 'Sobre nosotros',
 	'h1'           => 'Sobre IslaBeya',
 	'meta_title'   => 'Sobre IslaBeya: tiendas y entrega en Cuba por provincias',

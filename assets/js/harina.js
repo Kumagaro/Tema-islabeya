@@ -57,6 +57,10 @@
 	const pinta = (t) => {
 		toneladas = t;
 		range.value = t;
+		range.style.setProperty(
+			'--p',
+			`${((range.value - min) / (range.max - min)) * 100}%`
+		);
 		if (Number(numero.value) !== t && document.activeElement !== numero) {
 			numero.value = t;
 		}
@@ -112,32 +116,87 @@
 	);
 	pinta(Number(numero.value) || min);
 
-	// Galería: sin JS cada enlace abre la foto; con JS, en un diálogo (Esc y foco los da <dialog>).
+	// Galería: sin JS cada enlace abre el archivo; con JS, en un visor a pantalla completa (Esc y foco los da <dialog>).
 	const dlg = root.querySelector('.hb-dialog');
 	if (dlg.showModal) {
-		all('.hb-tira a').forEach((a) =>
+		const fichas = [...all('.hb-tira a')];
+		const img = dlg.querySelector('img');
+		const video = dlg.querySelector('video');
+		let actual = 0;
+		const muestra = (i) => {
+			actual = (i + fichas.length) % fichas.length;
+			const a = fichas[actual];
+			const esVideo = a.hasAttribute('data-video');
+			video.pause();
+			img.hidden = esVideo;
+			video.hidden = !esVideo;
+			dlg.querySelector('.hb-dialog__titulo').textContent =
+				a.querySelector('span').textContent;
+			dlg.querySelector('.hb-dialog__n').textContent =
+				`${actual + 1} / ${fichas.length}`;
+			if (esVideo) {
+				video.poster = a.querySelector('img').currentSrc;
+				video.src = a.href;
+				// Si el navegador impide reproducir solo, quedan los controles.
+				video.play().catch(() => {});
+			} else {
+				img.src = a.href;
+				img.alt = a.querySelector('img').alt;
+			}
+		};
+		fichas.forEach((a, i) =>
 			a.addEventListener('click', (e) => {
 				e.preventDefault();
-				const img = dlg.querySelector('img');
-				const video = dlg.querySelector('video');
-				const esVideo = a.hasAttribute('data-video');
-				img.hidden = esVideo;
-				video.hidden = !esVideo;
-				if (esVideo) {
-					video.src = a.href;
-				} else {
-					img.src = a.href;
-					img.alt = a.querySelector('img').alt;
-				}
 				dlg.showModal();
+				document.documentElement.style.overflow = 'hidden';
+				muestra(i);
 			})
 		);
-		dlg.addEventListener('click', (e) => {
-			if (!['IMG', 'VIDEO'].includes(e.target.tagName)) {
+		dlg.querySelector('.hb-dialog__cerrar').addEventListener('click', () =>
+			dlg.close()
+		);
+		dlg.querySelectorAll('[data-paso]').forEach((b) =>
+			b.addEventListener('click', () =>
+				muestra(actual + Number(b.dataset.paso))
+			)
+		);
+		dlg.addEventListener('keydown', (e) => {
+			// Con el foco en el vídeo, las flechas avanzan o retroceden la reproducción.
+			if (e.target !== video && /^Arrow(Left|Right)$/.test(e.key)) {
+				muestra(actual + (e.key === 'ArrowLeft' ? -1 : 1));
+			}
+		});
+		// Deslizar: a los lados cambia; hacia abajo cierra.
+		let x = 0;
+		let y = 0;
+		dlg.addEventListener(
+			'touchstart',
+			(e) => {
+				x = e.changedTouches[0].clientX;
+				y = e.changedTouches[0].clientY;
+			},
+			{ passive: true }
+		);
+		dlg.addEventListener('touchend', (e) => {
+			const dx = e.changedTouches[0].clientX - x;
+			const dy = e.changedTouches[0].clientY - y;
+			// La franja inferior del vídeo es su barra de progreso.
+			const enBarra =
+				e.target === video &&
+				y > video.getBoundingClientRect().bottom - 80;
+			if (enBarra) {
+				return;
+			}
+			if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+				muestra(actual + (dx < 0 ? 1 : -1));
+			} else if (dy > 90) {
 				dlg.close();
 			}
 		});
-		dlg.addEventListener('close', () => dlg.querySelector('video').pause());
+		dlg.addEventListener('close', () => {
+			video.pause();
+			document.documentElement.style.overflow = '';
+		});
 	}
 
 	const quieto = window.matchMedia(

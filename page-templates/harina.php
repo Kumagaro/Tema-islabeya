@@ -86,10 +86,9 @@ while ( have_posts() ) {
 					</div>
 
 					<div class="hb-compo">
-						<p class="hb-etiqueta"><?php echo esc_html( $islabeya_precio ); ?><small>USD / tonelada</small><small>≈ <?php echo esc_html( islabeya_harina_eur( $islabeya_precio ) ); ?></small></p>
+						<p class="hb-etiqueta"><span><?php esc_html_e( 'Por tonelada', 'temaislabeya' ); ?></span><strong><?php echo esc_html( $islabeya_precio ); ?> USD</strong><small>≈ <?php echo esc_html( islabeya_harina_eur( $islabeya_precio ) ); ?></small></p>
 						<figure class="hb-compo__a"><?php echo islabeya_harina_img( 'harina-camion-puerto', 'Camión cargado de big bags de harina Bonoli junto al barco', '(min-width: 901px) 420px, 70vw', true ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado en la función. ?></figure>
 						<figure class="hb-compo__b"><?php echo islabeya_harina_img( 'harina-camion-big-bags', 'Remolque con big bags de harina Bonoli', '(min-width: 901px) 250px, 45vw' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figure>
-						<img class="hb-saco" src="<?php echo esc_url( islabeya_harina_url( 'saco-bonoli.webp' ) ); ?>" width="554" height="778" alt="Saco de 25 kg de harina de trigo Bonoli" decoding="async">
 					</div>
 				</div>
 			</div>
@@ -141,7 +140,7 @@ while ( have_posts() ) {
 				<div class="hb-volumen hb-ap">
 					<?php foreach ( array( 10, 20, 50, 100 ) as $islabeya_v ) : ?>
 						<button type="button" data-v="<?php echo esc_attr( $islabeya_v ); ?>" aria-pressed="<?php echo $islabeya_v === $islabeya_t ? 'true' : 'false'; ?>">
-							<b><?php echo esc_html( $islabeya_v ); ?> t</b> <?php echo esc_html( $islabeya_v . ' big bags · ' . islabeya_harina_num( $islabeya_v * ISLABEYA_HARINA_SACOS ) . ' sacos' ); ?>
+							<b><?php echo esc_html( $islabeya_v ); ?> t</b> <span><?php echo esc_html( $islabeya_v . ' big bags' ); ?></span><span><?php echo esc_html( islabeya_harina_num( $islabeya_v * ISLABEYA_HARINA_SACOS ) . ' sacos' ); ?></span>
 							<strong><?php echo esc_html( islabeya_harina_num( $islabeya_v * $islabeya_precio ) ); ?> USD</strong>
 								<span>≈ <?php echo esc_html( islabeya_harina_eur( $islabeya_v * $islabeya_precio ) ); ?></span>
 						</button>
@@ -208,9 +207,19 @@ while ( have_posts() ) {
 					<?php endforeach; ?>
 				</div>
 				<dialog class="hb-dialog" aria-label="<?php esc_attr_e( 'Cargamento ampliado', 'temaislabeya' ); ?>">
-					<img alt="" width="1080" height="1350">
-					<video controls playsinline hidden></video>
-					<button type="button" class="islabeya-btn hb-btn"><?php esc_html_e( 'Cerrar', 'temaislabeya' ); ?></button>
+					<div class="hb-dialog__top">
+						<p class="hb-dialog__titulo" aria-live="polite"></p>
+						<button type="button" class="hb-dialog__cerrar" aria-label="<?php esc_attr_e( 'Cerrar', 'temaislabeya' ); ?>">✕</button>
+					</div>
+					<div class="hb-dialog__media">
+						<img alt="" width="1080" height="1350" hidden>
+						<video controls playsinline hidden></video>
+					</div>
+					<div class="hb-dialog__nav">
+						<button type="button" data-paso="-1" aria-label="<?php esc_attr_e( 'Anterior', 'temaislabeya' ); ?>">‹</button>
+						<span class="hb-dialog__n"></span>
+						<button type="button" data-paso="1" aria-label="<?php esc_attr_e( 'Siguiente', 'temaislabeya' ); ?>">›</button>
+					</div>
 				</dialog>
 			</div>
 		</section>
@@ -234,7 +243,7 @@ while ( have_posts() ) {
 		</section>
 
 		<div class="hb-fija">
-			<span><b><span data-t><?php echo esc_html( $islabeya_t ); ?></span> t</b> · <span data-usd><?php echo esc_html( $islabeya_usd ); ?></span> · ≈ <span data-eur><?php echo esc_html( $islabeya_eur ); ?></span></span>
+			<span><span class="hb-junto"><b><span data-t><?php echo esc_html( $islabeya_t ); ?></span> t</b> · <span data-usd><?php echo esc_html( $islabeya_usd ); ?></span></span> <span class="hb-junto">≈ <span data-eur><?php echo esc_html( $islabeya_eur ); ?></span></span></span>
 			<?php $islabeya_wa_btn( __( 'Consultar', 'temaislabeya' ) ); ?>
 		</div>
 	</main>

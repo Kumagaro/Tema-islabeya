@@ -158,10 +158,22 @@ test('robots: la página no es más restrictiva que la portada', async ({
 	expect(await robots('/harina-bonoli/')).toBe(await robots('/'));
 });
 
-test('galería: el visor de vídeo se abre centrado', async ({ page }) => {
+test('galería: el visor ocupa la pantalla, enseña un solo medio y cierra', async ({
+	page,
+}) => {
 	await abrir(page, '/harina-bonoli/');
-	await page.locator('.hb-tira a[data-video]').first().dispatchEvent('click');
-	const caja = await page.locator('.hb-dialog video').boundingBox();
-	const ancho = page.viewportSize().width;
-	expect(Math.abs(caja.x * 2 + caja.width - ancho)).toBeLessThan(20);
+	const fichas = page.locator('.hb-tira a');
+	const dlg = page.locator('.hb-dialog');
+	const { width, height } = page.viewportSize();
+	const n = await fichas.count();
+	for (let i = 0; i < n; i++) {
+		await fichas.nth(i).dispatchEvent('click');
+		await expect(dlg.locator('img:visible, video:visible')).toHaveCount(1);
+		expect(await dlg.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+		expect(
+			await dlg.evaluate((d) => d.scrollHeight - d.clientHeight)
+		).toBe(0);
+		await dlg.getByRole('button', { name: 'Cerrar' }).click();
+		await expect(dlg).toBeHidden();
+	}
 });

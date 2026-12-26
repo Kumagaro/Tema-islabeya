@@ -168,8 +168,6 @@ html {
 
 .hb-config input[type="range"] {
 	width: 100%;
-	height: 44px;
-	accent-color: var(--islabeya-color-brand-strong);
 }
 
 .hb-atajos {
@@ -249,56 +247,39 @@ html {
 	transform: rotate(-4deg);
 }
 
-.hb .hb-saco {
-	position: absolute;
-	right: -8px;
-	bottom: -56px;
-	width: 46%;
-	filter: drop-shadow(0 30px 26px rgba(var(--islabeya-rgb-black), 0.55));
-	animation: hb-flota 6s ease-in-out 3;
-}
-
-@keyframes hb-flota {
-	50% {
-		transform: translateY(-14px);
-	}
-}
-
 .hb .hb-etiqueta {
 	position: absolute;
-	top: 8%;
+	top: 0;
 	left: 4%;
 	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
 	margin: 0;
-	padding: 12px 22px 12px 40px;
-	border: 3px solid var(--islabeya-color-ink);
-	border-radius: var(--islabeya-radius-xl);
-	background: var(--islabeya-color-brand-strong);
-	box-shadow: 0 0 0 4px var(--islabeya-color-brand), var(--islabeya-shadow-dialog);
-	font-size: 46px;
-	font-style: italic;
-	font-weight: 800;
-	text-align: center;
-	transform: rotate(-9deg);
+	padding: 10px 20px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-surface);
+	box-shadow: 0 8px 20px rgba(var(--islabeya-rgb-black), 0.25);
+	color: var(--islabeya-color-brand-dark);
+	line-height: 1.15;
+	white-space: nowrap;
 }
 
-.hb-etiqueta::before {
-	content: "";
-	position: absolute;
-	top: calc(50% - 7px);
-	left: 13px;
-	width: 13px;
-	height: 13px;
-	border-radius: 50%;
-	background: rgb(var(--islabeya-rgb-shade));
+.hb-etiqueta span {
+	color: var(--islabeya-color-brand-mid);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.hb-etiqueta strong {
+	font-size: 28px;
+	font-weight: 800;
 }
 
 .hb-etiqueta small {
-	display: block;
-	margin-top: 6px;
-	font-size: 13px;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	color: var(--islabeya-color-text-muted);
+	font-size: 12px;
 }
 
 /* Franja en movimiento (con botón de pausa). */
@@ -713,26 +694,17 @@ html {
 
 .hb-tira {
 	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	grid-auto-rows: 270px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 14px;
 }
 
 .hb-tira a {
 	position: relative;
 	overflow: hidden;
+	aspect-ratio: 4 / 5;
 	border-radius: var(--islabeya-radius-3xl);
 	background: var(--islabeya-color-brand-dark);
 	cursor: zoom-in;
-}
-
-/* Vídeos 1 y 2 verticales, 3 y 4 horizontales; después, las fotos. */
-.hb-tira a {
-	grid-column: span 6;
-}
-
-.hb-tira a:nth-child(-n+2) {
-	grid-area: span 2 / span 3;
 }
 
 .hb .hb-tira img {
@@ -750,13 +722,14 @@ html {
 
 .hb-tira span {
 	position: absolute;
-	bottom: 14px;
-	left: 14px;
-	padding: 6px 16px;
+	bottom: 10px;
+	left: 10px;
+	padding: 5px 12px;
 	border-radius: var(--islabeya-radius-pill);
 	background: var(--islabeya-color-surface);
 	color: var(--islabeya-color-brand-dark);
-	font: 800 15px var(--islabeya-font-body);
+	font: 800 clamp(12px, 3.4vw, 15px) var(--islabeya-font-body);
+	white-space: nowrap;
 }
 
 .hb-tira a[data-video]::after {
@@ -774,37 +747,84 @@ html {
 	text-align: center;
 }
 
-.hb .hb-dialog video {
-	max-width: 100%;
-	max-height: 80vh;
-	margin: 0 auto 12px;
-}
-
-.hb .hb-dialog video:not([hidden]) {
-	display: block;
-}
-
-/* El reset del tema quita el margen que centra un <dialog>. */
+/* Visor: toda la pantalla, sin desplazamiento; la foto o el vídeo se ajustan enteros. */
 .hb-dialog {
 	position: fixed;
 	inset: 0;
-	margin: auto;
-	max-width: 94vw;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	background: rgb(var(--islabeya-rgb-shade));
+	color: var(--islabeya-color-on-brand);
+}
+
+.hb-dialog[open] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.hb-dialog__top,
+.hb-dialog__nav {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	padding: 10px 14px;
+}
+
+.hb-dialog__top {
+	justify-content: space-between;
+}
+
+.hb-dialog__nav {
+	justify-content: center;
+	padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.hb-dialog__titulo {
+	overflow: hidden;
+	margin: 0;
+	font-weight: 700;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.hb .hb-dialog button {
+	flex: 0 0 auto;
+	width: 48px;
+	height: 48px;
 	padding: 0;
 	border: 0;
-	background: transparent;
-	text-align: center;
+	border-radius: 50%;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
+	font: 700 22px/48px var(--islabeya-font-body);
+	cursor: pointer;
 }
 
-.hb-dialog::backdrop {
-	background: rgba(var(--islabeya-rgb-shade), 0.92);
+.hb-dialog__media {
+	position: relative;
+	min-height: 0;
 }
 
-.hb .hb-dialog img {
-	width: auto;
-	max-height: 80vh;
-	margin: 0 auto 12px;
-	border-radius: var(--islabeya-radius-2xl);
+.hb .hb-dialog__media > * {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: contain;
+}
+
+/* `.hb img` pone display: block y anulaba el atributo hidden. */
+.hb .hb-dialog__media > [hidden] {
+	display: none;
 }
 
 .hb-faq {
@@ -904,10 +924,6 @@ html {
 	display: block;
 	color: var(--islabeya-color-text-muted);
 	font-weight: 700;
-}
-
-.hb-etiqueta small + small {
-	letter-spacing: 0;
 }
 
 .hb-volumen button > span {
@@ -1029,20 +1045,12 @@ html {
 	}
 
 	.hb-tira {
-		grid-auto-rows: 160px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 10px;
 	}
 
 	.hb-tira a {
-		grid-column: span 12;
-	}
-
-	.hb-tira a:nth-child(-n+2) {
-		grid-area: span 2 / span 6;
-	}
-
-	.hb-tira a:nth-child(n+5) {
-		grid-column: span 6;
+		aspect-ratio: 3 / 4;
 	}
 
 	.hb-fija {
@@ -1069,4 +1077,69 @@ html {
 		animation: none !important;
 		transition: none !important;
 	}
+}
+
+.hb h2,
+.hb h3,
+.hb-lead,
+.hb-sub {
+	text-wrap: balance;
+}
+
+/* Cifras, precios y botones no se parten de línea. */
+.hb-junto,
+.hb-chip,
+.hb .hb-btn,
+.hb-res__usd,
+.hb-res__eur,
+.hb-volumen b,
+.hb-volumen strong,
+.hb-volumen span,
+.hb-igual span {
+	white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+	.hb-chip {
+		padding-inline: 10px;
+		font-size: clamp(10px, 3.1vw, 13px);
+	}
+
+	.hb .hb-btn {
+		padding-inline: 16px;
+		font-size: 14px;
+	}
+
+	.hb-igual span {
+		font-size: clamp(10px, 2.9vw, 12px);
+	}
+
+	.hb-igual i {
+		font-size: 16px;
+	}
+
+	.hb-volumen button {
+		padding: 14px 10px;
+	}
+
+	.hb-volumen b {
+		font-size: clamp(26px, 8.5vw, 36px);
+	}
+
+	.hb-volumen strong {
+		font-size: clamp(15px, 4.6vw, 19px);
+	}
+
+	.hb .hb-c-origen h3,
+	.hb .hb-c-pan h3 {
+		font-size: clamp(22px, 7vw, 30px);
+	}
+}
+
+.hb p b {
+	white-space: nowrap;
+}
+
+.hb summary {
+	text-wrap: balance;
 }

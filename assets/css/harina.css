@@ -747,7 +747,7 @@ html {
 	text-align: center;
 }
 
-/* Visor: toda la pantalla, sin desplazamiento; la foto o el vídeo se ajustan enteros. */
+/* Visor como el de la ficha de producto: velo sobre la página, medio centrado y controles de dialogs.css. */
 .hb-dialog {
 	position: fixed;
 	inset: 0;
@@ -757,73 +757,33 @@ html {
 	height: 100dvh;
 	max-height: none;
 	margin: 0;
-	padding: 0;
+	padding: 56px 64px;
 	overflow: hidden;
 	border: 0;
-	background: rgb(var(--islabeya-rgb-shade));
-	color: var(--islabeya-color-on-brand);
+	background: transparent;
 }
 
 .hb-dialog[open] {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	grid-template-rows: auto minmax(0, 1fr) auto;
-}
-
-.hb-dialog__top,
-.hb-dialog__nav {
 	display: flex;
-	gap: 16px;
 	align-items: center;
-	padding: 10px 14px;
-}
-
-.hb-dialog__top {
-	justify-content: space-between;
-}
-
-.hb-dialog__nav {
 	justify-content: center;
-	padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 
-.hb-dialog__titulo {
-	overflow: hidden;
-	margin: 0;
-	font-weight: 700;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+.hb-dialog::backdrop {
+	background: var(--islabeya-color-overlay);
 }
 
-.hb .hb-dialog button {
-	flex: 0 0 auto;
-	width: 48px;
-	height: 48px;
-	padding: 0;
-	border: 0;
-	border-radius: 50%;
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-brand-dark);
-	font: 700 22px/48px var(--islabeya-font-body);
-	cursor: pointer;
-}
-
-.hb-dialog__media {
-	position: relative;
+.hb .hb-dialog__medio {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 100%;
 	min-height: 0;
-}
-
-.hb .hb-dialog__media > * {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	max-width: none;
-	object-fit: contain;
+	border-radius: var(--islabeya-radius-lg);
 }
 
 /* `.hb img` pone display: block y anulaba el atributo hidden. */
-.hb .hb-dialog__media > [hidden] {
+.hb .hb-dialog__medio[hidden] {
 	display: none;
 }
 
@@ -1051,6 +1011,10 @@ html {
 
 	.hb-tira a {
 		aspect-ratio: 3 / 4;
+	}
+
+	.hb-dialog {
+		padding: 56px 8px 68px;
 	}
 
 	.hb-fija {

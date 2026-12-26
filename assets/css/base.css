@@ -428,8 +428,9 @@ body {
 	font-weight: 700;
 }
 
-/* Regla del sitio: los controles deslizantes son solo una línea, sin bola. `--p` rellena hasta el valor (lo pone el JS). */
+/* Regla del sitio: los controles deslizantes son solo una línea, sin bola. `--f` (0 a 1) rellena hasta el valor (lo pone el JS). */
 input[type="range"] {
+	border-radius: var(--islabeya-radius-pill);
 	-webkit-appearance: none;
 	appearance: none;
 	height: 44px;
@@ -440,33 +441,37 @@ input[type="range"] {
 }
 
 input[type="range"]::-webkit-slider-runnable-track {
-	height: 8px;
+	--fin: calc(5px + (100% - 10px) * var(--f, 0));
+	height: 10px;
 	border-radius: var(--islabeya-radius-pill);
-	background: linear-gradient(90deg, var(--islabeya-color-brand-strong) var(--p, 0%), var(--islabeya-color-border-strong) var(--p, 0%));
+	/* El círculo redondea la punta de lo seleccionado. */
+	background:
+		radial-gradient(closest-side, var(--islabeya-color-brand-strong) 90%, transparent) calc(var(--f, 0) * 100%) 0 / 10px 10px no-repeat,
+		linear-gradient(90deg, var(--islabeya-color-brand-strong) var(--fin), var(--islabeya-color-border-strong) var(--fin));
 }
 
 input[type="range"]::-webkit-slider-thumb {
 	-webkit-appearance: none;
 	width: 1px;
-	height: 8px;
+	height: 10px;
 	opacity: 0;
 }
 
 input[type="range"]::-moz-range-track {
-	height: 8px;
+	height: 10px;
 	border-radius: var(--islabeya-radius-pill);
 	background: var(--islabeya-color-border-strong);
 }
 
 input[type="range"]::-moz-range-progress {
-	height: 8px;
+	height: 10px;
 	border-radius: var(--islabeya-radius-pill);
 	background: var(--islabeya-color-brand-strong);
 }
 
 input[type="range"]::-moz-range-thumb {
 	width: 1px;
-	height: 8px;
+	height: 10px;
 	border: 0;
 	opacity: 0;
 }

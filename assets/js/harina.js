@@ -57,10 +57,7 @@
 	const pinta = (t) => {
 		toneladas = t;
 		range.value = t;
-		range.style.setProperty(
-			'--p',
-			`${((range.value - min) / (range.max - min)) * 100}%`
-		);
+		range.style.setProperty('--f', (range.value - min) / (range.max - min));
 		if (Number(numero.value) !== t && document.activeElement !== numero) {
 			numero.value = t;
 		}
@@ -130,9 +127,8 @@
 			video.pause();
 			img.hidden = esVideo;
 			video.hidden = !esVideo;
-			dlg.querySelector('.hb-dialog__titulo').textContent =
-				a.querySelector('span').textContent;
-			dlg.querySelector('.hb-dialog__n').textContent =
+			dlg.setAttribute('aria-label', a.querySelector('span').textContent);
+			dlg.querySelector('.islabeya-zoom__count').textContent =
 				`${actual + 1} / ${fichas.length}`;
 			if (esVideo) {
 				video.poster = a.querySelector('img').currentSrc;
@@ -152,9 +148,15 @@
 				muestra(i);
 			})
 		);
-		dlg.querySelector('.hb-dialog__cerrar').addEventListener('click', () =>
+		dlg.querySelector('.islabeya-zoom__close').addEventListener('click', () =>
 			dlg.close()
 		);
+		// Pulsar fuera de la foto o el vídeo cierra, como en la ficha.
+		dlg.addEventListener('click', (e) => {
+			if (e.target === dlg) {
+				dlg.close();
+			}
+		});
 		dlg.querySelectorAll('[data-paso]').forEach((b) =>
 			b.addEventListener('click', () =>
 				muestra(actual + Number(b.dataset.paso))

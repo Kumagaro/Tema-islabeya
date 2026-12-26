@@ -837,52 +837,6 @@
 	background: var(--islabeya-color-surface);
 }
 
-.islabeya-zoom__close,
-.islabeya-zoom__nav {
-	position: absolute;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 44px;
-	height: 44px;
-	padding: 0;
-	border: 0;
-	border-radius: 50%;
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-brand-dark);
-	cursor: pointer;
-}
-
-.islabeya-zoom__close {
-	top: 12px;
-	right: 12px;
-}
-
-.islabeya-zoom__nav--prev {
-	left: 12px;
-}
-
-.islabeya-zoom__nav--next {
-	right: 12px;
-}
-
-.islabeya-zoom__close .islabeya-icon,
-.islabeya-zoom__nav .islabeya-icon {
-	height: 18px;
-}
-
-.islabeya-zoom__count {
-	position: absolute;
-	bottom: 16px;
-	left: 50%;
-	margin: 0;
-	padding: 4px 12px;
-	border-radius: var(--islabeya-radius-pill);
-	background: var(--islabeya-color-surface);
-	font-size: 13px;
-	transform: translateX(-50%);
-}
-
 /* ---------- Móvil ---------- */
 @media (max-width: 699px) {
 	.islabeya-product {
@@ -949,11 +903,6 @@
 
 	.islabeya-zoom__box {
 		padding: 56px 8px;
-	}
-
-	.islabeya-zoom__nav {
-		top: auto;
-		bottom: 12px;
 	}
 }
 

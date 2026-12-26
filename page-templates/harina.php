@@ -207,19 +207,12 @@ while ( have_posts() ) {
 					<?php endforeach; ?>
 				</div>
 				<dialog class="hb-dialog" aria-label="<?php esc_attr_e( 'Cargamento ampliado', 'temaislabeya' ); ?>">
-					<div class="hb-dialog__top">
-						<p class="hb-dialog__titulo" aria-live="polite"></p>
-						<button type="button" class="hb-dialog__cerrar" aria-label="<?php esc_attr_e( 'Cerrar', 'temaislabeya' ); ?>">✕</button>
-					</div>
-					<div class="hb-dialog__media">
-						<img alt="" width="1080" height="1350" hidden>
-						<video controls playsinline hidden></video>
-					</div>
-					<div class="hb-dialog__nav">
-						<button type="button" data-paso="-1" aria-label="<?php esc_attr_e( 'Anterior', 'temaislabeya' ); ?>">‹</button>
-						<span class="hb-dialog__n"></span>
-						<button type="button" data-paso="1" aria-label="<?php esc_attr_e( 'Siguiente', 'temaislabeya' ); ?>">›</button>
-					</div>
+					<img class="hb-dialog__medio" alt="" width="1080" height="1350" hidden>
+					<video class="hb-dialog__medio" controls playsinline hidden></video>
+					<button type="button" class="islabeya-zoom__close" autofocus aria-label="<?php esc_attr_e( 'Cerrar', 'temaislabeya' ); ?>"><?php islabeya_icon( 'xmark' ); ?></button>
+					<button type="button" class="islabeya-zoom__nav islabeya-zoom__nav--prev" data-paso="-1" aria-label="<?php esc_attr_e( 'Anterior', 'temaislabeya' ); ?>"><?php islabeya_icon( 'chevron-left' ); ?></button>
+					<button type="button" class="islabeya-zoom__nav islabeya-zoom__nav--next" data-paso="1" aria-label="<?php esc_attr_e( 'Siguiente', 'temaislabeya' ); ?>"><?php islabeya_icon( 'chevron-right' ); ?></button>
+					<p class="islabeya-zoom__count" aria-live="polite"></p>
 				</dialog>
 			</div>
 		</section>

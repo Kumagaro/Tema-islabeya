@@ -9,6 +9,7 @@
 return array(
 	'slug'         => 'guia-solar',
 	'tipo'         => 'guia',
+	'borrador_inicial' => true, // Guías retiradas del sitio (2026-12-25).
 	'titulo'       => 'Cómo dimensionar un sistema solar para tu casa en Cuba',
 	'h1'           => 'Cómo dimensionar un sistema solar para una casa en Cuba',
 	'meta_title'   => 'Dimensionar un sistema solar para casa en Cuba',

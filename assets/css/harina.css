@@ -780,7 +780,15 @@ html {
 	margin: 0 auto 12px;
 }
 
+.hb .hb-dialog video:not([hidden]) {
+	display: block;
+}
+
+/* El reset del tema quita el margen que centra un <dialog>. */
 .hb-dialog {
+	position: fixed;
+	inset: 0;
+	margin: auto;
 	max-width: 94vw;
 	padding: 0;
 	border: 0;

@@ -28,7 +28,7 @@ return array(
 				),
 				array(
 					'p' => '¿Cómo recibe mi familia el pedido?',
-					'r' => 'Según el producto: a domicilio, recogiéndolo en la tienda o, en el caso de las motos, en la cabecera de la provincia. La ficha te lo dice antes de comprar. Más detalle en la guía de <a href="{pagina:entrega-por-provincias}">entrega por provincias</a>.',
+					'r' => 'Según el producto: a domicilio, recogiéndolo en la tienda o, en el caso de las motos, en la cabecera de la provincia. La ficha te lo dice antes de comprar.',
 				),
 				array(
 					'p' => '¿Puedo comprar desde fuera de Cuba?',

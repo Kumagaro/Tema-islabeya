@@ -9,6 +9,7 @@
 return array(
 	'slug'         => 'motos-electricas-para-cuba',
 	'tipo'         => 'guia',
+	'borrador_inicial' => true, // Guías retiradas del sitio (2026-12-25).
 	'titulo'       => 'Motos eléctricas para Cuba',
 	'h1'           => 'Motos eléctricas para Cuba: batería, autonomía, garantía y repuestos',
 	'meta_title'   => 'Motos eléctricas para Cuba: batería y garantía',

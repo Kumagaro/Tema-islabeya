@@ -9,6 +9,7 @@
 return array(
 	'slug'         => 'entrega-por-provincias',
 	'tipo'         => 'guia-entrega',
+	'borrador_inicial' => true, // Guías retiradas del sitio (2026-12-25).
 	'titulo'       => 'Entrega por provincias',
 	'h1'           => 'Cómo funciona la entrega por provincias en Cuba',
 	'meta_title'   => 'Entrega por provincias en Cuba: domicilio, recogida y cabecera',

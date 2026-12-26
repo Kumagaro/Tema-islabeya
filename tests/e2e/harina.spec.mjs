@@ -157,3 +157,11 @@ test('robots: la página no es más restrictiva que la portada', async ({
 	};
 	expect(await robots('/harina-bonoli/')).toBe(await robots('/'));
 });
+
+test('galería: el visor de vídeo se abre centrado', async ({ page }) => {
+	await abrir(page, '/harina-bonoli/');
+	await page.locator('.hb-tira a[data-video]').first().dispatchEvent('click');
+	const caja = await page.locator('.hb-dialog video').boundingBox();
+	const ancho = page.viewportSize().width;
+	expect(Math.abs(caja.x * 2 + caja.width - ancho)).toBeLessThan(20);
+});

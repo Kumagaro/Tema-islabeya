@@ -8,6 +8,7 @@
 return array(
 	'slug'         => 'comprar-para-cuba-desde-latinoamerica',
 	'tipo'         => 'comprar-desde',
+	'borrador_inicial' => true, // Guías retiradas del sitio (2026-12-25).
 	'pais'         => 'Latinoamérica',
 	'titulo'       => 'Comprar para Cuba desde Latinoamérica',
 	'h1'           => 'Comprar para Cuba desde Latinoamérica',

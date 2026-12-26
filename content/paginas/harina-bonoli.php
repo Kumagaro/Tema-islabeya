@@ -187,7 +187,7 @@ return array(
 				),
 				array(
 					'p' => '¿Dónde se entrega?',
-					'r' => 'La entrega es siempre en Cuba. Puedes ver también nuestra <a href="{pagina:entrega-por-provincias}">guía de entrega por provincias</a> de la tienda.',
+					'r' => 'La entrega es siempre en Cuba.',
 				),
 			),
 		),

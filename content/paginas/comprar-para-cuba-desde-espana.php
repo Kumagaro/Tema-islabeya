@@ -8,6 +8,7 @@
 return array(
 	'slug'         => 'comprar-para-cuba-desde-espana',
 	'tipo'         => 'comprar-desde',
+	'borrador_inicial' => true, // Guías retiradas del sitio (2026-12-25).
 	'pais'         => 'España',
 	'titulo'       => 'Comprar para Cuba desde España',
 	'h1'           => 'Comprar para Cuba desde España',

@@ -52,7 +52,6 @@ return array(
 				'<strong>Lo recoges tú.</strong> Recoges el producto en la tienda, cuya dirección aparece en la ficha.',
 				'<strong>Entrega en la cabecera de provincia.</strong> Las motos viajan con un transportista y se entregan en la cabecera de la provincia que elijas.',
 			),
-			'despues'  => array( 'Todo el detalle está en la guía de <a href="{pagina:entrega-por-provincias}">entrega por provincias</a>.' ),
 		),
 		array(
 			'tipo'     => 'texto',

@@ -17,25 +17,15 @@ defined( 'ABSPATH' ) || exit;
 			$islabeya_cat = (int) islabeya_home( "banner_{$islabeya_i}_cat" );
 			$islabeya_url = $islabeya_cat && ! is_wp_error( get_term_link( $islabeya_cat, 'product_cat' ) ) ? get_term_link( $islabeya_cat, 'product_cat' ) : wc_get_page_permalink( 'shop' );
 			?>
-			<a class="islabeya-card islabeya-promos__card" href="<?php echo esc_url( $islabeya_url ); ?>">
-				<span class="islabeya-pban islabeya-pban--<?php echo esc_attr( (string) islabeya_home( "banner_{$islabeya_i}_bg" ) ); ?>" aria-hidden="true">
-					<span class="islabeya-pban__copy">
-						<span class="islabeya-pban__k"><?php echo esc_html( (string) islabeya_home( "banner_{$islabeya_i}_kicker" ) ); ?></span>
-						<span class="islabeya-pban__h"><?php echo esc_html( (string) islabeya_home( "banner_{$islabeya_i}_head" ) ); ?></span>
-					</span>
-					<?php
-					foreach ( array(
-						'img'  => 'islabeya-pban__img',
-						'img2' => 'islabeya-pban__img2',
-					) as $islabeya_key => $islabeya_class ) {
-						// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress.
-						echo islabeya_home_image( "banner_{$islabeya_i}_{$islabeya_key}", array( 'class' => $islabeya_class ) );
-					}
-					?>
+			<a class="islabeya-card islabeya-promos__card islabeya-promos__card--<?php echo esc_attr( (string) islabeya_home( "banner_{$islabeya_i}_bg" ) ); ?>" href="<?php echo esc_url( $islabeya_url ); ?>">
+				<span class="islabeya-promos__foto">
+					<?php echo islabeya_home_image( "banner_{$islabeya_i}_img" ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress. ?>
 				</span>
 				<span class="islabeya-promos__body">
+					<span class="islabeya-promos__chip"><?php echo esc_html( (string) islabeya_home( "banner_{$islabeya_i}_kicker" ) ); ?></span>
 					<strong class="islabeya-promos__title"><?php echo esc_html( (string) islabeya_home( "banner_{$islabeya_i}_title" ) ); ?></strong>
 					<span class="islabeya-promos__text"><?php echo esc_html( (string) islabeya_home( "banner_{$islabeya_i}_text" ) ); ?></span>
+					<span class="islabeya-btn islabeya-promos__btn"><?php echo esc_html( (string) islabeya_home( "banner_{$islabeya_i}_button" ) ); ?><?php islabeya_icon( 'arrow-right' ); ?></span>
 				</span>
 			</a>
 		<?php endfor; ?>

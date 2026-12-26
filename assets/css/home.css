@@ -574,7 +574,7 @@ a.islabeya-card:hover,
 
 .islabeya-promos__grid {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 16px;
 }
 
@@ -582,103 +582,73 @@ a.islabeya-card:hover,
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	border-radius: var(--islabeya-radius-xl);
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-text);
+	border-radius: var(--islabeya-radius-3xl);
+	background: var(--islabeya-color-brand-dark);
+	color: var(--islabeya-color-on-brand);
 	text-decoration: none;
 }
 
-.islabeya-pban {
-	position: relative;
-	display: flex;
-	align-items: center;
-	box-sizing: border-box;
-	height: 170px;
-	padding: 0 22px;
+.islabeya-promos__card--black {
+	background: var(--islabeya-color-ink);
+}
+
+.islabeya-promos__card:hover {
+	color: var(--islabeya-color-on-brand);
+}
+
+.islabeya-promos__foto {
+	display: block;
+	height: 330px;
 	overflow: hidden;
 }
 
-.islabeya-pban--green {
-	background: radial-gradient(circle at 78% 55%, rgba(var(--islabeya-rgb-white), 0.22) 0%, rgba(var(--islabeya-rgb-white), 0) 45%), linear-gradient(135deg, var(--islabeya-color-brand-dark) 0%, var(--islabeya-color-brand-deep) 100%);
+.islabeya-promos__foto img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.4s ease;
 }
 
-.islabeya-pban--black {
-	background: radial-gradient(circle at 78% 55%, rgba(var(--islabeya-rgb-brand), 0.3) 0%, rgba(var(--islabeya-rgb-brand), 0) 50%), linear-gradient(135deg, var(--islabeya-color-ink) 0%, var(--islabeya-color-ink-4) 100%);
-}
-
-.islabeya-pban__copy {
-	position: relative;
-	z-index: 3;
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	max-width: 52%;
-}
-
-.islabeya-pban__k {
-	color: rgba(var(--islabeya-rgb-white), 0.8);
-	font-family: var(--islabeya-font-heading);
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-}
-
-.islabeya-pban__h {
-	color: var(--islabeya-color-on-brand);
-	font-family: var(--islabeya-font-heading);
-	font-size: 23px;
-	font-weight: 800;
-	line-height: 1.08;
-}
-
-.islabeya-pban__img,
-.islabeya-pban__img2 {
-	position: absolute;
-	object-fit: contain;
-	transition: transform 0.3s ease;
-}
-
-.islabeya-pban__img {
-	top: 8%;
-	right: 2%;
-	z-index: 1;
-	width: 50%;
-	height: 84%;
-	filter: drop-shadow(0 12px 16px rgba(var(--islabeya-rgb-black), 0.35));
-}
-
-.islabeya-pban__img2 {
-	right: 4%;
-	bottom: 8%;
-	z-index: 2;
-	width: 22%;
-	height: 50%;
-	filter: drop-shadow(0 10px 14px rgba(var(--islabeya-rgb-black), 0.35));
-}
-
-.islabeya-promos__card:hover .islabeya-pban__img,
-.islabeya-promos__card:hover .islabeya-pban__img2 {
-	transform: scale(1.05);
+.islabeya-promos__card:hover img {
+	transform: scale(1.03);
 }
 
 .islabeya-promos__body {
 	display: flex;
+	flex: 1;
 	flex-direction: column;
-	gap: 6px;
-	padding: 18px 20px 22px;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 26px 30px 30px;
+}
+
+.islabeya-promos__chip {
+	padding: 5px 14px;
+	border: 1px solid var(--islabeya-color-brand-pale);
+	border-radius: var(--islabeya-radius-pill);
+	color: var(--islabeya-color-brand-pale);
+	font-size: 13px;
+	font-weight: 700;
 }
 
 .islabeya-promos__title {
 	font-family: var(--islabeya-font-heading);
-	font-size: 17px;
+	font-size: clamp(26px, 2.8vw, 34px);
 	font-weight: 800;
+	line-height: 1.08;
+	text-wrap: balance;
 }
 
 .islabeya-promos__text {
-	color: var(--islabeya-color-text-secondary);
-	font-size: 13px;
+	font-size: 15px;
 	line-height: 1.5;
+	text-wrap: balance;
+}
+
+.islabeya-promos__btn {
+	margin-top: auto;
+	white-space: nowrap;
 }
 
 /* ---------- Tarjetas destacadas ---------- */
@@ -1410,8 +1380,8 @@ a.islabeya-card:hover,
 
 /* ---------- Tableta ---------- */
 @media (max-width: 899px) {
-	.islabeya-promos__grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	.islabeya-promos__foto {
+		height: 240px;
 	}
 
 	.islabeya-sol {
@@ -1575,14 +1545,6 @@ a.islabeya-card:hover,
 		gap: 10px;
 	}
 
-	.islabeya-pban {
-		height: 150px;
-	}
-
-	.islabeya-pban__h {
-		font-size: 20px;
-	}
-
 	.islabeya-feat__title {
 		font-size: 24px;
 	}
@@ -1727,14 +1689,17 @@ a.islabeya-card:hover,
 	.islabeya-promos__grid {
 		grid-template-columns: 1fr;
 	}
+
+	.islabeya-promos__body {
+		padding: 20px;
+	}
 }
 
 /* ---------- Movimiento reducido (RNF-207, DV-05) ---------- */
 @media (prefers-reduced-motion: reduce) {
 	.islabeya-hero__track,
 	.islabeya-card,
-	.islabeya-pban__img,
-	.islabeya-pban__img2 {
+	.islabeya-promos__foto img {
 		transition: none;
 	}
 

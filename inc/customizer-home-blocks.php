@@ -164,21 +164,20 @@ function islabeya_home_blocks() {
 
 	// ---------- Bloques intercalados: banners, tarjetas destacadas y sección solar (RF-207) ----------
 	$banners = array(
-		1 => array( 'Energía solar', 'Hasta 25% de descuento', 'Autonomía para tu hogar', 'Kits solares potentes para no preocuparte por la energía.', 'cat:kits-solares|solares', 'green' ),
-		2 => array( 'Motos Torvan', 'Estilo y potencia', 'Elegancia y exclusividad', 'Torvan lo tiene todo: estilo, calidad y durabilidad.', 'cat:motos|transporte', 'black' ),
+		1 => array( 'Hasta 25% de descuento', 'Autonomía para tu hogar', 'Kits solares potentes para no preocuparte por la energía.', 'Ver kits solares', 'cat:kits-solares|solares', 'green' ),
+		2 => array( 'Motos Torvan', 'Estilo y potencia', 'Torvan lo tiene todo: estilo, calidad y durabilidad.', 'Ver motos Torvan', 'cat:motos|transporte', 'black' ),
 	);
 	$fields  = array();
 	foreach ( $banners as $i => $d ) {
 		/* translators: %d: número de banner. */
 		$n                              = sprintf( __( 'Banner %d', 'temaislabeya' ), $i );
-		$fields[ "banner_{$i}_kicker" ] = array( $n . ': ' . __( 'antetítulo', 'temaislabeya' ), 'text', $d[0], 30 );
-		$fields[ "banner_{$i}_head" ]   = array( $n . ': ' . __( 'titular de la imagen', 'temaislabeya' ), 'text', $d[1], 40 );
-		$fields[ "banner_{$i}_title" ]  = array( $n . ': ' . __( 'título', 'temaislabeya' ), 'text', $d[2], 40 );
-		$fields[ "banner_{$i}_text" ]   = array( $n . ': ' . __( 'texto', 'temaislabeya' ), 'text', $d[3], 90 );
+		$fields[ "banner_{$i}_kicker" ] = array( $n . ': ' . __( 'etiqueta', 'temaislabeya' ), 'text', $d[0], 30 );
+		$fields[ "banner_{$i}_title" ]  = array( $n . ': ' . __( 'título', 'temaislabeya' ), 'text', $d[1], 40 );
+		$fields[ "banner_{$i}_text" ]   = array( $n . ': ' . __( 'texto', 'temaislabeya' ), 'text', $d[2], 90 );
+		$fields[ "banner_{$i}_button" ] = array( $n . ': ' . __( 'texto del botón', 'temaislabeya' ), 'text', $d[3], 30 );
 		$fields[ "banner_{$i}_cat" ]    = array( $n . ': ' . __( 'categoría de destino', 'temaislabeya' ), 'cat', $d[4], null );
 		$fields[ "banner_{$i}_bg" ]     = array( $n . ': ' . __( 'fondo', 'temaislabeya' ), 'choice', $d[5], $bg_banner );
-		$fields[ "banner_{$i}_img" ]    = array( $n . ': ' . __( 'imagen', 'temaislabeya' ), 'image', 0, null );
-		$fields[ "banner_{$i}_img2" ]   = array( $n . ': ' . __( 'segunda imagen (opcional)', 'temaislabeya' ), 'image', 0, null );
+		$fields[ "banner_{$i}_img" ]    = array( $n . ': ' . __( 'foto', 'temaislabeya' ), 'image', 0, null );
 	}
 	$featured = array(
 		1 => array( 'Torvan RAPTOR', 'Fibra de carbono · 180cc', 'Moto exclusiva disponible en nuestra tienda', 'dark', 'moto-torvan-raptor-180cc-fibra-de-carbono|moto-torvan-raptor-180cc|moto-torvan-raptor-180cc-2' ),

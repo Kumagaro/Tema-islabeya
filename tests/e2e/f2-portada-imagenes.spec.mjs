@@ -28,20 +28,20 @@ for ( const limpio of [ false, true ] ) {
 			page.on( 'response', ( r ) => r.status() >= 400 && malas.push( r.url() ) );
 			await page.goto( '/' );
 			await expect( page.locator( 'html' ) ).not.toHaveClass( /islabeya-loading/ );
-			const imgs = '.islabeya-pban img, .islabeya-feat__img';
+			const imgs = '.islabeya-promos img, .islabeya-feat__img';
 			const datos = await page.evaluate( async ( sel ) => {
 				const l = [ ...document.querySelectorAll( sel ) ];
 				l.forEach( ( i ) => ( i.loading = 'eager' ) );
 				await Promise.all( l.map( ( i ) => i.decode().catch( () => {} ) ) );
 				return l.map( ( i ) => ( { src: i.currentSrc, w: i.naturalWidth } ) );
 			}, imgs );
-			// 2 de la banner solar (img e img2) + 1 de la Torvan + 2 tarjetas.
-			expect( datos ).toHaveLength( 5 );
+			// 1 foto por banner + 2 tarjetas.
+			expect( datos ).toHaveLength( 4 );
 			for ( const d of datos ) {
 				expect( d.src ).toMatch( /\/assets\/img\/home\/[\w-]+\.webp$/ );
 				expect( d.w ).toBeGreaterThan( 0 );
 			}
-			expect( datos.map( ( d ) => d.src.split( '/' ).pop() ) ).toEqual( [ 'panel-solar.webp', 'bateria-lifepo4.webp', 'torvan-raptor-180-fc.webp', 'torvan-raptor-180-fc.webp', 'torvan-volt.webp' ] );
+			expect( datos.map( ( d ) => d.src.split( '/' ).pop() ) ).toEqual( [ 'sala-sako.webp', 'sala-torvan.webp', 'torvan-raptor-180-fc.webp', 'torvan-volt.webp' ] );
 			const cards = page.locator( '.islabeya-feat__card' );
 			await expect( cards ).toHaveCount( 2 );
 			for ( let i = 0; i < 2; i++ ) {

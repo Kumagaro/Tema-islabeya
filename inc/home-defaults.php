@@ -29,9 +29,8 @@ function islabeya_home_defaults() {
 		'slide_3_img_2'    => array( 'home/torvan-72v.webp', 480, 503 ),
 		'slide_3_img_3'    => array( 'home/torvan-volt.webp', 480, 475 ),
 		// «Disfruta de IslaBeya».
-			'banner_1_img' => array( 'home/panel-solar.webp', 264, 372 ),
-		'banner_1_img2'    => array( 'home/bateria-lifepo4.webp', 455, 732 ),
-		'banner_2_img'     => array( 'home/torvan-raptor-180-fc.webp', 516, 643 ),
+		'banner_1_img'     => array( 'home/sala-sako.webp', 1080, 720 ),
+		'banner_2_img'     => array( 'home/sala-torvan.webp', 1080, 720 ),
 		// Tarjetas destacadas.
 		'feat_1_img'       => array( 'home/torvan-raptor-180-fc.webp', 516, 643 ),
 		'feat_2_img'       => array( 'home/torvan-volt.webp', 480, 475 ),

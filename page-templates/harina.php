@@ -98,7 +98,7 @@ while ( have_posts() ) {
 						<span><em>Harina</em> Bonoli</span><span><em>Hecha</em> en Turquía</span><span><em>Saco</em> 25 kg</span><span><em>Desde</em> 10 toneladas</span>
 					<?php endfor; ?>
 				</div>
-				<button type="button" class="hb-pausa" aria-pressed="false" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>" hidden><span aria-hidden="true">II</span></button>
+				<button type="button" class="hb-pausa" aria-pressed="false" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>" hidden><span aria-hidden="true"></span></button>
 			</div>
 		</header>
 

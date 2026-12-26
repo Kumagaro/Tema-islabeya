@@ -206,6 +206,10 @@
 	).matches;
 	const franja = root.querySelector('.hb-franja');
 	const pausa = franja.querySelector('button');
+	// Fuera de pantalla no se anima: ahorra procesador y batería.
+	new IntersectionObserver(([e]) =>
+		franja.classList.toggle('is-fuera', !e.isIntersecting)
+	).observe(franja);
 	pausa.hidden = quieto;
 	pausa.addEventListener('click', () =>
 		pausa.setAttribute('aria-pressed', franja.classList.toggle('is-paused'))

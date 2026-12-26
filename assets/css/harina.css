@@ -301,6 +301,7 @@ html {
 	animation: hb-corre 32s linear infinite;
 }
 
+.hb-franja.is-fuera .hb-franja__run,
 .hb-franja.is-paused .hb-franja__run {
 	animation-play-state: paused;
 }
@@ -1106,4 +1107,13 @@ html {
 
 .hb summary {
 	text-wrap: balance;
+}
+
+/* El icono de pausa se dibuja: sin letras que contradigan el nombre del botón. */
+.hb-pausa span {
+	display: block;
+	width: 10px;
+	height: 12px;
+	margin: 0 auto;
+	border-inline: 3px solid var(--islabeya-color-on-brand);
 }

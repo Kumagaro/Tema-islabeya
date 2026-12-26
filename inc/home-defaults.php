@@ -35,9 +35,7 @@ function islabeya_home_defaults() {
 		'feat_1_img'       => array( 'home/torvan-raptor-180-fc.webp', 516, 643 ),
 		'feat_2_img'       => array( 'home/torvan-volt.webp', 480, 475 ),
 		// Sección solar.
-		'solar_img_1'      => array( 'home/panel-solar.webp', 264, 372 ),
-		'solar_img_2'      => array( 'home/inversor-hibrido.webp', 480, 657 ),
-		'solar_img_3'      => array( 'home/bateria-lifepo4.webp', 455, 732 ),
+		'solar_img'        => array( 'home/casa-paneles.webp', 1080, 1080 ),
 		// Marcas (logos SVG: el alto/ancho es el de su viewBox).
 		'brand_1_img'      => array( 'home/marca-cemento-chagres.svg', 2332, 639 ),
 		'brand_2_img'      => array( 'home/marca-torvan.svg', 1909, 359 ),

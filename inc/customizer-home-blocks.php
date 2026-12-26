@@ -198,9 +198,7 @@ function islabeya_home_blocks() {
 	$fields['solar_text']            = array( __( 'Sección solar: texto', 'temaislabeya' ), 'textarea', 'Importamos y vendemos equipos solares para tu hogar. Disfruta de libertad energética, incluso cuando se va la corriente.', 200 );
 	$fields['solar_button']          = array( __( 'Sección solar: texto del botón', 'temaislabeya' ), 'text', 'Ver kits solares', 30 );
 	$fields['solar_cat']             = array( __( 'Sección solar: categoría (destino y "−X%")', 'temaislabeya' ), 'cat', 'cat:kits-solares|solares', null );
-	$fields['solar_img_1']           = array( __( 'Sección solar: imagen del panel', 'temaislabeya' ), 'image', 0, null );
-	$fields['solar_img_2']           = array( __( 'Sección solar: imagen del inversor', 'temaislabeya' ), 'image', 0, null );
-	$fields['solar_img_3']           = array( __( 'Sección solar: imagen de la batería', 'temaislabeya' ), 'image', 0, null );
+	$fields['solar_img']             = array( __( 'Sección solar: foto de fondo', 'temaislabeya' ), 'image', 0, null );
 	$blocks['islabeya_home_inserts'] = array(
 		'title'  => __( 'Portada: banners, destacados y sección solar', 'temaislabeya' ),
 		'fields' => $fields,

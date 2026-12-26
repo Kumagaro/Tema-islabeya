@@ -24,21 +24,8 @@ $islabeya_arm = islabeya_home_armador_url(); // El botón lleva al armador (deci
 			<a class="islabeya-btn islabeya-sol__cta" href="<?php echo esc_url( $islabeya_arm ? $islabeya_arm : $islabeya_url ); ?>"><?php echo esc_html( $islabeya_arm ? __( 'Arma tu kit', 'temaislabeya' ) : (string) islabeya_home( 'solar_button' ) ); ?><?php islabeya_icon( 'arrow-right' ); ?></a>
 		</div>
 	</div>
-	<div class="islabeya-sol__art" aria-hidden="true">
-		<span class="islabeya-sol__glow"></span>
-		<?php
-		foreach ( array(
-			1 => 'panel',
-			2 => 'inv',
-			3 => 'bat',
-		) as $islabeya_k => $islabeya_class ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress.
-			echo islabeya_home_image( "solar_img_{$islabeya_k}", array( 'class' => 'islabeya-sol__img islabeya-sol__' . $islabeya_class ) );
-		}
-		?>
-		<span class="islabeya-sol__floor"></span>
-		<?php if ( $islabeya_off ) : ?>
-			<span class="islabeya-sol__off"><b>-<?php echo esc_html( $islabeya_off ); ?>%</b><small><?php esc_html_e( 'de descuento', 'temaislabeya' ); ?></small></span>
-		<?php endif; ?>
-	</div>
+	<?php echo islabeya_home_image( 'solar_img', array( 'class' => 'islabeya-sol__foto' ), 'large' ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WordPress. ?>
+	<?php if ( $islabeya_off ) : ?>
+		<span class="islabeya-sol__off" aria-hidden="true"><b>-<?php echo esc_html( $islabeya_off ); ?>%</b><small><?php esc_html_e( 'de descuento', 'temaislabeya' ); ?></small></span>
+	<?php endif; ?>
 </section>

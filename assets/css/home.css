@@ -787,23 +787,43 @@ a.islabeya-card:hover,
 /* ---------- Sección solar ---------- */
 .islabeya-sol {
 	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	display: flex;
 	align-items: center;
-	min-height: 320px;
+	min-height: 440px;
 	overflow: hidden;
 	border-radius: var(--islabeya-radius-3xl);
-	background: radial-gradient(ellipse at 78% 55%, var(--islabeya-color-brand) 0%, var(--islabeya-color-brand-mid) 38%, var(--islabeya-color-brand-dark) 78%);
+	background: var(--islabeya-color-brand-dark);
 	color: var(--islabeya-color-on-brand);
 	isolation: isolate;
+}
+
+.islabeya-sol__foto {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: -2;
+	width: 68%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 40%;
+}
+
+/* Funde la foto con el verde bajo el texto. */
+.islabeya-sol::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(90deg, var(--islabeya-color-brand-dark) 32%, color-mix(in srgb, var(--islabeya-color-brand-dark) 82%, transparent) 45%, transparent 68%);
 }
 
 .islabeya-sol__copy {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
+	max-width: 520px;
 	min-width: 0;
-	padding: 44px 0 44px 48px;
+	padding: 44px 48px;
 }
 
 .islabeya-sol__tag {
@@ -857,61 +877,6 @@ a.islabeya-card:hover,
 .islabeya-sell__cta .islabeya-icon {
 	height: 15px;
 	margin-left: 2px;
-}
-
-.islabeya-sol__art {
-	position: relative;
-	display: flex;
-	align-items: flex-end;
-	justify-content: center;
-	gap: 22px;
-	box-sizing: border-box;
-	height: 100%;
-	min-height: 340px;
-	padding: 24px 32px 56px;
-}
-
-.islabeya-sol__glow {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	width: 420px;
-	height: 420px;
-	border-radius: 50%;
-	background: radial-gradient(circle, rgba(var(--islabeya-rgb-white), 0.28) 0%, rgba(var(--islabeya-rgb-white), 0) 65%);
-	transform: translate(-50%, -50%);
-}
-
-.islabeya-sol__img {
-	position: relative;
-	width: auto;
-	max-width: 32%;
-	object-fit: contain;
-	filter: drop-shadow(0 18px 24px rgba(var(--islabeya-rgb-black), 0.35));
-}
-
-.islabeya-sol__panel {
-	height: 248px;
-}
-
-.islabeya-sol__inv {
-	z-index: 2;
-	height: 228px;
-}
-
-.islabeya-sol__bat {
-	z-index: 1;
-	height: 214px;
-}
-
-.islabeya-sol__floor {
-	position: absolute;
-	right: 12%;
-	bottom: 36px;
-	left: 12%;
-	height: 26px;
-	border-radius: 50%;
-	background: radial-gradient(ellipse, rgba(var(--islabeya-rgb-black), 0.35) 0%, rgba(var(--islabeya-rgb-black), 0) 70%);
 }
 
 .islabeya-sol__off {
@@ -1385,12 +1350,25 @@ a.islabeya-card:hover,
 	}
 
 	.islabeya-sol {
-		grid-template-columns: 1fr;
+		flex-direction: column;
+		align-items: stretch;
 		border-radius: var(--islabeya-radius-2xl);
 	}
 
+	.islabeya-sol__foto {
+		position: static;
+		order: -1;
+		width: 100%;
+		height: 250px;
+	}
+
+	.islabeya-sol::after {
+		display: none;
+	}
+
 	.islabeya-sol__copy {
-		padding: 30px 22px 0;
+		max-width: none;
+		padding: 24px 22px 28px;
 	}
 
 	.islabeya-sol__p {
@@ -1570,37 +1548,6 @@ a.islabeya-card:hover,
 
 	.islabeya-sol__h {
 		font-size: 28px;
-	}
-
-	.islabeya-sol__art {
-		gap: 12px;
-		height: 252px;
-		min-height: 0;
-		padding: 0 14px 30px;
-		overflow: hidden;
-	}
-
-	.islabeya-sol__glow {
-		width: 280px;
-		height: 280px;
-	}
-
-	.islabeya-sol__img {
-		height: 136px;
-	}
-
-	.islabeya-sol__panel {
-		height: 148px;
-	}
-
-	.islabeya-sol__bat {
-		height: 128px;
-	}
-
-	.islabeya-sol__floor {
-		right: 10%;
-		bottom: 18px;
-		left: 10%;
 	}
 
 	.islabeya-sol__off {

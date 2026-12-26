@@ -258,7 +258,7 @@ test.describe('entorno nuevo (cero imágenes en el Personalizador)', () => {
 			await expect(
 				page.locator('.islabeya-promos__card img')
 			).toHaveCount(2);
-			await expect(page.locator('.islabeya-sol img')).toHaveCount(3);
+			await expect(page.locator('.islabeya-sol img')).toHaveCount(1);
 			await expect(
 				page.locator('.islabeya-mq__set').first().locator('img')
 			).toHaveCount(5);

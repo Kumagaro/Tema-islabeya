@@ -117,20 +117,6 @@ function islabeya_harina_enqueue() {
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_harina_enqueue', 31 );
 
-/** La página no pinta nada de WooCommerce ni usa emojis: fuera sus estilos y scripts (bloquean el primer pintado). */
-function islabeya_harina_aligera() {
-	if ( ! islabeya_harina_is_page() ) {
-		return;
-	}
-	foreach ( array( 'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'wc-blocks-style' ) as $handle ) {
-		wp_dequeue_style( $handle );
-	}
-	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
-	remove_action( 'wp_print_styles', 'print_emoji_styles' );
-	wp_dequeue_style( 'wp-emoji-styles' );
-}
-add_action( 'wp_enqueue_scripts', 'islabeya_harina_aligera', 100 );
-
 /**
  * Imagen propia para Open Graph.
  *

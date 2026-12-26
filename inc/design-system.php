@@ -129,3 +129,32 @@ function islabeya_icon_viewbox( $name ) {
 	}
 	return $boxes[ $name ] ?? '0 0 512 512';
 }
+
+/** Páginas que no pintan nada de WooCommerce: textos (plantilla por defecto sin shortcode), Nosotros, Contacto, FAQ y Bonoli. */
+function islabeya_es_pagina_informativa() {
+	if ( ! is_page() || is_cart() || is_checkout() || is_account_page() ) {
+		return false;
+	}
+	$plantilla = (string) get_page_template_slug();
+	if ( '' === $plantilla ) {
+		return false === strpos( (string) get_post_field( 'post_content', get_queried_object_id() ), '[' );
+	}
+	return in_array( $plantilla, array( 'template-about-us.php', 'template-contact.php', 'template-faq.php', 'page-templates/harina.php' ), true );
+}
+
+/** Fuera lo que la página no usa: emojis (toda la web), selectWoo (acceso sin sesión) y estilos de WooCommerce (informativas). */
+function islabeya_aligera_assets() {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	wp_dequeue_style( 'wp-emoji-styles' );
+	if ( is_account_page() && ! is_user_logged_in() ) {
+		wp_dequeue_script( 'selectWoo' );
+		wp_dequeue_style( 'select2' );
+	}
+	if ( islabeya_es_pagina_informativa() ) {
+		foreach ( array( 'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'wc-blocks-style' ) as $handle ) {
+			wp_dequeue_style( $handle );
+		}
+	}
+}
+add_action( 'wp_enqueue_scripts', 'islabeya_aligera_assets', 100 );

@@ -87,6 +87,9 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 				'class'             => 'islabeya-pcard__img',
 				'decoding'          => 'async',
 				'data-islabeya-alt' => $islabeya_name,
+				// WordPress no difiere las de la portada ni da el ancho real de la tarjeta: se dicen aquí.
+				'loading'           => 'lazy',
+				'sizes'             => '(max-width: 699px) 45vw, 240px',
 			);
 			if ( ( islabeya_is_listing() || islabeya_is_wishlist_page() ) && $islabeya_card_n < 4 ) {
 				$islabeya_img_attr['loading']       = 'eager';

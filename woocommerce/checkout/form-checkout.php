@@ -53,6 +53,8 @@ $islabeya_count = WC()->cart->get_cart_contents_count();
 				</div>
 				<a class="islabeya-checkout-products__more" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php islabeya_icon( 'chevron-left' ); ?><?php esc_html_e( 'Seguir comprando', 'temaislabeya' ); ?></a>
 			</details>
+			<?php // En móvil nace plegada: si la pliega checkout-pasos.js al final, el formulario salta. ?>
+			<?php wp_print_inline_script_tag( "if (matchMedia('(max-width: 699px)').matches) document.querySelector('.islabeya-checkout-products__details').open = false;" ); ?>
 		</section>
 
 		<form name="checkout" method="post" class="checkout woocommerce-checkout islabeya-checkout-3pasos isla-form islabeya-checkout-card" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" aria-label="<?php esc_attr_e( 'Datos para tu compra', 'temaislabeya' ); ?>">

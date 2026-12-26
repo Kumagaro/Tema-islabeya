@@ -101,6 +101,15 @@
 	display: none;
 }
 
+/* Con JS la app se muestra al terminar de montarse: se le reserva la pantalla para que lo de abajo no salte. */
+@media (scripting: enabled) {
+	.islabeya-armador__app[hidden] {
+		display: block;
+		visibility: hidden;
+		min-height: 100vh;
+	}
+}
+
 .islabeya-armador__ruta {
 	display: grid;
 	gap: 0;

@@ -54,6 +54,9 @@ function islabeya_seo_excluded_page_ids() {
  * @return bool
  */
 function islabeya_seo_page_is_thin( $page ) {
+	if ( ISLABEYA_ARMADOR_TEMPLATE === get_page_template_slug( $page ) ) {
+		return false; // Lo pinta la plantilla desde el catálogo: el editor está vacío a propósito.
+	}
 	$content = (string) $page->post_content;
 	if ( preg_match( '/' . get_shortcode_regex() . '/', $content ) || has_block( 'core/shortcode', $content ) ) {
 		return false; // Un shortcode registrado pinta contenido (listado de tiendas, etc.).

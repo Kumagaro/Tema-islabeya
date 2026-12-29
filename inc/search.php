@@ -3,7 +3,7 @@
  * Buscador del tema (RF-225, DT-09): sustituye a FiboSearch y a la búsqueda de WordPress en los productos.
  *
  * - Coincidencia como en la REF: cada palabra debe aparecer en el nombre del producto, en el nombre de su
- *   categoría o en el de su tienda. La colación de la base (utf8mb4_unicode_520_ci) ya ignora tildes y mayúsculas.
+ *   categoría, de su marca o de su tienda (los plurales se buscan por su raíz). La colación de la base (utf8mb4_unicode_520_ci) ya ignora tildes y mayúsculas.
  * - La misma coincidencia sirve a las sugerencias, al listado de búsqueda y a sus números (posts_search).
  * - Sugerencias: acción AJAX `islabeya_search_suggest`, sin sesión y sin nonce (solo lee datos públicos,
  *   Art. VIII.4), con caché de 1 hora invalidada por la opción `islabeya_search_cache_v`.
@@ -28,8 +28,20 @@ function islabeya_search_tokens( $q ) {
 }
 
 /**
- * Condición SQL de la búsqueda de productos: cada palabra en el título, en una categoría (o su padre) o en
- * el nombre de la tienda del autor.
+ * Palabra sin la «s» o «es» del plural (solo desde 5 letras). Como se busca con LIKE %...%, la raíz también
+ * encuentra la palabra tal cual se escribió.
+ *
+ * @param string $word Palabra.
+ * @return string
+ */
+function islabeya_search_stem( $word ) {
+	// «es» solo tras consonante y si quedan 4 letras o más (motores → motor; bases → base).
+	return mb_strlen( $word ) < 5 ? $word : preg_replace( '/(?:(?<=\w{3}[^aeiouáéíóú])es|s)$/iu', '', $word );
+}
+
+/**
+ * Condición SQL de la búsqueda de productos: cada palabra en el título, en una categoría (o su padre), en
+ * la marca o en el nombre de la tienda del autor.
  *
  * @param string $q Texto buscado.
  * @return string Fragmento " AND (...)" para posts_search, o '' si no hay palabras.
@@ -38,12 +50,12 @@ function islabeya_search_where( $q ) {
 	global $wpdb;
 	$parts = array();
 	foreach ( islabeya_search_tokens( $q ) as $token ) {
-		$like = '%' . $wpdb->esc_like( $token ) . '%';
+		$like = '%' . $wpdb->esc_like( islabeya_search_stem( $token ) ) . '%';
 		$or   = array( $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", $like ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- listas con tope; el resultado final va a la caché de sugerencias.
 		$authors = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'dokan_store_name' AND meta_value LIKE %s LIMIT %d", $like, ISLABEYA_SEARCH_MAX_TERMS ) );
-		$terms   = $wpdb->get_col( $wpdb->prepare( "SELECT t.term_id FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'product_cat' AND t.name LIKE %s LIMIT %d", $like, ISLABEYA_SEARCH_MAX_TERMS ) );
+		$terms   = $wpdb->get_results( $wpdb->prepare( "SELECT t.term_id, tt.taxonomy FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy IN ('product_cat', 'product_brand') AND t.name LIKE %s LIMIT %d", $like, ISLABEYA_SEARCH_MAX_TERMS ) );
 		// phpcs:enable
 
 		if ( $authors ) {
@@ -52,11 +64,11 @@ function islabeya_search_where( $q ) {
 		if ( $terms ) {
 			$ids = array();
 			foreach ( $terms as $term ) {
-				$ids = array_merge( $ids, array( (int) $term ), get_term_children( (int) $term, 'product_cat' ) );
+				$ids = array_merge( $ids, array( (int) $term->term_id ), get_term_children( (int) $term->term_id, $term->taxonomy ) );
 			}
 			$tt = get_terms(
 				array(
-					'taxonomy'   => 'product_cat',
+					'taxonomy'   => array( 'product_cat', 'product_brand' ),
 					'include'    => array_unique( $ids ),
 					'hide_empty' => false,
 					'fields'     => 'tt_ids',
@@ -103,6 +115,9 @@ add_action( 'woocommerce_after_product_object_save', 'islabeya_bump_search_cache
 add_action( 'edited_product_cat', 'islabeya_bump_search_cache' );
 add_action( 'created_product_cat', 'islabeya_bump_search_cache' );
 add_action( 'delete_product_cat', 'islabeya_bump_search_cache' );
+add_action( 'edited_product_brand', 'islabeya_bump_search_cache' );
+add_action( 'created_product_brand', 'islabeya_bump_search_cache' );
+add_action( 'delete_product_brand', 'islabeya_bump_search_cache' );
 add_action( 'dokan_store_profile_saved', 'islabeya_bump_search_cache' );
 
 /**

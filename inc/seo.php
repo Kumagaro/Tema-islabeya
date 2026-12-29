@@ -297,6 +297,22 @@ function islabeya_seo_image_url( $p ) {
  */
 
 /**
+ * Imagen al compartir cuando Yoast no tiene una propia de la página (corre antes de su imagen por defecto).
+ * Twitter usa la misma og:image.
+ *
+ * @param \Yoast\WP\SEO\Values\Open_Graph\Images $images Imágenes de Yoast.
+ * @return \Yoast\WP\SEO\Values\Open_Graph\Images
+ */
+function islabeya_seo_wpseo_og_image( $images ) {
+	$p = $images->has_images() ? null : islabeya_seo_page();
+	if ( $p ) {
+		$images->add_image_by_url( islabeya_seo_image_url( $p ) );
+	}
+	return $images;
+}
+add_filter( 'wpseo_add_opengraph_additional_images', 'islabeya_seo_wpseo_og_image' );
+
+/**
  * Título final para Yoast.
  *
  * @param string $title Título de Yoast.

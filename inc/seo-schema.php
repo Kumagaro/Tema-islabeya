@@ -582,8 +582,8 @@ function islabeya_seo_offer_markup( $offer, $product ) {
 	if ( $shipping ) {
 		$offer['shippingDetails'] = $shipping;
 	}
-	// Sin plazo escrito en la política no se inventa ninguno: el campo solo sale si un filtro da los días.
-	$days   = (int) apply_filters( 'islabeya_seo_return_days', 0 );
+	// El plazo de la política publicada; sin devolución (perecederos, higiene) no se declara nada.
+	$days   = islabeya_return_days( $product );
 	$policy = get_page_by_path( 'politica-de-devoluciones' );
 	if ( $days > 0 && $policy ) {
 		$offer['hasMerchantReturnPolicy'] = array(

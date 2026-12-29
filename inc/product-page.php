@@ -33,6 +33,23 @@ function islabeya_product_store( $product ) {
 }
 
 /**
+ * Días de devolución según la Política de devoluciones publicada (14 naturales). 0 en lo que excluye: perecederos
+ * e higiene; se trata la categoría entera para no prometer de más.
+ *
+ * @param WC_Product $product Producto.
+ * @return int
+ */
+function islabeya_return_days( $product ) {
+	$id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+	foreach ( wc_get_product_cat_ids( $id ) as $term_id ) {
+		if ( in_array( get_term( $term_id )->slug, array( 'despensa', 'combo', 'limpieza-y-aseo' ), true ) ) {
+			return 0;
+		}
+	}
+	return (int) apply_filters( 'islabeya_seo_return_days', 14, $product );
+}
+
+/**
  * Filas de "Características" como en la REF: marca, atributos visibles, categoría, vendedor, envío y
  * disponibilidad. El envío nunca dice "A consultar" (DV-09): "Gratis" o lo mismo que la caja de entrega (islabeya_delivery_info).
  *

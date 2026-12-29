@@ -1247,3 +1247,96 @@
 		transition: none;
 	}
 }
+
+/* ---------- Confianza y agotado ---------- */
+.islabeya-pbuy__trust a {
+	color: var(--islabeya-color-brand-dark);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.islabeya-pbuy__wa--agotado {
+	margin-bottom: 0;
+}
+
+.islabeya-pbuy__catlink {
+	align-self: flex-start;
+	color: var(--islabeya-color-brand-dark);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+/* ---------- Barra de compra en móvil ---------- */
+.islabeya-buybar {
+	display: none;
+}
+
+@media (max-width: 699px) {
+	.islabeya-buybar:not([hidden]) {
+		position: sticky;
+		bottom: var(--islabeya-cn-h, 0px);
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin: 0 -16px;
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--islabeya-color-border-strong);
+		background: var(--islabeya-color-surface);
+	}
+
+	.islabeya-buybar__info {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.islabeya-buybar__ref {
+		color: var(--islabeya-color-text-secondary);
+		font-size: 11px;
+	}
+
+	.islabeya-buybar__price {
+		font-size: 18px;
+		font-weight: 600;
+	}
+
+	.islabeya-buybar__price del {
+		display: none;
+	}
+
+	.islabeya-buybar__price ins {
+		text-decoration: none;
+	}
+
+	.islabeya-buybar .islabeya-btn {
+		flex: none;
+		min-height: 44px;
+	}
+
+	/* Solo en la ficha (esta hoja no carga en otras páginas): la barra ocupa el sitio del flotante. */
+	body .islabeya-whatsapp {
+		display: none;
+	}
+
+	.islabeya-pbuy__wa {
+		margin-bottom: 0;
+	}
+}
+
+@media (max-width: 360px) {
+	.islabeya-buybar:not([hidden]) {
+		gap: 8px;
+	}
+
+	.islabeya-buybar__price {
+		font-size: 15px;
+	}
+
+	.islabeya-buybar .islabeya-btn {
+		padding-right: 14px;
+		padding-left: 14px;
+	}
+}

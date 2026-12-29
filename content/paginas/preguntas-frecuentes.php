@@ -68,7 +68,7 @@ return array(
 				),
 				array(
 					'p' => '¿Puedo devolver un producto?',
-					'r' => 'Sí: puedes pedir la devolución dentro de los 7 días hábiles siguientes a la entrega, con el producto en perfecto estado. Todo el detalle está en la <a href="{pagina:politica-de-devoluciones}">política de devoluciones</a>.',
+					'r' => 'Sí: puedes pedir la devolución dentro de los 14 días naturales desde que recibes el producto, con el producto en perfecto estado. Todo el detalle está en la <a href="{pagina:politica-de-devoluciones}">política de devoluciones</a>.',
 				),
 				array(
 					'p' => '¿Tienen garantía las motos, baterías y electrodomésticos?',

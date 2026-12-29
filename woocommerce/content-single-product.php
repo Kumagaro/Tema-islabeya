@@ -30,6 +30,15 @@ $islabeya_delivery = islabeya_delivery_info( $product );
 $islabeya_consulta = 'consulta' === $islabeya_delivery['mode'] ? islabeya_consulta_info( $product ) : null;
 $islabeya_desc     = $product->get_description();
 
+$islabeya_soldout = ! $islabeya_consulta && ! $product->is_in_stock();
+$islabeya_wa_url  = $islabeya_consulta ? $islabeya_consulta['wa'] : '';
+if ( $islabeya_soldout ) {
+	/* translators: %s: producto. */
+	$islabeya_wa_url = islabeya_kits_wa_url( sprintf( __( 'Hola, quiero consultar la disponibilidad de: %s.', 'temaislabeya' ), $product->get_name() ) );
+}
+$islabeya_buyable     = ! $islabeya_consulta && ! $islabeya_soldout && $product->is_purchasable();
+$islabeya_return_days = islabeya_return_days( $product );
+
 // Precio: anterior tachado, actual y "X% OFF" (simples); "Desde" en variables hasta elegir (DV-13).
 $islabeya_before = '';
 if ( $product->is_type( 'variable' ) ) {
@@ -143,12 +152,28 @@ if ( $product->is_type( 'variable' ) ) {
 					<span><?php islabeya_icon( 'store' ); ?><?php echo esc_html( $islabeya_delivery['store'] ); ?></span>
 				<?php endif; ?>
 				<?php echo islabeya_delivery_eta_html( $islabeya_delivery['days'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
+				<?php if ( $islabeya_delivery['days']['min'] >= 60 ) : // Solo el plazo de importación (2-3 meses). ?>
+					<span class="islabeya-pbuy__origen"><?php esc_html_e( 'Lo traemos desde Panamá cuando haces tu pedido. Viaja en avión o en barco, por la vía más rápida que haya para entrar a Cuba.', 'temaislabeya' ); ?></span>
+				<?php endif; ?>
 			</div>
 			<?php if ( $islabeya_delivery['cabecera'] ) { get_template_part( 'template-parts/product/cabecera-box' ); } ?>
 			<?php endif; ?>
 
 			<?php
-			woocommerce_template_single_add_to_cart();
+			if ( $islabeya_soldout ) :
+				?>
+				<p class="islabeya-buy__qty"><span class="islabeya-buy__stock islabeya-buy__stock--out"><?php esc_html_e( 'Agotado', 'temaislabeya' ); ?></span></p>
+				<?php if ( $islabeya_wa_url ) : ?>
+					<a class="islabeya-btn islabeya-btn--block islabeya-pbuy__wa islabeya-pbuy__wa--agotado" href="<?php echo esc_url( $islabeya_wa_url ); ?>" target="_blank" rel="noopener nofollow" aria-label="<?php esc_attr_e( 'Consultar disponibilidad por WhatsApp (se abre en una pestaña nueva)', 'temaislabeya' ); ?>"><?php islabeya_icon( 'whatsapp' ); ?><span><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span></a>
+				<?php endif; ?>
+				<?php if ( $islabeya_cat ) : ?>
+					<?php /* translators: %s: categoría. */ ?>
+					<a class="islabeya-pbuy__catlink" href="<?php echo esc_url( get_term_link( $islabeya_cat ) ); ?>"><?php echo esc_html( sprintf( __( 'Ver más en %s', 'temaislabeya' ), $islabeya_cat->name ) ); ?></a>
+				<?php endif; ?>
+				<?php
+			else :
+				woocommerce_template_single_add_to_cart();
+			endif;
 			// Datos estructurados del producto (spec 002): WooCommerce los genera en un gancho que esta plantilla no usa.
 			if ( isset( WC()->structured_data ) ) {
 				WC()->structured_data->generate_product_data();
@@ -158,6 +183,11 @@ if ( $product->is_type( 'variable' ) ) {
 			<?php if ( ! $islabeya_consulta ) : ?>
 			<ul class="islabeya-pbuy__trust">
 				<li><?php islabeya_icon( 'credit-card' ); ?><span><strong><?php esc_html_e( 'Pagos seguros', 'temaislabeya' ); ?></strong> <?php esc_html_e( 'con tarjeta de crédito o débito.', 'temaislabeya' ); ?></span></li>
+				<li><?php islabeya_icon( 'truck-fast' ); ?><span><a href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><?php esc_html_e( 'Sigue tu pedido', 'temaislabeya' ); ?></a> <?php esc_html_e( 'en la página de rastreo.', 'temaislabeya' ); ?></span></li>
+				<?php if ( $islabeya_return_days ) : ?>
+					<?php /* translators: %d: días. */ ?>
+					<li><?php islabeya_icon( 'box' ); ?><span><a href="<?php echo esc_url( islabeya_url( 'returns' ) ); ?>"><?php echo esc_html( sprintf( __( 'Devolución en %d días', 'temaislabeya' ), $islabeya_return_days ) ); ?></a> <?php esc_html_e( 'desde que lo recibes.', 'temaislabeya' ); ?></span></li>
+				<?php endif; ?>
 			</ul>
 			<?php endif; ?>
 		</div>
@@ -209,6 +239,22 @@ if ( $product->is_type( 'variable' ) ) {
 				<button type="button" class="islabeya-float islabeya-float--next" data-islabeya-scroll="1" aria-label="<?php esc_attr_e( 'Ver más productos', 'temaislabeya' ); ?>" hidden><?php islabeya_icon( 'chevron-right' ); ?></button>
 			</div>
 		</section>
+	<?php endif; ?>
+
+	<?php if ( $islabeya_buyable || $islabeya_wa_url ) : // Barra de compra en móvil: la muestra product.js al pasar los botones. ?>
+		<div class="islabeya-buybar" data-islabeya-buybar hidden>
+			<div class="islabeya-buybar__info">
+				<?php if ( $islabeya_consulta ) : ?>
+					<span class="islabeya-buybar__ref"><?php esc_html_e( 'Precio de referencia', 'temaislabeya' ); ?></span>
+				<?php endif; ?>
+				<span class="islabeya-buybar__price" data-islabeya-price><?php echo wp_kses_post( $islabeya_price ); ?></span>
+			</div>
+			<?php if ( $islabeya_buyable ) : ?>
+				<button type="button" class="islabeya-btn" data-islabeya-buybar-buy><?php esc_html_e( 'Comprar ahora', 'temaislabeya' ); ?></button>
+			<?php else : ?>
+				<a class="islabeya-btn" href="<?php echo esc_url( $islabeya_wa_url ); ?>" target="_blank" rel="noopener nofollow"><?php islabeya_icon( 'whatsapp' ); ?><span><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span></a>
+			<?php endif; ?>
+		</div>
 	<?php endif; ?>
 </main>
 <?php

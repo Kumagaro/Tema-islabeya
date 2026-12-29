@@ -179,10 +179,10 @@
 	$chk( 'Offer: itemCondition y seller', ! empty( $offer['itemCondition'] ) && ! empty( $offer['seller']['name'] ), wp_json_encode( $offer ) );
 	$ship = $offer['shippingDetails'][0] ?? array();
 	$chk( 'Offer: shippingDetails Cuba, gratis, con plazo', 'CU' === ( $ship['shippingDestination']['addressCountry'] ?? '' ) && 0.0 === (float) ( $ship['shippingRate']['value'] ?? 1 ) && isset( $ship['deliveryTime']['transitTime']['minValue'] ), wp_json_encode( $ship ) );
-	$chk( 'Offer: sin hasMerchantReturnPolicy sin plazo', ! isset( $offer['hasMerchantReturnPolicy'] ) );
-	add_filter( 'islabeya_seo_return_days', static fn() => 14 );
-	$prod2  = islabeya_seo_offer_markup( array( 'price' => '80', '@type' => 'Offer' ), wc_get_product( $product->get_id() ) );
-	$chk( 'Offer: hasMerchantReturnPolicy con plazo por filtro', 14 === ( $prod2['hasMerchantReturnPolicy']['merchantReturnDays'] ?? 0 ) || ! get_page_by_path( 'politica-de-devoluciones' ) );
+	$chk( 'Offer: devolución de 14 días', 14 === ( $offer['hasMerchantReturnPolicy']['merchantReturnDays'] ?? 0 ) || ! get_page_by_path( 'politica-de-devoluciones' ) );
+	add_filter( 'islabeya_seo_return_days', '__return_zero' );
+	$prod2 = islabeya_seo_offer_markup( array( 'price' => '80', '@type' => 'Offer' ), wc_get_product( $product->get_id() ) );
+	$chk( 'Offer: sin hasMerchantReturnPolicy sin plazo', ! isset( $prod2['hasMerchantReturnPolicy'] ) );
 	remove_all_filters( 'islabeya_seo_return_days' );
 	update_post_meta( $product->get_id(), '_shipping_type', 'recogida' );
 	$pickup_ship = islabeya_seo_shipping_details( wc_get_product( $product->get_id() ) );

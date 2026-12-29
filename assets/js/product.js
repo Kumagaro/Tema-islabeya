@@ -215,6 +215,41 @@
 		sync();
 	});
 
+	// ---------- Barra de compra en móvil ----------
+	const bar = document.querySelector('[data-islabeya-buybar]');
+	const anchor = document.querySelector(
+		'.islabeya-pbuy .islabeya-buy__now, .islabeya-pbuy .islabeya-pbuy__wa'
+	);
+	if (bar && anchor && window.IntersectionObserver) {
+		// El margen inferior deja como "no visible" solo lo que ya quedó arriba.
+		new IntersectionObserver(
+			([entry]) => {
+				bar.hidden = entry.isIntersecting;
+			},
+			{ rootMargin: '0px 0px 100000px 0px' }
+		).observe(anchor);
+		const buy = bar.querySelector('[data-islabeya-buybar-buy]');
+		if (buy) {
+			buy.addEventListener('click', () => {
+				// Sin opciones elegidas, se enseñan; el aviso y la validación son los del botón real.
+				if (anchor.classList.contains('disabled')) {
+					anchor.closest('form').scrollIntoView({ block: 'center' });
+				}
+				anchor.click();
+			});
+		}
+		// Sube la altura del aviso de cookies (fijo abajo) para no taparlo ni quedar tapada.
+		const cn = document.getElementById('cookie-notice');
+		if (cn && window.ResizeObserver) {
+			new ResizeObserver(() => {
+				document.documentElement.style.setProperty(
+					'--islabeya-cn-h',
+					cn.offsetHeight + 'px'
+				);
+			}).observe(cn);
+		}
+	}
+
 	// ---------- Variaciones (DV-13) ----------
 	const form = document.querySelector('form.variations_form');
 	if (!form || !$) {
@@ -230,8 +265,12 @@
 		}
 	})();
 	const groups = [...form.querySelectorAll('[data-islabeya-opts]')];
-	const price = document.querySelector('[data-islabeya-price]');
-	const priceInitial = price ? price.innerHTML : '';
+	const prices = [...document.querySelectorAll('[data-islabeya-price]')];
+	const priceInitial = prices.length ? prices[0].innerHTML : '';
+	const setPrice = (html) =>
+		prices.forEach((p) => {
+			p.innerHTML = html;
+		});
 	const stock = form.querySelector('[data-islabeya-stock]');
 	const selectOf = (name) =>
 		form.querySelector('select[name="' + name + '"]');
@@ -306,8 +345,8 @@
 		.on('woocommerce_update_variation_values', refresh)
 		.on('found_variation', (e, v) => {
 			// price_html lo genera WooCommerce en el servidor; su propio JS de variaciones lo inserta igual.
-			if (price && v.price_html) {
-				price.innerHTML = v.price_html;
+			if (v.price_html) {
+				setPrice(v.price_html);
 			}
 			if (stock) {
 				stock.textContent = v.is_in_stock ? cfg.inStock : cfg.outStock;
@@ -332,9 +371,7 @@
 			refresh();
 		})
 		.on('reset_data', () => {
-			if (price) {
-				price.innerHTML = priceInitial;
-			}
+			setPrice(priceInitial);
 			if (main && original) {
 				show(original.src, original.srcset, original.full);
 				photos = basePhotos();

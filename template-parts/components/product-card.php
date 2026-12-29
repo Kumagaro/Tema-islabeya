@@ -136,6 +136,20 @@ if ( $islabeya_simple_add && $islabeya_product->supports( 'ajax_add_to_cart' ) )
 			<a class="islabeya-pcard__link" href="<?php echo esc_url( $islabeya_url ); ?>"><?php echo esc_html( $islabeya_name ); ?></a>
 		</<?php echo esc_html( $islabeya_heading ); ?>>
 
+		<?php
+		// Motos: el dato con el que se comparan, de atributos ya cargados con el producto.
+		$islabeya_tipo = $islabeya_product->get_attribute( 'Tipo' );
+		if ( false !== stripos( $islabeya_tipo, 'moto' ) ) :
+			$islabeya_attr = false !== stripos( $islabeya_tipo, 'gasolina' ) ? 'Cilindrada' : 'Autonomía';
+			$islabeya_dato = $islabeya_product->get_attribute( $islabeya_attr );
+			if ( '' !== $islabeya_dato ) :
+				?>
+				<p class="islabeya-pcard__envio-aviso"><?php echo esc_html( $islabeya_attr ); ?>: <span style="display:inline-block"><?php echo esc_html( $islabeya_dato ); ?></span></p>
+				<?php
+			endif;
+		endif;
+		?>
+
 		<?php if ( $islabeya_delivery['badge'] ) : ?>
 			<span class="islabeya-pcard__free islabeya-pcard__free--pickup" title="<?php echo esc_attr( $islabeya_delivery['disponibilidad']['texto'] ? $islabeya_delivery['disponibilidad']['texto'] : $islabeya_delivery['card'] ); ?>"><?php islabeya_icon( 'box' ); ?><span><?php echo esc_html( $islabeya_delivery['card'] ); ?></span><?php echo $islabeya_delivery['disponibilidad']['texto'] ? '<span class="islabeya-sr-only">. ' . esc_html( $islabeya_delivery['disponibilidad']['texto'] ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?></span>
 		<?php elseif ( $islabeya_delivery['free_pill'] ) : ?>

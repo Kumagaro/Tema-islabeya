@@ -215,38 +215,23 @@
 		sync();
 	});
 
-	// ---------- Barra de compra en móvil ----------
+	// ---------- Barra de compra fija ----------
 	const bar = document.querySelector('[data-islabeya-buybar]');
 	const anchor = document.querySelector(
 		'.islabeya-pbuy .islabeya-buy__now, .islabeya-pbuy .islabeya-pbuy__wa'
 	);
-	if (bar && anchor && window.IntersectionObserver) {
-		// El margen inferior deja como "no visible" solo lo que ya quedó arriba.
-		new IntersectionObserver(
-			([entry]) => {
-				bar.hidden = entry.isIntersecting;
-			},
-			{ rootMargin: '0px 0px 100000px 0px' }
-		).observe(anchor);
+	if (bar && anchor) {
+		bar.hidden = false;
+		window.islabeyaCore.fixBar();
 		const buy = bar.querySelector('[data-islabeya-buybar-buy]');
 		if (buy) {
 			buy.addEventListener('click', () => {
-				// Sin opciones elegidas, se enseñan; el aviso y la validación son los del botón real.
+				// Sin opciones elegidas, se enseñan; el aviso y la validación son los del botón real (oculto).
 				if (anchor.classList.contains('disabled')) {
 					anchor.closest('form').scrollIntoView({ block: 'center' });
 				}
 				anchor.click();
 			});
-		}
-		// Sube la altura del aviso de cookies (fijo abajo) para no taparlo ni quedar tapada.
-		const cn = document.getElementById('cookie-notice');
-		if (cn && window.ResizeObserver) {
-			new ResizeObserver(() => {
-				document.documentElement.style.setProperty(
-					'--islabeya-cn-h',
-					cn.offsetHeight + 'px'
-				);
-			}).observe(cn);
 		}
 	}
 

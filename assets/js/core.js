@@ -285,7 +285,30 @@
 		}
 	});
 
+	// Barra de acción fija abajo (ficha y checkout): deja sitio al final de la página y sube la altura del aviso de
+	// cookies, también fijo abajo, para que no se tapen.
+	function fixBar() {
+		document.body.classList.add('islabeya-has-fixbar');
+		const watch = () => {
+			const cn = document.getElementById('cookie-notice');
+			if (cn && window.ResizeObserver) {
+				new ResizeObserver(() => {
+					document.documentElement.style.setProperty(
+						'--islabeya-cn-h',
+						cn.offsetHeight + 'px'
+					);
+				}).observe(cn);
+			}
+		};
+		if (document.readyState === 'complete') {
+			watch();
+		} else {
+			window.addEventListener('load', watch, { once: true });
+		}
+	}
+
 	window.islabeyaCore = {
+		fixBar,
 		openDialog,
 		closeDialog,
 		toast,

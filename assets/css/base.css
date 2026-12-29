@@ -183,6 +183,21 @@ body {
 	padding-left: 56px;
 }
 
+/* Barra de acción fija (core.js, fixBar): hueco al final para que no tape el pie, y WhatsApp por encima (en móvil, fuera). */
+body.islabeya-has-fixbar {
+	padding-bottom: calc(76px + var(--islabeya-cn-h, 0px) + env(safe-area-inset-bottom));
+}
+
+body.islabeya-has-fixbar .islabeya-whatsapp {
+	bottom: calc(88px + var(--islabeya-cn-h, 0px) + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 699px) {
+	body.islabeya-has-fixbar .islabeya-whatsapp {
+		display: none;
+	}
+}
+
 /* Producto de una sola unidad por pedido: sustituye al selector de cantidad. */
 .islabeya-solo-una {
 	display: inline-flex;

@@ -300,6 +300,9 @@
 
 /* Motos (R2): se recoge en la cabecera de la provincia; azul de «cabecera» como en el carrito y el checkout. */
 .islabeya-pcard__free--cabecera {
+	align-items: flex-start;
+	border-radius: 12px;
+	white-space: normal;
 	margin-top: 4px;
 	background: var(--islabeya-color-cabecera-soft);
 	color: var(--islabeya-color-cabecera);

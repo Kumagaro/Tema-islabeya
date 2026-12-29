@@ -255,6 +255,11 @@
 	text-decoration: none;
 }
 
+/* styles.css encoge a:active con transform: el ::after pasaría a medir lo que el enlace y el clic fuera del nombre se perdería. */
+.islabeya-pcard__link:active {
+	transform: none;
+}
+
 /* Toda la tarjeta lleva al producto, sin JS. */
 .islabeya-pcard__link::after {
 	content: "";

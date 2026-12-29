@@ -50,12 +50,16 @@ $islabeya_count  = $islabeya_cart ? (int) $islabeya_cart->get_cart_contents_coun
 					<?php echo islabeya_cart_entrega_html( $islabeya_estado['lineas'][ $islabeya_key ] ?? null ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 					<?php echo islabeya_cart_line_aviso_html( $islabeya_product ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 					<div class="islabeya-cart__row">
-						<div class="islabeya-cart__qty">
-							<button type="button" class="islabeya-cart__step" data-step="-1" aria-label="<?php esc_attr_e( 'Quitar una unidad', 'temaislabeya' ); ?>"<?php disabled( $islabeya_qty <= 1 ); ?>>−</button>
-							<?php /* translators: %d: unidades. */ ?>
-							<span class="islabeya-cart__n" aria-label="<?php echo esc_attr( sprintf( _n( '%d unidad', '%d unidades', $islabeya_qty, 'temaislabeya' ), $islabeya_qty ) ); ?>"><?php echo esc_html( $islabeya_qty ); ?></span>
-							<button type="button" class="islabeya-cart__step" data-step="1" aria-label="<?php esc_attr_e( 'Añadir una unidad', 'temaislabeya' ); ?>"<?php disabled( $islabeya_max > 0 && $islabeya_qty >= $islabeya_max ); ?>>+</button>
-						</div>
+						<?php if ( $islabeya_product->is_sold_individually() ) : ?>
+							<?php islabeya_solo_una_unidad(); ?>
+						<?php else : ?>
+							<div class="islabeya-cart__qty">
+								<button type="button" class="islabeya-cart__step" data-step="-1" aria-label="<?php esc_attr_e( 'Quitar una unidad', 'temaislabeya' ); ?>"<?php disabled( $islabeya_qty <= 1 ); ?>>−</button>
+								<?php /* translators: %d: unidades. */ ?>
+								<span class="islabeya-cart__n" aria-label="<?php echo esc_attr( sprintf( _n( '%d unidad', '%d unidades', $islabeya_qty, 'temaislabeya' ), $islabeya_qty ) ); ?>"><?php echo esc_html( $islabeya_qty ); ?></span>
+								<button type="button" class="islabeya-cart__step" data-step="1" aria-label="<?php esc_attr_e( 'Añadir una unidad', 'temaislabeya' ); ?>"<?php disabled( $islabeya_max > 0 && $islabeya_qty >= $islabeya_max ); ?>>+</button>
+							</div>
+						<?php endif; ?>
 						<?php /* translators: %s: producto. */ ?>
 						<button type="button" class="islabeya-cart__del" aria-label="<?php echo esc_attr( sprintf( __( 'Eliminar %s del carrito', 'temaislabeya' ), $islabeya_name ) ); ?>"><?php islabeya_icon( 'trash-can-regular' ); ?><?php esc_html_e( 'Eliminar', 'temaislabeya' ); ?></button>
 					</div>

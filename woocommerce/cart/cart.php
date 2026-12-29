@@ -51,6 +51,7 @@ do_action( 'woocommerce_before_cart' );
 							<?php
 							if ( $islabeya_product->is_sold_individually() ) {
 								printf( '<input type="hidden" name="cart[%s][qty]" value="1">', esc_attr( $islabeya_key ) );
+								islabeya_solo_una_unidad();
 							} else {
 								woocommerce_quantity_input(
 									array(

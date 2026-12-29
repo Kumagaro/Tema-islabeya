@@ -128,15 +128,19 @@ function islabeya_checkout_lista_productos() {
 				<?php islabeya_entrega_resumen_linea( $estado['lineas'][ $cart_item_key ] ?? null ); ?>
 				<span class="islabeya-checkout-products__id"><?php esc_html_e( 'Importante: Presentar identificación y comprobante de compra.', 'temaislabeya' ); ?></span>
 				<div class="islabeya-cart__row">
-					<div class="islabeya-cart__qty">
-						<?php /* translators: %s: producto. */ ?>
-						<button type="button" class="islabeya-cart__step" data-step="-1" aria-label="<?php echo esc_attr( sprintf( __( 'Quitar una unidad de %s', 'temaislabeya' ), $title ) ); ?>">−</button>
-						<span class="islabeya-cart__n"><?php echo esc_html( $qty ); ?></span>
-						<?php /* translators: %s: producto. */ ?>
-						<button type="button" class="islabeya-cart__step" data-step="1" aria-label="<?php echo esc_attr( sprintf( __( 'Añadir una unidad de %s', 'temaislabeya' ), $title ) ); ?>"<?php disabled( $max > 0 && $qty >= $max ); ?>>+</button>
-					</div>
-					<?php /* translators: %d: unidades. */ ?>
-					<span class="islabeya-checkout-products__qty"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $qty ) ); ?></span>
+					<?php if ( $product->is_sold_individually() ) : ?>
+						<?php islabeya_solo_una_unidad(); ?>
+					<?php else : ?>
+						<div class="islabeya-cart__qty">
+							<?php /* translators: %s: producto. */ ?>
+							<button type="button" class="islabeya-cart__step" data-step="-1" aria-label="<?php echo esc_attr( sprintf( __( 'Quitar una unidad de %s', 'temaislabeya' ), $title ) ); ?>">−</button>
+							<span class="islabeya-cart__n"><?php echo esc_html( $qty ); ?></span>
+							<?php /* translators: %s: producto. */ ?>
+							<button type="button" class="islabeya-cart__step" data-step="1" aria-label="<?php echo esc_attr( sprintf( __( 'Añadir una unidad de %s', 'temaislabeya' ), $title ) ); ?>"<?php disabled( $max > 0 && $qty >= $max ); ?>>+</button>
+						</div>
+						<?php /* translators: %d: unidades. */ ?>
+						<span class="islabeya-checkout-products__qty"><?php echo esc_html( sprintf( __( 'Cantidad: %d', 'temaislabeya' ), $qty ) ); ?></span>
+					<?php endif; ?>
 					<?php /* translators: %s: producto. */ ?>
 					<a class="islabeya-cart__del" href="<?php echo esc_url( wc_get_cart_remove_url( $cart_item_key ) ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Eliminar %s', 'temaislabeya' ), $title ) ); ?>"><?php islabeya_icon( 'trash-can-regular' ); ?><?php esc_html_e( 'Eliminar', 'temaislabeya' ); ?></a>
 				</div>

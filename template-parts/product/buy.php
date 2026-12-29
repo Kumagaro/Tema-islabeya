@@ -20,21 +20,25 @@ defined( 'ABSPATH' ) || exit;
 $islabeya_product = $args['product'];
 ?>
 <div class="islabeya-buy__qty">
-	<span class="islabeya-buy__qty-label" aria-hidden="true"><?php esc_html_e( 'Cantidad', 'temaislabeya' ); ?></span>
-	<div class="islabeya-qty" data-islabeya-qty>
-		<button type="button" class="islabeya-qty__btn" data-step="-1" aria-label="<?php esc_attr_e( 'Menos', 'temaislabeya' ); ?>">−</button>
-		<?php
-		woocommerce_quantity_input(
-			array(
-				'min_value'   => $islabeya_product->get_min_purchase_quantity(),
-				'max_value'   => $islabeya_product->get_max_purchase_quantity(),
-				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- valor reenviado por WooCommerce tras un error; wc_stock_amount lo sanea.
-				'input_value' => isset( $_POST['quantity'] ) ? wc_stock_amount( wp_unslash( $_POST['quantity'] ) ) : $islabeya_product->get_min_purchase_quantity(),
-			)
-		);
-		?>
-		<button type="button" class="islabeya-qty__btn" data-step="1" aria-label="<?php esc_attr_e( 'Más', 'temaislabeya' ); ?>">+</button>
-	</div>
+	<?php if ( $islabeya_product->is_sold_individually() ) : ?>
+		<?php islabeya_solo_una_unidad(); // Sin campo, WooCommerce añade 1. ?>
+	<?php else : ?>
+		<span class="islabeya-buy__qty-label" aria-hidden="true"><?php esc_html_e( 'Cantidad', 'temaislabeya' ); ?></span>
+		<div class="islabeya-qty" data-islabeya-qty>
+			<button type="button" class="islabeya-qty__btn" data-step="-1" aria-label="<?php esc_attr_e( 'Menos', 'temaislabeya' ); ?>">−</button>
+			<?php
+			woocommerce_quantity_input(
+				array(
+					'min_value'   => $islabeya_product->get_min_purchase_quantity(),
+					'max_value'   => $islabeya_product->get_max_purchase_quantity(),
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- valor reenviado por WooCommerce tras un error; wc_stock_amount lo sanea.
+					'input_value' => isset( $_POST['quantity'] ) ? wc_stock_amount( wp_unslash( $_POST['quantity'] ) ) : $islabeya_product->get_min_purchase_quantity(),
+				)
+			);
+			?>
+			<button type="button" class="islabeya-qty__btn" data-step="1" aria-label="<?php esc_attr_e( 'Más', 'temaislabeya' ); ?>">+</button>
+		</div>
+	<?php endif; ?>
 	<span class="islabeya-buy__stock" data-islabeya-stock><?php echo $islabeya_product->is_in_stock() ? esc_html__( 'Disponible', 'temaislabeya' ) : esc_html__( 'Agotado', 'temaislabeya' ); ?></span>
 </div>
 <div class="islabeya-buy__actions">

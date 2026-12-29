@@ -183,6 +183,21 @@ body {
 	padding-left: 56px;
 }
 
+/* Producto de una sola unidad por pedido: sustituye al selector de cantidad. */
+.islabeya-solo-una {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--islabeya-color-pickup);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.islabeya-solo-una .islabeya-icon {
+	flex: none;
+}
+
 /* Tarjeta punteada «Subir foto» (REF: .ib-upl). El input real cubre la tarjeta: sigue enfocable y operable. */
 .islabeya-upl {
 	position: relative;

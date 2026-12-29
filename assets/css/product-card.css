@@ -268,14 +268,12 @@
 	align-self: flex-start;
 	align-items: center;
 	gap: 4px;
-	padding: 4px 10px 4px 8px;
-	border-radius: var(--islabeya-radius-pill);
-	background: var(--islabeya-color-brand-soft);
 	color: var(--islabeya-color-brand-dark);
 	font-size: 11.5px;
 	font-weight: 600;
 	line-height: 1.2;
 	white-space: nowrap;
+	padding: 2px 0;
 }
 
 .islabeya-pcard__free .islabeya-icon {
@@ -286,25 +284,15 @@
 
 /* Recogida en tienda: naranja con caja; el texto ocupa las líneas que haga falta (sin cortar) en tarjetas estrechas. */
 .islabeya-pcard__free--pickup {
-	align-items: flex-start;
-	border-radius: 12px;
-	background: var(--islabeya-color-pickup-soft);
 	color: var(--islabeya-color-pickup);
 	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
-.islabeya-pcard__free--pickup .islabeya-icon {
-	margin-top: 1px;
-}
-
 /* Motos (R2): se recoge en la cabecera de la provincia; azul de «cabecera» como en el carrito y el checkout. */
 .islabeya-pcard__free--cabecera {
-	align-items: flex-start;
-	border-radius: 12px;
 	white-space: normal;
 	margin-top: 4px;
-	background: var(--islabeya-color-cabecera-soft);
 	color: var(--islabeya-color-cabecera);
 }
 
@@ -502,7 +490,6 @@
 	}
 
 	.islabeya-pcard__free {
-		padding: 3px 8px 3px 6px;
 		font-size: 10.5px;
 	}
 

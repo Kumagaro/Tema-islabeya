@@ -1515,25 +1515,18 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	align-items: center;
 	align-self: flex-start;
 	gap: 6px;
-	padding: 3px 10px;
-	border: 1px solid var(--islabeya-color-home-border);
-	border-radius: var(--islabeya-radius-pill);
-	background: var(--islabeya-color-home-soft);
 	color: var(--islabeya-color-home);
 	font-size: 12px;
 	font-weight: 700;
 	line-height: 1.3;
+	padding: 2px 0;
 }
 
 .islabeya-forma--recogida {
-	border-color: var(--islabeya-color-pickup-border);
-	background: var(--islabeya-color-pickup-soft);
 	color: var(--islabeya-color-pickup);
 }
 
 .islabeya-forma--cabecera {
-	border-color: var(--islabeya-color-cabecera-border);
-	background: var(--islabeya-color-cabecera-soft);
 	color: var(--islabeya-color-cabecera);
 }
 

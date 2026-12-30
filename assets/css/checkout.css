@@ -1205,6 +1205,11 @@ html {
 		flex-basis: 100%;
 		padding: 20px 16px;
 	}
+
+	/* Menos relleno junto a la tarjeta: número, fecha y CVC de MONEI necesitan el ancho (estilosMonei). */
+	.woocommerce-checkout #payment.islabeya-checkout-payment div.payment_box {
+		padding-inline: 6px;
+	}
 }
 
 /* ---------- Ajustes sobre los estilos de WooCommerce ---------- */
@@ -1252,7 +1257,7 @@ html {
 
 @media (max-width: 359px) {
 	.islabeya-checkout-card {
-		padding: 16px 12px;
+		padding: 16px 6px;
 	}
 }
 

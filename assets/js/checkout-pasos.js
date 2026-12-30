@@ -772,9 +772,17 @@
 		const t = (nombre) =>
 			css.getPropertyValue('--islabeya-' + nombre).trim();
 		const fuente = t('font-body');
-		// MONEI da a número, fecha y CVC anchos fijos según la letra (unos 10 caracteres para el número): a 320 px solo
-		// caben con 13 px. Sin relleno ni borde dentro del iframe: los pone la caja (checkout.css).
-		const letra = window.innerWidth < 360 ? '13px' : '15px';
+		// MONEI da a número, fecha y CVC anchos fijos según la letra y, si no caben los tres, esconde el CVC fuera de la
+		// caja. Anchos de pantalla medidos para cada letra. Sin relleno ni borde dentro del iframe: los pone la caja.
+		const ancho = window.innerWidth;
+		let letra = '15px';
+		if (ancho < 360) {
+			letra = '12px';
+		} else if (ancho < 375) {
+			letra = '13px';
+		} else if (ancho < 400) {
+			letra = '14px';
+		}
 		params.cardInputStyle = {
 			...params.cardInputStyle,
 			base: {

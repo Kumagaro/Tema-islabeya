@@ -183,6 +183,16 @@ body {
 	padding-left: 56px;
 }
 
+/* Teléfono (DV-16): prefijo y número en dos cajas; el mismo en registro y en el checkout. */
+.islabeya-phone {
+	display: flex;
+	gap: 8px;
+}
+
+.islabeya-phone .islabeya-field-icon {
+	flex: 1;
+}
+
 /* Barra de acción fija (core.js, fixBar): hueco al final para que no tape el pie, y WhatsApp por encima (en móvil, fuera). */
 body.islabeya-has-fixbar {
 	padding-bottom: calc(76px + var(--islabeya-cn-h, 0px) + env(safe-area-inset-bottom));

@@ -63,7 +63,7 @@ $islabeya_phone  = isset( $islabeya_errors['phone'] );
 	?>
 	<div class="islabeya-auth__field">
 		<label class="islabeya-label" for="reg_phone">Teléfono <span class="islabeya-auth__optional">(opcional)</span></label>
-		<div class="islabeya-auth__phone">
+		<div class="islabeya-phone">
 			<?php
 			get_template_part(
 				'template-parts/components/phone-prefix',

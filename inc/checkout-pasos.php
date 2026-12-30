@@ -479,10 +479,10 @@ add_filter(
 				)
 			);
 			$before = ob_get_clean();
-			$extra  = ' islabeya-phone-row';
+			$extra  = ' islabeya-phone';
 		} elseif ( 'shipping_phone' === $key ) {
 			$before = '<span class="islabeya-phone-fixed">+53</span>';
-			$extra  = ' islabeya-phone-row';
+			$extra  = ' islabeya-phone';
 		}
 		$field = preg_replace_callback(
 			'#<span class="woocommerce-input-wrapper">(.*?)</span>#s',

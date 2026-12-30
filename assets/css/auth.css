@@ -512,16 +512,6 @@
 	color: var(--islabeya-color-brand-dark);
 }
 
-/* Teléfono con prefijo (DV-16). */
-.islabeya-auth__phone {
-	display: flex;
-	gap: 8px;
-}
-
-.islabeya-auth__phone .islabeya-field-icon {
-	flex: 1;
-}
-
 .islabeya-auth .islabeya-select__btn,
 .islabeya-auth .islabeya-select--prefix > select {
 	min-height: 42px;

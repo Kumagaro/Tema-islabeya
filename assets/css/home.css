@@ -1474,7 +1474,8 @@ a.islabeya-card:hover,
 	}
 
 	.islabeya-cats__row {
-		grid-auto-columns: calc((100% - 24px) / 5);
+		/* Un quinto, o lo que pida el nombre: ninguno se parte y la fila ya desliza. */
+		grid-auto-columns: minmax(max-content, calc((100% - 24px) / 5));
 		gap: 6px;
 		padding: 8px 16px 16px;
 	}
@@ -1494,7 +1495,7 @@ a.islabeya-card:hover,
 	.islabeya-cats__name {
 		font-size: 10.5px;
 		line-height: 1.2;
-		overflow-wrap: anywhere;
+		white-space: nowrap;
 	}
 
 	.islabeya-rail {

@@ -456,11 +456,6 @@
 	display: none;
 }
 
-.islabeya-pcard__cta.loading {
-	opacity: 0.7;
-	pointer-events: none;
-}
-
 /* ---------- Móvil ---------- */
 @media (max-width: 699px) {
 	.islabeya-pcard__media {

@@ -88,6 +88,10 @@ body {
 .islabeya-btn[aria-disabled="true"] {
 	opacity: 0.4;
 	cursor: not-allowed;
+}
+
+/* Solo el primario se repinta: en secundario, claro y peligro (la papelera) el verde aparecía al salir el ratón. */
+.islabeya-btn:where(:not(.islabeya-btn--secondary, .islabeya-btn--light, .islabeya-btn--danger)):is(:disabled, [aria-disabled="true"]) {
 	background: var(--islabeya-color-brand-strong);
 	border-color: var(--islabeya-color-brand-strong);
 	color: var(--islabeya-color-on-brand);

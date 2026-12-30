@@ -165,8 +165,11 @@
 .ajax_add_to_cart.loading,
 .islabeya-btn[aria-busy="true"] {
 	position: relative;
-	cursor: progress;
+	cursor: not-allowed !important;
+	opacity: 0.6;
 	-webkit-text-fill-color: transparent;
+	/* El retardo enorme congela colores y tamaño: el :hover de cada botón no cambia nada mientras carga. */
+	transition: color 0s 1000000s, background-color 0s 1000000s, border-color 0s 1000000s, box-shadow 0s 1000000s, transform 0s 1000000s !important;
 }
 
 .is-busy > *,
@@ -189,6 +192,7 @@
 	border: 2px solid currentcolor;
 	border-top-color: transparent;
 	border-radius: 50%;
+	transform: none; /* .islabeya-touch::after lo centra con translate y el giro lo pisaba. */
 	animation: islabeya-spin 0.7s linear infinite;
 }
 

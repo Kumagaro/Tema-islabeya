@@ -266,10 +266,6 @@ Precios
     overflow: hidden;
 }
 
-.ajax_add_to_cart.loading {
-    pointer-events: none;
-}
-
 .ajax_add_to_cart.loading::after {
     content: '';
     width: 16px;

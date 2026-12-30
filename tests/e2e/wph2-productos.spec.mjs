@@ -40,6 +40,8 @@ const SKU = 'BOL-0001';
 const nombre = 'Bolso de palma H2'; // Producto que crea el test de alta (el vendedor es de prueba).
 
 const CREAR = `
+$out = array();
+foreach ( array( 'datos', 'vacio' ) as $modo ) {
 $tag  = 'wph2v' . wp_rand( 1000, 9999 );
 $user = wp_insert_user( array( 'user_login' => $tag, 'user_pass' => wp_generate_password( 20 ), 'user_email' => $tag . '@example.test', 'role' => 'seller', 'first_name' => 'Vera', 'last_name' => 'Prueba' ) );
 update_user_meta( $user, 'dokan_enable_selling', 'yes' );
@@ -255,7 +257,7 @@ test('alta: producto completo con portada, categoría, oferta, inventario y entr
 	await page.getByLabel(/^SKU/).fill(SKU);
 	await page.getByLabel('Activar la gestión de inventario de productos').check();
 	await page.getByLabel('Cantidad de inventario').fill('7');
-	await page.getByLabel('Recogida en el local').check();
+	await page.getByRole('radio', { name: /^Recogida en la tienda/ }).check();
 	await page.evaluate(() => {
 		window.tinymce.get('post_excerpt').setContent('<p>Resumen del bolso.</p>');
 		window.tinymce.get('post_content').setContent('<p>Bolso tejido a mano en palma.</p>');
@@ -272,7 +274,7 @@ test('alta: producto completo con portada, categoría, oferta, inventario y entr
 	await expect(page.locator('.islabeya-toast')).toContainText('Producto guardado');
 	await expect(page.getByLabel(/Nombre del producto/)).toHaveValue(nombre);
 	await expect(page.getByLabel('Precio', { exact: true })).toHaveValue('25,50');
-	await expect(page.getByLabel('Recogida en el local')).toBeChecked();
+	await expect(page.getByRole('radio', { name: /^Recogida en la tienda/ })).toBeChecked();
 	await expect(page.locator('.islabeya-prod-head .islabeya-pill').first()).toHaveText(estado === 'publish' ? 'Publicado' : 'Pendiente de revisión');
 	await contexto.close();
 });

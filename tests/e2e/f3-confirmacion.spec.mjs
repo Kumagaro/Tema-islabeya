@@ -33,7 +33,7 @@ function crearPedido( estado, metodo = 'islabeya_test', titulo = 'Pago de prueba
 		$o->calculate_totals(); $o->set_status( '${ estado }' ); $o->save();
 		echo $o->get_id() . '|' . $o->get_order_key() . '|' . $o->get_checkout_payment_url() . '|' . $o->get_checkout_order_received_url();
 	` );
-	const [ id, clave, pago, recibido ] = salida.split( '|' );
+	const [ id, clave, pago, recibido ] = salida.split( '\n' ).pop().split( '|' ); // sin buzón local, el aviso de correo sale antes
 	creados.push( id );
 	return { id, clave, pago, recibido };
 }
@@ -164,7 +164,7 @@ test.describe( 'pago pendiente', () => {
 		await expect( tarjeta.locator( 'h1' ) ).toHaveText( 'Finaliza el pago de tu pedido' );
 		await expect( tarjeta ).toContainText( `Pedido ${ p.id }` );
 		await expect( page.locator( 'input[name="payment_method"]' ) ).toHaveCount( 2 );
-		await expect( page.locator( '.payment_method_islabeya_test_card > label' ) ).toHaveCSS( 'border-top-left-radius', '12px' );
+		await expect( page.locator( 'li.payment_method_islabeya_test_card' ) ).toHaveCSS( 'border-top-left-radius', '12px' );
 		const boton = page.locator( '#place_order' );
 		await expect( boton ).toHaveText( /^Pagar €/ );
 		await expect( boton ).not.toContainText( '<' );

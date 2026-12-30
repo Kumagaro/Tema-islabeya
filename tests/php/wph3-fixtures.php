@@ -129,7 +129,11 @@ $out['orders'] = array();
 $mk_order      = function ( $seller, $products, $status, $n, $days ) use ( $prov, $tag ) {
 	$order = wc_create_order( array( 'status' => 'pending' ) );
 	foreach ( $products as $i => $pid ) {
-		$order->add_product( wc_get_product( $pid ), 1 + $i + ( $n % 2 ) );
+		$item = $order->add_product( wc_get_product( $pid ), 1 + $i + ( $n % 2 ) );
+		// Como en el checkout: el tipo de envío queda guardado en la línea.
+		if ( get_post_meta( $pid, '_shipping_type', true ) ) {
+			wc_add_order_item_meta( $item, '_shipping_type', get_post_meta( $pid, '_shipping_type', true ) );
+		}
 	}
 	$order->set_address(
 		array(

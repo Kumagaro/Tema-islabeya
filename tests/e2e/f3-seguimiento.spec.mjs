@@ -163,7 +163,7 @@ test('un acierto muestra el resultado sin datos personales', async ({
 		/En preparación/
 	);
 	await expect(
-		tarjeta.locator('.islabeya-track__delivery').first()
+		tarjeta.locator('.islabeya-entrega-linea').first()
 	).toBeVisible();
 	const html = (await page.locator('main').innerHTML()).toLowerCase();
 	for (const secreto of [

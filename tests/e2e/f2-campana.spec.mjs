@@ -31,8 +31,15 @@ const vencer = () =>
 		'islabeya_home_campaign_end',
 		'2020-01-01 00:00:00'
 	);
+// El fin por defecto ya pasó: la campaña «activa» se prueba con una fecha futura.
 const restaurar = () =>
-	wp('theme', 'mod', 'remove', 'islabeya_home_campaign_end');
+	wp(
+		'theme',
+		'mod',
+		'set',
+		'islabeya_home_campaign_end',
+		'2036-12-31 23:59:59'
+	);
 
 const SLIDES = '.islabeya-hero__slide--camp';
 const ALT = [/combustión.*15 %/, /eléctricas.*10 %/, /solares.*5 %/];
@@ -58,6 +65,10 @@ async function imagenesRotas(page, selector) {
 }
 
 test.describe.configure({ mode: 'serial' });
+test.beforeAll(restaurar);
+test.afterAll(() =>
+	wp('theme', 'mod', 'remove', 'islabeya_home_campaign_end')
+);
 
 test.describe('campaña activa', () => {
 	const terms = [];
@@ -177,7 +188,7 @@ test.describe('campaña activa', () => {
 		page,
 	}) => {
 		await page.clock.install({
-			time: new Date('2026-12-03T12:00:00-05:00'),
+			time: new Date('2036-12-31T12:00:00-05:00'),
 		});
 		await abrir(page);
 		await expect(page.locator(SLIDES)).toHaveCount(3);

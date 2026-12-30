@@ -93,7 +93,7 @@ test('listado: un h1, migas, buscador, orden, tarjetas con enlace a la tienda y 
 			.getByRole('group', { name: 'Ordenar por' })
 			.getByRole('link', { name: 'Nombre' })
 	).toHaveAttribute('aria-current', 'true');
-	await expect(page).toHaveTitle(/^Todas las tiendas/);
+	await expect(page).toHaveTitle(/^Tiendas online con entrega en Cuba/);
 	await expect(tarjetas(page)).toHaveCount(12);
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText(
 		`${3 + NUEVAS} tiendas`

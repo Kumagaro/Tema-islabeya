@@ -45,6 +45,11 @@ test( 'cupón fuera de form.checkout, sin formularios anidados', async ( { page 
 	await expect( page.locator( 'form.checkout form' ) ).toHaveCount( 0 );
 	await expect( page.locator( 'form.checkout #islabeya-coupon-form' ) ).toHaveCount( 0 );
 	await expect( page.locator( 'form#islabeya-coupon-form' ) ).toHaveCount( 1 );
+	// En móvil el cupón va dentro de «Ver tu pedido», que nace plegado.
+	const pedido = page.locator( '.islabeya-checkout-products__summary' );
+	if ( page.viewportSize().width < 700 ) {
+		await pedido.click();
+	}
 	const resumen = page.locator( '.islabeya-checkout-coupon__toggle' );
 	await expect( resumen ).toHaveText( '¿Tienes un cupón?' );
 	await resumen.click();

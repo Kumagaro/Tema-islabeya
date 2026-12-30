@@ -28,7 +28,7 @@ for ( const ancho of [ 375, 1280 ] ) {
 		test( 'ficha: botón de WhatsApp, envío aparte y sin carrito', async ( { page } ) => {
 			await page.goto( ficha );
 			const buy = page.locator( '.islabeya-pbuy' );
-			const wa = buy.getByRole( 'link', { name: /Consultar disponibilidad por WhatsApp/ } );
+			const wa = page.locator( '.islabeya-buybar' ).getByRole( 'link', { name: /Consultar disponibilidad por WhatsApp/ } ); // con JS, la barra fija sustituye al botón de la ficha
 			await expect( wa ).toBeVisible();
 			const href = await wa.getAttribute( 'href' );
 			expect( href ).toMatch( /^https:\/\/wa\.me\/\d+\?text=/ );

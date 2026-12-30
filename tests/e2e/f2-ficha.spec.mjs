@@ -77,7 +77,7 @@ test( 'CA5: opciones sin stock desactivadas y precio de la variación', async ( 
 	await expect( opcion( 'Color', 'Rojo' ) ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( opcion( 'Talla', 'L' ) ).toBeDisabled();
 	await opcion( 'Talla', 'M' ).click();
-	await expect( page.locator( '[data-islabeya-price]' ) ).toContainText( '50,00' );
+	await expect( page.locator( '.islabeya-pbuy__price' ) ).toContainText( '50,00' );
 	await expect( page.locator( '.islabeya-buy__now' ) ).not.toHaveClass( /disabled/ );
 	await opcion( 'Color', 'Negro' ).click();
 	await expect( opcion( 'Talla', 'L' ) ).toBeEnabled();

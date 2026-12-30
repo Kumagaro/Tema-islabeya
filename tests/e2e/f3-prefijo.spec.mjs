@@ -69,7 +69,7 @@ async function montar(page) {
 		),
 	});
 	await page.addScriptTag({ url: montaje.js });
-	await expect(page.locator('.islabeya-select__btn')).toBeVisible();
+	await expect(page.locator('#prueba .islabeya-select__btn')).toBeVisible();
 }
 
 const axe = async (page) =>
@@ -122,7 +122,7 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 	// Escribir "peru" filtra y deja Perú activo; Intro lo elige.
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.type('peru');
-	await expect(page.locator('.islabeya-select__opt.is-active')).toContainText(
+	await expect(page.locator('#prueba-prefijo-pop .islabeya-select__opt.is-active')).toContainText(
 		'Perú'
 	);
 	await page.keyboard.press('Enter');
@@ -141,7 +141,7 @@ test('P-055: teclado, nombres accesibles y axe del selector de prefijo', async (
 test('La lista no se sale de la pantalla', async ({ page }) => {
 	await montar(page);
 	await page.getByRole('combobox', { name: /^Prefijo del país/ }).click();
-	const caja = await page.locator('.islabeya-select__pop').boundingBox();
+	const caja = await page.locator('#prueba-prefijo-pop').boundingBox();
 	const ancho = page.viewportSize().width;
 	expect(caja.x).toBeGreaterThanOrEqual(0);
 	expect(caja.x + caja.width).toBeLessThanOrEqual(ancho);

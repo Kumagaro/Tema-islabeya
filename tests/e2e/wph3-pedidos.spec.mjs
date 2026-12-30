@@ -112,7 +112,7 @@ test('listado: pestañas de estado con contadores, tabla con entrega, estado y a
 	await expect(page.locator('tr.islabeya-ord-row')).toHaveCount(10);
 	const primera = fila(page, 1);
 	await expect(primera).toContainText('Cliente Número 1');
-	await expect(primera).toContainText('Envío gratis a domicilio');
+	await expect(primera).toContainText('Envío a domicilio');
 	await expect(primera.locator('.islabeya-ord-badge')).toHaveText('Completado');
 	await expect(primera.getByRole('link', { name: /Ver/ })).toHaveAttribute('href', /order_id=\d+&_wpnonce=/);
 	await expect(fila(page, 2)).toContainText('Recogida en local');
@@ -265,10 +265,9 @@ test('detalle (propietario): productos con su envío real, datos de entrega y ca
 	// Pedido 3: mixto (a domicilio + recogida), con la nota de identificación en cada línea.
 	const lineas = page.locator('tr.item');
 	await expect(lineas).toHaveCount(2);
-	await expect(lineas.nth(0)).toContainText('Envío gratis a domicilio');
-	await expect(lineas.nth(0)).toContainText('Entrega estimada');
-	await expect(lineas.nth(1)).toContainText('Recogida en local');
-	await expect(lineas.nth(1)).toContainText('El cliente recoge en');
+	await expect(lineas.nth(0)).toContainText('Envío a domicilio');
+	await expect(lineas.nth(1)).toContainText('Lo recoges tú');
+	await expect(lineas.nth(1)).toContainText('Recoge en: Tienda A Pedidos');
 	await expect(page.locator('.islabeya-ord-ship__id')).toHaveCount(2);
 	await expect(page.locator('.islabeya-ord-ship__id').first()).toHaveText('Importante: Presentar identificación y comprobante de compra.');
 	await expect(page.locator('.islabeya-ord-totals')).toContainText('Total');

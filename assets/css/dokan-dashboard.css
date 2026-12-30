@@ -23,6 +23,15 @@ body.islabeya-dsh-body {
 	color: var(--islabeya-color-brand-strong);
 }
 
+/* dokan.css pinta de gris cualquier botón al pasar el ratón: sin esto, el texto blanco del botón principal no se lee. */
+.islabeya-dsh-body .islabeya-btn:not(.islabeya-btn--secondary):not(.islabeya-btn--light):not(.islabeya-btn--danger):not(:disabled):hover {
+	background: var(--islabeya-color-brand-dark);
+}
+
+.islabeya-dsh-body .islabeya-btn.islabeya-btn--danger:not(:disabled):hover {
+	background: var(--islabeya-color-error-dark);
+}
+
 .islabeya-scroll-lock,
 .islabeya-scroll-lock body {
 	overflow: hidden;

@@ -80,18 +80,15 @@ test.describe( 'selector de método (con JS)', () => {
 		await page.locator( 'label[for="payment_method_islabeya_test"]' ).click();
 		await expect( cajaPrueba ).toBeVisible();
 		await expect( cajaTarjeta ).toBeHidden();
-		const tarjeta = page.locator( 'label[for="payment_method_islabeya_test"]' );
-		await expect( tarjeta ).toHaveCSS( 'border-top-width', /^1(.5)?px$/ );
-		await expect( tarjeta ).toHaveCSS( 'border-top-left-radius', '12px' );
-		await expect( tarjeta ).toHaveCSS( 'background-color', 'rgb(227, 245, 232)' ); // brand-soft: elegida
-		await expect( page.locator( 'label[for="payment_method_islabeya_test_card"]' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+		const marco = ( id ) => page.locator( `li.payment_method_${ id } > .islabeya-pay-frame` );
+		await expect( marco( 'islabeya_test' ) ).not.toHaveCSS( 'box-shadow', 'none' ); // elegida
+		await expect( marco( 'islabeya_test_card' ) ).toHaveCSS( 'box-shadow', 'none' );
 		await foto( page, 'selector' );
 
 		await page.locator( 'label[for="payment_method_islabeya_test_card"]' ).click();
 		await expect( cajaTarjeta ).toBeVisible();
 		await expect( cajaPrueba ).toBeHidden();
 		await expect( page.locator( '#tc-num' ) ).toBeVisible();
-		await expect( cajaTarjeta ).toHaveCSS( 'border-top-left-radius', '12px' );
 		await foto( page, 'tarjeta' );
 
 		// Teclado: las flechas cambian de método y el foco se ve; el botón dice lo de la REF, sin marcado.

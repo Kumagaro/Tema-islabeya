@@ -491,15 +491,11 @@ test.describe( 'checkout como invitado', () => {
 		await activo( page, 3 );
 		await sinCarga( page );
 		await expect( barra.nth( 2 ) ).toHaveAttribute( 'aria-current', 'step' );
-		// Radios de pago alineados con la primera línea de su etiqueta (≤ 2 px).
+		// Radios de pago centrados en la cabecera de su bloque (≤ 2 px).
 		const desfases = await page.evaluate( () => [ ...document.querySelectorAll( '.wc_payment_methods > li' ) ].map( ( li ) => {
 			const radio = li.querySelector( 'input[type="radio"]' ).getBoundingClientRect();
-			const etiqueta = li.querySelector( 'label' );
-			const texto = document.createTreeWalker( etiqueta, NodeFilter.SHOW_TEXT, { acceptNode: ( n ) => ( n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT ) } ).nextNode();
-			const rango = document.createRange();
-			rango.selectNodeContents( texto );
-			const linea = rango.getClientRects()[ 0 ];
-			return Math.abs( radio.top + radio.height / 2 - ( linea.top + linea.height / 2 ) );
+			const etiqueta = li.querySelector( 'label' ).getBoundingClientRect();
+			return Math.abs( radio.top + radio.height / 2 - ( etiqueta.top + etiqueta.height / 2 ) );
 		} ) );
 		expect( desfases.length ).toBeGreaterThan( 0 );
 		for ( const d of desfases ) {

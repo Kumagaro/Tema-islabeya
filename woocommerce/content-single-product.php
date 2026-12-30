@@ -37,7 +37,6 @@ if ( $islabeya_soldout ) {
 	$islabeya_wa_url = islabeya_kits_wa_url( sprintf( __( 'Hola, quiero consultar la disponibilidad de: %s.', 'temaislabeya' ), $product->get_name() ) );
 }
 $islabeya_buyable     = ! $islabeya_consulta && ! $islabeya_soldout && $product->is_purchasable();
-$islabeya_return_days = islabeya_return_days( $product );
 
 // Precio: anterior tachado, actual y "X% OFF" (simples); "Desde" en variables hasta elegir (DV-13).
 $islabeya_before = '';
@@ -184,10 +183,6 @@ if ( $product->is_type( 'variable' ) ) {
 			<ul class="islabeya-pbuy__trust">
 				<li><?php islabeya_icon( 'credit-card' ); ?><span><strong><?php esc_html_e( 'Pagos seguros', 'temaislabeya' ); ?></strong> <?php esc_html_e( 'con tarjeta de crédito o débito.', 'temaislabeya' ); ?></span></li>
 				<li><?php islabeya_icon( 'truck-fast' ); ?><span><a href="<?php echo esc_url( islabeya_url( 'tracking' ) ); ?>"><?php esc_html_e( 'Sigue tu pedido', 'temaislabeya' ); ?></a> <?php esc_html_e( 'en la página de rastreo.', 'temaislabeya' ); ?></span></li>
-				<?php if ( $islabeya_return_days ) : ?>
-					<?php /* translators: %d: días. */ ?>
-					<li><?php islabeya_icon( 'box' ); ?><span><a href="<?php echo esc_url( islabeya_url( 'returns' ) ); ?>"><?php echo esc_html( sprintf( __( 'Devolución en %d días', 'temaislabeya' ), $islabeya_return_days ) ); ?></a> <?php esc_html_e( 'desde que lo recibes.', 'temaislabeya' ); ?></span></li>
-				<?php endif; ?>
 			</ul>
 			<?php endif; ?>
 		</div>

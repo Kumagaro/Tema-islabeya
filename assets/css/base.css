@@ -110,6 +110,12 @@ body {
 	text-decoration: underline;
 }
 
+/* «Cerrar sesión» (cabecera, cajón, Mi cuenta y panel): texto e icono rojos en cualquier estado. */
+a.islabeya-logout,
+a.islabeya-logout .islabeya-icon {
+	color: var(--islabeya-color-error) !important;
+}
+
 /* ---------- Campos ---------- */
 .islabeya-label {
 	font-size: 13px;

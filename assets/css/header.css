@@ -462,13 +462,11 @@
 
 .islabeya-account__item--logout {
 	border-top: 1px solid var(--islabeya-color-border);
-	color: var(--islabeya-color-error);
 	font-weight: 600;
 }
 
 .islabeya-account__item--logout:hover {
 	background: var(--islabeya-color-danger-soft);
-	color: var(--islabeya-color-error);
 }
 
 /* Navegación */
@@ -911,12 +909,6 @@
 	width: 20px;
 	color: var(--islabeya-color-brand-dark);
 	font-size: 16px;
-}
-
-.islabeya-drawer__row--logout,
-.islabeya-drawer__row--logout:hover,
-.islabeya-drawer__row--logout .islabeya-drawer__label .islabeya-icon {
-	color: var(--islabeya-color-error);
 }
 
 .islabeya-drawer__sep {

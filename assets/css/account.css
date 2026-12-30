@@ -176,13 +176,11 @@
 
 .islabeya-acct__logout {
 	align-self: flex-start;
-	color: var(--islabeya-color-error);
 	font-weight: 500;
 }
 
 .islabeya-acct__logout:hover {
 	background: var(--islabeya-color-danger-soft);
-	color: var(--islabeya-color-error);
 }
 
 /* ---------- Contenido ---------- */

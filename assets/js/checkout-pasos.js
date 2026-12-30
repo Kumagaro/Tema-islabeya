@@ -2,7 +2,8 @@
  * CHECKOUT IslaBeya: tres pasos (T045). Dependencias: jQuery, wc-checkout, islabeyaCore.
  *
  * Sin JS los pasos se ven abiertos y el formulario se envía entero (Art. VII). Con JS:
- * - Pasos: uno activo; los hechos se pliegan a una línea de resumen con «Editar»; los pendientes, solo el título.
+ * - Pasos: solo se ve el activo. El único indicador es la barra de arriba, y por ella se vuelve a los ya hechos.
+ * - Un solo botón por paso, fijo en la base de la pantalla (checkout.css); con Google/Apple Pay es el de MONEI.
  * - «Continuar» valida el paso en el servidor (islabeya_checkout_validate_step, Art. III) y avanza o muestra la
  *   alerta agrupada con enlaces a los campos y el mensaje junto a cada uno.
  * - «Confirmar pedido» solo se activa en el último paso; Intro en un campo equivale a «Continuar».
@@ -24,84 +25,11 @@
 	const form = () => document.querySelector('form.checkout');
 	const pasos = () => Array.from(document.querySelectorAll(STEP));
 	const total = () => pasos().length;
-	const valor = (id) => (document.getElementById(id)?.value || '').trim();
 	const sinMovimiento = () =>
 		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const modoEntrega = () =>
 		form()?.querySelector('input[name="islabeya_step2_mode"]')?.value ||
 		'recogida';
-
-	/* ---------- Resumen de un paso hecho ---------- */
-	function telefono() {
-		const prefijo = document.getElementById('billing_phone_country');
-		const numero = valor('billing_phone');
-		const dial =
-			prefijo?.selectedOptions[0]?.textContent.match(/\+\d+/)?.[0] || '';
-		return numero.startsWith('+') ? numero : `${dial} ${numero}`.trim();
-	}
-
-	function textoResumen(paso) {
-		let partes = [];
-		if (paso.classList.contains('islabeya-checkout-step--billing')) {
-			partes = [
-				`${valor('billing_first_name')} ${valor('billing_last_name')}`,
-				valor('billing_email'),
-				telefono(),
-			];
-		} else if (
-			paso.classList.contains('islabeya-checkout-step--shipping')
-		) {
-			const modo = modoEntrega();
-			if (modo === 'recogida') {
-				partes = [T.pickup, valor('shipping_state')];
-			} else if (modo === 'cabecera') {
-				partes = [T.cabecera.replace('%s', valor('shipping_state'))];
-			} else {
-				partes = [
-					valor('shipping_state'),
-					valor('shipping_city'),
-					valor('shipping_address_1'),
-				];
-			}
-		}
-		return partes.filter((p) => p.trim()).join(' · ');
-	}
-
-	function pintarResumen(paso, hecho) {
-		if (paso.classList.contains('islabeya-checkout-step--payment')) {
-			return;
-		}
-		const n = paso.dataset.step;
-		let resumen = paso.querySelector('.islabeya-checkout-step__summary');
-		if (!resumen) {
-			resumen = document.createElement('div');
-			resumen.className = 'islabeya-checkout-step__summary';
-			resumen.append(document.createElement('p'));
-			const editar = document.createElement('button');
-			editar.type = 'button';
-			editar.className =
-				'islabeya-link-button islabeya-checkout-step__edit';
-			editar.textContent = 'Editar';
-			resumen.append(editar);
-			paso.querySelector('.islabeya-checkout-step__body').before(resumen);
-		}
-		const editar = resumen.querySelector('button');
-		const titulo = paso
-			.querySelector('.islabeya-checkout-step__title')
-			.textContent.trim();
-		resumen.hidden = !hecho;
-		resumen.firstChild.textContent = textoResumen(paso);
-		editar.dataset.step = n;
-		editar.setAttribute('aria-expanded', 'false');
-		editar.setAttribute('aria-controls', `islabeya-step-${n}-body`);
-		editar.setAttribute(
-			'aria-label',
-			T.edit.replace(
-				'%s',
-				titulo.charAt(0).toLowerCase() + titulo.slice(1)
-			)
-		);
-	}
 
 	/* ---------- Estado de los pasos ---------- */
 	const Pasos = {
@@ -110,15 +38,9 @@
 		pintar() {
 			pasos().forEach((paso) => {
 				const n = Number(paso.dataset.step);
-				const hecho = n < this.actual;
 				paso.classList.toggle('is-active', n === this.actual);
-				paso.classList.toggle('is-completed', hecho);
+				paso.classList.toggle('is-completed', n < this.actual);
 				paso.classList.toggle('is-pending', n > this.actual);
-				const cuerpo = paso.querySelector('.islabeya-checkout-step__body');
-				if (cuerpo) {
-					cuerpo.id = `islabeya-step-${n}-body`;
-				}
-				pintarResumen(paso, hecho);
 			});
 			// Barra de pasos: el actual con aria-current; los completados son enlaces; los pendientes, no.
 			document
@@ -172,7 +94,8 @@
 			const titulo = paso.querySelector('.islabeya-checkout-step__title');
 			titulo.tabIndex = -1;
 			titulo.focus({ preventScroll: true });
-			paso.scrollIntoView({
+			// A la tarjeta entera: la barra de pasos queda a la vista.
+			form().scrollIntoView({
 				behavior: sinMovimiento() ? 'auto' : 'smooth',
 				block: 'start',
 			});
@@ -435,13 +358,23 @@
 
 	/* ---------- Envío final ---------- */
 	const Envio = {
-		/** «Confirmar pedido» solo en el último paso (el botón se rehace con cada recálculo). */
+		/**
+		 * «Confirmar pedido» solo en el último paso (el botón se rehace con cada recálculo). Con Google/Apple Pay se
+		 * quita su barra: el botón del paso es el de MONEI.
+		 */
 		pintarBoton() {
 			const boton = document.getElementById('place_order');
 			if (!boton) {
 				return;
 			}
-			const activo = Pasos.actual === total();
+			const movil = !!document.getElementById(
+				'payment_method_monei_apple_google'
+			)?.checked;
+			const barra = boton.closest('.islabeya-checkout-actionbar');
+			if (barra) {
+				barra.hidden = movil;
+			}
+			const activo = Pasos.actual === total() && !movil;
 			boton.disabled = !activo;
 			if (activo) {
 				boton.removeAttribute('aria-disabled');
@@ -899,6 +832,7 @@
 		formulario.noValidate = true;
 		estilosMonei();
 		ocuparAlConfirmar();
+		window.islabeyaCore.fixBar();
 
 		formulario.addEventListener('click', (e) => {
 			// Barra de pasos: solo se vuelve a pasos ya completados (nunca se salta hacia delante).
@@ -919,14 +853,13 @@
 			if (boton.matches('.islabeya-checkout-btn--next')) {
 				e.preventDefault();
 				continuar(false);
-			} else if (boton.matches('.islabeya-checkout-btn--back')) {
-				e.preventDefault();
-				Errores.limpiar();
-				Pasos.ir(Pasos.actual - 1, true);
-			} else if (boton.matches('.islabeya-checkout-step__edit')) {
-				e.preventDefault();
-				Errores.limpiar();
-				Pasos.ir(Number(boton.dataset.step), true);
+			}
+		});
+
+		// Cambiar de método cambia el botón del paso (el temporizador va detrás de los manejadores de MONEI).
+		formulario.addEventListener('change', (e) => {
+			if (e.target.name === 'payment_method') {
+				setTimeout(() => Envio.pintarBoton());
 			}
 		});
 

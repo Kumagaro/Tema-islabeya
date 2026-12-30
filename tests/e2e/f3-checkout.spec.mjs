@@ -77,7 +77,6 @@ test.describe( 'sin JavaScript', () => {
 		await expect( page.locator( '.islabeya-checkout-btn' ).first() ).toBeHidden();
 		await expect( page.locator( '#islabeya-checkout-alert' ) ).toBeHidden();
 		await expect( page.locator( '#place_order' ) ).toBeEnabled();
-		await expect( page.locator( '.islabeya-checkout-step__summary' ) ).toHaveCount( 0 );
 		await page.locator( '#place_order' ).click();
 		await expect( page.locator( '.woocommerce-error li' ).first() ).toBeVisible();
 		expect( await page.locator( '.woocommerce-error li' ).count() ).toBeGreaterThan( 3 );
@@ -252,55 +251,46 @@ test.describe( 'pasos con JS', () => {
 		await expect( page.locator( '#billing_first_name' ) ).not.toHaveAttribute( 'aria-invalid', 'true' );
 	} );
 
-	test( 'datos válidos pliegan el paso 1 con su resumen; Editar lo reabre; Volver no valida', async ( { page } ) => {
+	const BARRA = ( page, n ) => page.locator( `.islabeya-checkout-stepper__link[data-step="${ n }"]` );
+
+	test( 'datos válidos dejan solo el paso 2; la barra de arriba vuelve al 1 sin validar', async ( { page } ) => {
 		await abrirConCarrito( page, CON_ENVIO );
 		await sinCarga( page );
 		await rellenarContacto( page );
 		await clickContinuar( page, 1 );
 		await activo( page, 2 );
-		await expect( page.locator( PASO( 1 ) ) ).toHaveClass( /is-completed/ );
-		await expect( page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( /^María González · maria@example\.com · \+53 ?55512345$/ );
-		await expect( page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__body` ) ).toBeHidden();
-		await expect( page.locator( `${ PASO( 3 ) } .islabeya-checkout-step__body` ) ).toBeHidden();
+		await expect( page.locator( PASO( 1 ) ) ).toBeHidden();
+		await expect( page.locator( PASO( 3 ) ) ).toBeHidden();
+		await expect( page.locator( '#place_order' ) ).toBeHidden();
 		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 2 de 3: Entrega' );
-		const editar = page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__edit` );
-		await expect( editar ).toHaveAttribute( 'aria-expanded', 'false' );
-		await expect( editar ).toHaveAttribute( 'aria-label', 'Editar datos de contacto' );
-		await expect( editar ).toHaveAttribute( 'aria-controls', 'islabeya-step-1-body' );
-		await expect( page.locator( '#place_order' ) ).toBeDisabled();
-		await axeLimpio( page ); // paso 2 activo con el 1 plegado
-		// Volver abre el paso 1 sin validar; Continuar de nuevo lo da por bueno (los datos siguen ahí).
-		await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--back` ).click();
-		await activo( page, 1 );
-		await expect( page.locator( PASO( 2 ) ) ).toHaveClass( /is-pending/ );
-		await clickContinuar( page, 1 );
-		await activo( page, 2 );
-		await editar.click();
+		await axeLimpio( page );
+		await BARRA( page, 1 ).press( 'Enter' );
 		await activo( page, 1 );
 		await expect( page.locator( '#billing_first_name' ) ).toBeVisible();
+		await expect( page.locator( PASO( 2 ) ) ).toHaveClass( /is-pending/ );
 	} );
 
-	test( 'tres pasos: «Confirmar pedido» solo activo en el 3, con 1 y 2 plegados', async ( { page } ) => {
+	test( 'tres pasos: un solo botón por paso y «Confirmar pedido» solo en el 3', async ( { page } ) => {
+		const botones = page.locator( 'form.checkout .islabeya-checkout-btn:visible, #place_order:visible' );
 		await abrirConCarrito( page, CON_ENVIO );
 		await sinCarga( page );
+		await expect( botones ).toHaveCount( 1 );
 		await rellenarContacto( page );
 		await clickContinuar( page, 1 );
 		await activo( page, 2 );
-		await expect( page.locator( '#place_order' ) ).toBeDisabled();
+		await expect( botones ).toHaveCount( 1 );
 		await rellenarEnvio( page, '90010112345' );
 		await sinCarga( page );
 		await clickContinuar( page, 2 );
 		await activo( page, 3 );
-		await expect( page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( /^Villa Clara · .+ · Calle 5 #6$/ );
+		await expect( botones ).toHaveCount( 1 );
 		await expect( page.locator( '#place_order' ) ).toBeEnabled();
 		await expect( page.locator( '#place_order' ) ).not.toHaveAttribute( 'aria-disabled', 'true' );
 		await expect( page.locator( '#islabeya-checkout-anuncio' ) ).toHaveText( 'Paso 3 de 3: Método de pago' );
-		await expect( page.locator( `${ PASO( 1 ) } .islabeya-checkout-step__num` ) ).toHaveCSS( 'font-size', '0px' ); // el ✓ ocupa su lugar
-		await axeLimpio( page ); // paso 3 activo con 1 y 2 plegados
-		// Editar el paso 2 deja el 3 pendiente y el botón vuelve a quedar desactivado.
-		await page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__edit` ).click();
+		await axeLimpio( page );
+		await BARRA( page, 2 ).click();
 		await activo( page, 2 );
-		await expect( page.locator( '#place_order' ) ).toBeDisabled();
+		await expect( page.locator( '#place_order' ) ).toBeHidden();
 	} );
 
 	test( 'Intro en un campo del paso 1 equivale a Continuar y no envía el pedido', async ( { page } ) => {
@@ -406,19 +396,14 @@ test.describe( 'pasos con JS', () => {
 		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
 	} );
 
-	test( 'móvil: Continuar a todo el ancho y Volver centrado debajo', async ( { page } ) => {
-		test.skip( ( page.viewportSize()?.width ?? 1440 ) > 699, 'solo móvil' );
+	test( 'el botón del paso va fijo en la base de la pantalla', async ( { page } ) => {
 		await abrirConCarrito( page, CON_ENVIO );
 		await sinCarga( page );
-		await rellenarContacto( page );
-		await clickContinuar( page, 1 );
-		await activo( page, 2 );
-		const cuerpo = await page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__body` ).boundingBox();
-		const continuar = await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--next` ).boundingBox();
-		const volver = await page.locator( `${ PASO( 2 ) } .islabeya-checkout-btn--back` ).boundingBox();
-		expect( Math.abs( continuar.width - cuerpo.width ) ).toBeLessThan( 2 );
-		expect( volver.y ).toBeGreaterThan( continuar.y + continuar.height - 1 );
-		expect( Math.abs( volver.x + volver.width / 2 - ( continuar.x + continuar.width / 2 ) ) ).toBeLessThan( 2 );
+		const boton = await page.locator( `${ PASO( 1 ) } .islabeya-checkout-btn--next` ).boundingBox();
+		const pantalla = page.viewportSize().height;
+		const cookies = await page.evaluate( () => document.getElementById( 'cookie-notice' )?.offsetHeight ?? 0 );
+		expect( boton.y + boton.height ).toBeLessThanOrEqual( pantalla - cookies );
+		expect( boton.y + boton.height ).toBeGreaterThan( pantalla - cookies - 30 );
 	} );
 
 	const REDUCIDO = process.env.ISLABEYA_PRODUCTO_REDUCIDO; // id de un producto con provincias asignadas (R4/R5): no hay ninguno en el catálogo de pruebas.
@@ -442,7 +427,6 @@ test.describe( 'pasos con JS', () => {
 		await page.fill( '#shipping_identity_card', '90010112345' );
 		await clickContinuar( page, 2 );
 		await activo( page, 3 );
-		await expect( page.locator( `${ PASO( 2 ) } .islabeya-checkout-step__summary p` ) ).toHaveText( 'Recogida en tienda · Holguín' );
 		await expect( page.locator( '#place_order' ) ).toBeEnabled();
 		await axeLimpio( page );
 	} );

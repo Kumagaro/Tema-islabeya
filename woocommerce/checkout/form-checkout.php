@@ -113,7 +113,6 @@ $islabeya_count = WC()->cart->get_cart_contents_count();
 						<?php do_action( 'woocommerce_checkout_shipping' ); ?>
 					</div>
 					<div class="islabeya-checkout-step__actions">
-						<button type="button" class="islabeya-link-button islabeya-checkout-btn islabeya-checkout-btn--back" data-step="2"><?php esc_html_e( 'Volver', 'temaislabeya' ); ?></button>
 						<button type="button" class="islabeya-btn islabeya-checkout-btn islabeya-checkout-btn--next" data-step="2"><?php esc_html_e( 'Continuar', 'temaislabeya' ); ?></button>
 					</div>
 				</fieldset>

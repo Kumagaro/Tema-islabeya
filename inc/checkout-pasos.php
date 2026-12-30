@@ -223,11 +223,6 @@ wp_localize_script(
 			'i18n'             => array(
 				/* translators: 1: paso actual, 2: total de pasos, 3: título del paso. */
 				'step'         => __( 'Paso %1$s de %2$s: %3$s', 'temaislabeya' ),
-				/* translators: %s: título del paso. */
-				'edit'         => __( 'Editar %s', 'temaislabeya' ),
-				'pickup'       => __( 'Recogida en tienda', 'temaislabeya' ),
-				/* translators: %s: provincia. */
-				'cabecera'     => __( 'Entrega en la cabecera de %s', 'temaislabeya' ),
 				/* translators: 1: fecha inicial, 2: fecha final. */
 				'eta'          => __( 'Entrega estimada: del %1$s al %2$s', 'temaislabeya' ),
 				/* translators: 1: fecha inicial, 2: fecha final. */

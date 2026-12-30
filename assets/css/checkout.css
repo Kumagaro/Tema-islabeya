@@ -421,21 +421,11 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	font-size: 13px;
 }
 
-/* Paso hecho (solo con JS): el número pasa a ✓. */
-.islabeya-checkout-step.is-completed .islabeya-checkout-step__num {
-	font-size: 0;
-}
-
-.islabeya-checkout-step.is-completed .islabeya-checkout-step__num::before {
-	content: "\2713";
-	font-size: 13px;
-}
-
 .islabeya-checkout-step__body {
 	min-width: 0;
 }
 
-/* «Continuar» y «Volver» no hacen falta sin JS: el formulario se envía entero. */
+/* «Continuar» no hace falta sin JS: el formulario se envía entero. */
 .islabeya-checkout-step__actions {
 	display: none;
 }
@@ -447,8 +437,15 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	gap: 12px 20px;
 }
 
-.islabeya-js .islabeya-checkout-step:not(.is-active) .islabeya-checkout-step__body {
+/* Con JS solo se ve el paso activo: la barra de arriba es el único indicador (y por ella se vuelve atrás). */
+.islabeya-js .islabeya-checkout-step:not(.is-active),
+.islabeya-js .islabeya-checkout-step__num {
 	display: none;
+}
+
+/* !important: «.form-row.form-row» (display: flex) pesa más. Términos y «Confirmar pedido», solo en el último paso. */
+.islabeya-js .islabeya-checkout-step--payment:not(.is-active) ~ .place-order {
+	display: none !important;
 }
 
 .islabeya-checkout-btn--next {
@@ -456,50 +453,46 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	padding: 0 26px;
 }
 
-/* Paso pendiente (solo con JS): solo el título, atenuado con el color de texto suave (AA). */
 .islabeya-checkout-step {
 	scroll-margin-top: calc(var(--islabeya-header-h, 140px) + 24px);
 }
 
-.islabeya-checkout-step.is-pending .islabeya-checkout-step__header {
-	color: var(--islabeya-color-text-muted);
-}
-
-.islabeya-checkout-step.is-pending .islabeya-checkout-step__num {
-	background: var(--islabeya-color-text-muted);
-}
-
-.islabeya-js .islabeya-checkout-step:not(.is-active) .islabeya-checkout-step__actions {
-	display: none;
-}
-
-/* Paso hecho: resumen de una línea con «Editar» (lo crea checkout-pasos.js). */
-.islabeya-checkout-step__summary {
+/* ---------- El botón de cada paso, fijo en la base de la pantalla ---------- */
+.islabeya-js .islabeya-checkout-step.is-active .islabeya-checkout-step__actions,
+.islabeya-js .islabeya-checkout-actionbar,
+.islabeya-js .islabeya-checkout-step.is-active .wc_payment_method > #payment_method_monei_apple_google:checked ~ * #payment-request-container {
+	position: fixed;
+	right: 0;
+	bottom: var(--islabeya-cn-h, 0px);
+	left: 0;
+	z-index: 90;
 	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 4px 16px;
-	margin: -4px 0 0 36px;
+	justify-content: center;
+	box-sizing: border-box;
+	width: auto;
+	margin: 0;
+	padding: 12px max(16px, calc((100% - 480px) / 2)) calc(12px + env(safe-area-inset-bottom));
+	border-top: 1px solid var(--islabeya-color-border-strong);
+	background: var(--islabeya-color-surface);
 }
 
-.islabeya-checkout-step__summary[hidden] {
+.islabeya-js .islabeya-checkout-step.is-active .wc_payment_method > #payment_method_monei_apple_google:checked ~ * #payment-request-container {
+	display: block;
+	height: auto;
+}
+
+.islabeya-js .islabeya-checkout-actionbar[hidden] {
 	display: none;
 }
 
-.islabeya-checkout-step__summary p {
-	flex: 1 1 200px;
-	min-width: 0;
-	margin: 0;
-	color: var(--islabeya-color-text-secondary);
-	font-size: 14px;
-	overflow-wrap: anywhere;
+.islabeya-js .islabeya-checkout-step__actions .islabeya-btn,
+.islabeya-js .islabeya-checkout-actionbar .islabeya-btn {
+	width: 100%;
 }
 
-.islabeya-checkout-step__edit {
-	font-size: 14px;
-	font-weight: 600;
-	text-decoration: underline;
+/* El foco del teclado no queda detrás de la barra. */
+html {
+	scroll-padding-bottom: calc(90px + var(--islabeya-cn-h, 0px));
 }
 
 /* ---------- Alerta agrupada de errores (REF app.html: coAlert) ---------- */
@@ -1138,16 +1131,6 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	.islabeya-checkout-card {
 		flex-basis: 100%;
 		padding: 20px 16px;
-	}
-
-	.islabeya-js .islabeya-checkout-step__actions {
-		flex-direction: column-reverse;
-		align-items: stretch;
-		text-align: center;
-	}
-
-	.islabeya-js .islabeya-checkout-step__actions .islabeya-checkout-btn--next {
-		width: 100%;
 	}
 }
 

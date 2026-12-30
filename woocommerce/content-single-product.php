@@ -153,7 +153,7 @@ if ( $product->is_type( 'variable' ) ) {
 				<?php endif; ?>
 				<?php echo islabeya_delivery_eta_html( $islabeya_delivery['days'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado dentro. ?>
 				<?php if ( $islabeya_delivery['days']['min'] >= 60 ) : // Solo el plazo de importación (2-3 meses). ?>
-					<span class="islabeya-pbuy__origen"><?php esc_html_e( 'Lo traemos desde Panamá cuando haces tu pedido. Viaja en avión o en barco, por la vía más rápida que haya para entrar a Cuba.', 'temaislabeya' ); ?></span>
+					<span class="islabeya-pbuy__origen"><?php echo esc_html( has_term( 'motos', 'product_cat', $islabeya_id ) ? __( 'Lo traemos en avión desde Panamá cuando haces tu pedido. El plazo de entrega se debe solo a los atrasos para importar a Cuba.', 'temaislabeya' ) : __( 'Lo traemos desde Panamá cuando haces tu pedido. Viaja en avión o en barco, por la vía más rápida que haya para entrar a Cuba.', 'temaislabeya' ) ); ?></span>
 				<?php endif; ?>
 			</div>
 			<?php if ( $islabeya_delivery['cabecera'] ) { get_template_part( 'template-parts/product/cabecera-box' ); } ?>

@@ -648,26 +648,51 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	font-weight: 600;
 }
 
-/* Teléfono: prefijo (selector de T053 o +53 fijo) y campo con icono. */
+/* Teléfono: un solo campo (bloque del icono, prefijo —selector de T053 o +53 fijo— y número). */
 .islabeya-phone-row {
+	position: relative;
 	display: flex;
 	align-items: stretch;
-	gap: 8px;
 }
 
 .islabeya-phone-row .islabeya-field-icon {
-	flex: 1 1 auto;
+	position: static;
+	flex: 1 1 0;
+}
+
+.islabeya-phone-row .islabeya-prefix {
+	display: flex;
+	flex: none;
+	margin-left: 45px;
+}
+
+.islabeya-phone-row .islabeya-prefix .islabeya-select {
+	display: flex;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row .islabeya-phone-row .islabeya-prefix .islabeya-field {
+	width: auto;
+	padding: 0 10px;
+	border-right: 0;
+	border-left: 0;
+	border-radius: 0;
+}
+
+.islabeya-checkout-card.checkout .form-row.form-row .islabeya-phone-row .islabeya-field-icon .islabeya-field {
+	padding-left: 12px;
+	border-radius: 0 var(--islabeya-radius-md) var(--islabeya-radius-md) 0;
 }
 
 .islabeya-phone-fixed {
 	display: flex;
-	flex: 0 0 auto;
+	flex: none;
 	align-items: center;
 	box-sizing: border-box;
 	min-height: var(--islabeya-control-height);
-	padding: 0 14px;
+	margin-left: 45px;
+	padding: 0 12px;
 	border: 1.5px solid var(--islabeya-color-field-border);
-	border-radius: var(--islabeya-radius-md);
+	border-width: 1.5px 0;
 	background: var(--islabeya-color-bg);
 	color: var(--islabeya-color-text);
 	font-size: 15px;
@@ -1156,10 +1181,6 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 }
 
 .islabeya-checkout-card .islabeya-field-icon {
-	min-width: 0;
-}
-
-.islabeya-phone-row .islabeya-prefix {
 	min-width: 0;
 }
 

@@ -16,6 +16,10 @@ $islabeya_redirect = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash
 		<p class="islabeya-auth__status" role="status"><?php echo esc_html( $islabeya_state['status'] ); ?></p>
 	<?php endif; ?>
 	<?php islabeya_auth_alert(); ?>
+	<?php if ( islabeya_social_login_enabled() ) : ?>
+		<a class="islabeya-auth__social" href="<?php echo esc_url( apply_filters( 'islabeya_social_login_url', '' ) ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/google-g.webp' ); ?>" alt="" width="18" height="18">Continuar con Google</a>
+		<div class="islabeya-auth__or" aria-hidden="true"><span></span>o con tu correo<span></span></div>
+	<?php endif; ?>
 	<?php
 	islabeya_auth_field(
 		array(
@@ -58,9 +62,5 @@ $islabeya_redirect = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash
 	<?php endif; ?>
 	<button type="submit" class="islabeya-btn islabeya-btn--block islabeya-auth__submit" name="islabeya_login" value="1" data-auth-submit>Ingresar</button>
 	<a class="islabeya-btn islabeya-btn--secondary islabeya-btn--block islabeya-auth__guest" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php islabeya_icon( 'user' ); ?>Continuar como invitado</a>
-	<?php if ( islabeya_social_login_enabled() ) : ?>
-		<div class="islabeya-auth__or" aria-hidden="true"><span></span>o<span></span></div>
-		<a class="islabeya-auth__social" href="<?php echo esc_url( apply_filters( 'islabeya_social_login_url', '' ) ); ?>"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/google-g.webp' ); ?>" alt="" width="18" height="18">Continuar con Google</a>
-	<?php endif; ?>
 	<p class="islabeya-auth__switch">¿Aún no tienes cuenta? <a class="islabeya-auth__link" href="<?php echo esc_url( islabeya_auth_url( 'register' ) ); ?>">Créala gratis</a></p>
 </form>

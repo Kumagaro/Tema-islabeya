@@ -465,6 +465,7 @@
 }
 
 .islabeya-armador__txt {
+	overflow-wrap: anywhere;
 	display: grid;
 	align-content: start;
 	gap: 4px;
@@ -867,8 +868,9 @@
 }
 
 @media (min-width: 700px) {
+	/* Dos columnas solo si cada equipo cabe con sus botones (en 1024 el resumen estrecha la lista). */
 	.islabeya-armador__eq {
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 	}
 
 	.islabeya-armador__section .islabeya-armador__piezas {
@@ -955,5 +957,16 @@
 	to {
 		transform: none;
 		opacity: 1;
+	}
+}
+
+/* 320 px: los botones − y + bajan bajo el nombre en vez de taparlo. */
+@media (max-width: 359px) {
+	.islabeya-armador__item {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.islabeya-armador__step {
+		justify-self: end;
 	}
 }

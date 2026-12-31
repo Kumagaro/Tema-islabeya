@@ -830,3 +830,22 @@
 		white-space: normal;
 	}
 }
+
+/* 320 px: el título no cabe junto a ordenar y filtrar; va entero en su línea. */
+@media (max-width: 359px) {
+	.islabeya-listbar__row {
+		grid-template-areas:
+			"t t t"
+			"c s f";
+	}
+
+	.islabeya-listing--favs .islabeya-listbar__row {
+		grid-template-areas:
+			"t t"
+			"c s";
+	}
+
+	.islabeya-listbar__title {
+		white-space: normal;
+	}
+}

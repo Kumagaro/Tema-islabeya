@@ -1367,3 +1367,8 @@
 	width: 28px;
 	height: 28px;
 }
+
+/* 320 px: la disponibilidad baja de línea en vez de salirse de la caja. */
+.islabeya-buy__qty {
+	flex-wrap: wrap;
+}

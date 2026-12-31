@@ -1934,3 +1934,43 @@ a.islabeya-card:hover,
 		aspect-ratio: 1 / 1;
 	}
 }
+
+/* Tablet: con cinco columnas estrechas el icono va encima para que el texto no quede en una tira. */
+@media (min-width: 700px) and (max-width: 1099px) {
+	.islabeya-benefits {
+		gap: 12px;
+		padding: 18px 12px;
+	}
+
+	.islabeya-benefits__item {
+		flex-direction: column;
+		justify-content: flex-start;
+		gap: 8px;
+		text-align: center;
+	}
+
+	.islabeya-benefits__item + .islabeya-benefits__item {
+		padding-left: 12px;
+	}
+}
+
+/* 320 px: las flechas de cada carrusel bajan de línea en vez de pisar «Ver todas», y la moto del banner deja sitio a las fichas. */
+@media (max-width: 359px) {
+	.islabeya-rail__head {
+		flex-wrap: wrap;
+	}
+}
+
+@container (max-width: 330px) {
+	.islabeya-bn .islabeya-bn__moto {
+		width: 40cqw;
+	}
+
+	.islabeya-bn__chips {
+		gap: 4px;
+	}
+
+	.islabeya-bn .islabeya-bn__chips button {
+		padding: 0 8px;
+	}
+}

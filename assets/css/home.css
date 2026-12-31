@@ -508,7 +508,10 @@ a.islabeya-card:hover,
 }
 
 .islabeya-bn--electric .islabeya-bn__status {
+	left: 14px;
+	top: 96px; /* bajo el título, como en la maqueta */
 	z-index: 3;
+	font-size: 11px;
 	width: 50cqw;
 }
 

@@ -11,7 +11,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { execFileSync } from 'node:child_process';
 
 const WCAG = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
-const SOLO_RECOGIDA = [ [ 69, 2 ], [ 49, 1 ], [ 153, 1 ] ];
+const SOLO_RECOGIDA = [ [ 151, 2 ], [ 49, 1 ], [ 153, 1 ] ];
 const PASO = ( n ) => `.islabeya-checkout-step[data-step="${ n }"]`;
 const PAGO = PASO( 3 ); // el paso Entrega (persona que recoge) siempre va antes del pago
 const sinCarga = ( page ) => page.waitForFunction( () => ! document.querySelector( '.blockUI' ), null, { timeout: 120000 } );

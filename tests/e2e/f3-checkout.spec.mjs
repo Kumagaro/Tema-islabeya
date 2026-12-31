@@ -9,8 +9,8 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const WCAG = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
-const CON_ENVIO = [ [ 39, 1 ], [ 69, 2 ], [ 49, 1 ] ]; // moto (envío), harina y congelador (recogida)
-const SOLO_RECOGIDA = [ [ 69, 2 ], [ 49, 1 ], [ 153, 1 ] ];
+const CON_ENVIO = [ [ 39, 1 ], [ 151, 2 ], [ 49, 1 ] ]; // moto (envío), porcelanato y congelador (recogida)
+const SOLO_RECOGIDA = [ [ 151, 2 ], [ 49, 1 ], [ 153, 1 ] ];
 
 async function abrirConCarrito( page, items ) {
 	for ( const [ id, cantidad ] of items ) {
@@ -509,7 +509,7 @@ test.describe( 'Tu pedido editable (con JS)', () => {
 		await expect( page.locator( '.islabeya-checkout-products__item' ) ).toHaveCount( 2, { timeout: 120000 } );
 		await sinCarga( page );
 		expect( await TOTAL( page ).innerText() ).not.toBe( antes );
-		await expect( page.locator( '.islabeya-checkout-products__name', { hasText: 'Harina' } ) ).toHaveCount( 0 );
+		await expect( page.locator( '.islabeya-checkout-products__name', { hasText: 'Porcelanato' } ) ).toHaveCount( 0 );
 		await expect( page.locator( '*:focus' ) ).toHaveClass( /islabeya-checkout-products__name/ );
 	} );
 

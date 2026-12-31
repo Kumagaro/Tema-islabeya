@@ -22,7 +22,7 @@ const creados = [];
 function crearPedido( estado, metodo = 'islabeya_test', titulo = 'Pago de prueba (solo local)' ) {
 	const salida = wp( 'eval', `
 		$o = wc_create_order();
-		foreach ( array( array( 69, 2 ), array( 49, 1 ) ) as $l ) { $o->add_product( wc_get_product( $l[0] ), $l[1] ); }
+		foreach ( array( array( 151, 2 ), array( 49, 1 ) ) as $l ) { $o->add_product( wc_get_product( $l[0] ), $l[1] ); }
 		foreach ( array( 'billing', 'shipping' ) as $t ) {
 			$o->{"set_{$t}_first_name"}( 'Zulema' ); $o->{"set_{$t}_last_name"}( 'Quintanar' );
 			$o->{"set_{$t}_address_1"}( 'Calle Secreta 123 entre A y B' ); $o->{"set_{$t}_country"}( 'CU' );
@@ -244,7 +244,7 @@ test.describe( 'pedido completo por el checkout', () => {
 	test( 'Pago de prueba llega a la tarjeta con los datos del pedido', async ( { page } ) => {
 		test.setTimeout( 400000 );
 		const sinCarga = () => page.waitForFunction( () => ! document.querySelector( '.blockUI' ), null, { timeout: 120000 } );
-		for ( const [ id, cantidad ] of [ [ 69, 2 ], [ 49, 1 ], [ 153, 1 ] ] ) {
+		for ( const [ id, cantidad ] of [ [ 151, 2 ], [ 49, 1 ], [ 153, 1 ] ] ) {
 			await page.goto( `/?add-to-cart=${ id }&quantity=${ cantidad }` );
 		}
 		await page.goto( '/checkout/' );

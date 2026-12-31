@@ -45,7 +45,7 @@ let pedido;
 
 test.beforeAll(() => {
 	const salida = wp(
-		`$o = wc_create_order(); $o->add_product( wc_get_product( 39 ), 2 ); $o->add_product( wc_get_product( 69 ), 1 );
+		`$o = wc_create_order(); $o->add_product( wc_get_product( 39 ), 2 ); $o->add_product( wc_get_product( 151 ), 1 );
 		$o->set_billing_first_name( '${PERSONAL.nombre}' ); $o->set_billing_last_name( '${PERSONAL.apellido}' );
 		$o->set_billing_email( 'Zulema.Quintanar@Example.com' ); $o->set_billing_phone( '+5351234567' );
 		$o->set_billing_address_1( '${PERSONAL.calle} 123' ); $o->set_shipping_address_1( 'Avenida Oculta 999' );

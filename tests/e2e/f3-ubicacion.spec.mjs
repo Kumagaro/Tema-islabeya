@@ -18,7 +18,7 @@ const wp = ( ...args ) => execFileSync( PHP, [ process.env.ISLABEYA_WPCLI || 'C:
 const ultimo = ( t ) => t.split( '\n' ).pop().trim();
 const CAPTURAS = process.env.ISLABEYA_CAPTURAS || '';
 
-const CON_ENVIO = [ [ 39, 1 ], [ 69, 2 ], [ 49, 1 ] ]; // moto (envío), harina y congelador (recogida)
+const CON_ENVIO = [ [ 39, 1 ], [ 151, 2 ], [ 49, 1 ] ]; // moto (envío), porcelanato y congelador (recogida)
 const PASO = ( n ) => `.islabeya-checkout-step[data-step="${ n }"]`;
 const sinCarga = ( page ) => page.waitForFunction( () => ! document.querySelector( '.blockUI' ), null, { timeout: 150000 } );
 const activo = ( page, n ) => expect( page.locator( PASO( n ) ) ).toHaveClass( /is-active/, { timeout: 150000 } );

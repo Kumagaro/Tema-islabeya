@@ -22,7 +22,7 @@ async function axeLimpio( page ) {
 }
 
 async function añadir( page ) {
-	await page.goto( '/?add-to-cart=69&quantity=2' ); // el sitio de referencia es muy lento con un carrito lleno: una sola llamada
+	await page.goto( '/?add-to-cart=151&quantity=2' ); // el sitio de referencia es muy lento con un carrito lleno: una sola llamada
 }
 
 async function abrirCajon( page, isMobile ) {

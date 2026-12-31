@@ -915,6 +915,22 @@ html {
 	border-radius: var(--islabeya-radius-md);
 }
 
+/* MONEI mide sus iframes por su cuenta y puede dejarlos diminutos, con barras de desplazamiento: la medida la pone
+   nuestra caja. */
+.islabeya-checkout-payment .payment_box .monei-card-input :is(div, iframe) {
+	width: 100% !important;
+	height: 100% !important;
+}
+
+#payment #payment-request-container :is(div, iframe) {
+	width: 100% !important;
+	height: 50px !important; /* el alto del botón, el de paymentRequestStyle del plugin */
+}
+
+#payment #payment-request-container {
+	overflow: visible;
+}
+
 .islabeya-checkout-payment .payment_box .monei-card-input.is-focused {
 	border-color: var(--islabeya-color-brand-accent);
 	box-shadow: 0 0 0 1px var(--islabeya-color-brand-accent);

@@ -759,9 +759,8 @@
 	/* ---------- Pago (T046) ---------- */
 	/**
 	 * Estilos del Card Input de MONEI (V-201): su iframe no hereda el CSS, así que el plugin lee
-	 * `wc_monei_params.cardInputStyle` cada vez que monta el componente. Se rellena con los tokens del tema
-	 * (fuente, tamaño, color, borde, radio y alto de los campos) sin tocar el plugin. Sin MONEI no hace nada.
-	 * El tema no ve nunca los datos de tarjeta: viven en el iframe de MONEI (DV-02).
+	 * `wc_monei_params.cardInputStyle` cada vez que monta el componente. Se pasa lo mínimo (alto en px, letra y
+	 * color); borde y tamaño los pone la caja (checkout.css). El tema no ve nunca los datos de tarjeta (DV-02).
 	 */
 	function estilosMonei() {
 		const params = window.wc_monei_params;
@@ -771,9 +770,8 @@
 		const css = getComputedStyle(document.documentElement);
 		const t = (nombre) =>
 			css.getPropertyValue('--islabeya-' + nombre).trim();
-		const fuente = t('font-body');
 		// MONEI da a número, fecha y CVC anchos fijos según la letra y, si no caben los tres, esconde el CVC fuera de la
-		// caja. Anchos de pantalla medidos para cada letra. Sin relleno ni borde dentro del iframe: los pone la caja.
+		// caja. Anchos de pantalla medidos para cada letra.
 		const ancho = window.innerWidth;
 		let letra = '15px';
 		if (ancho < 360) {
@@ -785,21 +783,9 @@
 		}
 		params.cardInputStyle = {
 			...params.cardInputStyle,
-			base: {
-				height: `calc(${t('control-height')} - 3px)`,
-				fontFamily: fuente,
-				fontSize: letra,
-				color: t('color-text'),
-			},
-			input: {
-				background: 'none',
-				fontFamily: fuente,
-				fontSize: letra,
-				color: t('color-text'),
-			},
-			invalid: {
-				color: t('color-error'),
-			},
+			base: { height: '45px', fontSize: letra, color: t('color-text') },
+			input: { background: 'none', fontSize: letra },
+			invalid: { color: t('color-error') },
 		};
 	}
 

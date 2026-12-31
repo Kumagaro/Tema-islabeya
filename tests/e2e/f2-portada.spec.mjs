@@ -1,6 +1,6 @@
 /**
  * F2: portada (T034). axe-core con y sin sesión, un solo <h1> (RF-204.CA2), movimiento reducido (P-035, RNF-207)
- * y control de pausa (DV-05). Con sesión: ISLABEYA_REF_USER e ISLABEYA_REF_PASS.
+ * y giro automático (DV-05). Con sesión: ISLABEYA_REF_USER e ISLABEYA_REF_PASS.
  *
  * @see RF-204 a RF-210, DV-05, DT-19
  */
@@ -53,12 +53,12 @@ test( 'P-035: con movimiento reducido no se mueve nada', async ( { page } ) => {
 	expect( await rail.evaluate( ( el ) => el.scrollLeft ) ).toBe( scroll );
 } );
 
-test( 'banners: giran solos con pausa, los puntos pasan y el modelo cambia precio y enlace', async ( { page } ) => {
+test( 'banners: giran solos sin botón de pausa, los puntos pasan y el modelo cambia precio y enlace', async ( { page } ) => {
 	await abrir( page );
 	const track = page.locator( '.islabeya-hero__track' );
-	const pausa = page.locator( '.islabeya-hero .islabeya-motion-toggle' );
+	await expect( page.locator( '.islabeya-motion-toggle' ) ).toHaveCount( 0 );
 	await expect.poll( () => track.evaluate( ( el ) => el.scrollLeft ), { timeout: 20000 } ).toBeGreaterThan( 0 );
-	await pausa.click();
+	await page.emulateMedia( { reducedMotion: 'reduce' } ); // Para el giro mientras se comprueba lo demás.
 	await page.locator( '.islabeya-hero__dot' ).first().click();
 	await expect.poll( () => track.evaluate( ( el ) => el.scrollLeft ) ).toBe( 0 );
 	const chips = page.locator( '.islabeya-bn--motos [data-moto]' );

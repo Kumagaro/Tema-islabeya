@@ -2,7 +2,7 @@
 /**
  * Portada: marquesina de marcas (REF: <!-- MARCAS -->). Hasta 12 huecos del Personalizador.
  * La lista se repite para el bucle continuo; las copias van ocultas a los lectores de pantalla.
- * Pausa con el ratón, el foco o el botón, y sin movimiento con prefers-reduced-motion (marquee.js, DV-05).
+ * Pausa con el ratón o el foco, y sin movimiento con prefers-reduced-motion (marquee.js, DV-05).
  *
  * @see RF-209, DV-05, T034
  *
@@ -28,10 +28,6 @@ if ( ! $islabeya_brands ) {
 <section class="islabeya-brands" aria-labelledby="islabeya-h-brands">
 	<div class="islabeya-brands__head">
 		<h2 id="islabeya-h-brands" class="islabeya-home-h2"><?php esc_html_e( 'Marcas', 'temaislabeya' ); ?> <strong><?php esc_html_e( 'colaboradoras', 'temaislabeya' ); ?></strong></h2>
-		<button type="button" class="islabeya-motion-toggle islabeya-motion-toggle--light" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>" hidden>
-			<?php islabeya_icon( 'pause', 'islabeya-motion-toggle__pause' ); ?>
-			<?php islabeya_icon( 'play', 'islabeya-motion-toggle__play' ); ?>
-		</button>
 	</div>
 	<div class="islabeya-mq" data-islabeya-marquee>
 		<div class="islabeya-mq__track">

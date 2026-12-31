@@ -2,7 +2,7 @@
  * Filas desplazables de la portada (RF-206, RF-207, DV-05): categorías y carruseles "Ofertas en…".
  * - Flechas en escritorio (puntero fino) solo si la fila no cabe; se desactivan en los extremos.
  * - Los carruseles con data-islabeya-auto avanzan una tarjeta cada 3,5 s y vuelven al principio al final.
- *   Se paran con el ratón encima, el foco dentro, un toque, el botón de pausa y con prefers-reduced-motion.
+ *   Se paran con el ratón encima, el foco dentro, un toque y con prefers-reduced-motion.
  * Sin JS, desplazamiento nativo. Sin sondeos: un temporizador por carrusel (DT-03).
  */
 (function () {
@@ -51,13 +51,11 @@
 		if (!('islabeyaAuto' in box.dataset)) {
 			return;
 		}
-		const toggle = box.querySelector('.islabeya-motion-toggle');
-		let paused = false;
 		let hold = false;
 		let timer = 0;
 		const schedule = () => {
 			clearInterval(timer);
-			if (paused || hold || reduced.matches) {
+			if (hold || reduced.matches) {
 				return;
 			}
 			timer = setInterval(() => {
@@ -99,14 +97,6 @@
 			{ passive: true }
 		);
 		reduced.addEventListener('change', schedule);
-		if (toggle && window.islabeyaMotionToggle) {
-			toggle.hidden = false;
-			window.islabeyaMotionToggle(toggle, (p) => {
-				paused = p;
-				schedule();
-			});
-		} else {
-			schedule();
-		}
+		schedule();
 	});
 })();

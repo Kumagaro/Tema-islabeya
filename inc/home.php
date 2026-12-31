@@ -137,13 +137,5 @@ function islabeya_enqueue_home() {
 	foreach ( array( 'hero', 'rails', 'marquee' ) as $script ) {
 		wp_enqueue_script( 'islabeya-' . $script, $uri . "/assets/js/{$script}.js", array( 'islabeya-core' ), islabeya_asset_version( "assets/js/{$script}.js" ), $defer );
 	}
-	wp_localize_script(
-		'islabeya-hero',
-		'islabeyaMotion',
-		array(
-			'pause' => __( 'Pausar el movimiento', 'temaislabeya' ),
-			'play'  => __( 'Reanudar el movimiento', 'temaislabeya' ),
-		)
-	);
 }
 add_action( 'wp_enqueue_scripts', 'islabeya_enqueue_home', 20 );

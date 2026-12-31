@@ -62,49 +62,6 @@ a.islabeya-card:hover,
 	transform: translateY(-2px);
 }
 
-/* Botón de pausa (DV-05): discreto, con el estilo de las flechas de la REF y área táctil de 44 px. */
-.islabeya-motion-toggle {
-	position: relative;
-	display: inline-flex;
-	flex: none;
-	align-items: center;
-	justify-content: center;
-	width: 28px;
-	height: 28px;
-	padding: 0;
-	border: 1px solid rgba(var(--islabeya-rgb-white), 0.35);
-	border-radius: 50%;
-	background: rgba(var(--islabeya-rgb-white), 0.14);
-	color: var(--islabeya-color-on-brand);
-	font-size: 11px;
-	cursor: pointer;
-}
-
-.islabeya-motion-toggle::after {
-	content: "";
-	position: absolute;
-	inset: -8px;
-}
-
-.islabeya-motion-toggle--light {
-	border-color: var(--islabeya-color-brand-dark);
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-brand-dark);
-}
-
-.islabeya-motion-toggle .islabeya-icon {
-	height: 1em;
-}
-
-.islabeya-motion-toggle__play,
-.islabeya-motion-toggle[data-paused="true"] .islabeya-motion-toggle__pause {
-	display: none;
-}
-
-.islabeya-motion-toggle[data-paused="true"] .islabeya-motion-toggle__play {
-	display: block;
-}
-
 .islabeya-home [hidden],
 .islabeya-hero [hidden] {
 	display: none !important;
@@ -198,13 +155,6 @@ a.islabeya-card:hover,
 		align-items: center;
 		justify-content: center;
 	}
-}
-
-.islabeya-hero__controls .islabeya-motion-toggle {
-	border-color: rgba(var(--islabeya-rgb-brand-dark), 0.25);
-	margin-left: 10px;
-	background: rgba(var(--islabeya-rgb-brand-dark), 0.08);
-	color: var(--islabeya-color-brand-dark);
 }
 
 /* El panel de beneficios solapa 48 px por debajo. */
@@ -1198,22 +1148,9 @@ a.islabeya-card:hover,
 	gap: 18px;
 }
 
-/* Tres columnas para que el título quede centrado como en la REF y la pausa (DV-05) vaya a su derecha. */
+/* Título centrado como en la REF. */
 .islabeya-brands__head {
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
-	align-items: center;
-	gap: 12px;
 	text-align: center;
-}
-
-.islabeya-brands__head .islabeya-home-h2 {
-	grid-column: 2;
-}
-
-.islabeya-brands__head .islabeya-motion-toggle {
-	justify-self: start;
-	margin-block: -4px; /* que no aumente la altura de la fila del título */
 }
 
 .islabeya-mq {
@@ -1235,9 +1172,14 @@ a.islabeya-card:hover,
 }
 
 .islabeya-mq:hover .islabeya-mq__track,
-.islabeya-mq:focus-within .islabeya-mq__track,
-.islabeya-mq.is-paused .islabeya-mq__track {
+.islabeya-mq:focus-within .islabeya-mq__track {
 	animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-mq__track {
+		animation: none;
+	}
 }
 
 .islabeya-mq__set {
@@ -1709,19 +1651,8 @@ a.islabeya-card:hover,
 	}
 
 	.islabeya-rail__head {
-		gap: 4px; /* hueco de la pausa (DV-05): con 8 px "Ofertas en motos" ya no cabe en una línea */
+		gap: 4px; /* con 8 px "Ofertas en motos" ya no cabe en una línea */
 		min-height: 0;
-	}
-
-	/* Botón de pausa más pequeño para que el título quepa en una línea, como en la REF (área táctil igual). */
-	.islabeya-rail .islabeya-motion-toggle {
-		width: 24px;
-		height: 24px;
-		font-size: 10px;
-	}
-
-	.islabeya-motion-toggle::after {
-		inset: -10px;
 	}
 
 	.islabeya-rail__title-row {
@@ -1914,12 +1845,6 @@ a.islabeya-card:hover,
 
 .islabeya-hero--camp .islabeya-hero__dot[aria-current="true"] span {
 	background: var(--islabeya-color-surface);
-}
-
-.islabeya-hero--camp .islabeya-motion-toggle {
-	border-color: rgba(var(--islabeya-rgb-white), 0.4);
-	background: rgba(0, 0, 0, 0.35);
-	color: var(--islabeya-color-on-brand);
 }
 
 @media (max-width: 699px) {

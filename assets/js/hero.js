@@ -1,38 +1,14 @@
 /**
  * Carrusel principal de la portada (RF-204, DV-05) y sus tres banners.
  * - Se desliza con el dedo (scroll-snap), los puntos o las flechas. Gira solo cada 6 s, en bucle, y se para con el
- *   ratón encima, el foco de teclado dentro, el dedo encima, la pestaña oculta, fuera de pantalla, con el botón de
- *   pausa y siempre con prefers-reduced-motion.
+ *   ratón encima, el foco de teclado dentro, el dedo encima, la pestaña oculta, fuera de pantalla y siempre con
+ *   prefers-reduced-motion.
  * - Las diapositivas ocultas no reciben foco (inert, con alternativa de tabindex).
- * Expone window.islabeyaMotionToggle para los carruseles de ofertas y la marquesina (mismo botón de pausa).
  */
 (function () {
 	'use strict';
 
-	const cfg = window.islabeyaMotion || {
-		pause: 'Pausar el movimiento',
-		play: 'Reanudar el movimiento',
-	};
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-	/**
-	 * Botón de pausa común: cambia su nombre e icono y avisa con onChange(paused).
-	 *
-	 * @param {HTMLElement}               button   Botón .islabeya-motion-toggle.
-	 * @param {(paused: boolean) => void} onChange Recibe true al pausar.
-	 */
-	function motionToggle(button, onChange) {
-		const set = (paused) => {
-			button.dataset.paused = paused ? 'true' : 'false';
-			button.setAttribute('aria-label', paused ? cfg.play : cfg.pause);
-			onChange(paused);
-		};
-		button.addEventListener('click', () =>
-			set(button.dataset.paused !== 'true')
-		);
-		set(reduced.matches);
-	}
-	window.islabeyaMotionToggle = motionToggle;
 
 	function setInert(el, off) {
 		el.inert = off;
@@ -55,7 +31,6 @@
 		const dots = [...hero.querySelectorAll('.islabeya-hero__dot')];
 		let current = 0;
 		let timer = 0;
-		let paused = false;
 		let hover = false;
 		let focus = false;
 		let touch = false;
@@ -139,7 +114,7 @@
 		const schedule = () => {
 			clearInterval(timer);
 			const held = hover || focus || touch || !seen || document.hidden;
-			if (!paused && !held && !reduced.matches) {
+			if (!held && !reduced.matches) {
 				timer = setInterval(() => go(current + 1), 6000);
 			}
 		};
@@ -221,10 +196,7 @@
 		document.addEventListener('visibilitychange', schedule);
 		reduced.addEventListener('change', schedule);
 		mark(0);
-		motionToggle(controls.querySelector('.islabeya-motion-toggle'), (p) => {
-			paused = p;
-			schedule();
-		});
+		schedule();
 	});
 
 	// ---------- Banner de motos: elegir modelo cambia foto, precio y enlace ----------

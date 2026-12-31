@@ -2,7 +2,7 @@
 /**
  * Portada: carrusel "Ofertas en {categoría}" (REF: <!-- CARRUSELES + BANNERS -->).
  * Args: 'n' (hueco del Personalizador, 1 a 5). Sin productos, no se pinta.
- * Flechas en escritorio, avance automático tarjeta a tarjeta y pausa (rails.js, DV-05). Sin JS, desplazamiento nativo.
+ * Flechas en escritorio, avance automático tarjeta a tarjeta (rails.js, DV-05). Sin JS, desplazamiento nativo.
  *
  * @see RF-207, DV-05, T034
  *
@@ -32,10 +32,6 @@ $islabeya_id    = 'islabeya-rail-' . $islabeya_n;
 		<div class="islabeya-rail__nav">
 			<button type="button" class="islabeya-rail__arrow" data-islabeya-scroll="-1" aria-label="<?php esc_attr_e( 'Anteriores', 'temaislabeya' ); ?>" hidden><?php islabeya_icon( 'chevron-left' ); ?></button>
 			<button type="button" class="islabeya-rail__arrow" data-islabeya-scroll="1" aria-label="<?php esc_attr_e( 'Siguientes', 'temaislabeya' ); ?>" hidden><?php islabeya_icon( 'chevron-right' ); ?></button>
-			<button type="button" class="islabeya-motion-toggle islabeya-motion-toggle--light" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>" hidden>
-				<?php islabeya_icon( 'pause', 'islabeya-motion-toggle__pause' ); ?>
-				<?php islabeya_icon( 'play', 'islabeya-motion-toggle__play' ); ?>
-			</button>
 		</div>
 	</div>
 	<ul class="islabeya-rail__track" data-islabeya-scroller-track>

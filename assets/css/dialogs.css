@@ -126,14 +126,22 @@
 	transform: translateX(-50%);
 }
 
-.islabeya-toast--error {
+.islabeya-toast--largo {
 	align-items: flex-start;
 	width: min(420px, calc(100% - 32px));
-	background: var(--islabeya-color-error-text);
 	white-space: pre-line;
 }
 
-.islabeya-toast--error .islabeya-toast__text {
+.islabeya-toast--error {
+	background: var(--islabeya-color-error-text);
+}
+
+.islabeya-toast__text a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.islabeya-toast--largo .islabeya-toast__text {
 	flex: 1;
 	overflow: visible;
 	overflow-wrap: anywhere;

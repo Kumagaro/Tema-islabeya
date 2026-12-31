@@ -89,6 +89,16 @@ function islabeya_print_toast_region() {
 	echo '</template>';
 }
 add_action( 'wp_footer', 'islabeya_print_toast_region', 5 );
+
+/**
+ * Las páginas que no pintan avisos (portada, páginas de texto) sacan aquí los pendientes tras una redirección.
+ */
+function islabeya_print_pending_notices() {
+	if ( function_exists( 'wc_print_notices' ) && WC()->session ) {
+		wc_print_notices();
+	}
+}
+add_action( 'wp_footer', 'islabeya_print_pending_notices', 1 );
 remove_action( 'wp_footer', 'woocommerce_demo_store' ); // Ningún aviso de WooCommerce a la vista (decisión del dueño).
 
 /**

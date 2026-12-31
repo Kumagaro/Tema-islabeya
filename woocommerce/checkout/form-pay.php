@@ -49,8 +49,8 @@ $islabeya_button = sprintf( __( 'Pagar %s', 'temaislabeya' ), html_entity_decode
 							);
 						}
 					} else {
-						echo '<li>';
-						wc_print_notice( apply_filters( 'woocommerce_no_available_payment_methods_message', esc_html__( 'Sorry, it seems that there are no available payment methods for your location. Please contact us if you require assistance or wish to make alternate arrangements.', 'woocommerce' ) ), 'notice' ); // phpcs:ignore WooCommerce.Commenting.CommentHooks.MissingHookComment
+						echo '<li class="islabeya-pay__none">';
+						echo wp_kses_post( apply_filters( 'woocommerce_no_available_payment_methods_message', esc_html__( 'Sorry, it seems that there are no available payment methods for your location. Please contact us if you require assistance or wish to make alternate arrangements.', 'woocommerce' ) ) ); // phpcs:ignore WooCommerce.Commenting.CommentHooks.MissingHookComment
 						echo '</li>';
 					}
 					?>

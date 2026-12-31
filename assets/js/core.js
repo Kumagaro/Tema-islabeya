@@ -3,8 +3,8 @@
  *
  * - openDialog(el, opener): muestra el diálogo, atrapa el foco, cierra con Escape y
  *   devuelve una promesa con el "value" del botón pulsado ("" si se cancela).
- * - toast(message, error): aviso breve de 2,4 s en la región role="status" (REF: AVISO); el de error se queda
- *   hasta cerrarlo.
+ * - toast(message, kind): aviso breve de 2,4 s en la región role="status" (REF: AVISO). message: texto o nodos.
+ *   kind 'aviso' (WooCommerce): en varias líneas, 8 s y con cerrar; 'error': igual, pero se queda hasta cerrarlo.
  * - inertOutside(keep): deja inactivo todo lo que no está en "keep" y devuelve la función
  *   que lo restaura. Usa `inert` o, si el navegador no lo tiene (Safari iOS < 15.5),
  *   aria-hidden y tabindex="-1" (RNF-203). Admite capas apiladas (carrito + diálogo).
@@ -142,7 +142,7 @@
 		layer.resolve(value || '');
 	}
 
-	function toast(message, error) {
+	function toast(message, kind) {
 		const region = document.getElementById('islabeya-toast-region');
 		if (!region) {
 			return;
@@ -150,20 +150,24 @@
 		const icon = document.getElementById('islabeya-toast-icon');
 		clearTimeout(toastTimer);
 		const box = document.createElement('div');
-		box.className = error
-			? 'islabeya-toast islabeya-toast--error'
-			: 'islabeya-toast';
+		box.className = 'islabeya-toast';
 		if (icon) {
 			box.appendChild(icon.content.cloneNode(true));
 		}
 		const text = document.createElement('span');
 		text.className = 'islabeya-toast__text';
-		text.textContent = message;
+		text.append(...[message].flat());
 		box.appendChild(text);
 		region.replaceChildren(box);
-		if (!error) {
+		if (!kind) {
 			toastTimer = setTimeout(() => region.replaceChildren(), TOAST_MS);
 			return;
+		}
+		box.classList.add('islabeya-toast--largo');
+		if (kind === 'error') {
+			box.classList.add('islabeya-toast--error');
+		} else {
+			toastTimer = setTimeout(() => region.replaceChildren(), 8000);
 		}
 		const close = document.createElement('button');
 		close.type = 'button';
@@ -268,10 +272,20 @@
 		document.querySelectorAll('.is-busy').forEach((el) => busy(el, false));
 	});
 
-	// Ninguna caja de WooCommerce a la vista: sus errores (de PHP o inyectados por WooCommerce o MONEI) salen como
-	// aviso del tema. Los del checkout por pasos los recoge antes checkout-pasos.js, junto a cada campo.
-	function errorsToToast() {
-		const texts = new Set();
+	// Ninguna caja de WooCommerce a la vista: sus avisos (de PHP o inyectados por WooCommerce o MONEI) salen como
+	// aviso del tema. Los errores del checkout por pasos los recoge antes checkout-pasos.js, junto a cada campo.
+	const NOTICES = '.woocommerce-error, .islabeya-aviso';
+	function noticesToToast() {
+		const parts = [];
+		document.querySelectorAll('.islabeya-aviso').forEach((box) => {
+			parts.push(...(parts.length ? ['\n'] : []), ...box.childNodes);
+			box.remove();
+		});
+		if (parts.length) {
+			toast(parts, 'aviso');
+		}
+		// Van después: un error no lo puede tapar otro aviso.
+		const errors = new Set();
 		document.querySelectorAll('.woocommerce-error').forEach((box) => {
 			const copy = box.cloneNode(true);
 			copy.querySelectorAll('.button, .wc-forward').forEach((el) =>
@@ -279,33 +293,31 @@
 			);
 			const items = copy.querySelectorAll('li');
 			(items.length ? [...items] : [copy]).forEach((item) =>
-				texts.add(item.textContent.trim())
+				errors.add(item.textContent.trim())
 			);
 			box.remove();
 		});
-		texts.delete('');
-		if (texts.size) {
-			toast([...texts].join('\n'), true);
+		errors.delete('');
+		if (errors.size) {
+			toast([...errors].join('\n'), 'error');
 		}
 	}
-	// Va antes que los errores: un error no lo puede tapar el «añadido».
-	if (document.querySelector('[data-islabeya-added]')) {
-		toast(window.islabeyaCoreCfg?.added || '');
-	}
 	if (document.getElementById('islabeya-toast-region')) {
-		errorsToToast();
+		if (document.querySelector('[data-islabeya-added]')) {
+			toast(window.islabeyaCoreCfg?.added || '');
+		}
+		noticesToToast();
 		new MutationObserver((records) => {
 			if (
 				records.some((r) =>
 					[...r.addedNodes].some(
 						(n) =>
 							n.nodeType === 1 &&
-							(n.matches('.woocommerce-error') ||
-								n.querySelector('.woocommerce-error'))
+							(n.matches(NOTICES) || n.querySelector(NOTICES))
 					)
 				)
 			) {
-				errorsToToast();
+				noticesToToast();
 			}
 		}).observe(document.body, { childList: true, subtree: true });
 	}

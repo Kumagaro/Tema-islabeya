@@ -149,6 +149,9 @@ function islabeya_enqueue_cart() {
 	if ( ! islabeya_uses_site_chrome() || ! function_exists( 'WC' ) ) {
 		return;
 	}
+	// El cart.js de WooCommerce dejaba «Actualizar carrito» siempre deshabilitado (la línea no es .cart_item) y su AJAX
+	// no refresca nuestro subtotal: el formulario se envía normal y la página de destino avisa.
+	wp_dequeue_script( 'wc-cart' );
 	$uri = get_template_directory_uri();
 	wp_enqueue_style( 'islabeya-cart', $uri . '/assets/css/cart.css', array( 'islabeya-header' ), islabeya_asset_version( 'assets/css/cart.css' ) );
 	wp_enqueue_script(

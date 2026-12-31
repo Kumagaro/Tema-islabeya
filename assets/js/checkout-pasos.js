@@ -651,6 +651,8 @@
 							.removeClass('is-error')
 							.addClass('is-success');
 						$input.val('');
+						// Aviso del tema: el recálculo rehace la caja y se lleva el mensaje.
+						window.islabeyaCore.toast('¡Cupón aplicado!');
 					} else {
 						let errorMsg = 'El cupón no es válido.';
 						const match = String(response).match(
@@ -699,7 +701,7 @@
 					success() {
 						$(document.body).trigger('update_checkout');
 						$(document.body).one('updated_checkout', () => {
-							anuncio.textContent = T.couponRemoved;
+							window.islabeyaCore.toast(T.couponRemoved);
 						});
 					},
 					error() {

@@ -94,7 +94,7 @@
 	color: var(--islabeya-color-text-secondary);
 }
 
-/* Botón "Filtros": solo en móvil y con JS (sin JS el panel ya está en la página). */
+/* Botón "Filtros": solo en móvil y tablet y con JS (sin JS el panel ya está en la página). */
 .islabeya-fbtn {
 	display: none;
 }
@@ -406,8 +406,10 @@
 	.islabeya-grid .islabeya-pcard__media {
 		height: 180px;
 	}
+}
 
-	/* La REF lleva un elemento vacío (.ib-fback) como primer hijo: suma un hueco de 24 px antes del panel. */
+/* La REF lleva un elemento vacío (.ib-fback) como primer hijo: suma un hueco de 24 px antes del panel lateral. */
+@media (min-width: 1200px) {
 	.islabeya-listing__body::before {
 		content: "";
 	}
@@ -517,6 +519,69 @@
 	line-height: 1.5;
 }
 
+/* ---------- Filtros en móvil y tablet: botón que abre el panel ---------- */
+@media (max-width: 1199px) {
+	/* Sin JS no hay botón: el panel está abierto encima de la rejilla. */
+	.islabeya-js .islabeya-fbtn {
+		display: flex;
+		grid-area: f;
+		align-items: center;
+		justify-content: center;
+		justify-self: end;
+		box-sizing: border-box;
+		width: 38px;
+		height: 38px;
+		padding: 0;
+		border: 1.5px solid var(--islabeya-color-border-strong);
+		border-radius: var(--islabeya-radius-md);
+		background: var(--islabeya-color-surface);
+		color: var(--islabeya-color-brand-dark);
+		cursor: pointer;
+	}
+
+	.islabeya-fbtn__icon {
+		width: 18px;
+		height: 15px;
+	}
+
+	.islabeya-js .islabeya-filters {
+		position: fixed;
+		top: calc(var(--islabeya-header-h, 76px) + var(--islabeya-listbar-h, 110px) + 6px);
+		right: 16px;
+		left: auto;
+		z-index: 71;
+		flex: none;
+		width: min(300px, calc(100vw - 32px));
+		max-height: min(62vh, 520px);
+		margin: 0;
+		padding: 16px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border: 1px solid var(--islabeya-color-border);
+		box-shadow: var(--islabeya-shadow-popover);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-8px) scale(0.97);
+		transform-origin: top right;
+		transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
+	}
+
+	.islabeya-js .islabeya-filters[data-open="true"] {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: none;
+		transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+	}
+
+	.islabeya-fback {
+		position: fixed;
+		inset: 0;
+		z-index: 70;
+	}
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 699px) {
 	.islabeya-listing {
@@ -588,66 +653,6 @@
 	.islabeya-sort__chev {
 		width: 12px;
 		height: 11px;
-	}
-
-	/* Sin JS no hay botón: el panel está abierto encima de la rejilla. */
-	.islabeya-js .islabeya-fbtn {
-		display: flex;
-		grid-area: f;
-		align-items: center;
-		justify-content: center;
-		justify-self: end;
-		box-sizing: border-box;
-		width: 38px;
-		height: 38px;
-		padding: 0;
-		border: 1.5px solid var(--islabeya-color-border-strong);
-		border-radius: var(--islabeya-radius-md);
-		background: var(--islabeya-color-surface);
-		color: var(--islabeya-color-brand-dark);
-		cursor: pointer;
-	}
-
-	.islabeya-fbtn__icon {
-		width: 18px;
-		height: 15px;
-	}
-
-	.islabeya-js .islabeya-filters {
-		position: fixed;
-		top: calc(var(--islabeya-header-h, 76px) + var(--islabeya-listbar-h, 110px) + 6px);
-		right: 16px;
-		left: auto;
-		z-index: 71;
-		flex: none;
-		width: min(300px, calc(100vw - 32px));
-		max-height: min(62vh, 520px);
-		margin: 0;
-		padding: 16px;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		border: 1px solid var(--islabeya-color-border);
-		box-shadow: var(--islabeya-shadow-popover);
-		opacity: 0;
-		visibility: hidden;
-		pointer-events: none;
-		transform: translateY(-8px) scale(0.97);
-		transform-origin: top right;
-		transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
-	}
-
-	.islabeya-js .islabeya-filters[data-open="true"] {
-		opacity: 1;
-		visibility: visible;
-		pointer-events: auto;
-		transform: none;
-		transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
-	}
-
-	.islabeya-fback {
-		position: fixed;
-		inset: 0;
-		z-index: 70;
 	}
 
 	.islabeya-grid {

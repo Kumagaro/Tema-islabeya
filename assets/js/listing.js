@@ -1,5 +1,5 @@
 /**
- * Listados: altura de la barra fija, panel de filtros flotante en móvil, cierre del menú de orden y
+ * Listados: altura de la barra fija, panel de filtros flotante en móvil y tablet, cierre del menú de orden y
  * aplicación inmediata de las casillas. Sin JS todo funciona con enlaces y formularios GET (RF-213.CA1).
  *
  * @see RF-213, T036
@@ -39,7 +39,7 @@
 		}
 	};
 
-	// ---------- Panel de filtros (móvil) ----------
+	// ---------- Panel de filtros (móvil y tablet) ----------
 	const isOpen = () => panel && panel.dataset.open === 'true';
 	const setOpen = (open, returnFocus) => {
 		if (!panel || !toggle) {
@@ -89,7 +89,7 @@
 	});
 
 	// Si se pasa a escritorio con el panel abierto, se cierra (allí está siempre a la vista).
-	const desktop = window.matchMedia('(min-width: 700px)');
+	const desktop = window.matchMedia('(min-width: 1200px)');
 	desktop.addEventListener('change', () => {
 		if (desktop.matches) {
 			setOpen(false, false);

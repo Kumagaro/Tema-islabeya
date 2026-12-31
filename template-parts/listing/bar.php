@@ -1,6 +1,6 @@
 <?php
 /**
- * Barra fija del listado (REF: #ib-listbar): migas, título, número de productos, botón "Filtros" (móvil, con JS)
+ * Barra fija del listado (REF: #ib-listbar): migas, título, número de productos, botón "Filtros" (móvil y tablet, con JS)
  * y "Ordenar por". El orden es un <details> con enlaces: funciona sin JS (RF-213.CA1).
  *
  * @see RF-213, T036

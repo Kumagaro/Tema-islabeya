@@ -4,7 +4,7 @@
  * con subcategorías (DV-11), "Marcas" y "Precio" (DV-21). Los números son del listado actual (ACLARAR-126).
  *
  * Sin JS: el panel está abierto en la página, las casillas se aplican con el botón "Aplicar" y las filas son
- * enlaces. Con JS, en móvil es un panel flotante que abre el botón "Filtros" (listing.js).
+ * enlaces. Con JS, en móvil y tablet es un panel flotante que abre el botón "Filtros" (listing.js).
  *
  * @see RF-213, DT-10, DV-11, DV-21, T036
  *

@@ -37,6 +37,13 @@
 		core.openDialog(drawer, link);
 	});
 
+	// Página del carrito: WooCommerce envía el formulario por AJAX (core.js no lo ve).
+	$(document).on('submit', '.woocommerce-cart-form', (e) => {
+		const button = e.originalEvent?.submitter;
+		core.busy(button, true);
+		$(document).one('ajaxComplete', () => core.busy(button, false));
+	});
+
 	// ---------- Contrato islabeya_cart_update ----------
 	const applyFragments = (fragments) => {
 		Object.keys(fragments || {}).forEach((sel) =>

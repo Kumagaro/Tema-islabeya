@@ -161,10 +161,14 @@
 
 /* ---------- Procesando (desviación pedida por el aprobador: la REF no tiene spinner) ---------- */
 /* El texto conserva su ancho: se oculta sin quitarlo y el anillo ocupa su centro. */
+/* Sin peso: un botón que ya está en absoluto (el de los banners) no debe moverse al ocuparse. */
+:where(.is-busy, .ajax_add_to_cart.loading, .islabeya-btn[aria-busy="true"]) {
+	position: relative;
+}
+
 .is-busy,
 .ajax_add_to_cart.loading,
 .islabeya-btn[aria-busy="true"] {
-	position: relative;
 	cursor: not-allowed !important;
 	opacity: 0.6;
 	-webkit-text-fill-color: transparent;

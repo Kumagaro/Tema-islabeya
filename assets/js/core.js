@@ -214,6 +214,34 @@
 		}, 0);
 	});
 
+	// Botones-enlace que cambian de página. En window: corre después de quien cancele el clic. Fuera quedan otra
+	// pestaña, descargas, anclas y lo que no es http.
+	window.addEventListener('click', (event) => {
+		const link = event.target.closest(
+			'a.islabeya-btn, a.button, a.islabeya-bn__cta, a.islabeya-logout, a.islabeya-cart__del'
+		);
+		const href = link?.getAttribute('href');
+		if (
+			!href ||
+			event.defaultPrevented ||
+			event.button ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.shiftKey ||
+			event.altKey ||
+			link.target === '_blank' ||
+			link.hasAttribute('download') ||
+			href.startsWith('#') ||
+			href.includes('download_file=') ||
+			!/^https?:$/.test(link.protocol)
+		) {
+			return;
+		}
+		busy(link, true);
+		// Si la navegación no llega a ocurrir (parada o fallida), el botón vuelve.
+		setTimeout(busy, 20000, link, false);
+	});
+
 	// Al volver atrás (bfcache) la página reaparece tal como quedó: se restauran los botones.
 	window.addEventListener('pageshow', (event) => {
 		if (!event.persisted) {

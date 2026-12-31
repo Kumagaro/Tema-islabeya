@@ -288,6 +288,10 @@
 			toast([...texts].join('\n'), true);
 		}
 	}
+	// Va antes que los errores: un error no lo puede tapar el «añadido».
+	if (document.querySelector('[data-islabeya-added]')) {
+		toast(window.islabeyaCoreCfg?.added || '');
+	}
 	if (document.getElementById('islabeya-toast-region')) {
 		errorsToToast();
 		new MutationObserver((records) => {
@@ -304,9 +308,6 @@
 				errorsToToast();
 			}
 		}).observe(document.body, { childList: true, subtree: true });
-	}
-	if (document.querySelector('[data-islabeya-added]')) {
-		toast(window.islabeyaCoreCfg?.added || '');
 	}
 
 	document.addEventListener('click', (event) => {

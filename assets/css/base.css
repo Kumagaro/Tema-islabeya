@@ -528,3 +528,13 @@ input[type="range"]:focus-visible {
 	outline: 2px solid var(--islabeya-color-brand-accent);
 	outline-offset: 2px;
 }
+
+/* Ninguna caja de aviso de WooCommerce a la vista (decisión del dueño). Con JS los errores salen como aviso del tema (core.js). */
+.woocommerce-message,
+.woocommerce-info,
+.woocommerce-store-notice,
+.wc-block-components-notice-banner.is-success,
+.wc-block-components-notice-banner.is-info,
+.islabeya-js .woocommerce-error {
+	display: none !important;
+}

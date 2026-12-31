@@ -468,7 +468,7 @@ test.describe( 'sin JavaScript', () => {
 		await expect( page.locator( '#islabeya_ack_recogida' ) ).toBeVisible();
 		await expect( page.locator( '.islabeya-checkout-products__item .islabeya-forma' ) ).toHaveCount( 3 );
 		await page.locator( '#place_order' ).click();
-		await expect( page.locator( '.woocommerce-error li' ).first() ).toBeVisible( { timeout: 150000 } );
-		await expect( page.locator( '.woocommerce-error' ) ).toContainText( 'Marca la casilla para confirmar que recogerás estos productos en la tienda' );
+		await expect( page.locator( '.islabeya-toast--error' ) ).toBeVisible( { timeout: 150000 } );
+		await expect( page.locator( '.islabeya-toast--error' ) ).toContainText( 'Marca la casilla para confirmar que recogerás estos productos en la tienda' );
 	} );
 } );

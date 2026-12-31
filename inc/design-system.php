@@ -89,6 +89,7 @@ function islabeya_print_toast_region() {
 	echo '</template>';
 }
 add_action( 'wp_footer', 'islabeya_print_toast_region', 5 );
+remove_action( 'wp_footer', 'woocommerce_demo_store' ); // Ningún aviso de WooCommerce a la vista (decisión del dueño).
 
 /**
  * Imprime un icono del sprite (glifos de Font Awesome 6.5.2 Free usados por la REF).

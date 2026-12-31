@@ -3,7 +3,8 @@
  *
  * - openDialog(el, opener): muestra el diálogo, atrapa el foco, cierra con Escape y
  *   devuelve una promesa con el "value" del botón pulsado ("" si se cancela).
- * - toast(message): aviso breve de 2,4 s en la región role="status" (REF: AVISO).
+ * - toast(message, error): aviso breve de 2,4 s en la región role="status" (REF: AVISO); el de error se queda
+ *   hasta cerrarlo.
  * - inertOutside(keep): deja inactivo todo lo que no está en "keep" y devuelve la función
  *   que lo restaura. Usa `inert` o, si el navegador no lo tiene (Safari iOS < 15.5),
  *   aria-hidden y tabindex="-1" (RNF-203). Admite capas apiladas (carrito + diálogo).
@@ -141,7 +142,7 @@
 		layer.resolve(value || '');
 	}
 
-	function toast(message) {
+	function toast(message, error) {
 		const region = document.getElementById('islabeya-toast-region');
 		if (!region) {
 			return;
@@ -149,7 +150,9 @@
 		const icon = document.getElementById('islabeya-toast-icon');
 		clearTimeout(toastTimer);
 		const box = document.createElement('div');
-		box.className = 'islabeya-toast';
+		box.className = error
+			? 'islabeya-toast islabeya-toast--error'
+			: 'islabeya-toast';
 		if (icon) {
 			box.appendChild(icon.content.cloneNode(true));
 		}
@@ -158,7 +161,17 @@
 		text.textContent = message;
 		box.appendChild(text);
 		region.replaceChildren(box);
-		toastTimer = setTimeout(() => region.replaceChildren(), TOAST_MS);
+		if (!error) {
+			toastTimer = setTimeout(() => region.replaceChildren(), TOAST_MS);
+			return;
+		}
+		const close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'islabeya-toast__close';
+		close.setAttribute('aria-label', 'Cerrar aviso');
+		close.textContent = '\u00d7';
+		close.addEventListener('click', () => region.replaceChildren());
+		box.replaceChildren(text, close);
 	}
 
 	// Estado "procesando" de un botón o enlace: spinner (dialogs.css) y sin segundo clic. No usa
@@ -255,20 +268,46 @@
 		document.querySelectorAll('.is-busy').forEach((el) => busy(el, false));
 	});
 
-	// Los avisos de éxito de WooCommerce se muestran como toast (en la ficha, todos; fuera de ella, solo
-	// el de "añadido al carrito", que lleva "Ver carrito"). Sin JS se quedan como aviso.
-	const onProduct = document.body.classList.contains('single-product');
-	document.querySelectorAll('.woocommerce-message').forEach((notice) => {
-		const texts = window.islabeyaCoreCfg;
-		const added = notice.querySelector('a.wc-forward');
-		if (!texts || !(added || onProduct)) {
-			return;
+	// Ninguna caja de WooCommerce a la vista: sus errores (de PHP o inyectados por WooCommerce o MONEI) salen como
+	// aviso del tema. Los del checkout por pasos los recoge antes checkout-pasos.js, junto a cada campo.
+	function errorsToToast() {
+		const texts = new Set();
+		document.querySelectorAll('.woocommerce-error').forEach((box) => {
+			const copy = box.cloneNode(true);
+			copy.querySelectorAll('.button, .wc-forward').forEach((el) =>
+				el.remove()
+			);
+			const items = copy.querySelectorAll('li');
+			(items.length ? [...items] : [copy]).forEach((item) =>
+				texts.add(item.textContent.trim())
+			);
+			box.remove();
+		});
+		texts.delete('');
+		if (texts.size) {
+			toast([...texts].join('\n'), true);
 		}
-		const clone = notice.cloneNode(true);
-		clone.querySelectorAll('a, .button').forEach((el) => el.remove());
-		toast(added ? texts.added : clone.textContent.trim());
-		notice.remove();
-	});
+	}
+	if (document.getElementById('islabeya-toast-region')) {
+		errorsToToast();
+		new MutationObserver((records) => {
+			if (
+				records.some((r) =>
+					[...r.addedNodes].some(
+						(n) =>
+							n.nodeType === 1 &&
+							(n.matches('.woocommerce-error') ||
+								n.querySelector('.woocommerce-error'))
+					)
+				)
+			) {
+				errorsToToast();
+			}
+		}).observe(document.body, { childList: true, subtree: true });
+	}
+	if (document.querySelector('[data-islabeya-added]')) {
+		toast(window.islabeyaCoreCfg?.added || '');
+	}
 
 	document.addEventListener('click', (event) => {
 		const top = stack[stack.length - 1];

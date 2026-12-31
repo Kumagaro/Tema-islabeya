@@ -126,6 +126,32 @@
 	transform: translateX(-50%);
 }
 
+.islabeya-toast--error {
+	align-items: flex-start;
+	width: min(420px, calc(100% - 32px));
+	background: var(--islabeya-color-error-text);
+	white-space: pre-line;
+}
+
+.islabeya-toast--error .islabeya-toast__text {
+	flex: 1;
+	overflow: visible;
+	overflow-wrap: anywhere;
+}
+
+.islabeya-toast__close {
+	flex: none;
+	width: 32px;
+	height: 32px;
+	margin: -6px -10px -6px 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 20px;
+	cursor: pointer;
+}
+
 .islabeya-toast__text {
 	min-width: 0;
 	overflow: hidden;
@@ -212,11 +238,6 @@
 	.islabeya-btn[aria-busy="true"]::after {
 		animation: none;
 	}
-}
-
-/* Con JS, el aviso "añadido al carrito" de la ficha sale como toast (core.js); sin JS se ve. */
-.islabeya-js .single-product .woocommerce-message {
-	display: none;
 }
 
 /* ---------- Visor de fotos y vídeos: controles comunes (ficha de producto) ---------- */

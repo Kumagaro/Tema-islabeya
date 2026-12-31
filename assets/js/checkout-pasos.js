@@ -645,17 +645,15 @@
 					security: cfg.applyCouponNonce,
 				},
 				success(response) {
-					if (
-						response &&
-						response.indexOf('woocommerce-error') === -1
-					) {
+					// El éxito llega vacío (notices/success.php).
+					if (!String(response).includes('woocommerce-error')) {
 						$msg.text('¡Cupón aplicado!')
 							.removeClass('is-error')
 							.addClass('is-success');
 						$input.val('');
 					} else {
 						let errorMsg = 'El cupón no es válido.';
-						const match = response.match(
+						const match = String(response).match(
 							/<li[^>]*>([\s\S]*?)<\/li>/
 						);
 						if (match) {

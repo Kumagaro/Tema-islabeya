@@ -47,7 +47,7 @@ test( 'con sesión: sin incumplimientos', async ( { page } ) => {
 	await sinIncumplimientos( page );
 } );
 
-test( 'el aviso de WooCommerce "añadido" sale como toast y un segundo clic no reenvía', async ( { page } ) => {
+test( '«añadido» sale como aviso del tema, sin caja de WooCommerce, y un segundo clic no reenvía', async ( { page } ) => {
 	await abrir( page, SIMPLE );
 	const envios = [];
 	page.on( 'request', ( r ) => r.method() === 'POST' && ! r.url().includes( 'wc-ajax' ) && envios.push( r.url() ) );
@@ -120,7 +120,8 @@ test.describe( 'sin JS', () => {
 		await page.locator( 'select[name="attribute_color"]' ).selectOption( 'Negro' );
 		await page.locator( 'select[name="attribute_talla"]' ).selectOption( 'M' );
 		await page.getByRole( 'button', { name: 'Añadir al carrito' } ).click();
-		await expect( page.locator( '.woocommerce-message' ) ).toBeVisible();
-		await expect( page.locator( '.woocommerce-message' ) ).toContainText( /carrito/i );
+		await expect( page.locator( '.woocommerce-message' ) ).toHaveCount( 0 );
+		await page.goto( '/carrito/' );
+		await expect( page.locator( '.islabeya-cart__del' ).first() ).toBeVisible();
 	} );
 } );

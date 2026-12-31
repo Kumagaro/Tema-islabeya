@@ -187,6 +187,6 @@ test.describe( 'sin JavaScript', () => {
 		await expect( page.locator( '#payment_method_islabeya_test_card' ) ).toBeChecked();
 		await page.locator( '#place_order' ).click();
 		// Vacío: el servidor devuelve los errores del formulario (el envío llegó).
-		await expect( page.locator( '.woocommerce-error li' ).first() ).toBeVisible( { timeout: 150000 } );
+		await expect( page.locator( '.islabeya-toast--error, #islabeya-checkout-alert' ).first() ).toBeVisible( { timeout: 150000 } );
 	} );
 } );

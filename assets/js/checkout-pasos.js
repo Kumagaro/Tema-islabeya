@@ -3,7 +3,7 @@
  *
  * Sin JS los pasos se ven abiertos y el formulario se envía entero (Art. VII). Con JS:
  * - Pasos: solo se ve el activo. El único indicador es la barra de arriba, y por ella se vuelve a los ya hechos.
- * - Un solo botón por paso, fijo en la base de la pantalla (checkout.css); con Google/Apple Pay es el de MONEI.
+ * - Un solo botón por paso, fijo en la base solo en móvil (checkout.css); con Google/Apple Pay es el de MONEI.
  * - «Continuar» valida el paso en el servidor (islabeya_checkout_validate_step, Art. III) y avanza o muestra la
  *   alerta agrupada con enlaces a los campos y el mensaje junto a cada uno.
  * - «Confirmar pedido» solo se activa en el último paso; Intro en un campo equivale a «Continuar».

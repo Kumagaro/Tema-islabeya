@@ -401,7 +401,8 @@ test.describe( 'pasos con JS', () => {
 		await expect( page.locator( '#shipping_identity_card-error' ) ).toBeVisible();
 	} );
 
-	test( 'el botón del paso va fijo en la base de la pantalla', async ( { page } ) => {
+	test( 'en móvil el botón del paso va fijo en la base de la pantalla', async ( { page, isMobile } ) => {
+		test.skip( ! isMobile, 'En tablet y escritorio va dentro del formulario' );
 		await abrirConCarrito( page, CON_ENVIO );
 		await sinCarga( page );
 		const boton = await page.locator( `${ PASO( 1 ) } .islabeya-checkout-btn--next` ).boundingBox();

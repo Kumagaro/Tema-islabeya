@@ -203,16 +203,12 @@ a.islabeya-logout .islabeya-icon {
 	flex: 1;
 }
 
-/* Barra de acción fija (core.js, fixBar): hueco al final para que no tape el pie, y WhatsApp por encima (en móvil, fuera). */
-body.islabeya-has-fixbar {
-	padding-bottom: calc(76px + var(--islabeya-cn-h, 0px) + env(safe-area-inset-bottom));
-}
-
-body.islabeya-has-fixbar .islabeya-whatsapp {
-	bottom: calc(88px + var(--islabeya-cn-h, 0px) + env(safe-area-inset-bottom));
-}
-
+/* Barra de acción fija (core.js, fixBar; solo móvil): hueco al final para que no tape el pie, y WhatsApp fuera. */
 @media (max-width: 699px) {
+	body.islabeya-has-fixbar {
+		padding-bottom: calc(76px + var(--islabeya-cn-h, 0px) + env(safe-area-inset-bottom));
+	}
+
 	body.islabeya-has-fixbar .islabeya-whatsapp {
 		display: none;
 	}

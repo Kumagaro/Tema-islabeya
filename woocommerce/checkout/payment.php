@@ -72,7 +72,7 @@ $islabeya_step = 3;
 
 		<?php do_action( 'woocommerce_review_order_before_submit' ); ?>
 
-		<div class="islabeya-checkout-actionbar"><?php // Con JS queda fijo en la base de la pantalla (checkout.css). ?>
+		<div class="islabeya-checkout-actionbar"><?php // Con JS y en móvil queda fijo en la base de la pantalla (checkout.css). ?>
 		<?php echo apply_filters( 'woocommerce_order_button_html', '<button type="submit" class="islabeya-btn islabeya-btn--block islabeya-checkout-place' . esc_attr( wc_wp_theme_get_element_class_name( 'button' ) ? ' ' . wc_wp_theme_get_element_class_name( 'button' ) : '' ) . '" name="woocommerce_checkout_place_order" id="place_order" value="' . esc_attr( wp_strip_all_tags( $order_button_text ) ) . '" data-value="' . esc_attr( wp_strip_all_tags( $order_button_text ) ) . '">' . wp_kses_post( $order_button_text ) . '</button>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- botón de WooCommerce. ?>
 		</div>
 

@@ -457,42 +457,44 @@ html:not(.islabeya-js) .islabeya-checkout-products .islabeya-cart__qty,
 	scroll-margin-top: calc(var(--islabeya-header-h, 140px) + 24px);
 }
 
-/* ---------- El botón de cada paso, fijo en la base de la pantalla ---------- */
-.islabeya-js .islabeya-checkout-step.is-active .islabeya-checkout-step__actions,
-.islabeya-js .islabeya-checkout-actionbar,
-.islabeya-js .islabeya-checkout-step.is-active .wc_payment_method > #payment_method_monei_apple_google:checked ~ * #payment-request-container {
-	position: fixed;
-	right: 0;
-	bottom: var(--islabeya-cn-h, 0px);
-	left: 0;
-	z-index: 90;
-	display: flex;
-	justify-content: center;
-	box-sizing: border-box;
-	width: auto;
-	margin: 0;
-	padding: 12px max(16px, calc((100% - 480px) / 2)) calc(12px + env(safe-area-inset-bottom));
-	border-top: 1px solid var(--islabeya-color-border-strong);
-	background: var(--islabeya-color-surface);
-}
+/* ---------- Móvil: el botón de cada paso, fijo en la base de la pantalla ---------- */
+@media (max-width: 699px) {
+	.islabeya-js .islabeya-checkout-step.is-active .islabeya-checkout-step__actions,
+	.islabeya-js .islabeya-checkout-actionbar,
+	.islabeya-js .islabeya-checkout-step.is-active .wc_payment_method > #payment_method_monei_apple_google:checked ~ * #payment-request-container {
+		position: fixed;
+		right: 0;
+		bottom: var(--islabeya-cn-h, 0px);
+		left: 0;
+		z-index: 90;
+		display: flex;
+		justify-content: center;
+		box-sizing: border-box;
+		width: auto;
+		margin: 0;
+		padding: 12px max(16px, calc((100% - 480px) / 2)) calc(12px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--islabeya-color-border-strong);
+		background: var(--islabeya-color-surface);
+	}
 
-.islabeya-js .islabeya-checkout-step.is-active .wc_payment_method > #payment_method_monei_apple_google:checked ~ * #payment-request-container {
-	display: block;
-	height: auto;
-}
+	.islabeya-js .islabeya-checkout-step.is-active .wc_payment_method > #payment_method_monei_apple_google:checked ~ * #payment-request-container {
+		display: block;
+		height: auto;
+	}
 
-.islabeya-js .islabeya-checkout-actionbar[hidden] {
-	display: none;
-}
+	.islabeya-js .islabeya-checkout-actionbar[hidden] {
+		display: none;
+	}
 
-.islabeya-js .islabeya-checkout-step__actions .islabeya-btn,
-.islabeya-js .islabeya-checkout-actionbar .islabeya-btn {
-	width: 100%;
-}
+	.islabeya-js .islabeya-checkout-step__actions .islabeya-btn,
+	.islabeya-js .islabeya-checkout-actionbar .islabeya-btn {
+		width: 100%;
+	}
 
-/* El foco del teclado no queda detrás de la barra. */
-html {
-	scroll-padding-bottom: calc(90px + var(--islabeya-cn-h, 0px));
+	/* El foco del teclado no queda detrás de la barra. */
+	html {
+		scroll-padding-bottom: calc(90px + var(--islabeya-cn-h, 0px));
+	}
 }
 
 /* ---------- Alerta agrupada de errores (REF app.html: coAlert) ---------- */

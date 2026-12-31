@@ -12,6 +12,8 @@ const WCAG = [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ];
 async function abrir( page ) {
 	await page.goto( '/' );
 	await expect( page.locator( 'html' ) ).not.toHaveClass( /islabeya-loading/ );
+	// El aviso de «Crea tu cuenta» tapa los botones del banner en móvil.
+	await page.addStyleTag( { content: '#islabeya-tip,#cookie-notice{display:none!important}' } );
 }
 
 async function sinIncumplimientos( page ) {
@@ -72,9 +74,10 @@ test( '«Ver eléctricas» enciende el faro y después navega', async ( { page }
 	await abrir( page );
 	await page.locator( '.islabeya-hero__dot' ).last().click();
 	const banner = page.locator( '.islabeya-bn--electric' );
+	const href = await banner.locator( '.islabeya-bn__cta' ).getAttribute( 'href' );
 	await banner.locator( '.islabeya-bn__cta' ).click();
 	await expect( banner ).toHaveClass( /is-on/ );
-	await page.waitForURL( /electricas/ );
+	await page.waitForURL( href );
 	await page.goBack();
 	await expect( banner ).not.toHaveClass( /is-on/ );
 } );

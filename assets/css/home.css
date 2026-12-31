@@ -135,9 +135,9 @@ a.islabeya-card:hover,
 .islabeya-hero:not(.islabeya-hero--camp) {
 	box-sizing: border-box;
 	width: 100%;
-	max-width: calc(1160px + 24px);
+	max-width: var(--islabeya-container);
 	margin: 0 auto;
-	padding: 12px 12px 0;
+	padding: 12px var(--islabeya-gutter) 0;
 }
 
 .islabeya-hero:not(.islabeya-hero--camp) .islabeya-hero__track {
@@ -1658,7 +1658,7 @@ a.islabeya-card:hover,
 
 	.islabeya-cats {
 		gap: 30px;
-		margin: 44px 0 12px;
+		margin: 8px 0 12px;
 	}
 
 	.islabeya-cats__title {

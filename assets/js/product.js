@@ -225,9 +225,13 @@
 			window.islabeyaCore.fixBar();
 		}
 		// Sale solo al bajar, cuando el botón de la ficha ya quedó arriba.
-		new IntersectionObserver(([e]) => {
-			bar.hidden = e.isIntersecting || e.boundingClientRect.top > 0;
-		}).observe(anchor);
+		// El margen alarga la vista hacia abajo: «fuera» es solo «arriba», también si se salta de un golpe.
+		new IntersectionObserver(
+			([e]) => {
+				bar.hidden = e.isIntersecting;
+			},
+			{ rootMargin: '0px 0px 100000px 0px' }
+		).observe(anchor);
 		const buy = bar.querySelector('[data-islabeya-buybar-buy]');
 		if (buy) {
 			buy.addEventListener('click', () => {

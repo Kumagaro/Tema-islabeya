@@ -1302,6 +1302,34 @@
 	}
 }
 
+/* Tablet: una sola línea (logo, búsqueda, iconos y menú); la navegación va en el menú, como en móvil. */
+@media (min-width: 700px) and (max-width: 1199px) {
+	.islabeya-mob-only {
+		display: inline-flex !important;
+	}
+
+	.islabeya-desk-only,
+	.islabeya-header__nav,
+	.islabeya-header__search-toggle {
+		display: none !important;
+	}
+
+	.islabeya-header {
+		padding-top: 12px;
+	}
+
+	.islabeya-header__row {
+		flex-wrap: nowrap;
+		gap: 16px;
+		padding-bottom: 12px;
+	}
+
+	.islabeya-search {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.islabeya-drawer__backdrop,
 	.islabeya-drawer__panel,

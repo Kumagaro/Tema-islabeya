@@ -563,10 +563,16 @@ a.islabeya-card:hover,
 		width: 32cqw;
 	}
 
-	/* Solar: botón más corto y piezas más juntas para que no se pisen. */
+	/* Botón más corto (y piezas más juntas en el solar) para que no se pisen con las piezas ni con el precio. */
+	.islabeya-bn--motos .islabeya-bn__cta,
 	.islabeya-bn--solar .islabeya-bn__cta {
 		gap: 6px;
 		padding-left: 12px;
+	}
+
+	.islabeya-bn__price {
+		right: 6px;
+		padding: 3px 7px;
 	}
 
 	.islabeya-bn__kit {

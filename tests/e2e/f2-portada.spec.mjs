@@ -40,30 +40,41 @@ test( 'P-035: con movimiento reducido no se mueve nada', async ( { page } ) => {
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	await abrir( page );
 	const track = page.locator( '.islabeya-hero__track' );
-	const antes = await track.getAttribute( 'style' );
 	await page.waitForTimeout( 7500 );
-	expect( await track.getAttribute( 'style' ) ).toBe( antes );
-	// La marquesina no anima y los botones de pausa ofrecen reanudar.
+	expect( await track.evaluate( ( el ) => el.scrollLeft ) ).toBe( 0 );
+	// La marquesina no anima.
 	const anim = await page.locator( '.islabeya-mq__track' ).first().evaluate( ( el ) => getComputedStyle( el ).animationName );
 	expect( anim ).toBe( 'none' );
-	await expect( page.locator( '.islabeya-hero .islabeya-motion-toggle' ) ).toHaveAttribute( 'aria-label', 'Reanudar el movimiento' );
 	const rail = page.locator( '.islabeya-rail__track' ).first();
 	const scroll = await rail.evaluate( ( el ) => el.scrollLeft );
 	await page.waitForTimeout( 4000 );
 	expect( await rail.evaluate( ( el ) => el.scrollLeft ) ).toBe( scroll );
 } );
 
-test( 'DV-05: el botón de pausa detiene el carrusel principal', async ( { page } ) => {
+test( 'banners: no giran solos, las flechas y los puntos pasan y el modelo cambia precio y enlace', async ( { page } ) => {
 	await abrir( page );
-	const boton = page.locator( '.islabeya-hero .islabeya-motion-toggle' );
-	await boton.click();
-	await expect( boton ).toHaveAttribute( 'aria-label', 'Reanudar el movimiento' );
-	// Se aparta el ratón para que la pausa no dependa de estar encima.
-	await page.mouse.move( 0, 0 );
 	const track = page.locator( '.islabeya-hero__track' );
-	const antes = await track.getAttribute( 'style' );
-	await page.waitForTimeout( 7500 );
-	expect( await track.getAttribute( 'style' ) ).toBe( antes );
-	await boton.click();
-	await expect( boton ).toHaveAttribute( 'aria-label', 'Pausar el movimiento' );
+	await expect( page.locator( '.islabeya-hero .islabeya-motion-toggle' ) ).toHaveCount( 0 );
+	const chips = page.locator( '.islabeya-bn--motos [data-moto]' );
+	if ( await chips.count() > 1 ) {
+		const cta = page.locator( '.islabeya-bn--motos .islabeya-bn__cta' );
+		const antes = await cta.getAttribute( 'href' );
+		await chips.nth( 1 ).click();
+		await expect( chips.nth( 1 ) ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( cta ).not.toHaveAttribute( 'href', antes );
+	}
+	await page.locator( '.islabeya-hero__dot' ).nth( 1 ).click();
+	await expect.poll( () => track.evaluate( ( el ) => el.scrollLeft ) ).toBeGreaterThan( 0 );
+	await expect( page.locator( '.islabeya-hero__dot' ).nth( 1 ) ).toHaveAttribute( 'aria-current', 'true' );
+} );
+
+test( '«Ver eléctricas» enciende el faro y después navega', async ( { page } ) => {
+	await abrir( page );
+	await page.locator( '.islabeya-hero__dot' ).last().click();
+	const banner = page.locator( '.islabeya-bn--electric' );
+	await banner.locator( '.islabeya-bn__cta' ).click();
+	await expect( banner ).toHaveClass( /is-on/ );
+	await page.waitForURL( /electricas/ );
+	await page.goBack();
+	await expect( banner ).not.toHaveClass( /is-on/ );
 } );

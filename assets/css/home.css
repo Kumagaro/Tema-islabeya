@@ -110,268 +110,48 @@ a.islabeya-card:hover,
 	display: none !important;
 }
 
-/* ---------- Carrusel principal (RF-204) ---------- */
+/* ---------- Carrusel principal (RF-204): se desliza con scroll-snap ---------- */
 .islabeya-hero {
 	position: relative;
-	overflow: hidden;
 	color: var(--islabeya-color-text);
 }
 
 .islabeya-hero__track {
 	display: flex;
-	transition: transform 0.9s var(--islabeya-ease);
+	gap: 12px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
 }
 
 .islabeya-hero__slide {
 	position: relative;
-	display: flex;
 	flex: 0 0 100%;
-	align-items: center;
-	justify-content: center;
-	box-sizing: border-box;
-	height: 460px;
-	padding: 36px 88px 92px;
-	color: var(--islabeya-color-on-brand);
-}
-
-.islabeya-hero__slide--dark {
-	background: radial-gradient(ellipse at 72% 50%, var(--islabeya-color-ink-6) 0%, var(--islabeya-color-ink-2) 45%, var(--islabeya-color-text) 90%);
-}
-
-.islabeya-hero__slide--light {
-	background: radial-gradient(ellipse at 72% 45%, var(--islabeya-color-surface) 0%, var(--islabeya-color-mist) 45%, var(--islabeya-color-mist-2) 100%);
-	color: var(--islabeya-color-brand-dark);
-}
-
-.islabeya-hero__slide--graphite {
-	background: radial-gradient(ellipse at 28% 50%, var(--islabeya-color-graphite) 0%, var(--islabeya-color-graphite-2) 50%, var(--islabeya-color-text) 92%);
-}
-
-/* Toda la diapositiva lleva a su destino; el botón queda por encima. */
-.islabeya-hero__area {
-	position: absolute;
-	inset: 0;
-	z-index: 1;
-}
-
-.islabeya-hero__inner {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 32px;
-	width: 100%;
-	max-width: 1180px;
-	height: 100%;
-	pointer-events: none;
-}
-
-.islabeya-hero__copy {
-	display: flex;
-	flex: 1 1 420px;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 14px;
 	min-width: 0;
+	scroll-snap-align: start;
+	container-type: inline-size;
 }
 
-.islabeya-hero__kicker {
-	color: var(--islabeya-color-brand);
-	font-family: var(--islabeya-font-heading);
-	font-size: 14px;
-	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-
-.islabeya-hero__slide--light .islabeya-hero__kicker {
-	color: var(--islabeya-color-brand-mid);
-}
-
-.islabeya-hero__title {
-	margin: 0;
-	font-family: var(--islabeya-font-heading);
-	font-size: clamp(30px, 3.4vw, 46px);
-	font-weight: 800;
-	line-height: 1.05;
-	text-transform: uppercase;
-}
-
-.islabeya-hero__chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 8px;
-}
-
-.islabeya-hero__chip {
-	display: inline-flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
+.islabeya-hero:not(.islabeya-hero--camp) {
 	box-sizing: border-box;
-	min-height: 50px;
-	padding: 5px 20px;
-	border-radius: var(--islabeya-radius-pill);
-	background: var(--islabeya-color-surface);
-	color: var(--islabeya-color-brand-dark);
-	line-height: 1.05;
+	width: 100%;
+	max-width: calc(1160px + 24px);
+	margin: 0 auto;
+	padding: 12px 12px 0;
 }
 
-.islabeya-hero__slide--light .islabeya-hero__chip {
-	background: var(--islabeya-color-brand-dark);
-	color: var(--islabeya-color-on-brand);
-}
-
-.islabeya-hero__chip--line,
-.islabeya-hero__slide--light .islabeya-hero__chip--line {
-	border: 2px solid currentcolor;
-	background: none;
-	color: inherit;
-}
-
-.islabeya-hero__chip > span {
-	font-size: 10px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-}
-
-.islabeya-hero__chip > strong {
-	font-family: var(--islabeya-font-heading);
-	font-size: 21px;
-	font-weight: 800;
-	text-transform: uppercase;
-}
-
-.islabeya-hero__cta.islabeya-btn {
-	position: relative;
-	z-index: 2;
-	gap: 10px;
-	margin-top: 6px;
-	border: 0;
-	box-shadow: 0 10px 22px -10px rgba(var(--islabeya-rgb-brand), 0.75);
-	pointer-events: auto;
-	transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.islabeya-hero__cta.islabeya-btn:hover {
-	transform: translateY(-1px);
-}
-
-.islabeya-hero__cta .islabeya-icon {
-	height: 14px;
-	transition: transform 0.2s ease;
-}
-
-.islabeya-hero__cta:hover .islabeya-icon {
-	transform: translateX(3px);
-}
-
-/* Composición base de la REF para 1, 2 o 3 imágenes de producto. */
-.islabeya-hero__art {
-	position: relative;
-	flex: 0 1 560px;
-	height: 100%;
-}
-
-.islabeya-hero__img {
-	position: absolute;
-	bottom: 0;
-	width: auto;
-	height: 96%;
-	object-fit: contain;
-	filter: drop-shadow(0 18px 22px rgba(var(--islabeya-rgb-black), 0.35));
-}
-
-.islabeya-hero__art--1 .islabeya-hero__img {
-	left: 50%;
-	transform: translateX(-50%);
-}
-
-.islabeya-hero__art--2 .islabeya-hero__img:first-child {
-	left: 4%;
-}
-
-.islabeya-hero__art--2 .islabeya-hero__img:nth-child(2) {
-	right: 2%;
-	bottom: 2%;
-	height: 88%;
-}
-
-.islabeya-hero__art--3 .islabeya-hero__img:first-child {
-	left: 0;
-	height: 90%;
-}
-
-.islabeya-hero__art--3 .islabeya-hero__img:nth-child(2) {
-	left: 30%;
-	bottom: 4%;
-	height: 86%;
-}
-
-.islabeya-hero__art--3 .islabeya-hero__img:nth-child(3) {
-	right: 0;
-	height: 80%;
-}
-
-.islabeya-hero__tag {
-	position: absolute;
-	top: 4%;
-	z-index: 2;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 1px;
-	padding: 8px 16px;
-	border-radius: var(--islabeya-radius-md);
-	background: var(--islabeya-color-surface);
-	box-shadow: 0 8px 20px rgba(var(--islabeya-rgb-black), 0.25);
-	color: var(--islabeya-color-brand-dark);
-	line-height: 1.15;
-}
-
-.islabeya-hero__tag--start {
-	left: 0;
-}
-
-.islabeya-hero__tag--end {
-	top: 0;
-	right: 0;
-}
-
-.islabeya-hero__art--3 .islabeya-hero__tag--end {
-	right: 2%;
-}
-
-.islabeya-hero__tag del {
-	color: var(--islabeya-color-text-muted);
-	font-size: 12px;
-}
-
-.islabeya-hero__tag-note {
-	color: var(--islabeya-color-brand-mid);
-	font-size: 12px;
-	font-weight: 600;
-}
-
-.islabeya-hero__tag strong {
-	font-family: var(--islabeya-font-heading);
-	font-size: 20px;
-	font-weight: 800;
+.islabeya-hero:not(.islabeya-hero--camp) .islabeya-hero__track {
+	border-radius: 20px;
 }
 
 .islabeya-hero__controls {
-	position: absolute;
-	bottom: 64px;
-	left: 50%;
-	z-index: 3;
 	display: flex;
 	align-items: center;
-	gap: 0;
-	transform: translateX(-50%);
+	justify-content: center;
+	min-height: 44px;
 }
 
-/* 24 × 24 px como mínimo (WCAG 2.5.8): en la REF miden 14 px y quedan demasiado juntos. */
+/* 24 × 24 px como mínimo (WCAG 2.5.8). */
 .islabeya-hero__dot {
 	position: relative;
 	display: flex;
@@ -385,42 +165,528 @@ a.islabeya-card:hover,
 	cursor: pointer;
 }
 
-.islabeya-hero__dot::after {
-	content: "";
-	position: absolute;
-	inset: -10px -4px;
-}
-
 .islabeya-hero__dot span {
 	display: block;
 	width: 8px;
 	height: 8px;
 	border-radius: 4px;
-	background: rgba(var(--islabeya-rgb-white), 0.5);
+	background: rgba(var(--islabeya-rgb-brand-dark), 0.3);
 	transition: width 0.3s ease, background 0.3s ease;
 }
 
 .islabeya-hero__dot[aria-current="true"] span {
 	width: 24px;
-	background: var(--islabeya-color-surface);
-}
-
-.islabeya-hero[data-slide="light"] .islabeya-hero__dot span {
-	background: rgba(var(--islabeya-rgb-brand-dark), 0.3);
-}
-
-.islabeya-hero[data-slide="light"] .islabeya-hero__dot[aria-current="true"] span {
 	background: var(--islabeya-color-brand-dark);
 }
 
-.islabeya-hero[data-slide="light"] .islabeya-motion-toggle {
+.islabeya-hero__arrow {
+	display: none;
+	width: 40px;
+	height: 40px;
+	margin: 0 10px;
+	padding: 0;
+	border: 1px solid var(--islabeya-color-border-strong);
+	border-radius: 50%;
+	background: var(--islabeya-color-surface);
+	color: var(--islabeya-color-brand-dark);
+	cursor: pointer;
+}
+
+@media (min-width: 760px) {
+	.islabeya-hero__arrow {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+}
+
+.islabeya-hero__controls .islabeya-motion-toggle {
 	border-color: rgba(var(--islabeya-rgb-brand-dark), 0.25);
+	margin-left: 10px;
 	background: rgba(var(--islabeya-rgb-brand-dark), 0.08);
 	color: var(--islabeya-color-brand-dark);
 }
 
-.islabeya-hero__controls .islabeya-motion-toggle {
-	margin-left: 10px;
+/* El panel de beneficios solapa 48 px por debajo. */
+@media (min-width: 700px) {
+	.islabeya-hero:not(.islabeya-hero--camp) {
+		padding-bottom: 48px;
+	}
+}
+
+/* ---------- Banners (diseño aprobado: docs/maquetas/banners-interactivos.html) ---------- */
+.islabeya-bn {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	height: 230px;
+	border-radius: 20px;
+	font-family: var(--islabeya-font-heading);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.45;
+}
+
+.islabeya-bn > * {
+	position: absolute;
+	box-sizing: border-box;
+	margin: 0;
+}
+
+.islabeya-bn img {
+	max-width: none;
+	object-fit: contain;
+}
+
+.islabeya-bn button {
+	border: 0;
+	color: inherit;
+	font: inherit;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+.islabeya-bn button:focus-visible,
+.islabeya-bn a:focus-visible {
+	outline: 3px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.islabeya-bn .islabeya-bn__logo {
+	left: 4cqw;
+	top: 14px;
+	width: auto;
+	height: 13px;
+	z-index: 3;
+}
+
+.islabeya-bn .islabeya-bn__t {
+	left: 4cqw;
+	top: 36px;
+	z-index: 3;
+	width: 58cqw;
+	font-family: var(--islabeya-font-heading);
+	font-size: 25px;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.035em;
+	color: inherit;
+	pointer-events: none;
+}
+
+.islabeya-bn .islabeya-bn__cta {
+	left: 14px;
+	bottom: 12px;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 36px;
+	padding: 0 5px 0 15px;
+	border-radius: 99px;
+	font-size: 12.5px;
+	font-weight: 800;
+	text-decoration: none;
+	transition: transform 0.2s;
+}
+
+.islabeya-bn__cta:hover {
+	transform: translateY(-2px);
+}
+
+.islabeya-bn__cta i {
+	display: grid;
+	place-items: center;
+	width: 27px;
+	height: 27px;
+	border-radius: 50%;
+	font-style: normal;
+	transition: transform 0.2s;
+}
+
+.islabeya-bn__cta:hover i {
+	transform: translateX(3px);
+}
+
+.islabeya-bn__chips {
+	left: 14px;
+	top: 96px;
+	z-index: 4;
+	display: flex;
+	gap: 6px;
+}
+
+.islabeya-bn .islabeya-bn__chips button {
+	height: 32px;
+	padding: 0 12px;
+	border-radius: 99px;
+	font-size: 11px;
+	transition: background 0.2s, color 0.2s;
+}
+
+.islabeya-bn__floor {
+	right: 1cqw;
+	bottom: 4px;
+	width: 44cqw;
+	height: 22px;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
+}
+
+/* 1: motos, elige modelo. */
+.islabeya-bn--motos {
+	background: radial-gradient(120% 100% at 75% 60%, #ff8a3d, #f15a24 55%, #c93a0c);
+	color: #fff;
+}
+
+.islabeya-bn--motos .islabeya-bn__logo {
+	filter: brightness(0) invert(1);
+}
+
+.islabeya-bn__ghost {
+	right: 2cqw;
+	top: 24%;
+	z-index: -1;
+	font-size: clamp(70px, 22cqw, 260px);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.05em;
+	color: transparent;
+	-webkit-text-stroke: 2px rgba(255, 255, 255, 0.3);
+}
+
+.islabeya-bn .islabeya-bn__moto {
+	right: 1cqw;
+	bottom: 6px;
+	width: 44cqw;
+	height: 94%;
+	filter: drop-shadow(0 16px 12px rgba(60, 10, 0, 0.4));
+	transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s;
+}
+
+.islabeya-bn .islabeya-bn__moto.is-out {
+	transform: translateX(40%);
+	opacity: 0;
+	transition-duration: 0.18s;
+}
+
+.islabeya-bn--motos .islabeya-bn__chips button {
+	background: rgba(0, 0, 0, 0.22);
+}
+
+.islabeya-bn--motos .islabeya-bn__chips button[aria-pressed="true"] {
+	background: #fff;
+	color: #c93a0c;
+}
+
+.islabeya-bn__price {
+	right: 10px;
+	bottom: 10px;
+	z-index: 3;
+	padding: 3px 10px;
+	border-radius: 11px;
+	background: #14100e;
+	font-size: 10px;
+	transform: rotate(-3deg);
+}
+
+.islabeya-bn__price b {
+	margin-left: 5px;
+	color: #ffd23f;
+	font-size: 17px;
+}
+
+.islabeya-bn--motos .islabeya-bn__cta {
+	background: #fff;
+	color: #14100e;
+}
+
+.islabeya-bn--motos .islabeya-bn__cta i {
+	background: #f15a24;
+	color: #fff;
+}
+
+/* 2: apagón solar. */
+.islabeya-bn--solar {
+	background: linear-gradient(180deg, #14407a, #2b74b8);
+	color: #fff;
+	transition: background 1.2s;
+}
+
+.islabeya-bn--solar .islabeya-bn__logo {
+	top: 9px;
+	height: 24px;
+	filter: brightness(0) invert(1);
+}
+
+.islabeya-bn__t em {
+	display: block;
+	color: #ffd23f;
+	font-style: normal;
+}
+
+.islabeya-bn__sun {
+	right: 2cqw;
+	top: 4%;
+	z-index: -1;
+	width: 44cqw;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(circle, #ffe27a 0, #ffb52e 42%, rgba(255, 150, 30, 0.3) 60%, transparent 71%);
+	transition: opacity 1.2s, transform 1.2s;
+}
+
+.islabeya-bn__dark {
+	inset: 0;
+	z-index: 1;
+	background: #020611;
+	opacity: 0;
+	transition: opacity 1.2s;
+	pointer-events: none;
+}
+
+.islabeya-bn__kit {
+	right: 2cqw;
+	bottom: 10px;
+	z-index: 2;
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+	width: 40cqw;
+	height: 80%;
+}
+
+.islabeya-bn__kit img {
+	min-width: 0;
+	filter: drop-shadow(0 12px 10px rgba(0, 5, 20, 0.55));
+	transition: filter 0.8s 0.6s;
+}
+
+.islabeya-bn__kit .islabeya-bn__panel {
+	width: 32%;
+	height: 72%;
+	transform: rotate(-7deg);
+}
+
+.islabeya-bn__kit .islabeya-bn__inv {
+	width: 46%;
+	height: 100%;
+	margin-left: -6%;
+}
+
+.islabeya-bn__kit .islabeya-bn__bat {
+	width: 24%;
+	height: 74%;
+}
+
+.islabeya-bn__status {
+	left: 14px;
+	top: 100px;
+	z-index: 2;
+	width: 52cqw;
+	font-size: 11px;
+}
+
+.islabeya-bn--solar .islabeya-bn__status {
+	color: #c9d8ee;
+}
+
+.islabeya-bn--solar.is-off {
+	background: linear-gradient(180deg, #040a18, #07142e);
+}
+
+.islabeya-bn--solar.is-off .islabeya-bn__sun {
+	opacity: 0.25;
+	transform: scale(0.8);
+}
+
+.islabeya-bn--solar.is-off .islabeya-bn__dark {
+	opacity: 0.45;
+}
+
+.islabeya-bn--solar.is-off .islabeya-bn__inv {
+	filter: drop-shadow(0 0 18px #4aa3ff);
+}
+
+.islabeya-bn--solar.is-off .islabeya-bn__bat {
+	filter: drop-shadow(0 0 16px #ffd23f);
+}
+
+.islabeya-bn--solar .islabeya-bn__cta {
+	background: #ffd23f;
+	color: #07142e;
+}
+
+.islabeya-bn--solar .islabeya-bn__cta i {
+	background: #07142e;
+	color: #ffd23f;
+}
+
+/* 3: eléctrica, faro. */
+.islabeya-bn--electric {
+	background: #d6f36b;
+	color: #0d2a1c;
+	transition: background 0.5s, color 0.5s;
+}
+
+.islabeya-bn--electric .islabeya-bn__logo {
+	filter: brightness(0);
+}
+
+.islabeya-bn__disc {
+	right: -10cqw;
+	top: 2%;
+	z-index: -1;
+	width: 56cqw;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #0c6b45;
+	transition: background 0.5s;
+}
+
+.islabeya-bn__luz {
+	right: 3cqw;
+	bottom: 6px;
+	height: 92%;
+	aspect-ratio: 480 / 475;
+}
+
+.islabeya-bn__luz img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	filter: drop-shadow(0 14px 12px rgba(0, 30, 15, 0.4));
+}
+
+/* Cristal del faro en la foto (480x475): centro 224.5,129; 41x46 px. */
+.islabeya-bn__halo {
+	position: absolute;
+	left: 46.8%;
+	top: 27.2%;
+	width: 8.6%;
+	aspect-ratio: 41 / 46;
+	translate: -50% -50%;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, #fff 0 45%, rgba(255, 250, 210, 0.95) 72%, rgba(255, 236, 140, 0.75));
+	box-shadow: 0 0 8px 3px rgba(255, 246, 190, 0.85), 0 0 28px 12px rgba(255, 234, 130, 0.4);
+	opacity: 0;
+	transition: opacity 0.3s;
+	pointer-events: none;
+}
+
+.islabeya-bn--electric .islabeya-bn__status {
+	z-index: 3;
+	width: 50cqw;
+}
+
+.islabeya-bn--electric .islabeya-bn__cta {
+	background: #0d2a1c;
+	color: #fff;
+}
+
+.islabeya-bn--electric .islabeya-bn__cta i {
+	background: #d6f36b;
+	color: #0d2a1c;
+}
+
+.islabeya-bn--electric.is-on {
+	background: #0d2a1c;
+	color: #fff;
+}
+
+.islabeya-bn--electric.is-on .islabeya-bn__halo {
+	opacity: 1;
+}
+
+.islabeya-bn--electric.is-on .islabeya-bn__disc {
+	background: #14573b;
+}
+
+.islabeya-bn--electric.is-on .islabeya-bn__logo {
+	filter: brightness(0) invert(1);
+}
+
+.islabeya-bn--electric.is-on .islabeya-bn__cta {
+	background: #d6f36b;
+	color: #0d2a1c;
+}
+
+/* Los estilos antiguos pintan de gris los párrafos. */
+.islabeya-bn p,
+.islabeya-bn p span {
+	color: inherit;
+}
+
+/* 320 px: las fichas y la frase dejan sitio a la moto. */
+@container (max-width: 330px) {
+	.islabeya-bn .islabeya-bn__chips button {
+		padding: 0 9px;
+	}
+
+	.islabeya-bn--electric .islabeya-bn__status {
+		width: 32cqw;
+	}
+}
+
+@container (min-width: 700px) {
+	.islabeya-bn {
+		height: 400px;
+	}
+
+	.islabeya-bn .islabeya-bn__logo {
+		top: 40px;
+		height: 28px;
+	}
+
+	.islabeya-bn .islabeya-bn__t {
+		left: 5cqw;
+		top: 82px;
+		width: 56cqw;
+		font-size: clamp(40px, 5.4cqw, 64px);
+	}
+
+	.islabeya-bn__chips {
+		left: 5cqw;
+		top: 236px;
+	}
+
+	.islabeya-bn .islabeya-bn__chips button {
+		height: 40px;
+		padding: 0 20px;
+		font-size: 14px;
+	}
+
+	.islabeya-bn .islabeya-bn__status {
+		left: 5cqw;
+		top: 250px;
+		font-size: 14px;
+	}
+
+	.islabeya-bn__price {
+		right: 4cqw;
+		bottom: 28px;
+		padding: 8px 16px;
+		font-size: 14px;
+	}
+
+	.islabeya-bn__price b {
+		font-size: 30px;
+	}
+
+	.islabeya-bn .islabeya-bn__cta {
+		left: 5cqw;
+		bottom: 28px;
+		gap: 28px;
+		height: 50px;
+		padding: 0 8px 0 24px;
+		font-size: 16px;
+	}
+
+	.islabeya-bn__cta i {
+		width: 36px;
+		height: 36px;
+		font-size: 19px;
+	}
 }
 
 /* ---------- Beneficios (RF-205) ---------- */
@@ -1386,80 +1652,6 @@ a.islabeya-card:hover,
 		font-size: 20px;
 	}
 
-	.islabeya-hero__slide {
-		height: 308px;
-		padding: 18px 16px 40px;
-	}
-
-	.islabeya-hero__inner {
-		gap: 0;
-		min-height: 250px;
-	}
-
-	.islabeya-hero__copy {
-		position: relative;
-		z-index: 3;
-		flex: 0 0 46%;
-		gap: 6px;
-	}
-
-	.islabeya-hero__kicker {
-		font-size: 10px;
-		letter-spacing: 0.1em;
-	}
-
-	.islabeya-hero__title {
-		font-size: 24px;
-	}
-
-	.islabeya-hero__chips {
-		gap: 8px;
-		margin-top: 2px;
-		zoom: 0.5;
-	}
-
-	.islabeya-hero__cta.islabeya-btn,
-	.islabeya-hero__tag {
-		display: none;
-	}
-
-	.islabeya-hero__art {
-		flex: 0 0 60%;
-		height: 236px;
-		margin: 0 -6px 0 -6%;
-	}
-
-	.islabeya-hero__art .islabeya-hero__img {
-		top: auto;
-		right: auto;
-		bottom: 0;
-		left: auto;
-		width: 48%;
-		height: auto;
-		max-height: 100%;
-		transform: none;
-	}
-
-	.islabeya-hero__art .islabeya-hero__img:first-child {
-		left: 0;
-	}
-
-	.islabeya-hero__art .islabeya-hero__img:nth-child(2) {
-		right: 0;
-	}
-
-	.islabeya-hero__art--1 .islabeya-hero__img {
-		left: 26%;
-	}
-
-	.islabeya-hero__art .islabeya-hero__img:nth-child(3) {
-		display: none;
-	}
-
-	.islabeya-hero__controls {
-		bottom: 8px;
-	}
-
 	.islabeya-benefits {
 		display: none;
 	}
@@ -1645,7 +1837,9 @@ a.islabeya-card:hover,
 
 /* ---------- Movimiento reducido (RNF-207, DV-05) ---------- */
 @media (prefers-reduced-motion: reduce) {
-	.islabeya-hero__track,
+	.islabeya-hero__dot span,
+	.islabeya-bn,
+	.islabeya-bn *,
 	.islabeya-card,
 	.islabeya-promos__foto img {
 		transition: none;
@@ -1690,7 +1884,28 @@ a.islabeya-card:hover,
 }
 
 .islabeya-hero--camp .islabeya-hero__controls {
+	position: absolute;
+	right: 0;
 	bottom: 12px;
+	left: 0;
+}
+
+.islabeya-hero--camp .islabeya-hero__arrow {
+	display: none;
+}
+
+.islabeya-hero--camp .islabeya-hero__dot span {
+	background: rgba(var(--islabeya-rgb-white), 0.5);
+}
+
+.islabeya-hero--camp .islabeya-hero__dot[aria-current="true"] span {
+	background: var(--islabeya-color-surface);
+}
+
+.islabeya-hero--camp .islabeya-motion-toggle {
+	border-color: rgba(var(--islabeya-rgb-white), 0.4);
+	background: rgba(0, 0, 0, 0.35);
+	color: var(--islabeya-color-on-brand);
 }
 
 @media (max-width: 699px) {

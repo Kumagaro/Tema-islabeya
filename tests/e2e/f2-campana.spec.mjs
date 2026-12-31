@@ -178,10 +178,13 @@ test.describe('campaña activa', () => {
 		await expect(
 			page.locator('.islabeya-hero__dot').nth(2)
 		).toHaveAttribute('aria-current', 'true');
-		await expect(page.locator('.islabeya-hero__track')).toHaveAttribute(
-			'style',
-			/translateX\(-200%\)/
-		);
+		await expect
+			.poll(() =>
+				page
+					.locator('.islabeya-hero__track')
+					.evaluate((t) => Math.round(t.scrollLeft / t.clientWidth))
+			)
+			.toBe(2);
 	});
 
 	test('data-ends vencido en el navegador retira la campaña y deja el carrusel normal', async ({
@@ -277,7 +280,7 @@ test.describe('entorno nuevo (cero imágenes en el Personalizador)', () => {
 				await expect(
 					page
 						.locator(
-							'.islabeya-hero__slide:not([hidden]) .islabeya-hero__img'
+							'.islabeya-hero__slide:not([hidden]) .islabeya-bn img'
 						)
 						.first()
 				).toBeVisible();

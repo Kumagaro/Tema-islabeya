@@ -19,15 +19,6 @@ function islabeya_home_defaults() {
 		return $map;
 	}
 	$map = array(
-		// Carrusel principal (recortes sin fondo).
-		'slide_1_img_1'    => array( 'home/torvan-zmax-180.webp', 480, 641 ),
-		'slide_1_img_2'    => array( 'home/torvan-tunder-180-fc.webp', 480, 648 ),
-		'slide_2_img_1'    => array( 'home/panel-solar.webp', 264, 372 ),
-		'slide_2_img_2'    => array( 'home/bateria-lifepo4.webp', 455, 732 ),
-		'slide_2_img_3'    => array( 'home/inversor-hibrido.webp', 480, 657 ),
-		'slide_3_img_1'    => array( 'home/torvan-zielo.webp', 480, 543 ),
-		'slide_3_img_2'    => array( 'home/torvan-72v.webp', 480, 503 ),
-		'slide_3_img_3'    => array( 'home/torvan-volt.webp', 480, 475 ),
 		// «Disfruta de IslaBeya».
 		'banner_1_img'     => array( 'home/sala-sako.webp', 1080, 720 ),
 		'banner_2_img'     => array( 'home/sala-torvan.webp', 1080, 720 ),

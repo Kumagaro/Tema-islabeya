@@ -1,7 +1,7 @@
 /**
- * Carrusel principal de la portada (RF-204, DV-05).
- * - Avanza cada 6 s con un deslizamiento de 900 ms (transform), como la REF.
- * - Se para con el ratón encima o el foco dentro, con el botón de pausa y siempre con prefers-reduced-motion.
+ * Carrusel principal de la portada (RF-204, DV-05) y sus tres banners.
+ * - Se desliza con el dedo (scroll-snap), los puntos o las flechas. Solo la campaña gira sola, cada 6 s, y se para
+ *   con el ratón encima o el foco dentro, con el botón de pausa y siempre con prefers-reduced-motion.
  * - Las diapositivas ocultas no reciben foco (inert, con alternativa de tabindex).
  * Expone window.islabeyaMotionToggle para los carruseles de ofertas y la marquesina (mismo botón de pausa).
  */
@@ -40,7 +40,7 @@
 			el.querySelectorAll('a, button').forEach((f) => {
 				if (off) {
 					f.setAttribute('tabindex', '-1');
-				} else if (!f.classList.contains('islabeya-hero__area')) {
+				} else {
 					f.removeAttribute('tabindex');
 				}
 			});
@@ -52,35 +52,14 @@
 		const controls = hero.querySelector('.islabeya-hero__controls');
 		let slides = [...track.children].filter((s) => !s.hidden);
 		const dots = [...hero.querySelectorAll('.islabeya-hero__dot')];
+		let toggle = controls.querySelector('.islabeya-motion-toggle');
 		let current = 0;
 		let timer = 0;
 		let paused = false;
 		let hold = false;
 
-		// RA-16: la página puede venir de caché con la campaña ya vencida; se retira aquí lo que lleva data-ends pasado.
-		// Si no queda ninguna diapositiva, salen las normales (data-fallback) y la primera pasa a llevar el h1.
-		const prune = () => {
-			const gone = [...hero.querySelectorAll('[data-ends]')].filter(
-				(el) => Date.now() >= Date.parse(el.dataset.ends)
-			);
-			if (!gone.length) {
-				return false;
-			}
-			gone.forEach((el) => el.remove());
-			slides = [...track.children].filter((s) => !s.hidden);
-			if (!slides.length) {
-				slides = [...track.querySelectorAll('[data-fallback]')];
-				slides.forEach((s) => {
-					s.hidden = false;
-				});
-				const title = slides[0]?.querySelector('h2');
-				if (title) {
-					const h1 = document.createElement('h1');
-					h1.className = title.className;
-					h1.innerHTML = title.innerHTML;
-					title.replaceWith(h1);
-				}
-			}
+		// Puntos, nombres «n de total» y controles al número de diapositivas que se ven.
+		const sync = () => {
 			slides.forEach((s, i) =>
 				s.setAttribute(
 					'aria-label',
@@ -103,26 +82,43 @@
 					d.getAttribute('aria-label').replace(/\d+/, i + 1)
 				)
 			);
-			if (controls) {
-				controls.hidden = slides.length < 2;
+			controls.hidden = slides.length < 2;
+		};
+
+		// RA-16: la página puede venir de caché con la campaña ya vencida; se retira aquí lo que lleva data-ends pasado.
+		// Si no queda ninguna diapositiva, salen los banners (data-fallback) y el primero pasa a llevar el h1.
+		const prune = () => {
+			const gone = [...hero.querySelectorAll('[data-ends]')].filter(
+				(el) => Date.now() >= Date.parse(el.dataset.ends)
+			);
+			if (!gone.length) {
+				return false;
 			}
+			gone.forEach((el) => el.remove());
+			slides = [...track.children].filter((s) => !s.hidden);
+			if (!slides.length) {
+				slides = [...track.querySelectorAll('[data-fallback]')];
+				slides.forEach((s) => {
+					s.hidden = false;
+				});
+				const title = slides[0]?.querySelector('h2');
+				if (title) {
+					const h1 = document.createElement('h1');
+					h1.className = title.className;
+					h1.innerHTML = title.innerHTML;
+					title.replaceWith(h1);
+				}
+				hero.classList.remove('islabeya-hero--camp');
+				toggle?.remove();
+				toggle = null;
+				clearInterval(timer);
+			}
+			sync();
 			return true;
 		};
-		prune();
-		if (slides.length < 2 || !controls) {
-			return;
-		}
-		controls.hidden = false;
 
-		const go = (n) => {
-			if (prune()) {
-				n = 0;
-			}
-			current = (n + slides.length) % slides.length;
-			track.style.transform = `translateX(${-100 * current}%)`;
-			hero.dataset.slide = slides[current].className.match(
-				/--(dark|light|graphite)/
-			)?.[1];
+		const mark = (n) => {
+			current = n;
 			slides.forEach((s, i) => setInert(s, i !== current));
 			dots.forEach((d, i) =>
 				i === current
@@ -130,30 +126,68 @@
 					: d.removeAttribute('aria-current')
 			);
 		};
+		const go = (n) => {
+			if (prune()) {
+				n = 0;
+			}
+			mark((n + slides.length) % slides.length);
+			track.scrollTo({
+				left: slides[current].offsetLeft - slides[0].offsetLeft,
+				behavior: reduced.matches ? 'auto' : 'smooth',
+			});
+		};
 		const schedule = () => {
 			clearInterval(timer);
-			if (!paused && !hold && !reduced.matches && slides.length > 1) {
+			if (toggle && !paused && !hold && !reduced.matches) {
 				timer = setInterval(() => go(current + 1), 6000);
 			}
 		};
 
+		prune();
+		sync();
+		if (slides.length < 2) {
+			return;
+		}
+
+		// El dedo desliza la pista: los puntos siguen a la diapositiva que queda a la vista.
+		let settle = 0;
+		track.addEventListener(
+			'scroll',
+			() => {
+				clearTimeout(settle);
+				settle = setTimeout(() => {
+					const x = track.scrollLeft + slides[0].offsetLeft;
+					const near = slides.reduce(
+						(best, s, i) =>
+							Math.abs(s.offsetLeft - x) <
+							Math.abs(slides[best].offsetLeft - x)
+								? i
+								: best,
+						0
+					);
+					if (near !== current) {
+						mark(near);
+					}
+				}, 80);
+			},
+			{ passive: true }
+		);
 		controls.addEventListener('click', (e) => {
+			const arrow = e.target.closest('.islabeya-hero__arrow');
 			const i = dots.indexOf(e.target.closest('.islabeya-hero__dot'));
-			if (i >= 0) {
-				go(i);
+			if (arrow || i >= 0) {
+				go(arrow ? current + Number(arrow.dataset.step) : i);
 				schedule();
 			}
 		});
-		hero.addEventListener('mouseenter', () => {
-			hold = true;
-			schedule();
-		});
+		['mouseenter', 'focusin'].forEach((type) =>
+			hero.addEventListener(type, () => {
+				hold = true;
+				schedule();
+			})
+		);
 		hero.addEventListener('mouseleave', () => {
 			hold = false;
-			schedule();
-		});
-		hero.addEventListener('focusin', () => {
-			hold = true;
 			schedule();
 		});
 		hero.addEventListener('focusout', (e) => {
@@ -163,10 +197,101 @@
 			}
 		});
 		reduced.addEventListener('change', schedule);
-		motionToggle(controls.querySelector('.islabeya-motion-toggle'), (p) => {
-			paused = p;
-			schedule();
+		if (toggle) {
+			motionToggle(toggle, (p) => {
+				paused = p;
+				schedule();
+			});
+		}
+		mark(0);
+	});
+
+	// ---------- Banner de motos: elegir modelo cambia foto, precio y enlace ----------
+	document.querySelectorAll('[data-bn-motos]').forEach((banner) => {
+		const moto = banner.querySelector('.islabeya-bn__moto');
+		const chips = [...banner.querySelectorAll('[data-moto]')];
+		let wait = 0;
+		chips.forEach((chip) =>
+			chip.addEventListener('click', () => {
+				const m = JSON.parse(chip.dataset.moto);
+				chips.forEach((c) =>
+					c.setAttribute(
+						'aria-pressed',
+						c === chip ? 'true' : 'false'
+					)
+				);
+				clearTimeout(wait);
+				moto.classList.add('is-out');
+				wait = setTimeout(
+					() => {
+						moto.src = m.img;
+						moto.width = m.w;
+						moto.height = m.h;
+						moto.alt = m.name;
+						banner.querySelector(
+							'.islabeya-bn__ghost'
+						).textContent = m.ghost;
+						banner.querySelector(
+							'.islabeya-bn__price span'
+						).textContent = m.label;
+						banner.querySelector(
+							'.islabeya-bn__price b'
+						).textContent = m.price;
+						banner.querySelector('.islabeya-bn__cta').href = m.url;
+						moto.classList.remove('is-out');
+					},
+					reduced.matches ? 0 : 180
+				);
+			})
+		);
+	});
+
+	// ---------- Banner solar: al verse pasa solo del día al apagón, y vuelve a empezar la próxima vez ----------
+	document.querySelectorAll('[data-bn-solar]').forEach((banner) => {
+		const status = banner.querySelector('.islabeya-bn__status');
+		const power = (off) => {
+			banner.classList.toggle('is-off', off);
+			status.textContent = off ? banner.dataset.on : banner.dataset.off;
+		};
+		let wait = 0;
+		new IntersectionObserver(
+			([e]) => {
+				clearTimeout(wait);
+				if (e.isIntersecting) {
+					wait = setTimeout(power, 1600, true);
+				} else {
+					power(false);
+				}
+			},
+			{ threshold: 0.7 }
+		).observe(banner);
+	});
+
+	// ---------- Banner eléctrico: «Ver eléctricas» enciende el faro y después navega ----------
+	document.querySelectorAll('[data-bn-electric]').forEach((link) => {
+		const banner = link.closest('.islabeya-bn');
+		let wait = 0;
+		link.addEventListener('click', (e) => {
+			// Otra pestaña o ventana: lo hace el navegador. Sin movimiento: navega sin espera.
+			if (
+				e.button ||
+				e.ctrlKey ||
+				e.metaKey ||
+				e.shiftKey ||
+				e.altKey ||
+				reduced.matches
+			) {
+				return;
+			}
+			e.preventDefault();
+			banner.classList.add('is-on');
+			clearTimeout(wait);
+			wait = setTimeout(() => window.location.assign(link.href), 700);
 		});
-		go(0);
+		// Al volver atrás (bfcache) la página reaparece tal cual quedó.
+		window.addEventListener('pageshow', () => {
+			clearTimeout(wait);
+			banner.classList.remove('is-on');
+		});
 	});
 })();

@@ -2,8 +2,8 @@
 /**
  * Portada: carrusel principal (RF-204).
  *
- * - Sin campaña: los tres banners fijos (template-parts/home/banners.php), deslizables, sin giro automático.
- * - Campaña activa (islabeya_home_campaign()): sus diapositivas van solas y los banners quedan ocultos
+ * - Sin campaña: los tres banners fijos (template-parts/home/banners.php), deslizables y con giro cada 6 s (pausable).
+ * - Campaña activa (islabeya_home_campaign()): salen sus diapositivas y los banners quedan ocultos
  *   (data-fallback); hero.js los muestra si la campaña vence con la página ya en caché.
  * - Sin JS se desliza igual; los puntos y las flechas los muestra hero.js.
  *
@@ -35,11 +35,9 @@ $islabeya_camp = islabeya_home_campaign();
 			<button type="button" class="islabeya-hero__dot" aria-label="<?php echo esc_attr( sprintf( __( 'Ver banner %d', 'temaislabeya' ), $islabeya_n + 1 ) ); ?>"<?php echo 0 === $islabeya_n ? ' aria-current="true"' : ''; ?>><span></span></button>
 		<?php endfor; ?>
 		<button type="button" class="islabeya-hero__arrow" data-step="1" aria-label="<?php esc_attr_e( 'Banner siguiente', 'temaislabeya' ); ?>"><?php islabeya_icon( 'chevron-right' ); ?></button>
-		<?php if ( $islabeya_camp ) : ?>
-			<button type="button" class="islabeya-motion-toggle" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>">
-				<?php islabeya_icon( 'pause', 'islabeya-motion-toggle__pause' ); ?>
-				<?php islabeya_icon( 'play', 'islabeya-motion-toggle__play' ); ?>
-			</button>
-		<?php endif; ?>
+		<button type="button" class="islabeya-motion-toggle" aria-label="<?php esc_attr_e( 'Pausar el movimiento', 'temaislabeya' ); ?>">
+			<?php islabeya_icon( 'pause', 'islabeya-motion-toggle__pause' ); ?>
+			<?php islabeya_icon( 'play', 'islabeya-motion-toggle__play' ); ?>
+		</button>
 	</div>
 </section>

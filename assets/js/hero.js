@@ -1,7 +1,8 @@
 /**
  * Carrusel principal de la portada (RF-204, DV-05) y sus tres banners.
- * - Se desliza con el dedo (scroll-snap), los puntos o las flechas. Solo la campaña gira sola, cada 6 s, y se para
- *   con el ratón encima o el foco dentro, con el botón de pausa y siempre con prefers-reduced-motion.
+ * - Se desliza con el dedo (scroll-snap), los puntos o las flechas. Gira solo cada 6 s, en bucle, y se para con el
+ *   ratón encima, el foco de teclado dentro, el dedo encima, la pestaña oculta, fuera de pantalla, con el botón de
+ *   pausa y siempre con prefers-reduced-motion.
  * - Las diapositivas ocultas no reciben foco (inert, con alternativa de tabindex).
  * Expone window.islabeyaMotionToggle para los carruseles de ofertas y la marquesina (mismo botón de pausa).
  */
@@ -52,11 +53,13 @@
 		const controls = hero.querySelector('.islabeya-hero__controls');
 		let slides = [...track.children].filter((s) => !s.hidden);
 		const dots = [...hero.querySelectorAll('.islabeya-hero__dot')];
-		let toggle = controls.querySelector('.islabeya-motion-toggle');
 		let current = 0;
 		let timer = 0;
 		let paused = false;
-		let hold = false;
+		let hover = false;
+		let focus = false;
+		let touch = false;
+		let seen = true;
 
 		// Puntos, nombres «n de total» y controles al número de diapositivas que se ven.
 		const sync = () => {
@@ -109,9 +112,6 @@
 					title.replaceWith(h1);
 				}
 				hero.classList.remove('islabeya-hero--camp');
-				toggle?.remove();
-				toggle = null;
-				clearInterval(timer);
 			}
 			sync();
 			return true;
@@ -138,7 +138,8 @@
 		};
 		const schedule = () => {
 			clearInterval(timer);
-			if (toggle && !paused && !hold && !reduced.matches) {
+			const held = hover || focus || touch || !seen || document.hidden;
+			if (!paused && !held && !reduced.matches) {
 				timer = setInterval(() => go(current + 1), 6000);
 			}
 		};
@@ -180,30 +181,50 @@
 				schedule();
 			}
 		});
-		['mouseenter', 'focusin'].forEach((type) =>
-			hero.addEventListener(type, () => {
-				hold = true;
-				schedule();
+		// Solo el ratón de verdad: en táctil el «hover» emulado no se va y dejaría el carrusel parado.
+		['pointerenter', 'pointerleave'].forEach((type) =>
+			hero.addEventListener(type, (e) => {
+				if (e.pointerType === 'mouse') {
+					hover = type === 'pointerenter';
+					schedule();
+				}
 			})
 		);
-		hero.addEventListener('mouseleave', () => {
-			hold = false;
+		// Foco de teclado; el que deja un clic o un toque no cuenta.
+		hero.addEventListener('focusin', (e) => {
+			focus = e.target.matches(':focus-visible');
 			schedule();
 		});
 		hero.addEventListener('focusout', (e) => {
 			if (!hero.contains(e.relatedTarget)) {
-				hold = false;
+				focus = false;
 				schedule();
 			}
 		});
-		reduced.addEventListener('change', schedule);
-		if (toggle) {
-			motionToggle(toggle, (p) => {
-				paused = p;
+		['touchstart', 'touchend', 'touchcancel'].forEach((type) =>
+			hero.addEventListener(
+				type,
+				() => {
+					touch = type === 'touchstart';
+					schedule();
+				},
+				{ passive: true }
+			)
+		);
+		new IntersectionObserver(
+			([e]) => {
+				seen = e.isIntersecting;
 				schedule();
-			});
-		}
+			},
+			{ threshold: 0.5 }
+		).observe(hero);
+		document.addEventListener('visibilitychange', schedule);
+		reduced.addEventListener('change', schedule);
 		mark(0);
+		motionToggle(controls.querySelector('.islabeya-motion-toggle'), (p) => {
+			paused = p;
+			schedule();
+		});
 	});
 
 	// ---------- Banner de motos: elegir modelo cambia foto, precio y enlace ----------
@@ -284,6 +305,7 @@
 				return;
 			}
 			e.preventDefault();
+			window.islabeyaCore.busy(link, true);
 			banner.classList.add('is-on');
 			clearTimeout(wait);
 			wait = setTimeout(() => window.location.assign(link.href), 700);

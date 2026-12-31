@@ -53,10 +53,14 @@ test( 'P-035: con movimiento reducido no se mueve nada', async ( { page } ) => {
 	expect( await rail.evaluate( ( el ) => el.scrollLeft ) ).toBe( scroll );
 } );
 
-test( 'banners: no giran solos, las flechas y los puntos pasan y el modelo cambia precio y enlace', async ( { page } ) => {
+test( 'banners: giran solos con pausa, los puntos pasan y el modelo cambia precio y enlace', async ( { page } ) => {
 	await abrir( page );
 	const track = page.locator( '.islabeya-hero__track' );
-	await expect( page.locator( '.islabeya-hero .islabeya-motion-toggle' ) ).toHaveCount( 0 );
+	const pausa = page.locator( '.islabeya-hero .islabeya-motion-toggle' );
+	await expect.poll( () => track.evaluate( ( el ) => el.scrollLeft ), { timeout: 20000 } ).toBeGreaterThan( 0 );
+	await pausa.click();
+	await page.locator( '.islabeya-hero__dot' ).first().click();
+	await expect.poll( () => track.evaluate( ( el ) => el.scrollLeft ) ).toBe( 0 );
 	const chips = page.locator( '.islabeya-bn--motos [data-moto]' );
 	if ( await chips.count() > 1 ) {
 		const cta = page.locator( '.islabeya-bn--motos .islabeya-bn__cta' );

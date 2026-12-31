@@ -527,7 +527,9 @@ function islabeya_auth_recover() {
 
 	$user = get_user_by( 'email', $email );
 	if ( $user ) {
-		$_POST['user_login'] = wp_slash( $user->user_login );
+		// WooCommerce pasa el dato por sanitize_user(), que quita acentos y más: un usuario así no se encontraba y no salía
+		// correo. Entonces se le da el correo.
+		$_POST['user_login'] = wp_slash( sanitize_user( $user->user_login ) === $user->user_login ? $user->user_login : $user->user_email );
 		WC_Shortcode_My_Account::retrieve_password(); // Envía el correo de WooCommerce con el enlace.
 	}
 	wc_clear_notices();

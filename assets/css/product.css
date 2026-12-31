@@ -472,6 +472,21 @@
 	height: 18px;
 }
 
+.islabeya-buy__actions [hidden],
+.islabeya-buybar [hidden] {
+	display: none !important;
+}
+
+.islabeya-buy__incart > :first-child {
+	flex: 1;
+}
+
+.islabeya-buy__actions .islabeya-buy__del--texto.islabeya-btn {
+	flex: 1;
+	gap: 8px;
+	width: auto;
+}
+
 .islabeya-buy .single_add_to_cart_button.disabled {
 	opacity: 0.4;
 	cursor: not-allowed;
@@ -1333,6 +1348,25 @@
 	flex: none;
 	min-height: 44px;
 	padding: 0 16px;
+}
+
+.islabeya-buybar .islabeya-buy__incart {
+	flex: none;
+	gap: 6px;
+}
+
+.islabeya-buybar .islabeya-buy__del.islabeya-btn {
+	width: 44px;
+	padding: 0;
+	border-color: var(--islabeya-color-error);
+	color: var(--islabeya-color-error);
+}
+
+/* 320 px: con dos botones no queda sitio para la foto. */
+@media (max-width: 359px) {
+	.islabeya-buybar:has(.islabeya-buy__incart:not([hidden])) .islabeya-buybar__img {
+		display: none;
+	}
 }
 
 /* ---------- Colores bajo la foto (product.js mueve aquí las opciones del formulario) ---------- */

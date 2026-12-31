@@ -150,7 +150,16 @@
 			return;
 		}
 		const key = keyOf(btn.dataset.islabeyaCartRemove);
-		const scope = btn.closest('.islabeya-pcard, form.islabeya-buy');
+		if (btn.matches('a')) {
+			// Sin fragmentos todavía (ni línea ni nonce), el enlace con nonce hace el trabajo.
+			if (!key || !nonce() || e.ctrlKey || e.metaKey || e.shiftKey) {
+				return;
+			}
+			e.preventDefault();
+		}
+		const scope = btn.closest(
+			'.islabeya-pcard, form.islabeya-buy, [data-islabeya-buybar]'
+		);
 		if (key && (await update(key, 0, btn))) {
 			core.toast(cfg.removed);
 			// El botón se oculta: el foco pasa a "Añadir al carrito".

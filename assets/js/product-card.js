@@ -39,18 +39,47 @@
 					}
 				}
 			});
-		// Ficha (simples): "Añadir al carrito" o "Ir al carrito" + papelera, sin depender del HTML cacheado.
+		// Ficha: "Añadir al carrito" o "Ir al carrito" + quitar. Hasta que llega el fragmento manda el HTML del
+		// servidor (el contenedor sigue `data-pending`).
+		if (!holder || 'pending' in holder.dataset) {
+			return;
+		}
 		document.querySelectorAll('form.islabeya-buy').forEach((form) => {
-			const idField = form.querySelector('input[name="add-to-cart"]');
-			const inCart = !!idField && ids.includes(Number(idField.value));
-			const yes = form.querySelector('[data-islabeya-incart="yes"]');
-			const no = form.querySelector('[data-islabeya-incart="no"]');
-			if (yes && no) {
-				yes.hidden = !inCart;
-				no.hidden = inCart;
+			if (!form.querySelector('[data-islabeya-incart="yes"]')) {
+				return;
 			}
+			// En los variables cuenta la variación elegida (0 sin elegir).
+			const idField =
+				form.querySelector('input[name="variation_id"]') ||
+				form.querySelector('input[name="add-to-cart"]');
+			const id = idField ? Number(idField.value) : 0;
+			const inCart = ids.includes(id);
+			const boxes = [
+				form,
+				...document.querySelectorAll('[data-islabeya-buybar]'),
+			];
+			boxes.forEach((box) => {
+				const yes = box.querySelector('[data-islabeya-incart="yes"]');
+				if (!yes) {
+					return;
+				}
+				yes.hidden = !inCart;
+				yes.querySelector(
+					'[data-islabeya-cart-remove]'
+				).dataset.islabeyaCartRemove = id;
+				box.querySelectorAll('[data-islabeya-incart="no"]').forEach(
+					(no) => {
+						no.hidden = inCart;
+					}
+				);
+			});
 		});
 	}
+
+	// Al elegir o quitar una variación cambia la línea que se mira.
+	$(document).on('found_variation reset_data', 'form.variations_form', () =>
+		setTimeout(syncCart, 0)
+	);
 
 	$(document.body).on(
 		'wc_fragments_loaded wc_fragments_refreshed added_to_cart removed_from_cart',

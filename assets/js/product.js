@@ -231,7 +231,8 @@
 				bar.hidden = e.isIntersecting;
 			},
 			{ rootMargin: '0px 0px 100000px 0px' }
-		).observe(anchor);
+			// El contenedor, no el botón: «Comprar ahora» se oculta si el producto ya está en el carrito.
+		).observe(anchor.closest('.islabeya-buy__actions') || anchor);
 		const buy = bar.querySelector('[data-islabeya-buybar-buy]');
 		if (buy) {
 			buy.addEventListener('click', () => {

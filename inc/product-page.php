@@ -83,6 +83,32 @@ function islabeya_product_specs( $product ) {
 }
 
 /**
+ * Línea del carrito de un producto simple, para pintar la ficha sin JS.
+ *
+ * @param int $product_id Producto.
+ * @return string Clave de la línea o ''.
+ */
+function islabeya_cart_line_key( $product_id ) {
+	foreach ( function_exists( 'WC' ) && WC()->cart ? WC()->cart->get_cart() : array() as $key => $item ) {
+		if ( (int) $item['product_id'] === (int) $product_id && empty( $item['variation_id'] ) ) {
+			return $key;
+		}
+	}
+	return '';
+}
+
+/**
+ * La ficha se cachea (RA-16): si sale pintada con el producto ya en el carrito, esa respuesta no se guarda.
+ */
+function islabeya_product_nocache_in_cart() {
+	if ( is_product() && islabeya_cart_line_key( get_queried_object_id() ) ) {
+		wc_maybe_define_constant( 'DONOTCACHEPAGE', true );
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'islabeya_product_nocache_in_cart' );
+
+/**
  * "Comprar ahora" es un segundo botón del formulario nativo: WooCommerce añade el producto (con sus
  * validaciones) y aquí se manda al pago. No vacía el carrito (AU-07 de la spec 001). Funciona sin JS.
  *

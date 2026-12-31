@@ -71,13 +71,13 @@ function islabeya_sanitize_day_deal( $value ) {
  */
 function islabeya_cart_ids_placeholder() {
 	if ( islabeya_uses_site_chrome() ) {
-		echo '<span id="islabeya-cart-ids" data-ids="[]" data-keys="{}" hidden></span>';
+		echo '<span id="islabeya-cart-ids" data-ids="[]" data-keys="{}" data-pending hidden></span>';
 	}
 }
 add_action( 'wp_footer', 'islabeya_cart_ids_placeholder' );
 
 /**
- * Fragmento con los IDs de los productos del carrito (el padre, en las variaciones). C-4.
+ * Fragmento con los IDs de los productos del carrito (en las variaciones, el padre y la variación). C-4.
  *
  * @param array $fragments Fragmentos.
  * @return array
@@ -86,9 +86,9 @@ function islabeya_cart_ids_fragment( $fragments ) {
 	$ids  = array();
 	$keys = array(); // Producto => clave de su línea, para la papelera (ACLARAR-123).
 	foreach ( WC()->cart ? WC()->cart->get_cart() : array() as $key => $item ) {
-		$ids[] = (int) $item['product_id'];
-		if ( ! isset( $keys[ $item['product_id'] ] ) ) {
-			$keys[ (int) $item['product_id'] ] = $key;
+		foreach ( array_filter( array( (int) $item['product_id'], (int) $item['variation_id'] ) ) as $id ) {
+			$ids[] = $id;
+			$keys += array( $id => $key );
 		}
 	}
 	$fragments['span#islabeya-cart-ids'] = '<span id="islabeya-cart-ids" data-ids="' . esc_attr( wp_json_encode( array_values( array_unique( $ids ) ) ) ) . '" data-keys="' . esc_attr( wp_json_encode( (object) $keys ) ) . '" hidden></span>';

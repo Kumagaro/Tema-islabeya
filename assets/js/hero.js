@@ -267,27 +267,6 @@
 		);
 	});
 
-	// ---------- Banner solar: al verse pasa solo del día al apagón, y vuelve a empezar la próxima vez ----------
-	document.querySelectorAll('[data-bn-solar]').forEach((banner) => {
-		const status = banner.querySelector('.islabeya-bn__status');
-		const power = (off) => {
-			banner.classList.toggle('is-off', off);
-			status.textContent = off ? banner.dataset.on : banner.dataset.off;
-		};
-		let wait = 0;
-		new IntersectionObserver(
-			([e]) => {
-				clearTimeout(wait);
-				if (e.isIntersecting) {
-					wait = setTimeout(power, 1600, true);
-				} else {
-					power(false);
-				}
-			},
-			{ threshold: 0.7 }
-		).observe(banner);
-	});
-
 	// ---------- Banner eléctrico: «Ver eléctricas» enciende el faro y después navega ----------
 	document.querySelectorAll('[data-bn-electric]').forEach((link) => {
 		const banner = link.closest('.islabeya-bn');

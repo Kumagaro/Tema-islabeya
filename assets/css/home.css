@@ -406,120 +406,103 @@ a.islabeya-card:hover,
 	color: #fff;
 }
 
-/* 2: apagón solar. */
+/* 2: kit solar; las tres piezas caen una tras otra. */
 .islabeya-bn--solar {
-	background: linear-gradient(180deg, #14407a, #2b74b8);
-	color: #fff;
-	transition: background 1.2s;
+	background: #ffcf24;
+	color: #14241c;
 }
 
-.islabeya-bn--solar .islabeya-bn__logo {
-	top: 9px;
-	height: 24px;
-	filter: brightness(0) invert(1);
+.islabeya-bn--solar .islabeya-bn__t {
+	top: 22px;
 }
 
-.islabeya-bn__t em {
-	display: block;
-	color: #ffd23f;
-	font-style: normal;
-}
-
-.islabeya-bn__sun {
-	right: 2cqw;
-	top: 4%;
-	z-index: -1;
-	width: 44cqw;
-	aspect-ratio: 1;
-	border-radius: 50%;
-	background: radial-gradient(circle, #ffe27a 0, #ffb52e 42%, rgba(255, 150, 30, 0.3) 60%, transparent 71%);
-	transition: opacity 1.2s, transform 1.2s;
-}
-
-.islabeya-bn__dark {
-	inset: 0;
-	z-index: 1;
-	background: #020611;
-	opacity: 0;
-	transition: opacity 1.2s;
-	pointer-events: none;
+.islabeya-bn__sub {
+	left: 4cqw;
+	top: 82px;
+	z-index: 3;
+	width: 46cqw;
+	font-size: 11px;
+	line-height: 1.35;
 }
 
 .islabeya-bn__kit {
 	right: 2cqw;
 	bottom: 10px;
-	z-index: 2;
 	display: flex;
 	align-items: flex-end;
-	justify-content: flex-end;
-	width: 40cqw;
-	height: 80%;
-}
-
-.islabeya-bn__kit img {
-	min-width: 0;
-	filter: drop-shadow(0 12px 10px rgba(0, 5, 20, 0.55));
-	transition: filter 0.8s 0.6s;
-}
-
-.islabeya-bn__kit .islabeya-bn__panel {
-	width: 32%;
-	height: 72%;
-	transform: rotate(-7deg);
-}
-
-.islabeya-bn__kit .islabeya-bn__inv {
-	width: 46%;
-	height: 100%;
-	margin-left: -6%;
-}
-
-.islabeya-bn__kit .islabeya-bn__bat {
-	width: 24%;
+	gap: 1cqw;
+	width: 50cqw;
 	height: 74%;
 }
 
-.islabeya-bn__status {
-	left: 14px;
-	top: 100px;
-	z-index: 2;
-	width: 52cqw;
-	font-size: 11px;
+.islabeya-bn__kit figure {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 4px;
+	height: 100%;
+	margin: 0;
+	animation: islabeya-cae 6s cubic-bezier(0.2, 0.9, 0.3, 1) infinite both;
 }
 
-.islabeya-bn--solar .islabeya-bn__status {
-	color: #c9d8ee;
+.islabeya-bn__kit figure:nth-child(2) {
+	animation-delay: 0.35s;
 }
 
-.islabeya-bn--solar.is-off {
-	background: linear-gradient(180deg, #040a18, #07142e);
+.islabeya-bn__kit figure:nth-child(3) {
+	animation-delay: 0.7s;
 }
 
-.islabeya-bn--solar.is-off .islabeya-bn__sun {
-	opacity: 0.25;
-	transform: scale(0.8);
+/* El ancho de cada pieza lo pide su etiqueta, no la foto. */
+.islabeya-bn__kit img {
+	width: 0;
+	min-width: 100%;
+	height: calc(100% - 22px);
+	filter: drop-shadow(0 12px 9px rgba(90, 60, 0, 0.35));
 }
 
-.islabeya-bn--solar.is-off .islabeya-bn__dark {
-	opacity: 0.45;
+.islabeya-bn__kit figcaption {
+	padding: 1px 7px;
+	border-radius: 99px;
+	background: #14241c;
+	color: #fff;
+	font-size: 9.5px;
+	white-space: nowrap;
 }
 
-.islabeya-bn--solar.is-off .islabeya-bn__inv {
-	filter: drop-shadow(0 0 18px #4aa3ff);
+@keyframes islabeya-cae {
+	0% {
+		opacity: 0;
+		transform: translateY(-40px);
+	}
+
+	12%,
+	92% {
+		opacity: 1;
+		transform: none;
+	}
+
+	100% {
+		opacity: 0;
+	}
 }
 
-.islabeya-bn--solar.is-off .islabeya-bn__bat {
-	filter: drop-shadow(0 0 16px #ffd23f);
+@media (prefers-reduced-motion: reduce) {
+	.islabeya-bn__kit figure {
+		animation: none;
+	}
 }
 
 .islabeya-bn--solar .islabeya-bn__cta {
-	background: #ffd23f;
-	color: #07142e;
+	background: #14241c;
+	color: #fff;
 }
 
 .islabeya-bn--solar .islabeya-bn__cta i {
-	background: #07142e;
-	color: #ffd23f;
+	background: #ffcf24;
+	color: #14241c;
 }
 
 /* 3: eléctrica, faro. */
@@ -626,6 +609,22 @@ a.islabeya-card:hover,
 	.islabeya-bn--electric .islabeya-bn__status {
 		width: 32cqw;
 	}
+
+	/* Solar: botón más corto y piezas más juntas para que no se pisen. */
+	.islabeya-bn--solar .islabeya-bn__cta {
+		gap: 6px;
+		padding-left: 12px;
+	}
+
+	.islabeya-bn__kit {
+		gap: 2px;
+		width: 45cqw;
+	}
+
+	.islabeya-bn__kit figcaption {
+		padding: 1px 4px;
+		font-size: 9px;
+	}
 }
 
 @container (min-width: 700px) {
@@ -653,6 +652,21 @@ a.islabeya-card:hover,
 	.islabeya-bn .islabeya-bn__chips button {
 		height: 40px;
 		padding: 0 20px;
+		font-size: 14px;
+	}
+
+	.islabeya-bn--solar .islabeya-bn__t {
+		top: 60px;
+	}
+
+	.islabeya-bn__sub {
+		left: 5cqw;
+		top: 210px;
+		width: 36cqw;
+		font-size: 16px;
+	}
+
+	.islabeya-bn__kit figcaption {
 		font-size: 14px;
 	}
 

@@ -93,17 +93,25 @@ $islabeya_load = static function () use ( &$islabeya_n, $args ) {
 	</div>
 <?php endif; ?>
 <?php $islabeya_open(); ?>
-	<div class="islabeya-bn islabeya-bn--solar" data-bn-solar data-on="<?php esc_attr_e( 'Apagón: tu batería sigue dando corriente.', 'temaislabeya' ); ?>" data-off="<?php esc_attr_e( 'De día, el panel carga tu batería.', 'temaislabeya' ); ?>">
-		<img class="islabeya-bn__logo" src="<?php echo esc_url( $islabeya_img . 'marca-sako.svg' ); ?>" alt="Sako" width="1883" height="805" loading="lazy">
-		<<?php echo esc_html( $islabeya_tag() ); ?> class="islabeya-bn__t"><?php esc_html_e( 'Se va la luz.', 'temaislabeya' ); ?> <em><?php esc_html_e( 'La tuya no.', 'temaislabeya' ); ?></em></<?php echo esc_html( $islabeya_tag() ); ?>>
-		<span class="islabeya-bn__sun" aria-hidden="true"></span>
-		<span class="islabeya-bn__dark" aria-hidden="true"></span>
+	<div class="islabeya-bn islabeya-bn--solar">
+		<<?php echo esc_html( $islabeya_tag() ); ?> class="islabeya-bn__t"><?php esc_html_e( 'Tu propia', 'temaislabeya' ); ?><br><?php esc_html_e( 'corriente', 'temaislabeya' ); ?></<?php echo esc_html( $islabeya_tag() ); ?>>
+		<p class="islabeya-bn__sub"><?php esc_html_e( 'Elige las tres piezas a tu medida.', 'temaislabeya' ); ?></p>
 		<div class="islabeya-bn__kit">
-			<img class="islabeya-bn__panel" src="<?php echo esc_url( $islabeya_img . 'panel-solar.webp' ); ?>" alt="<?php esc_attr_e( 'Panel solar', 'temaislabeya' ); ?>" width="264" height="372" <?php $islabeya_load(); ?>>
-			<img class="islabeya-bn__inv" src="<?php echo esc_url( $islabeya_img . 'inversor-hibrido.webp' ); ?>" alt="<?php esc_attr_e( 'Inversor', 'temaislabeya' ); ?>" width="480" height="657" <?php $islabeya_load(); ?>>
-			<img class="islabeya-bn__bat" src="<?php echo esc_url( $islabeya_img . 'bateria-lifepo4.webp' ); ?>" alt="<?php esc_attr_e( 'Batería', 'temaislabeya' ); ?>" width="455" height="732" <?php $islabeya_load(); ?>>
+			<?php
+			foreach (
+				array(
+					array( 'panel-solar', __( 'Panel', 'temaislabeya' ), 264, 372 ),
+					array( 'inversor-hibrido', __( 'Inversor', 'temaislabeya' ), 480, 657 ),
+					array( 'bateria-lifepo4', __( 'Batería', 'temaislabeya' ), 455, 732 ),
+				) as list( $islabeya_file, $islabeya_piece, $islabeya_w, $islabeya_h )
+			) :
+				?>
+				<figure>
+					<img src="<?php echo esc_url( $islabeya_img . $islabeya_file . '.webp' ); ?>" alt="" width="<?php echo (int) $islabeya_w; ?>" height="<?php echo (int) $islabeya_h; ?>" <?php $islabeya_load(); ?>>
+					<figcaption><?php echo esc_html( $islabeya_piece ); ?></figcaption>
+				</figure>
+			<?php endforeach; ?>
 		</div>
-		<p class="islabeya-bn__status" aria-live="polite"><?php esc_html_e( 'De día, el panel carga tu batería.', 'temaislabeya' ); ?></p>
 		<a class="islabeya-bn__cta" href="<?php echo esc_url( $islabeya_kit ); ?>"><?php esc_html_e( 'Armar mi kit', 'temaislabeya' ); ?><i aria-hidden="true">→</i></a>
 	</div>
 </div>

@@ -221,14 +221,29 @@
 		'.islabeya-pbuy .islabeya-buy__now, .islabeya-pbuy .islabeya-pbuy__wa'
 	);
 	if (bar && anchor) {
-		bar.hidden = false;
-		window.islabeyaCore.fixBar();
+		if (window.matchMedia('(max-width: 699px)').matches) {
+			window.islabeyaCore.fixBar();
+		}
+		// Sale solo al bajar, cuando el botón de la ficha ya quedó arriba.
+		new IntersectionObserver(([e]) => {
+			bar.hidden = e.isIntersecting || e.boundingClientRect.top > 0;
+		}).observe(anchor);
 		const buy = bar.querySelector('[data-islabeya-buybar-buy]');
 		if (buy) {
 			buy.addEventListener('click', () => {
-				// Sin opciones elegidas, se enseñan; el aviso y la validación son los del botón real (oculto).
+				// Sin opciones elegidas, se enseña la que falta; el aviso y la validación son los del botón real.
 				if (anchor.classList.contains('disabled')) {
-					anchor.closest('form').scrollIntoView({ block: 'center' });
+					const pending = [
+						...document.querySelectorAll('[data-islabeya-opts]'),
+					].find(
+						(g) =>
+							!document.querySelector(
+								'select[name="' + g.dataset.islabeyaOpts + '"]'
+							).value
+					);
+					(pending || anchor.closest('form')).scrollIntoView({
+						block: 'center',
+					});
 				}
 				anchor.click();
 			});
@@ -294,6 +309,39 @@
 			});
 		});
 
+	// Los colores van bajo la foto; el `select` de Woo sigue en el formulario y es la fuente.
+	const colors = form.querySelector('.islabeya-opts--color');
+	if (colors && gallery) {
+		colors.closest('.islabeya-variation').hidden = true;
+		gallery.append(colors);
+	}
+	const barImg = document.querySelector('.islabeya-buybar__img');
+	const barOriginal = barImg && barImg.src;
+	const setBarImg = (src) => {
+		if (barImg && src) {
+			barImg.removeAttribute('srcset');
+			barImg.src = src;
+		}
+	};
+	const showColor = () => {
+		const b =
+			colors &&
+			colors.querySelector(
+				'[data-value="' +
+					CSS.escape(selectOf(colors.dataset.islabeyaOpts).value) +
+					'"]'
+			);
+		setBarImg(
+			b && b.dataset.src ? b.querySelector('img').src : barOriginal
+		);
+		if (!b || !b.dataset.src || !main) {
+			return false;
+		}
+		show(b.dataset.src, b.dataset.srcset, b.dataset.full);
+		thumbs.forEach((t) => t.setAttribute('aria-pressed', 'false'));
+		return true;
+	};
+
 	groups.forEach((g) =>
 		g.addEventListener('click', (e) => {
 			const b = e.target.closest('.islabeya-opt');
@@ -308,6 +356,9 @@
 						: b.dataset.value
 				)
 				.trigger('change');
+			if (g === colors) {
+				showColor();
+			}
 		})
 	);
 
@@ -350,6 +401,7 @@
 					),
 				];
 			}
+			setBarImg(v.image && v.image.gallery_thumbnail_src);
 			if (reset) {
 				reset.hidden = false;
 			}
@@ -357,7 +409,7 @@
 		})
 		.on('reset_data', () => {
 			setPrice(priceInitial);
-			if (main && original) {
+			if (!showColor() && main && original) {
 				show(original.src, original.srcset, original.full);
 				photos = basePhotos();
 				thumbs.forEach((t, i) =>

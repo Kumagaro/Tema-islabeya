@@ -44,6 +44,18 @@ do_action( 'woocommerce_before_add_to_cart_form' ); // phpcs:ignore WordPress.Na
 						$islabeya_list[ $islabeya_option ] = $islabeya_option;
 					}
 				}
+
+				$islabeya_shots = array(); // Color: valor => foto propia de una de sus variaciones.
+				$islabeya_color = false !== strpos( $islabeya_key, 'color' );
+				if ( $islabeya_color ) {
+					foreach ( $product->get_children() as $islabeya_child ) {
+						$islabeya_var = wc_get_product( $islabeya_child );
+						$islabeya_img = $islabeya_var ? (int) $islabeya_var->get_image_id( 'edit' ) : 0;
+						if ( $islabeya_img && 'publish' === $islabeya_var->get_status() ) {
+							$islabeya_shots += array( (string) ( $islabeya_var->get_attributes()[ $islabeya_key ] ?? '' ) => $islabeya_img );
+						}
+					}
+				}
 				?>
 				<div class="islabeya-variation">
 					<label class="islabeya-variation__label" id="islabeya-label-<?php echo esc_attr( $islabeya_key ); ?>" for="<?php echo esc_attr( $islabeya_key ); ?>"><?php echo esc_html( wc_attribute_label( $islabeya_attr ) ); ?></label>
@@ -58,11 +70,22 @@ do_action( 'woocommerce_before_add_to_cart_form' ); // phpcs:ignore WordPress.Na
 						);
 						?>
 					</div>
-					<div class="islabeya-opts" role="group" aria-labelledby="islabeya-label-<?php echo esc_attr( $islabeya_key ); ?>" data-islabeya-opts="attribute_<?php echo esc_attr( $islabeya_key ); ?>">
+					<div class="islabeya-opts<?php echo $islabeya_color ? ' islabeya-opts--color' : ''; ?>" role="group" aria-labelledby="islabeya-label-<?php echo esc_attr( $islabeya_key ); ?>" data-islabeya-opts="attribute_<?php echo esc_attr( $islabeya_key ); ?>">
 						<?php foreach ( $islabeya_list as $islabeya_value => $islabeya_name ) : ?>
-							<?php $islabeya_hex = islabeya_get_color_hex( $islabeya_name ); ?>
-							<button type="button" class="islabeya-opt" data-value="<?php echo esc_attr( $islabeya_value ); ?>" aria-pressed="false">
-								<?php if ( $islabeya_hex ) : ?>
+							<?php
+							$islabeya_hex  = islabeya_get_color_hex( $islabeya_name );
+							$islabeya_shot = $islabeya_shots[ $islabeya_value ] ?? 0;
+							?>
+							<button type="button" class="islabeya-opt" data-value="<?php echo esc_attr( $islabeya_value ); ?>" aria-pressed="false"
+								<?php if ( $islabeya_shot ) : ?>
+									data-src="<?php echo esc_url( (string) wp_get_attachment_image_url( $islabeya_shot, 'woocommerce_single' ) ); ?>"
+									data-srcset="<?php echo esc_attr( (string) wp_get_attachment_image_srcset( $islabeya_shot, 'woocommerce_single' ) ); ?>"
+									data-full="<?php echo esc_url( (string) wp_get_attachment_image_url( $islabeya_shot, 'full' ) ); ?>"
+								<?php endif; ?>
+								>
+								<?php if ( $islabeya_shot ) : ?>
+									<?php echo wp_get_attachment_image( $islabeya_shot, 'woocommerce_gallery_thumbnail', false, array( 'alt' => '' ) ); ?>
+								<?php elseif ( $islabeya_hex ) : ?>
 									<span class="islabeya-opt__swatch" style="background: <?php echo esc_attr( $islabeya_hex ); ?>" aria-hidden="true"></span>
 								<?php endif; ?>
 								<?php echo esc_html( $islabeya_name ); ?>

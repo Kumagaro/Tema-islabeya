@@ -238,14 +238,16 @@ if ( $product->is_type( 'variable' ) ) {
 
 	<?php if ( $islabeya_buyable || $islabeya_wa_url ) : // Barra de compra en móvil: la muestra product.js al pasar los botones. ?>
 		<div class="islabeya-buybar" data-islabeya-buybar hidden>
+			<?php echo $product->get_image( 'woocommerce_gallery_thumbnail', array( 'class' => 'islabeya-buybar__img', 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML de WooCommerce. ?>
 			<div class="islabeya-buybar__info">
+				<span class="islabeya-buybar__name"><?php the_title(); ?></span>
 				<?php if ( $islabeya_consulta ) : ?>
 					<span class="islabeya-buybar__ref"><?php esc_html_e( 'Precio de referencia', 'temaislabeya' ); ?></span>
 				<?php endif; ?>
 				<span class="islabeya-buybar__price" data-islabeya-price><?php echo wp_kses_post( $islabeya_price ); ?></span>
 			</div>
 			<?php if ( $islabeya_buyable ) : ?>
-				<button type="button" class="islabeya-btn" data-islabeya-buybar-buy><?php esc_html_e( 'Comprar ahora', 'temaislabeya' ); ?></button>
+				<button type="button" class="islabeya-btn" data-islabeya-buybar-buy><?php esc_html_e( 'Comprar', 'temaislabeya' ); ?></button>
 			<?php else : ?>
 				<a class="islabeya-btn" href="<?php echo esc_url( $islabeya_wa_url ); ?>" target="_blank" rel="noopener nofollow" aria-label="<?php esc_attr_e( 'Consultar disponibilidad por WhatsApp (se abre en una pestaña nueva)', 'temaislabeya' ); ?>"><?php islabeya_icon( 'whatsapp' ); ?><span><?php esc_html_e( 'Consultar', 'temaislabeya' ); ?></span></a>
 			<?php endif; ?>

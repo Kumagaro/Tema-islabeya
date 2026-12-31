@@ -198,7 +198,7 @@ for ( const tam of TAMAÑOS ) {
 			test.skip( ! sako, 'La pieza Sako no existe en este sitio' );
 			await page.goto( sako );
 			await expect( page.locator( 'html' ) ).not.toHaveClass( /islabeya-loading/ );
-			const wa = page.locator( '.islabeya-buybar' ).getByRole( 'link', { name: /Consultar disponibilidad por WhatsApp/ } );
+			const wa = page.locator( '.islabeya-pbuy' ).getByRole( 'link', { name: /Consultar disponibilidad por WhatsApp/ } );
 			await expect( wa ).toBeVisible();
 			await expect( wa ).toHaveText( 'Consultar' );
 			await expect( wa.locator( 'svg' ) ).toBeVisible();

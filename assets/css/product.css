@@ -1267,30 +1267,48 @@
 	text-decoration: underline;
 }
 
-/* ---------- Barra de compra fija (la activa product.js; sin JS quedan los botones de la ficha) ---------- */
+/* ---------- Barra de compra fija: solo móvil (product.js la muestra al pasar el botón de la ficha) ---------- */
 .islabeya-buybar {
 	display: none;
 }
 
-.islabeya-buybar:not([hidden]) {
-	position: fixed;
-	right: 0;
-	bottom: var(--islabeya-cn-h, 0px);
-	left: 0;
-	z-index: 90;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 10px max(16px, calc((100% - 720px) / 2)) calc(10px + env(safe-area-inset-bottom));
-	border-top: 1px solid var(--islabeya-color-border-strong);
-	background: var(--islabeya-color-surface);
+@media (max-width: 699px) {
+	.islabeya-buybar:not([hidden]) {
+		position: fixed;
+		right: 0;
+		bottom: var(--islabeya-cn-h, 0px);
+		left: 0;
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--islabeya-color-border-strong);
+		background: var(--islabeya-color-surface);
+	}
+}
+
+.islabeya-buybar .islabeya-buybar__img {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--islabeya-radius-md);
+	background: var(--islabeya-color-bg);
+	object-fit: contain;
 }
 
 .islabeya-buybar__info {
 	display: flex;
+	flex: 1;
 	flex-direction: column;
 	min-width: 0;
+}
+
+.islabeya-buybar__name {
+	overflow: hidden;
+	font-size: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
 
 .islabeya-buybar__ref {
@@ -1299,7 +1317,7 @@
 }
 
 .islabeya-buybar__price {
-	font-size: 18px;
+	font-size: 16px;
 	font-weight: 600;
 }
 
@@ -1313,28 +1331,39 @@
 
 .islabeya-buybar .islabeya-btn {
 	flex: none;
-	min-width: min(260px, 55%);
 	min-height: 44px;
+	padding: 0 16px;
 }
 
-/* Un solo botón principal: el de la barra sustituye al de la ficha. */
-.islabeya-has-fixbar .islabeya-pbuy .islabeya-buy__now,
-.islabeya-has-fixbar .islabeya-pbuy .islabeya-pbuy__wa {
+/* ---------- Colores bajo la foto (product.js mueve aquí las opciones del formulario) ---------- */
+.islabeya-gallery {
+	flex-wrap: wrap;
+	align-content: flex-start;
+}
+
+.islabeya-variation[hidden] {
 	display: none;
 }
 
-@media (max-width: 360px) {
-	.islabeya-buybar:not([hidden]) {
-		gap: 8px;
-	}
+.islabeya-gallery > .islabeya-opts {
+	flex: 1 0 100%;
+}
 
-	.islabeya-buybar__price {
-		font-size: 15px;
-	}
+.islabeya-opts--color .islabeya-opt {
+	flex-direction: column;
+	gap: 4px;
+	min-width: 72px;
+	padding: 6px;
+	font-size: 12px;
+}
 
-	.islabeya-buybar .islabeya-btn {
-		min-width: 0;
-		padding-right: 14px;
-		padding-left: 14px;
-	}
+.islabeya-opts--color .islabeya-opt img {
+	width: 56px;
+	height: 56px;
+	object-fit: contain;
+}
+
+.islabeya-opts--color .islabeya-opt__swatch {
+	width: 28px;
+	height: 28px;
 }
